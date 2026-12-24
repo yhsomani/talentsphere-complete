@@ -3,8 +3,8 @@
  *
  * One table: every read and write of the journey, tried by everyone it does
  * not belong to. A refusal must also leave nothing changed, which the last
- * test checks by reading the records back as their owners. Whether another
- * person's application should answer 403 or 404 is GAP-291; this records today.
+ * test checks by reading the records back as their owners. Another person's
+ * application answers exactly like one that does not exist (GAP-291).
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
@@ -57,6 +57,7 @@ describe('J-02 authorization: apply, review, talk, offer, hire', () => {
         payload: {
           email: `${who}@journey.example`,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: who,
           role,
         },
@@ -164,7 +165,7 @@ describe('J-02 authorization: apply, review, talk, offer, hire', () => {
       'GET',
       '/api/v1/applications/:application',
       undefined,
-      { nobody: 401, stranger: 403, colleague: 403, outsider: 403 },
+      { nobody: 401, stranger: 404, colleague: 404, outsider: 404 },
     ],
     [
       'read the conversation',
@@ -199,7 +200,7 @@ describe('J-02 authorization: apply, review, talk, offer, hire', () => {
     for (const next of steps) {
       for (const who of ['stranger', 'colleague', 'outsider'] as const) {
         for (const target of [next, 'rejected', 'withdrawn']) {
-          expect((await move(who, target)).status, `${who} to ${target}`).toBe(403);
+          expect((await move(who, target)).status, `${who} to ${target}`).toBe(404);
         }
       }
       expect((await move(undefined, next)).status).toBe(401);
@@ -213,9 +214,41 @@ describe('J-02 authorization: apply, review, talk, offer, hire', () => {
       expect((await move('recruiter', next)).status).toBe(200);
     }
     for (const who of ['stranger', 'colleague', 'outsider'] as const) {
-      expect((await move(who, 'hired')).status).toBe(403);
+      expect((await move(who, 'hired')).status).toBe(404);
     }
     expect((await move('casey', 'hired')).status).toBe(200);
+  });
+
+  it('refuses a move whose body names another application (GAP-308)', async () => {
+    const res = await call('POST', '/api/v1/applications/:application/transition', 'recruiter', {
+      applicationId: '3f8c2a54-7d1e-4b6a-9c0f-1a2b3c4d5e6f',
+      targetState: 'rejected',
+    });
+    expect(res.status).toBe(422);
+    expect(res.body.error.message).toContain('is not the application in the address');
+  });
+
+  it('answers a stranger alike for a real application and one that does not exist (GAP-291)', async () => {
+    const unknown = '3f8c2a54-7d1e-4b6a-9c0f-1a2b3c4d5e6f';
+    for (const [method, path] of [
+      ['GET', ''],
+      ['POST', '/transition'],
+    ] as const) {
+      const [real, missing] = await Promise.all(
+        [ids.application, unknown].map(async (id) => {
+          const res = await call(
+            method,
+            `/api/v1/applications/${id}${path}`,
+            'stranger',
+            method === 'POST' ? { applicationId: id, targetState: 'withdrawn' } : undefined
+          );
+          const { code, message } = res.body.error;
+          return { status: res.status, code, message: message.replace(id, 'ID') };
+        })
+      );
+      expect(real).toEqual(missing);
+      expect(real.status).toBe(404);
+    }
   });
 
   it('shows other people nothing of it, and the refusals above changed nothing', async () => {

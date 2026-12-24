@@ -25,7 +25,9 @@ const withDb = (url: string, name: string) => {
 const databaseUrl = withDb(baseUrl, dbName);
 type SweepApp = FastifyInstance & {
   runDueErasures(nowIso?: string): Promise<number>;
-  runRetentionPurge(nowIso?: string): Promise<{ resetTokens: number; imports: number }>;
+  runRetentionPurge(
+    nowIso?: string
+  ): Promise<{ resetTokens: number; imports: number; reportTexts: number }>;
 };
 const boot = async () =>
   (await buildApp({
@@ -71,7 +73,13 @@ describe('Privacy sweep on PostgreSQL (ADR-044)', () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password: PASSWORD, fullName: 'Sweep Person', role: 'candidate' },
+      payload: {
+        email,
+        password: PASSWORD,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Sweep Person',
+        role: 'candidate',
+      },
     });
     expect(res.statusCode).toBe(201);
     return JSON.parse(res.body) as { token: string; user: { id: string } };

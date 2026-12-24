@@ -227,6 +227,27 @@ export function accountSecurityAudit(
 }
 
 /**
+ * The audit row for one step of a moderation case (GAP-305, BR-067, BR-068). The
+ * report and the appeal hold only their latest state; these rows keep who moved
+ * it, both admins of a ban, and the action that an accepted appeal undid. No
+ * reason or note is copied: those stay on the report and the appeal.
+ */
+export function moderationAudit(
+  step: 'ban_proposed' | 'status_changed' | 'decided' | 'appeal_decided',
+  actorId: string,
+  reportId: string,
+  metadata: Record<string, string | undefined>
+): AdminAuditLog {
+  return createAdminAuditLog({
+    eventName: `moderation.${step}`,
+    actorId,
+    targetId: reportId,
+    targetType: 'moderation_report',
+    metadata: Object.fromEntries(Object.entries(metadata).filter(([, value]) => value)),
+  });
+}
+
+/**
  * The audit row for one move of an application through the hiring pipeline
  * (CA-15, ADR-038): who moved it, and from which state to which. The audit
  * row holds no free text. Only a rejection reason is kept, on the application

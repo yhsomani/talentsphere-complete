@@ -86,6 +86,8 @@ export const PrivacyPage: React.FC = () => {
                   <th scope="row">Identity & Account</th>
                   <td>
                     Full name, email address, password (stored only as a hash) and sign-in sessions.
+                    Sign-up asks for your date of birth to check that you are 16 or older. We do not
+                    keep it.
                   </td>
                   <td>Contractual necessity</td>
                 </tr>
@@ -173,7 +175,8 @@ export const PrivacyPage: React.FC = () => {
                 account number instead of your name: a minimal record of past applications for the
                 employer, organization memberships, certificates, courses you created, safety
                 reports, notification settings, skill freshness dates, and security and deletion
-                records.
+                records. We delete what you wrote in a safety report once the case is decided and
+                can no longer be appealed. We keep invoices, because tax law can require it.
               </p>
             </div>
             <div>

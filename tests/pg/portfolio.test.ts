@@ -96,6 +96,7 @@ describe('Portfolio persistence', () => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email: `${who}@portfolio-pg.example`,
         password,
+        dateOfBirth: '1990-05-17',
         fullName: who,
         role: 'candidate',
       });
@@ -194,7 +195,7 @@ describe('Portfolio persistence', () => {
           tokens.stranger
         )
       ).status
-    ).toBe(403);
+    ).toBe(404);
 
     const erased = await call(app, 'POST', '/api/v1/settings/erasure/execute', tokens.owner, {
       currentPassword: password,
@@ -217,6 +218,7 @@ describe('Portfolio persistence', () => {
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'racer@portfolio-pg.example',
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Portfolio racer',
       role: 'candidate',
     });
@@ -265,6 +267,7 @@ describe('Portfolio persistence', () => {
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'delete-racer@portfolio-pg.example',
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Delete racer',
       role: 'candidate',
     });

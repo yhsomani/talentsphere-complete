@@ -184,6 +184,7 @@ export const DURABLE_ROUTES: ReadonlySet<string> = new Set([
   'GET /api/v1/resumes',
   'GET /api/v1/resumes/:id',
   'PATCH /api/v1/resumes/:id',
+  'DELETE /api/v1/resumes/:id',
   'POST /api/v1/resumes/:id/export',
   'GET /api/v1/resumes/:id/exports',
   'DELETE /api/v1/resumes/exports/:exportId',

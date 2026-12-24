@@ -92,6 +92,9 @@ import {
   unstorableValue,
 } from './storage/index.js';
 import {
+  MINIMUM_AGE,
+  isOldEnough,
+  isReportCaseOver,
   DomainError,
   Role,
   Evidence,
@@ -151,6 +154,9 @@ import {
   NotificationType,
   NotificationPreferences,
   shouldDeliverNotification,
+  awaitsOutcome,
+  endsOpenJob,
+  jobClosedUpdate,
   createNotificationEntity,
   AIConversation,
   AIMessage,
@@ -1097,6 +1103,13 @@ export async function buildApp(
     { config: registerRateLimit },
     async (req: FastifyRequest, reply: FastifyReply) => {
       const input = RegisterInputSchema.parse(req.body);
+      if (!isOldEnough(input.dateOfBirth, new Date().toISOString())) {
+        throw new DomainError(
+          'VALIDATION_FAILED',
+          `You must be ${MINIMUM_AGE} or older to use TalentSphere.`,
+          { field: 'dateOfBirth' }
+        );
+      }
       const existing = usersByEmail.get(input.email.toLowerCase());
       if (existing) {
         throw new DomainError('CONFLICT', 'An account with this email address already exists.');
@@ -1598,9 +1611,14 @@ export async function buildApp(
 
   // A notification for a recipient who has not opted out of its kind, or
   // null. Recipients are profile ids; one with no profile cannot hold one.
-  const notificationFor = (params: NotificationParams): Notification | null => {
+  // `always` ignores the opt-out, for what nobody may miss: an offer (GAP-317).
+  const notificationFor = (
+    params: NotificationParams,
+    options?: { always: boolean }
+  ): Notification | null => {
     if (!profilesById.has(params.recipientId)) return null;
     if (
+      !options?.always &&
       !shouldDeliverNotification(
         notificationPreferencesByUserId.get(params.recipientId),
         params.type
@@ -1640,6 +1658,27 @@ export async function buildApp(
       .filter((m) => m.userId !== exceptUserId && orgRoleAllows(m.role, 'review_candidates'))
       .map((m) => profilesByUserId.get(m.userId)?.id)
       .filter((id): id is string => Boolean(id));
+
+  // What a change of a job's status tells its applicants (GAP-306): each one who
+  // still waits for an outcome hears once that the job closed. Every way to close
+  // a job stores these with the job itself.
+  const jobClosingNotices = (from: Job, to: Job): CoreOp[] => {
+    if (!endsOpenJob(from.status, to.status)) return [];
+    const message = jobClosedUpdate(
+      from.title,
+      organizationsById.get(from.orgId)?.name ?? 'the company'
+    );
+    return (applicationsByJobId.get(from.id) || []).filter(awaitsOutcome).flatMap((application) => {
+      const value = notificationFor({
+        recipientId: application.candidateId,
+        type: 'application_status',
+        ...message,
+        referenceType: 'job_application',
+        referenceId: application.id,
+      });
+      return value ? [{ kind: 'notification' as const, value }] : [];
+    });
+  };
 
   // Seed canonical baseline skills (BR-141)
   const seedSkills: Skill[] = [
@@ -1728,6 +1767,7 @@ export async function buildApp(
     persist,
     currentEntitlements,
     auditLogs,
+    jobClosingNotices,
     organizationsById,
     jobsById,
     skillsById,
@@ -2843,7 +2883,10 @@ export async function buildApp(
       if (closing.length === 0) return;
       try {
         return await persist(
-          ...closing.map(({ from, to }) => ({ kind: 'job' as const, value: to, base: from }))
+          ...closing.flatMap(({ from, to }) => [
+            { kind: 'job' as const, value: to, base: from },
+            ...jobClosingNotices(from, to),
+          ])
         );
       } catch (err) {
         if (!(err instanceof DomainError && err.code === 'CONFLICT') || attempt === 5) throw err;
@@ -2939,8 +2982,9 @@ export async function buildApp(
     }
 
     // Billing first: ends the Stripe customer (and its subscriptions) and
-    // removes local billing records. If Stripe is unreachable this throws
-    // before anything else is changed, so the request is safe to retry.
+    // removes local billing records except invoices (BR-274). If Stripe is
+    // unreachable this throws before anything else is changed, so the request is
+    // safe to retry.
     await eraseBillingData(session.userId);
 
     // Persist the anonymized state in ONE transaction. Now that this data is
@@ -3403,12 +3447,24 @@ export async function buildApp(
       await persist({ kind: 'importBatchDelete', id: batch.id });
       imports += 1;
     }
+    // What people wrote in a report, once they have deleted their account and nothing
+    // is left to decide or appeal (BR-273). Each report is read when its turn comes:
+    // an appeal can be decided while the ones before it are stored.
+    let reportTexts = 0;
+    for (const id of [...moderationReportsById.keys()]) {
+      const report = moderationReportsById.get(id);
+      if (report?.details === undefined) continue;
+      if (usersById.get(report.reporterId)?.passwordHash !== ERASED_CREDENTIAL) continue;
+      if (!isReportCaseOver(report, moderationAppealsById.values(), nowIso)) continue;
+      await persist({ kind: 'moderationReport', value: { ...report, details: undefined } });
+      reportTexts += 1;
+    }
     // Finished jobs can still hold a reset token or work-email code, and the
     // per-dispatch purge never runs on a quiet server (Q1-17).
     await storage.jobs.purgeOlderThan(
       new Date(Date.parse(nowIso) - JOB_RETENTION_MS).toISOString()
     );
-    return { resetTokens, imports };
+    return { resetTokens, imports, reportTexts };
   }
   app.decorate('runDueErasures', runDueErasures);
   app.decorate('repeatRecordedErasures', repeatRecordedErasures);
@@ -3523,7 +3579,7 @@ export async function buildApp(
     persist,
     dispatchJob,
     storage,
-    auditLogs,
+    jobClosingNotices,
     canInOrg,
     memberMay,
     accountAccess,
@@ -3758,6 +3814,9 @@ export async function buildApp(
       }
       case 'moderationReport':
         moderationReportsById.set(op.value.id, op.value);
+        return;
+      case 'moderationAppeal':
+        moderationAppealsById.set(op.value.id, op.value);
         return;
       case 'featureFlag': {
         // PostgreSQL wrote the row in the commit; memory mode keeps the flag in its store.

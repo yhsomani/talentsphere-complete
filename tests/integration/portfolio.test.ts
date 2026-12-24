@@ -37,6 +37,7 @@ describe('Portfolio Showcase Integration (F-26)', () => {
       payload: {
         email: 'portfolio_owner@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Elena Rostova',
         role: 'candidate',
       },
@@ -53,6 +54,7 @@ describe('Portfolio Showcase Integration (F-26)', () => {
       payload: {
         email: 'portfolio_stranger@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Sam Stranger',
         role: 'candidate',
       },
@@ -67,6 +69,7 @@ describe('Portfolio Showcase Integration (F-26)', () => {
       payload: {
         email: 'portfolio_peer@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Paula Peer',
         role: 'candidate',
       },
@@ -81,6 +84,7 @@ describe('Portfolio Showcase Integration (F-26)', () => {
       payload: {
         email: 'portfolio_recruiter@example.com',
         password: 'Password123!',
+        dateOfBirth: '1990-05-17',
         fullName: 'Rachel Recruiter',
         role: 'recruiter',
       },
@@ -268,13 +272,13 @@ describe('Portfolio Showcase Integration (F-26)', () => {
   });
 
   it('enforces single project access rules and privacy boundaries', async () => {
-    // 1. Stranger trying to access connections_only project -> 403
+    // 1. Stranger trying to access connections_only project -> 404, as for an unknown id (GAP-264)
     const resDeniedConn = await app.inject({
       method: 'GET',
       url: `/api/v1/portfolio/projects/${connectionsProjectId}`,
       headers: { authorization: `Bearer ${strangerToken}` },
     });
-    expect(resDeniedConn.statusCode).toBe(403);
+    expect(resDeniedConn.statusCode).toBe(404);
 
     // 2. Connected peer accessing connections_only project -> 200
     const resAllowedConn = await app.inject({
@@ -284,13 +288,13 @@ describe('Portfolio Showcase Integration (F-26)', () => {
     });
     expect(resAllowedConn.statusCode).toBe(200);
 
-    // 3. Stranger trying to access recruiters_only project -> 403
+    // 3. Stranger trying to access recruiters_only project -> 404, as for an unknown id (GAP-264)
     const resDeniedRec = await app.inject({
       method: 'GET',
       url: `/api/v1/portfolio/projects/${recruitersProjectId}`,
       headers: { authorization: `Bearer ${strangerToken}` },
     });
-    expect(resDeniedRec.statusCode).toBe(403);
+    expect(resDeniedRec.statusCode).toBe(404);
 
     // 4. Recruiter accessing recruiters_only project -> 200
     const resAllowedRec = await app.inject({
@@ -300,13 +304,13 @@ describe('Portfolio Showcase Integration (F-26)', () => {
     });
     expect(resAllowedRec.statusCode).toBe(200);
 
-    // 5. Anyone other than owner accessing private project -> 403
+    // 5. Anyone other than owner accessing private project -> 404, as for an unknown id (GAP-264)
     const resDeniedPriv = await app.inject({
       method: 'GET',
       url: `/api/v1/portfolio/projects/${privateProjectId}`,
       headers: { authorization: `Bearer ${connectedPeerToken}` },
     });
-    expect(resDeniedPriv.statusCode).toBe(403);
+    expect(resDeniedPriv.statusCode).toBe(404);
 
     // 6. Owner accessing private project -> 200
     const resAllowedPriv = await app.inject({
@@ -318,14 +322,14 @@ describe('Portfolio Showcase Integration (F-26)', () => {
   });
 
   it('allows owner to update and delete projects, rejecting unauthorized mutations', async () => {
-    // Stranger tries to update public project -> 403
+    // Stranger tries to update public project -> 404, as for an unknown id (GAP-264)
     const unauthUpdate = await app.inject({
       method: 'PATCH',
       url: `/api/v1/portfolio/projects/${publicProjectId}`,
       headers: { authorization: `Bearer ${strangerToken}` },
       payload: { title: 'Hacked Title' },
     });
-    expect(unauthUpdate.statusCode).toBe(403);
+    expect(unauthUpdate.statusCode).toBe(404);
 
     // Owner updates public project
     const authUpdate = await app.inject({
@@ -340,13 +344,13 @@ describe('Portfolio Showcase Integration (F-26)', () => {
     expect(authUpdate.statusCode).toBe(200);
     expect(authUpdate.json().project.title).toBe('Cloud-Native Distributed Database v2');
 
-    // Stranger tries to delete project -> 403
+    // Stranger tries to delete project -> 404, as for an unknown id (GAP-264)
     const unauthDelete = await app.inject({
       method: 'DELETE',
       url: `/api/v1/portfolio/projects/${publicProjectId}`,
       headers: { authorization: `Bearer ${strangerToken}` },
     });
-    expect(unauthDelete.statusCode).toBe(403);
+    expect(unauthDelete.statusCode).toBe(404);
 
     // Owner deletes public project
     const authDelete = await app.inject({

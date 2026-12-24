@@ -12,7 +12,13 @@ test.describe('E2E: edit a resume (F-13)', () => {
     const email = `resume.edit.${Date.now()}.${Math.random().toString(36).slice(2)}@example.com`;
     const password = 'Password123!Secure';
     const registered = await request.post(`${API_BASE}/auth/register`, {
-      data: { email, password, fullName: 'Resume Editor', role: 'candidate' },
+      data: {
+        email,
+        password,
+        dateOfBirth: '1990-05-17',
+        fullName: 'Resume Editor',
+        role: 'candidate',
+      },
     });
     expect(registered.status()).toBe(201);
     token = (await registered.json()).token;
@@ -127,5 +133,32 @@ test.describe('E2E: edit a resume (F-13)', () => {
     });
     await expect(page.getByTestId('resume-saved')).toBeVisible();
     expect(sent).toBe(1);
+  });
+
+  test('a resume is deleted after a confirmation, and stays deleted (GAP-309)', async ({
+    page,
+  }) => {
+    const remove = page.getByRole('button', { name: 'Delete First version' });
+    await remove.click();
+    const dialog = page.getByRole('dialog', { name: 'Delete this resume?' });
+    await expect(dialog).toContainText('Applications you already sent do not change.');
+    const { violations } = await new AxeBuilder({ page }).include('[role=dialog]').analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+    await page.getByTestId('confirm-cancel').click();
+    await expect(remove).toBeFocused();
+
+    await page.route(`**/api/v1/resumes/${resumeId}`, (route) => route.abort());
+    await remove.click();
+    await page.getByTestId('confirm-accept').click();
+    await expect(page.getByTestId('confirm-error')).toContainText('Could not reach TalentSphere');
+    await page.unroute(`**/api/v1/resumes/${resumeId}`);
+    await page.getByTestId('confirm-accept').click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('resume-saved')).toHaveText('Deleted “First version”.');
+    await expect(page.locator('#main-content')).toBeFocused();
+    await expect(remove).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole('button', { name: /^New resume|Create/ }).first()).toBeVisible();
+    await expect(remove).toHaveCount(0);
   });
 });

@@ -55,6 +55,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
       payload: {
         email: candidateEmail,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Alex Mercer',
         role: 'candidate',
       },
@@ -71,6 +72,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
       payload: {
         email: refereeEmail,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Sarah Connor',
         role: 'candidate',
       },
@@ -86,6 +88,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
       payload: {
         email: 'recruiter.wh@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Talent Scout Recruiter',
         role: 'recruiter',
       },
@@ -100,6 +103,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
       payload: {
         email: 'other.cand.wh@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Other Candidate',
         role: 'candidate',
       },
@@ -267,9 +271,10 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
         },
       });
 
-      expect(res.statusCode).toBe(403);
+      // The same answer as for an unknown id (GAP-291).
+      expect(res.statusCode).toBe(404);
       const data = JSON.parse(res.body);
-      expect(data.error.code).toBe('FORBIDDEN');
+      expect(data.error.code).toBe('NOT_FOUND');
     });
 
     it('rejects disposable email addresses for corporate verification', async () => {
@@ -450,7 +455,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
         },
       });
 
-      expect(res.statusCode).toBe(403);
+      expect(res.statusCode).toBe(404);
     });
 
     it('refuses the role work email, a repeat referee, and self-reference via an admin (C-17)', async () => {
@@ -492,6 +497,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
         payload: {
           email: 'two.roles.wh@talentsphere.test',
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: 'Two Roles',
           role: 'candidate',
         },
@@ -853,6 +859,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
         payload: {
           email: `budget.${seq}.${Date.now()}@talentsphere.test`,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: `Budget Candidate ${seq}`,
           role: 'candidate',
         },
@@ -968,6 +975,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
         payload: {
           email,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: `Reask Candidate ${seq}`,
           role: 'candidate',
         },
@@ -1068,6 +1076,7 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
         payload: {
           email: `selfref.${seq}.${Date.now()}@talentsphere.test`,
           password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
           fullName: `Selfref Candidate ${seq}`,
           role: 'candidate',
         },
@@ -1196,6 +1205,7 @@ describe('Work-history graph includeUnverified is parsed strictly (C-15, A08-013
       payload: {
         email: 'strict.bool.owner@talentsphere.test',
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: 'Strict Bool',
         role: 'candidate',
       },

@@ -74,6 +74,8 @@ const Decision: React.FC<{ report: ModerationReport }> = ({ report }) => {
       {sent ? (
         <Notice tone="success" className="gap-above" data-testid="appeal-sent">
           Appeal sent. If it is accepted, this decision disappears from this page.
+          {report.actionTaken === 'content_removed' &&
+            ' The job then comes back paused, and you can publish it again.'}
         </Notice>
       ) : !canAppeal ? (
         <p className="row__meta">The time to appeal has passed.</p>

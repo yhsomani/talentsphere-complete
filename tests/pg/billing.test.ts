@@ -110,6 +110,7 @@ describe('Billing persistence (PostgreSQL)', () => {
       payload: {
         email: 'pg.billing@example.org',
         password: 'long-enough-billing-test-password',
+        dateOfBirth: '1990-05-17',
         fullName: 'Pat Billing',
         role: 'candidate',
       },
@@ -262,7 +263,10 @@ describe('Billing persistence (PostgreSQL)', () => {
     expect(grants.rows[0].n).toBe(0);
   });
 
-  it('erases billing records and the Stripe customer with the account', async () => {
+  it('erases billing records and the Stripe customer with the account, and keeps invoices (BR-274)', async () => {
+    const invoicesBefore = await count('SELECT count(*)::int n FROM invoices WHERE user_id = $1', [
+      userId,
+    ]);
     const erased = await app.inject({
       method: 'POST',
       url: '/api/v1/settings/erasure/execute',
@@ -271,7 +275,10 @@ describe('Billing persistence (PostgreSQL)', () => {
     });
     expect(erased.statusCode).toBe(200);
     expect(deletedCustomers).toContain(customerId);
-    for (const table of ['subscriptions', 'entitlements', 'invoices', 'stripe_customers']) {
+    const kept = await count('SELECT count(*)::int n FROM invoices WHERE user_id = $1', [userId]);
+    expect(kept).toBe(invoicesBefore);
+    expect(kept).toBeGreaterThan(0);
+    for (const table of ['subscriptions', 'entitlements', 'stripe_customers']) {
       expect(await count(`SELECT count(*)::int n FROM ${table} WHERE user_id = $1`, [userId])).toBe(
         0
       );

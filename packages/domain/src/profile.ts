@@ -121,3 +121,12 @@ export function canViewActivity(params: {
   if (!privileged && settings?.showActivity === false) return 'activity_hidden';
   return 'allowed';
 }
+
+/** The youngest a person may be to have an account (BR-272, SSOT §9.1). */
+export const MINIMUM_AGE = 16;
+
+/** Has somebody born on this YYYY-MM-DD date had their sixteenth birthday? Dates are UTC. */
+export function isOldEnough(dateOfBirth: string, nowIso: string): boolean {
+  const birthday = `${Number(dateOfBirth.slice(0, 4)) + MINIMUM_AGE}${dateOfBirth.slice(4)}`;
+  return birthday <= nowIso.slice(0, 10);
+}

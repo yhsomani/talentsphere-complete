@@ -46,6 +46,11 @@ export function isActiveApplication(status: string): boolean {
   return !INACTIVE_APPLICATION_STATUSES.includes(status);
 }
 
+/** Whether the candidate still waits for an outcome: neither ended nor hired (GAP-306). */
+export function awaitsOutcome(application: Pick<JobApplication, 'status'>): boolean {
+  return isActiveApplication(application.status) && application.status !== 'hired';
+}
+
 /**
  * Whether the candidate has an active application to the job (BR-15, BR-039).
  * The one definition of "active" used for duplicate applications and for drafts.

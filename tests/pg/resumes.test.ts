@@ -93,6 +93,7 @@ describe('Résumé persistence', () => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email: `${who}@resume-pg.example`,
         password,
+        dateOfBirth: '1990-05-17',
         fullName: `Resume ${who}`,
         role: 'candidate',
       });
@@ -190,6 +191,7 @@ describe('Résumé persistence', () => {
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'racer@resume-pg.example',
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Resume racer',
       role: 'candidate',
     });
@@ -236,6 +238,7 @@ describe('Résumé persistence', () => {
     const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
       email: 'export-racer@resume-pg.example',
       password,
+      dateOfBirth: '1990-05-17',
       fullName: 'Export racer',
       role: 'candidate',
     });
@@ -269,5 +272,51 @@ describe('Résumé persistence', () => {
       exportId,
     ]);
     expect(row.rows[0].status).toBe('deleted');
+  });
+
+  it('deletes a résumé with its exports and forgets it in a draft (GAP-309)', async () => {
+    const reg = await call(app, 'POST', '/api/v1/auth/register', undefined, {
+      email: 'deleter@resume-pg.example',
+      password,
+      dateOfBirth: '1990-05-17',
+      fullName: 'Resume deleter',
+      role: 'candidate',
+    });
+    const token = reg.data.token as string;
+    const id = (await call(app, 'POST', '/api/v1/resumes', token, { title: 'Old' })).data.resume.id;
+    const kept = (await call(app, 'POST', '/api/v1/resumes', token, { title: 'New' })).data.resume
+      .id;
+    expect(
+      (await call(app, 'POST', `/api/v1/resumes/${id}/export`, token, { format: 'json' })).status
+    ).toBe(201);
+    // Drafts belong to a job; its row is all that the foreign key asks for.
+    const client = await pool.connect();
+    const jobId = crypto.randomUUID();
+    try {
+      await client.query('SET session_replication_role = replica');
+      await client.query(
+        `INSERT INTO public.application_drafts (id, candidate_id, job_id, resume_id, cover_letter)
+         VALUES ($1, $2, $3, $4, 'My note.')`,
+        [crypto.randomUUID(), reg.data.profile.id, jobId, id]
+      );
+    } finally {
+      await client.query('SET session_replication_role = DEFAULT');
+      client.release();
+    }
+
+    expect((await call(app, 'DELETE', `/api/v1/resumes/${id}`, token)).status).toBe(200);
+    const rows = async (sql: string, value: string) => (await pool.query(sql, [value])).rows;
+    expect(await rows('SELECT id FROM public.resume_exports WHERE resume_id = $1', id)).toEqual([]);
+    expect(
+      await rows(
+        'SELECT resume_id, cover_letter FROM public.application_drafts WHERE job_id = $1',
+        jobId
+      )
+    ).toEqual([{ resume_id: null, cover_letter: 'My note.' }]);
+
+    await app.close();
+    app = await boot();
+    const mine = await call(app, 'GET', '/api/v1/resumes', await login('deleter'));
+    expect(mine.data.resumes.map((r: Json) => r.id)).toEqual([kept]);
   });
 });

@@ -86,6 +86,7 @@ describe('Moderation report and appeal persistence', () => {
       const res = await call(app, 'POST', '/api/v1/auth/register', undefined, {
         email: email(who),
         password,
+        dateOfBirth: '1990-05-17',
         fullName: who,
         role: 'candidate',
       });
@@ -263,5 +264,103 @@ describe('Moderation report and appeal persistence', () => {
     });
     await accept(decision.id);
     expect(await status()).toBe('active');
+  });
+
+  // GAP-305: the approvals of a ban were kept in memory only. GAP-298: the job
+  // comes back with an accepted appeal. All of it is read after a restart.
+  it('keeps both approvals of a ban, and a reopened job, across a restart', async () => {
+    await pool.query("UPDATE public.users SET status = 'active' WHERE id = $1", [ids.target]);
+    await pool.query("UPDATE public.users SET roles = ARRAY['recruiter'] WHERE id = $1", [
+      ids.target,
+    ]);
+    await restart();
+    const post = async (url: string, token: string | undefined, body: Json, status: number) => {
+      const res = await call(app, 'POST', `/api/v1${url}`, token, body);
+      expect(res.status, `${url}: ${JSON.stringify(res.data)}`).toBe(status);
+      return res.data;
+    };
+    const file = async (targetType: string, targetId: string) =>
+      (
+        await post(
+          '/moderation/reports',
+          tokens.reporter,
+          { targetType, targetId, reason: 'fraud' },
+          201
+        )
+      ).report.id as string;
+    const decision = (action: string) => ({ action, resolutionNotes: 'Decided in a test.' });
+
+    const { organization } = await post(
+      '/organizations',
+      tokens.target,
+      { name: 'Kept', slug: 'kept-company' },
+      201
+    );
+    const { job } = await post(
+      '/jobs',
+      tokens.target,
+      {
+        orgId: organization.id,
+        title: 'Kept job',
+        description: 'A job that comes back.',
+        location: 'Remote',
+      },
+      201
+    );
+    await call(app, 'PATCH', `/api/v1/jobs/${job.id}/status`, tokens.target, {
+      status: 'published',
+    });
+    await post(`/jobs/${job.id}/apply`, tokens.reporter, {}, 201);
+    const jobReport = await file('job', job.id);
+    await post(
+      `/moderation/reports/${jobReport}/resolve`,
+      tokens.moderator,
+      decision('content_removed'),
+      200
+    );
+    await restart();
+    const jobStatus = async () =>
+      (await pool.query('SELECT status FROM public.jobs WHERE id = $1', [job.id])).rows[0].status;
+    expect(await jobStatus()).toBe('closed');
+    const told = await call(app, 'GET', '/api/v1/notifications', tokens.reporter);
+    expect(told.data.notifications.map((n: Json) => n.title)).toContain('Kept job: closed');
+    const { appeal } = await post(
+      `/moderation/reports/${jobReport}/appeal`,
+      tokens.target,
+      { reason: 'This is an honest job.' },
+      201
+    );
+    await post(
+      `/moderation/appeals/${appeal.id}/review`,
+      tokens.reviewer,
+      { decision: 'upheld', decisionNotes: 'Agreed.' },
+      200
+    );
+    expect(await jobStatus()).toBe('paused');
+
+    const banReport = await file('user', ids.target!);
+    await post(
+      `/moderation/reports/${banReport}/resolve`,
+      tokens.moderator,
+      decision('user_banned'),
+      202
+    );
+    await post(
+      `/moderation/reports/${banReport}/resolve`,
+      tokens.reviewer,
+      decision('user_banned'),
+      200
+    );
+    await restart();
+    const { rows } = await pool.query(
+      `SELECT event_name, actor_id, metadata FROM public.admin_audit_logs
+        WHERE target_id = $1 ORDER BY created_at, event_name`,
+      [banReport]
+    );
+    expect(rows.map((r) => [r.event_name, r.actor_id])).toEqual([
+      ['moderation.ban_proposed', ids.moderator],
+      ['moderation.decided', ids.reviewer],
+    ]);
+    expect(rows[1].metadata.proposedBy).toBe(ids.moderator);
   });
 });

@@ -34,6 +34,7 @@ describe('Organization roles (TS-04)', () => {
       payload: {
         email: `${who}@roles.example`,
         password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
         fullName: who,
         role,
       },
@@ -131,7 +132,7 @@ describe('Organization roles (TS-04)', () => {
 
   it('keeps applicants from members whose role does not review candidates', async () => {
     expect((await call('GET', `/api/v1/jobs/${jobId}/applications`, 'member')).status).toBe(403);
-    expect((await call('GET', `/api/v1/applications/${applicationId}`, 'member')).status).toBe(403);
+    expect((await call('GET', `/api/v1/applications/${applicationId}`, 'member')).status).toBe(404);
     expect(
       (
         await call('POST', `/api/v1/applications/${applicationId}/transition`, 'member', {
@@ -139,7 +140,7 @@ describe('Organization roles (TS-04)', () => {
           targetState: 'in_review',
         })
       ).status
-    ).toBe(403);
+    ).toBe(404);
     expect((await call('GET', `/api/v1/jobs/${jobId}/applications`, 'hiring_manager')).status).toBe(
       200
     );

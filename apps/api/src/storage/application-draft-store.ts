@@ -30,6 +30,8 @@ export interface ApplicationDraftStore {
   markSubmitted(candidateId: string, jobId: string, updatedAt: string): Promise<void>;
   /** Deletes the draft and its versions. Returns false when none existed. */
   remove(candidateId: string, jobId: string): Promise<boolean>;
+  /** Forgets a deleted résumé in the candidate's drafts; nothing else changes (GAP-309). */
+  detachResume(candidateId: string, resumeId: string): Promise<void>;
   eraseCandidate(candidateId: string): Promise<void>;
 }
 
@@ -74,6 +76,13 @@ export class MemoryApplicationDraftStore implements ApplicationDraftStore {
     this.drafts.delete(key);
     this.versions.delete(current.id);
     return true;
+  }
+  async detachResume(candidateId: string, resumeId: string): Promise<void> {
+    for (const [key, draft] of this.drafts) {
+      if (draft.candidateId === candidateId && draft.resumeId === resumeId) {
+        this.drafts.set(key, { ...draft, resumeId: undefined });
+      }
+    }
   }
   async eraseCandidate(candidateId: string): Promise<void> {
     for (const [key, draft] of this.drafts) {
@@ -256,6 +265,13 @@ export class PgApplicationDraftStore implements ApplicationDraftStore {
       [candidateId, jobId]
     );
     return (rows.rowCount ?? 0) > 0;
+  }
+
+  async detachResume(candidateId: string, resumeId: string): Promise<void> {
+    await this.pool.query(
+      'UPDATE public.application_drafts SET resume_id = NULL WHERE candidate_id = $1 AND resume_id = $2',
+      [candidateId, resumeId]
+    );
   }
 
   async eraseCandidate(candidateId: string): Promise<void> {

@@ -7,7 +7,8 @@ import type { Resume, ResumeExport } from '@talentsphere/domain';
  * as a read model (application drafts, referrals, the data export and
  * erasure read them synchronously); this store is the write-through source of
  * truth the Maps are rebuilt from at boot. Writes go here first, then to the
- * Maps. Exports are append-only: a delete only marks one `deleted`.
+ * Maps. Exports are append-only: deleting one only marks it `deleted`. Deleting
+ * the résumé itself removes its exports too (GAP-309).
  */
 export interface ResumeStore {
   /** Every résumé and every export, oldest first. */
@@ -16,6 +17,8 @@ export interface ResumeStore {
   save(resume: Resume): Promise<void>;
   /** Inserts a new export, or stores its soft delete. */
   saveExport(exported: ResumeExport): Promise<void>;
+  /** Removes one résumé of the person; its exports cascade. A draft that used it keeps its text. */
+  remove(resumeId: string, userId: string): Promise<void>;
   /** Removes every résumé of the person; their exports cascade. */
   eraseUser(userId: string): Promise<void>;
 }
@@ -27,6 +30,7 @@ export class MemoryResumeStore implements ResumeStore {
   }
   async save(): Promise<void> {}
   async saveExport(): Promise<void> {}
+  async remove(): Promise<void> {}
   async eraseUser(): Promise<void> {}
 }
 
@@ -167,6 +171,13 @@ export class PgResumeStore implements ResumeStore {
         e.createdAt,
       ]
     );
+  }
+
+  async remove(resumeId: string, userId: string): Promise<void> {
+    await this.pool.query('DELETE FROM public.resumes WHERE id = $1 AND user_id = $2', [
+      resumeId,
+      userId,
+    ]);
   }
 
   async eraseUser(userId: string): Promise<void> {

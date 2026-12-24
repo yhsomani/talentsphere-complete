@@ -17,6 +17,9 @@ import {
   type Resume,
   type ResumeExport,
 } from '@talentsphere/domain';
+import { runFollowUp } from './follow-up.js';
+import { createTurns } from './in-turn.js';
+import type { ApplicationDraftStore } from './storage/application-draft-store.js';
 import type { ResumeStore } from './storage/resume-store.js';
 import { RecordWriteGuard } from './storage/write-guard.js';
 import {
@@ -26,7 +29,7 @@ import {
 } from '@talentsphere/contracts';
 
 export interface ResumeRouteDeps {
-  storage: { resumes: ResumeStore };
+  storage: { resumes: ResumeStore; applicationDrafts: Pick<ApplicationDraftStore, 'detachResume'> };
   extractUser(req: FastifyRequest): AuthPayload;
   dispatchJob(event: {
     type: string;
@@ -54,6 +57,9 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
     evidenceBySubjectId,
   } = deps;
   const guard = new RecordWriteGuard();
+  // A new export and the deletion of its résumé, one after the other: an export
+  // stored after the deletion would belong to nothing (GAP-309).
+  const resumeTurn = createTurns();
 
   app.post('/api/v1/resumes', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
@@ -154,18 +160,25 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
       const input = ExportResumeInputSchema.parse(req.body || {});
       const profile = profilesByUserId.get(session.userId);
 
-      const exportItem = createResumeExport(
-        resume,
-        input.format,
-        profile?.fullName,
-        profile ? evidenceBySubjectId.get(profile.id) : undefined
-      );
-      await storage.resumes.saveExport(exportItem);
-      resumeExportsById.set(exportItem.id, exportItem);
+      const exportItem = await resumeTurn(id, async () => {
+        const current = resumesById.get(id);
+        if (!current) {
+          throw new DomainError('NOT_FOUND', `Resume with ID "${id}" not found.`);
+        }
+        const created = createResumeExport(
+          current,
+          input.format,
+          profile?.fullName,
+          profile ? evidenceBySubjectId.get(profile.id) : undefined
+        );
+        await storage.resumes.saveExport(created);
+        resumeExportsById.set(created.id, created);
 
-      const resumeExports = resumeExportsByResumeId.get(resume.id) || [];
-      resumeExports.unshift(exportItem);
-      resumeExportsByResumeId.set(resume.id, resumeExports);
+        const resumeExports = resumeExportsByResumeId.get(id) || [];
+        resumeExports.unshift(created);
+        resumeExportsByResumeId.set(id, resumeExports);
+        return created;
+      });
 
       await dispatchJob({
         type: 'resume.exported',
@@ -208,6 +221,44 @@ export function registerResumeRoutes(app: FastifyInstance, deps: ResumeRouteDeps
           : allExports.filter((e) => e.status !== 'deleted');
 
       return reply.status(200).send({ exports: filtered });
+    }
+  );
+
+  // The résumé with its exports (GAP-309). An application already sent keeps what
+  // it was sent with: it never pointed at a résumé.
+  app.delete(
+    '/api/v1/resumes/:id',
+    async (req: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+      const session = extractUser(req);
+      const { id } = req.params;
+
+      const remove = async () => {
+        const resume = resumesById.get(id);
+        if (!resume || resume.userId !== session.userId) {
+          throw new DomainError('NOT_FOUND', `Resume with ID "${id}" not found.`);
+        }
+        await storage.resumes.remove(id, session.userId);
+        resumesById.delete(id);
+        for (const exported of resumeExportsByResumeId.get(id) || []) {
+          resumeExportsById.delete(exported.id);
+        }
+        resumeExportsByResumeId.delete(id);
+        resumesByUserId.set(
+          session.userId,
+          (resumesByUserId.get(session.userId) || []).filter((r) => r.id !== id)
+        );
+      };
+      // An edit of it under way is a 409, as between two edits (GAP-212).
+      await resumeTurn(id, () => guard.run(`resume:${id}`, remove));
+
+      const profile = profilesByUserId.get(session.userId);
+      if (profile) {
+        await runFollowUp(req.log, 'detach resume from drafts', () =>
+          storage.applicationDrafts.detachResume(profile.id, id)
+        );
+      }
+
+      return reply.status(200).send({ message: 'Resume deleted.' });
     }
   );
 

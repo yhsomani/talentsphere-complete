@@ -842,7 +842,7 @@ export const HiringPage: React.FC = () => {
         onClose={() => setClosing(null)}
         busy={closingBusy}
         title={`Close ${closing?.title ?? 'this job'}?`}
-        description="A closed job stops taking applications and cannot be reopened. To stop applications for a while, pause it instead."
+        description="A closed job stops taking applications and cannot be reopened. Applicants who are still waiting are told, and their applications stay open. To stop applications for a while, pause it instead."
       >
         <div className="stack">
           {statusError && (

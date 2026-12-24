@@ -310,6 +310,31 @@ export function transitionReportStatus(
   };
 }
 
+/** What each action changes, by what the report is about. A warning is a decision the person can read. */
+const ACTION_TARGETS: Partial<Record<ModerationAction, readonly ModerationTargetType[]>> = {
+  content_removed: ['job'],
+  user_suspended: ['user', 'message'],
+  user_banned: ['user'],
+};
+
+/**
+ * Refuses an action that would be recorded and change nothing (GAP-298), such as
+ * removing the content of a report about a person: whoever sent it would
+ * believe that something was done.
+ */
+export function assertActionHasEffect(
+  targetType: ModerationTargetType,
+  action: ModerationAction
+): void {
+  const targets = ACTION_TARGETS[action];
+  if (targets && !targets.includes(targetType)) {
+    throw new DomainError(
+      'VALIDATION_FAILED',
+      `The action "${action}" does nothing for a report about ${targetType === 'evidence' ? 'evidence' : `a ${targetType.replace('_', ' ')}`}. Record a warning, or take no action.`
+    );
+  }
+}
+
 export interface ResolveModerationReportParams {
   report: ModerationReport;
   action: ModerationAction;
@@ -322,7 +347,7 @@ export interface ResolveModerationReportParams {
 /**
  * Resolves a moderation report with an enforcement action.
  * Enforces dual-human platform admin approval for permanent account bans (BR-068, WIT-008).
- * Opens a 14-day appeal window when enforcement actions are applied (WIT-013, BR-154).
+ * Opens a 14-day appeal window when enforcement actions are applied (WIT-013, BR-269).
  */
 export function resolveModerationReport(params: ResolveModerationReportParams): ModerationReport {
   assertModeratorAuthority(params.resolver.roles);
@@ -336,6 +361,8 @@ export function resolveModerationReport(params: ResolveModerationReportParams): 
       `Report with ID "${report.id}" has already reached terminal status "${report.status}".`
     );
   }
+
+  assertActionHasEffect(report.targetType, action);
 
   // Dual-human approval requirement for account termination / permanent bans (BR-068, WIT-008)
   if (action === 'user_banned') {
@@ -388,6 +415,24 @@ export function resolveModerationReport(params: ResolveModerationReportParams): 
 }
 
 /**
+ * Is there nothing left to decide on this report? It has its decision, the time to
+ * appeal has passed, and no appeal waits. Only then may the words of a reporter
+ * who deleted their account go (BR-273).
+ */
+export function isReportCaseOver(
+  report: ModerationReport,
+  appeals: Iterable<ModerationAppeal>,
+  nowIso: string
+): boolean {
+  if (report.status !== 'resolved' && report.status !== 'dismissed') return false;
+  if (report.appealEligibleUntil && nowIso <= report.appealEligibleUntil) return false;
+  for (const appeal of appeals) {
+    if (appeal.reportId === report.id && appeal.status === 'pending') return false;
+  }
+  return true;
+}
+
+/**
  * A suspension that a platform admin decides in the admin console, as a decided
  * report (GAP-320): the person reads the reason and can appeal it like any
  * other decision, and the admin who took it does not judge that appeal.
@@ -413,7 +458,7 @@ export function suspendDirectly(params: {
 }
 
 /**
- * Submits an appeal against an adverse moderation action within the eligible appeal window (WIT-013, BR-154).
+ * Submits an appeal against an adverse moderation action within the eligible appeal window (WIT-013, BR-269).
  */
 export function createModerationAppeal(
   report: ModerationReport,
