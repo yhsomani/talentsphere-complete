@@ -66,6 +66,18 @@ export interface ModerationAppeal {
   updatedAt: string;
 }
 
+/**
+ * An appeal as the person who wrote it gets it in their data export: their words
+ * and the outcome, but not who decided or the note, which the site does not show.
+ */
+export function appealForAppellant({
+  reviewedBy: _reviewedBy,
+  decisionNotes: _decisionNotes,
+  ...rest
+}: ModerationAppeal): Omit<ModerationAppeal, 'reviewedBy' | 'decisionNotes'> {
+  return rest;
+}
+
 export interface ContentScanResult {
   isFlagged: boolean;
   score: number; // 0.0 to 1.0 (abuse risk score)

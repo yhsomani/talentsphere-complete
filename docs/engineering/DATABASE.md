@@ -290,9 +290,10 @@ archive of every ephemeral module.
 | Finished imports | 30 days after they were confirmed or undone. While a role from the import is on the profile, its id and the source stay (BR-279) | `FINISHED_IMPORT_DAYS`, `importMarker` |
 | Sign-in history | 90 days (BR-277) | `SIGN_IN_HISTORY_DAYS` |
 | `admin_audit_logs` | 2 years, except the last status an administrator set directly on each account (BR-278) | `AUDIT_LOG_YEARS`, `AdminAuditStore.purgeBefore` |
+| `billing_events` | 13 months (BR-281) | `PAYMENT_EVENT_MONTHS`, `BillingStore.purgeEventsBefore` |
 | Words of a report or an appeal | 1 year after the case ended (BR-280). If the writer erased their account: until the case is decided, the 14 days to appeal have passed and no appeal is open (BR-273) | `isCaseTextExpired`, `isReportCaseOver` |
 | Revoked sessions | Until the session would have expired | `core-store.ts` |
-| Everything else | No limit: kept while the account exists | Open: payment events and backups (GAP-026, R-09b) |
+| Everything else | No limit: kept while the account exists | Open: how long invoices stay (R-09b) |
 
 **After an account is erased**
 
@@ -304,7 +305,7 @@ archive of every ephemeral module.
 | Never written by the app | The tables under "Tables no production code uses" |
 | Deleted | All other tables that name a person |
 
-Erasure deletes `billing_events` and keeps `invoices` (owner decision 2026-12-24, ADR-054). Backups still hold the person until they expire; after a restore the API erases the account again from a record in file storage (`apps/api/src/file-storage/erasure-record.ts`, ADR-024).
+Erasure deletes `billing_events` and keeps `invoices` (owner decision 2026-12-24, ADR-054). Backups still hold the person until they expire, at most 28 days later (ADR-056); after a restore the API erases the account again from a record in file storage (`apps/api/src/file-storage/erasure-record.ts`, ADR-024).
 
 Requirements remain: explicit constraints, UTC timestamps, integer minor units
 and currency, auditable lifecycle, concurrency policy, and corrections preserving

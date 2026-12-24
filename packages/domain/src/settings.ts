@@ -127,6 +127,8 @@ export interface DataExportPayload {
   signInHistory: Array<Record<string, unknown>>;
   /** Safety reports the person filed, without the moderator or their note (GAP-233). */
   reportsFiled: Array<Record<string, unknown>>;
+  /** Appeals the person wrote, without the moderator or their note (ADR-056). */
+  appealsWritten: Array<Record<string, unknown>>;
 }
 
 /**
@@ -400,6 +402,7 @@ export function compileDataExportArchive(params: {
   erasureRequests?: Array<Record<string, unknown>>;
   signInHistory?: Array<Record<string, unknown>>;
   reportsFiled?: Array<Record<string, unknown>>;
+  appealsWritten?: Array<Record<string, unknown>>;
   nowIso?: string;
 }): DataExportPayload {
   const now = params.nowIso || new Date().toISOString();
@@ -458,5 +461,6 @@ export function compileDataExportArchive(params: {
     erasureRequests: params.erasureRequests || [],
     signInHistory: params.signInHistory || [],
     reportsFiled: params.reportsFiled || [],
+    appealsWritten: params.appealsWritten || [],
   };
 }

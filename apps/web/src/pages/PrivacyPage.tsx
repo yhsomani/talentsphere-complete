@@ -177,7 +177,7 @@ export const PrivacyPage: React.FC = () => {
                 employer, certificates, courses you created, safety reports and appeals, and
                 security and deletion records. We delete what you wrote in a safety report or an
                 appeal once the case is decided and can no longer be appealed. We keep invoices,
-                because tax law can require it.
+                because tax law can require it. Backup copies are deleted within 28 more days.
               </p>
               <p>
                 If you answered a request for a reference without signing in, we cannot tell that it
@@ -189,7 +189,8 @@ export const PrivacyPage: React.FC = () => {
               <p>
                 If you keep your account, we delete what an imported file held 30 days after you
                 confirm or undo the import, the words of a safety report or an appeal one year after
-                the case ends, and most security and hiring audit records after two years.
+                the case ends, payment events after 13 months, and most security and hiring audit
+                records after two years.
               </p>
             </div>
             <div>

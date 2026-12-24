@@ -7,6 +7,7 @@ import {
   isCaseTextExpired,
   isFinishedImportExpired,
   isImportMarker,
+  monthsBefore,
   yearsBefore,
   type ImportBatch,
   type ModerationAppeal,
@@ -14,11 +15,14 @@ import {
 } from '../../packages/domain/src/index.js';
 import { MemoryAdminAuditStore } from '../../apps/api/src/storage/admin-audit-store.js';
 
-// Retention times (ADR-056, BR-277 to BR-280).
+// Retention times (ADR-056, BR-277 to BR-281).
 describe('retention times', () => {
   it('counts days and calendar years back', () => {
     expect(daysBefore('2026-12-24T10:00:00.000Z', 90)).toBe('2026-09-25T10:00:00.000Z');
     expect(yearsBefore('2026-12-24T10:00:00.000Z', 2)).toBe('2024-12-24T10:00:00.000Z');
+    expect(monthsBefore('2026-12-24T10:00:00.000Z', 13)).toBe('2025-11-24T10:00:00.000Z');
+    // November has no 31st.
+    expect(monthsBefore('2026-12-31T10:00:00.000Z', 13)).toBe('2025-11-30T10:00:00.000Z');
   });
 
   it('counts the year of a case from whatever ended last (BR-280)', () => {

@@ -148,7 +148,7 @@ describe('Integration: data export covers skill freshness and résumé exports (
 
   // Owner decision 2026-12-24 (GAP-233): the reports a person filed, as they may
   // read them on the site: without who decided and without the moderator's note.
-  it('includes only the reports the person filed, without the moderator or their note', async () => {
+  it('includes the reports and appeals the person wrote, without the moderator or their note', async () => {
     const register = async (name: string) => {
       const res = await app.inject({
         method: 'POST',
@@ -164,6 +164,11 @@ describe('Integration: data export covers skill freshness and résumé exports (
       expect(res.statusCode).toBe(201);
       return JSON.parse(res.body);
     };
+    const secondModeratorToken = createSessionToken(
+      '00000000-0000-4000-a000-00000000a010',
+      'export.moderator.2@example.com',
+      ['moderator']
+    );
     const report = async (by: string, targetId: string, details: string) => {
       const res = await app.inject({
         method: 'POST',
@@ -206,6 +211,36 @@ describe('Integration: data export covers skill freshness and résumé exports (
       status: 'resolved',
     });
     expect(data.reportsFiled[0]).not.toHaveProperty('resolvedBy');
+    expect(data.appealsWritten).toEqual([]);
+
+    // The person the warning is about appeals it; only their export holds the appeal.
+    const appealed = await app.inject({
+      method: 'POST',
+      url: `/api/v1/moderation/reports/${mine.id}/appeal`,
+      headers: { authorization: `Bearer ${other.token}` },
+      payload: { reason: 'I never wrote to this person.' },
+    });
+    expect(appealed.statusCode, appealed.body).toBe(201);
+    const reviewed = await app.inject({
+      method: 'POST',
+      url: `/api/v1/moderation/appeals/${JSON.parse(appealed.body).appeal.id}/review`,
+      headers: { authorization: `Bearer ${secondModeratorToken}` },
+      payload: { decision: 'denied', decisionNotes: 'PRIVATE-APPEAL-NOTE' },
+    });
+    expect(reviewed.statusCode, reviewed.body).toBe(200);
+    const theirs = await app.inject({
+      method: 'POST',
+      url: '/api/v1/settings/export',
+      headers: { authorization: `Bearer ${other.token}` },
+      payload: { format: 'json' },
+    });
+    const [appeal, ...more] = JSON.parse(theirs.body).data.appealsWritten;
+    expect(more).toEqual([]);
+    expect(appeal).toMatchObject({ reason: 'I never wrote to this person.', status: 'denied' });
+    expect(appeal).not.toHaveProperty('reviewedBy');
+    expect(theirs.body).not.toContain('PRIVATE-APPEAL-NOTE');
+    expect(theirs.body).not.toContain('They keep sending me insults.');
+
     // The report about this person stays out, and so does the private note.
     expect(res.body).not.toContain('PRIVATE-NOTE');
     expect(res.body).not.toContain('A complaint about the person exporting.');

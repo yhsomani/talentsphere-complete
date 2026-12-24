@@ -55,7 +55,7 @@ What a finished row still named as open, and where it is tracked now. A line wit
 | T-025 | A job that removes uploaded files nobody uses | Here |
 | T-027, T-032, T-033 | Import, career-goal and course parts that version 1 leaves out | ADR-033, ADR-034, ADR-023 |
 | T-028 | Job templates and saved searches do not carry the experience level | Here |
-| T-043, T-046 | Retention of payment events and backups | GAP-026, owner |
+| T-043, T-046 | How long invoices stay; the 28-day rule on the backup bucket | GAP-026, R-09b, owner |
 | T-038 | BR-091 asks for 5 lessons in a course, `packages/domain/src/lms.ts` checks for 3 | Here, owner (before F-07 is released) |
 | T-038, T-044 | Virus scanning on the ARM host; a backup and restore run on the real host | Launch list, T-004 |
 | T-091 | Decide whether Dependabot should ignore `@types/node` majors above the runtime | Here, owner |

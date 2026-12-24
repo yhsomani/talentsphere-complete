@@ -14,7 +14,7 @@
 #                          night is missed or this script fails.
 # With FILE_STORAGE=s3 the uploads already live in the object store; give that
 # bucket versioning or replication (RECOVERY.md), they are not copied here.
-# Retention (14 daily, 8 weekly) is a lifecycle rule on the bucket's daily/
+# Retention (14 days daily, 28 days weekly) is a lifecycle rule on the bucket's daily/
 # and weekly/ prefixes, so this host holds no delete permission.
 set -euo pipefail
 umask 077
@@ -65,7 +65,7 @@ if [[ "${BACKUP_LOCAL_ONLY:-0}" != 1 ]]; then
   endpoint=(); [[ -n "${BACKUP_S3_ENDPOINT:-}" ]] && endpoint=(--endpoint-url "$BACKUP_S3_ENDPOINT")
   for file in "${outputs[@]}"; do
     aws s3 cp "${endpoint[@]}" --only-show-errors "$file" "${BACKUP_S3_URI%/}/daily/$(basename "$file")"
-    # Sundays (UTC) also go to weekly/, kept 8 weeks by the bucket rule.
+    # Sundays (UTC) also go to weekly/, kept 4 weeks by the bucket rule.
     if [[ "$(date -u +%u)" == 7 ]]; then
       aws s3 cp "${endpoint[@]}" --only-show-errors "$file" "${BACKUP_S3_URI%/}/weekly/$(basename "$file")"
     fi

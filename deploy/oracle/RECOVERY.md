@@ -1,6 +1,6 @@
 # Backup, restore and disaster recovery
 
-Policy (ADR-025): a nightly `pg_dump`, kept 14 days, plus a weekly copy kept 8 weeks, stored encrypted in the ADR-020 object store; a restore drill every month. Targets: **RPO 24 hours** (one nightly dump) and **RTO 4 hours** (new VM, restore, smoke test). Record each drill below.
+Policy (ADR-025): a nightly `pg_dump`, kept 14 days, plus a weekly copy kept 4 weeks (ADR-056), stored encrypted in the ADR-020 object store; a restore drill every month. Targets: **RPO 24 hours** (one nightly dump) and **RTO 4 hours** (new VM, restore, smoke test). Record each drill below.
 
 ## Nightly backup (`backup.sh`)
 
@@ -10,13 +10,13 @@ One-time setup on the staging host (owner):
 
 1. Install `age` and the AWS CLI.
 2. Create an age key pair **on another machine**: `age-keygen -o talentsphere-backup.key`. Put only the public key (`age1...`) in `deploy/oracle/.env` as `BACKUP_AGE_RECIPIENT`. Keep the private key offline and in a second safe place; without it no backup can be read.
-3. Create a bucket in the ADR-020 object store with two lifecycle rules: delete `daily/` objects after 14 days and `weekly/` objects after 56 days. Give the host a key that can only put objects into that bucket. Set `BACKUP_S3_URI` and `BACKUP_S3_ENDPOINT`.
+3. Create a bucket in the ADR-020 object store with two lifecycle rules: delete `daily/` objects after 14 days and `weekly/` objects after 28 days. Give the host a key that can only put objects into that bucket. Set `BACKUP_S3_URI` and `BACKUP_S3_ENDPOINT`.
 4. Create a healthchecks.io check with a 1-day period and 2-hour grace; set `BACKUP_HEALTHCHECK_URL`.
 5. Install the timer: copy `deploy/oracle/systemd/talentsphere-backup.{service,timer}` to `/etc/systemd/system/`, adjust the checkout path, then `systemctl daemon-reload && systemctl enable --now talentsphere-backup.timer`. Run `systemctl start talentsphere-backup.service` once and check the bucket and the healthcheck.
 
 `BACKUP_LOCAL_ONLY=1` skips the upload (for a drill); the file is still encrypted.
 
-**Uploaded files (GAP-209).** With `FILE_STORAGE=local` (the default) the same run archives the `files_data` volume from the `api` container (`tar`, streamed through `age`) as `talentsphere-files-<stamp>.tar.age`, after the dump, and uploads it beside it. With `FILE_STORAGE=s3` the files already live in the object store and are not copied: turn on object versioning (or cross-region replication) on that bucket, or a deleted or overwritten object cannot be recovered.
+**Uploaded files (GAP-209).** With `FILE_STORAGE=local` (the default) the same run archives the `files_data` volume from the `api` container (`tar`, streamed through `age`) as `talentsphere-files-<stamp>.tar.age`, after the dump, and uploads it beside it. With `FILE_STORAGE=s3` the files already live in the object store and are not copied: turn on object versioning (or cross-region replication) on that bucket, or a deleted or overwritten object cannot be recovered. Add a lifecycle rule that removes old versions after 28 days, or the files of an erased person stay for good.
 
 ## Monthly restore drill (`verify-restore.sh`)
 
