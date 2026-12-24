@@ -51,7 +51,7 @@ The [API reference](engineering/API_CONTRACTS.md) owns the list of endpoints and
 | Goals | One private career goal per person; gaps and next steps computed on read from published postings (ADR-034, migration 00066) | Plan not editable; no course or challenge recommendations |
 | Files | Private uploads behind an `ObjectStore` (local disk, or S3-compatible signed with SigV4), ClamAV scanning, 5-minute signed reads (ADR-020) | Both compose files run `clamd` and keep files on a volume or in S3 (ADR-039); the Résumés page uploads résumé files; profile-photo and import uploads have no screen |
 | Email | Opt-in Brevo (provider-independent service) for work-email verification, reference requests and password reset | Provider acceptance is not mailbox delivery; no push/SMS |
-| AI | Local heuristic and simpler assistant scaffold | No remote model execution; saved BYO keys are not integration |
+| AI | Local heuristic and simpler assistant scaffold | No remote model execution; keys cannot be saved (ADR-056) |
 | Search | In-process matching/ranking over available data | No PostgreSQL FTS runtime integration |
 | Browser | React routes, API fetch helpers, PWA manifest/capability detection | Offline app shell only; no offline synchronization |
 | Hosting | Oracle container/Compose/proxy/backup assets exist | Configuration is not proof of deployment or restore |
@@ -153,7 +153,7 @@ The relative order of steps 3 and 4 follows hook registration and was not tested
 
 **The worker** (`apps/worker/src/loop.ts`, `claim.ts`) polls every second when idle, claims jobs with `FOR UPDATE SKIP LOCKED`, and runs each handler with a 30-second limit. A job gets 3 attempts, and an email more: how many, and how far apart, depends on how long its code or link lives (`EMAIL_RETRY_POLICY` in `apps/worker/src/email/retry.ts`). When the work is done but the database does not take the result, the worker records it again while the lease lasts instead of doing the work twice. A job whose remaining lease is too short is released and its attempt is given back. A job whose lease expired on its last attempt is marked `dead` when next seen. Of the 46 job kinds, 3 send email (`auth.password_reset_requested`, `work_history.email_verification_requested`, `reference.requested`); the other 43 only record that the event happened. Delivery is at least once, never exactly once.
 
-**Inside the API process, every hour** (not in tests): `runDueErasures` carries out account erasures whose 14-day window ended; `runRetentionPurge` deletes expired reset records, unconfirmed imports and finished jobs older than 7 days.
+**Inside the API process, every hour** (not in tests): `runDueErasures` carries out account erasures whose 14-day window ended; `runRetentionPurge` deletes what is past its time: the list is in [DATABASE](engineering/DATABASE.md#retention-and-what-remains-after-erasure).
 
 **Shutdown** (`apps/api/src/lifecycle.ts`): on a stop signal the API finishes open requests for up to 8 seconds and exits 0. If the lock is lost it exits 1 so the supervisor restarts it. The worker has 35 seconds; Compose allows 40.
 
@@ -381,7 +381,8 @@ scaffold reads no profile data.
 Pino logs (Fastify's logger in the API, `packages/observability` in the worker) and
 request IDs exist, as do SQL admin audit and admin health diagnostics. Password
 change, reset and sign-out-others are audited in `admin_audit_logs` in the same
-transaction as the change (ADR-037); sign-ins are not audited (GAP-005 part).
+transaction as the change (ADR-037); sign-in attempts are in
+`sign_in_events` for 90 days (ADR-056).
 `/ready` checks the database, and Caddy routes `/health` and `/ready` to the API
 (GAP-100 closed).
 Liveness alone does not prove database reachability or job completion. Worker
@@ -448,7 +449,7 @@ Log rotation is covered by GAP-102.
   consent/quotas still differ between assistant paths: `POST /api/v1/ai/assistant/query`
   applies no quota. Entitlement changes require an owner decision.
 - R-6: SQL admin audit and observability's audit interface differ; cross-system
-  event coverage/retention is not established.
+  event coverage is not established. `admin_audit_logs` rows go after two years (ADR-056).
 - Long-tail persistence, worker leases/timeouts, erasure recovery, certificate
   assessment/revocation and billing concurrency remain material release risks.
 - U-1/U-2: deployment assets and local proxies exist; deployed topology, gateway,
@@ -472,7 +473,7 @@ No numeric threshold is approved. "Signal" says what to measure, not a target. R
 | Events are queued after the commit, except the three emails a person waits for | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event or the follow-up step. No event queued this way has a consumer today | `background job dispatch failed` or `its follow-up failed` in the API log | Before an event gets a consumer that a user depends on, queue it with the `queueJob` core operation |
 | Database pool uses the driver default size. One statement may take 30 seconds (`limitStatementTime`, API and worker) | `storage/index.ts`, `packages/domain/src/background-jobs.ts` | Ten slow queries can hold every connection for up to that time | Pool wait time, long queries | Set an explicit size (R2 change) |
 | Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
-| `server.ts` is 4,453 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
+| `server.ts` is 4,530 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
 | No metrics or tracing backend | GAP-091 | The signals above must be read by hand from SQL, logs and the host | Before the first production users | OPERATIONS §2 owns the choice |
 
 ## 25. ARCHITECTURAL INVARIANTS
@@ -515,6 +516,7 @@ The early decisions, ARCHITECTURE ADR-001 to ADR-011 and SSOT ADR-001 to ADR-013
 | ADR-053 | [One sheet for each page, and nothing that only decorates](engineering/DECISIONS.md#adr-053--one-sheet-for-each-page-and-nothing-that-only-decorates), 2026-12-23 | Interface only: how sections, facts, figures and titles are drawn. Routes, guards, API and contracts unchanged |
 | ADR-054 | [Owner decisions before launch: age, kept records, database and alerts](engineering/DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts), 2026-12-24 | Sign-up asks for a date of birth and does not keep it; the hourly sweep clears report text; erasure keeps invoices; no migration |
 | ADR-055 | [Identity keys, companies with jobs, and direct database access](engineering/DECISIONS.md#adr-055--identity-keys-companies-with-jobs-and-direct-database-access), 2026-12-24 | Migration 00069: accounts that something points at, and companies with jobs, cannot be deleted; the client access rules that compared the wrong ids are gone |
+| ADR-056 | [Sign-in history, how long records are kept, and what an erasure removes](engineering/DECISIONS.md#adr-056--sign-in-history-how-long-records-are-kept-and-what-an-erasure-removes), 2026-12-24 | Migrations 00070 and 00071; the hourly sweep applies time limits to audit entries, finished imports, case texts and the sign-in history; stored AI keys are gone |
 
 ### 26.1 Architecture composition and evolution guardrails
 

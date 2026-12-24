@@ -8,17 +8,39 @@ export interface AdminAuditQuery {
   limit: number;
 }
 
-/** Append-only trail of administrator actions, newest first on read. */
+/**
+ * True for a status that an administrator set directly, with no report of its
+ * own. The newest one of an account is what the account goes back to when a
+ * later decision is reversed (GAP-296), so it outlives its retention time.
+ */
+const setsStatusDirectly = (log: AdminAuditLog) =>
+  log.eventName === 'USER_STATUS_UPDATED' && !log.metadata.reportId;
+
+/** Trail of administrator actions, newest first on read. Only retention deletes from it. */
 export interface AdminAuditStore {
   append(log: AdminAuditLog): Promise<void>;
+  /** Retention (BR-278): removes entries older than `beforeIso`; returns how many. */
+  purgeBefore(beforeIso: string): Promise<number>;
   list(query: AdminAuditQuery): Promise<AdminAuditLog[]>;
 }
 
 export class MemoryAdminAuditStore implements AdminAuditStore {
-  private readonly logs: AdminAuditLog[] = [];
+  private logs: AdminAuditLog[] = [];
 
   async append(log: AdminAuditLog): Promise<void> {
     this.logs.unshift(log);
+  }
+
+  async purgeBefore(beforeIso: string): Promise<number> {
+    const before = this.logs.length;
+    const seen = new Set<string | undefined>();
+    // Newest first, so the first direct status entry of an account is its last one.
+    this.logs = this.logs.filter((log) => {
+      const inForce = setsStatusDirectly(log) && !seen.has(log.targetId);
+      if (inForce) seen.add(log.targetId);
+      return inForce || log.createdAt >= beforeIso;
+    });
+    return before - this.logs.length;
   }
 
   async list(query: AdminAuditQuery): Promise<AdminAuditLog[]> {
@@ -81,6 +103,23 @@ export class PgAdminAuditStore implements AdminAuditStore {
 
   async append(log: AdminAuditLog): Promise<void> {
     await insertAdminAuditLog(this.pool, log);
+  }
+
+  async purgeBefore(beforeIso: string): Promise<number> {
+    const result = await this.pool.query(
+      `DELETE FROM public.admin_audit_logs old
+       WHERE old.created_at < $1
+         AND (old.event_name <> 'USER_STATUS_UPDATED'
+              OR old.metadata ? 'reportId'
+              OR EXISTS (
+                SELECT 1 FROM public.admin_audit_logs newer
+                WHERE newer.event_name = 'USER_STATUS_UPDATED'
+                  AND newer.target_id = old.target_id
+                  AND NOT newer.metadata ? 'reportId'
+                  AND (newer.created_at, newer.id) > (old.created_at, old.id)))`,
+      [beforeIso]
+    );
+    return result.rowCount ?? 0;
   }
 
   async list(query: AdminAuditQuery): Promise<AdminAuditLog[]> {

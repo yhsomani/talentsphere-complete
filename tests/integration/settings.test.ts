@@ -76,10 +76,22 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
     expect(body.settings.profileVisibility).toBe('public');
     expect(body.settings.showEmail).toBe(false);
     expect(body.settings.digestFrequency).toBe('daily');
-    expect(body.settings.byoAiKey).toBeNull();
+    expect(body.settings).not.toHaveProperty('byoAiKey');
   });
 
-  it('updates account settings and masks BYO AI keys in HTTP response', async () => {
+  it('refuses an AI key instead of storing it (GAP-224)', async () => {
+    const res = await app.inject({
+      method: 'PATCH',
+      url: '/api/v1/settings',
+      headers: { authorization: `Bearer ${candidateToken}` },
+      payload: { theme: 'dark', byoAiKey: 'sk-antigravity-private-key-12345' },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.body).toContain('AI keys cannot be saved.');
+    expect(res.body).not.toContain('sk-antigravity');
+  });
+
+  it('updates account settings', async () => {
     const res = await app.inject({
       method: 'PATCH',
       url: '/api/v1/settings',
@@ -88,7 +100,6 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
         theme: 'dark',
         showEmail: true,
         digestFrequency: 'weekly',
-        byoAiKey: 'sk-antigravity-private-key-12345',
         profileVisibility: 'connections_only',
       },
     });
@@ -99,7 +110,6 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
     expect(body.settings.showEmail).toBe(true);
     expect(body.settings.digestFrequency).toBe('weekly');
     expect(body.settings.profileVisibility).toBe('connections_only');
-    expect(body.settings.byoAiKey).toBe('••••••••'); // Masked for security
 
     // Verify profile privacy is synchronized
     const profileRes = await app.inject({
@@ -127,7 +137,6 @@ describe('Account Settings, Privacy Control & GDPR Erasure Integration (F-15, §
     expect(body.data.exportMetadata.subjectId).toBe(candidateUserId);
     expect(body.data.account.email).toBe('maya.privacy@example.com');
     expect(body.data.settings.theme).toBe('dark');
-    expect(body.data.settings.byoAiKey).toBeUndefined(); // Sensitive key scrubbed
     expect(body.exportRequest.downloadUrl).toBeUndefined(); // No nonexistent route advertised
 
     // Check latest export endpoint

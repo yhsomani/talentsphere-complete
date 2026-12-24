@@ -44,6 +44,14 @@ export function deriveWorkEmailCodeKey(tokenSecret: string): string {
     .digest('hex');
 }
 
+/** Key for the emails and addresses in the sign-in history (ADR-056). */
+export function deriveSignInHistoryKey(tokenSecret: string): string {
+  return crypto
+    .createHmac('sha256', tokenSecret)
+    .update('talentsphere:sign-in-history:v1')
+    .digest('hex');
+}
+
 export function deriveFileUrlKey(tokenSecret: string): string {
   return crypto.createHmac('sha256', tokenSecret).update('talentsphere:file-url:v1').digest('hex');
 }

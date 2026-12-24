@@ -753,7 +753,9 @@ export const UpdateUserSettingsInputSchema = z.object({
   twoFactorEnabled: z
     .literal(false, { error: 'Two-factor sign-in is not available yet.' })
     .optional(),
-  byoAiKey: z.string().max(256).nullable().optional(),
+  // Stored AI keys were removed because nothing used them (GAP-224): a key is
+  // refused, so nobody believes that it was saved.
+  byoAiKey: z.never({ error: 'AI keys cannot be saved.' }).optional(),
   aiDataUsageConsent: z.boolean().optional(),
 });
 

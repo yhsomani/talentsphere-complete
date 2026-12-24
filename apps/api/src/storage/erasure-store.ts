@@ -28,6 +28,7 @@ export interface ErasureRequestStore {
     startedAt: string,
     anonymizedHash: string
   ): Promise<DataErasureRequest>;
+  /** Ends the open request, and clears the reasons written in every request (GAP-338). */
   completeActive(userId: string, completedAt: string, anonymizedHash: string): Promise<void>;
   /** Open requests the scheduled sweep must carry out now (`isErasureDue`). */
   listDue(nowIso: string): Promise<DataErasureRequest[]>;
@@ -93,9 +94,11 @@ export class MemoryErasureRequestStore implements ErasureRequestStore {
 
   async completeActive(userId: string, completedAt: string, anonymizedHash: string): Promise<void> {
     for (const request of await this.list(userId)) {
+      this.requests.set(request.id, { ...request, reason: undefined });
       if (isOpen(request)) {
         this.requests.set(request.id, {
           ...request,
+          reason: undefined,
           status: 'completed',
           completedAt,
           updatedAt: completedAt,
@@ -271,6 +274,10 @@ export class PgErasureRequestStore implements ErasureRequestStore {
     await this.pool.query(
       "UPDATE public.data_erasure_requests SET status = 'completed', completed_at = $2, updated_at = $2, anonymized_hash = $3 WHERE user_id = $1 AND status IN ('pending', 'grace_period', 'processing')",
       [userId, completedAt, anonymizedHash]
+    );
+    await this.pool.query(
+      'UPDATE public.data_erasure_requests SET reason = NULL WHERE user_id = $1 AND reason IS NOT NULL',
+      [userId]
     );
   }
 }

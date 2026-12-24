@@ -1,6 +1,4 @@
 import type pg from 'pg';
-import crypto from 'node:crypto';
-import { DomainError } from '@talentsphere/domain';
 import type { DataExportRequest, UserSettings } from '@talentsphere/domain';
 
 /** Settings and export metadata are account data, not ephemeral feature state. */
@@ -10,6 +8,8 @@ export interface AccountMetadataStore {
   recordExport(request: DataExportRequest): Promise<void>;
   latestExport(userId: string): Promise<DataExportRequest | null>;
   erase(userId: string): Promise<void>;
+  /** Deletes every AI key saved before they stopped being accepted (GAP-224). */
+  deleteStoredAiKeys(): Promise<number>;
 }
 
 export class MemoryAccountMetadataStore implements AccountMetadataStore {
@@ -32,6 +32,9 @@ export class MemoryAccountMetadataStore implements AccountMetadataStore {
     this.settings.delete(userId);
     this.exports.delete(userId);
   }
+  async deleteStoredAiKeys(): Promise<number> {
+    return 0;
+  }
 }
 
 interface SettingsRow {
@@ -50,7 +53,6 @@ interface SettingsRow {
   marketing_emails: boolean;
   digest_frequency: UserSettings['digestFrequency'];
   two_factor_enabled: boolean;
-  byo_ai_key: string | null;
   ai_data_usage_consent: boolean;
   created_at: Date;
   updated_at: Date;
@@ -73,7 +75,6 @@ function fromSettingsRow(r: SettingsRow): UserSettings {
     marketingEmails: r.marketing_emails,
     digestFrequency: r.digest_frequency,
     twoFactorEnabled: r.two_factor_enabled,
-    byoAiKey: r.byo_ai_key,
     aiDataUsageConsent: r.ai_data_usage_consent,
     createdAt: new Date(r.created_at).toISOString(),
     updatedAt: new Date(r.updated_at).toISOString(),
@@ -105,70 +106,14 @@ function fromExportRow(r: ExportRow): DataExportRequest {
 }
 
 export class PgAccountMetadataStore implements AccountMetadataStore {
-  private readonly encryptionKey: Buffer | null;
-
-  constructor(
-    private readonly pool: pg.Pool,
-    encryptionKey?: string
-  ) {
-    if (encryptionKey !== undefined && !/^[0-9a-fA-F]{64}$/.test(encryptionKey)) {
-      throw new Error('BYO_AI_KEY_ENCRYPTION_KEY must be exactly 64 hexadecimal characters.');
-    }
-    this.encryptionKey = encryptionKey === undefined ? null : Buffer.from(encryptionKey, 'hex');
-  }
-
-  private encryptSecret(secret: string | null | undefined, userId: string): string | null {
-    if (!secret) return null;
-    if (!this.encryptionKey) {
-      throw new DomainError(
-        'SERVICE_UNAVAILABLE',
-        'BYO AI key storage requires a configured encryption key.'
-      );
-    }
-    const iv = crypto.randomBytes(12);
-    const cipher = crypto.createCipheriv('aes-256-gcm', this.encryptionKey, iv);
-    cipher.setAAD(Buffer.from(userId));
-    const encrypted = Buffer.concat([cipher.update(secret, 'utf8'), cipher.final()]);
-    return `enc:v1:${iv.toString('hex')}:${cipher.getAuthTag().toString('hex')}:${encrypted.toString('hex')}`;
-  }
-
-  private decryptSecret(secret: string | null, userId: string): string | null {
-    if (!secret) return null;
-    if (!this.encryptionKey || !secret.startsWith('enc:v1:')) {
-      throw new DomainError(
-        'SERVICE_UNAVAILABLE',
-        'Saved BYO AI key is not accessible without the correct encryption configuration.'
-      );
-    }
-    try {
-      const [, , ivHex, tagHex, encryptedHex] = secret.split(':');
-      const decipher = crypto.createDecipheriv(
-        'aes-256-gcm',
-        this.encryptionKey,
-        Buffer.from(ivHex, 'hex')
-      );
-      decipher.setAAD(Buffer.from(userId));
-      decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
-      return Buffer.concat([
-        decipher.update(Buffer.from(encryptedHex, 'hex')),
-        decipher.final(),
-      ]).toString('utf8');
-    } catch {
-      throw new DomainError('SERVICE_UNAVAILABLE', 'Unable to decrypt the stored BYO AI key.');
-    }
-  }
+  constructor(private readonly pool: pg.Pool) {}
 
   async getSettings(userId: string): Promise<UserSettings | null> {
     const result = await this.pool.query<SettingsRow>(
       'SELECT * FROM public.user_settings WHERE user_id = $1',
       [userId]
     );
-    if (!result.rows[0]) return null;
-    const settings = fromSettingsRow(result.rows[0]);
-    return {
-      ...settings,
-      byoAiKey: this.decryptSecret(result.rows[0].byo_ai_key, userId),
-    };
+    return result.rows[0] ? fromSettingsRow(result.rows[0]) : null;
   }
 
   async saveSettings(s: UserSettings): Promise<void> {
@@ -177,11 +122,11 @@ export class PgAccountMetadataStore implements AccountMetadataStore {
         user_id, theme, language, timezone, profile_visibility,
         show_email, show_activity, allow_connection_requests, allow_direct_messages,
         search_engine_indexing, email_notifications, push_notifications,
-        marketing_emails, digest_frequency, two_factor_enabled, byo_ai_key,
+        marketing_emails, digest_frequency, two_factor_enabled,
         ai_data_usage_consent, created_at, updated_at
       ) VALUES (
         $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-        $13, $14, $15, $16, $17, $18, $19
+        $13, $14, $15, $16, $17, $18
       ) ON CONFLICT (user_id) DO UPDATE SET
         theme = EXCLUDED.theme, language = EXCLUDED.language,
         timezone = EXCLUDED.timezone, profile_visibility = EXCLUDED.profile_visibility,
@@ -194,7 +139,6 @@ export class PgAccountMetadataStore implements AccountMetadataStore {
         marketing_emails = EXCLUDED.marketing_emails,
         digest_frequency = EXCLUDED.digest_frequency,
         two_factor_enabled = EXCLUDED.two_factor_enabled,
-        byo_ai_key = EXCLUDED.byo_ai_key,
         ai_data_usage_consent = EXCLUDED.ai_data_usage_consent,
         updated_at = EXCLUDED.updated_at`,
       [
@@ -213,7 +157,6 @@ export class PgAccountMetadataStore implements AccountMetadataStore {
         s.marketingEmails,
         s.digestFrequency,
         s.twoFactorEnabled,
-        this.encryptSecret(s.byoAiKey, s.userId),
         s.aiDataUsageConsent,
         s.createdAt,
         s.updatedAt,
@@ -245,6 +188,13 @@ export class PgAccountMetadataStore implements AccountMetadataStore {
       [userId]
     );
     return result.rows[0] ? fromExportRow(result.rows[0]) : null;
+  }
+
+  async deleteStoredAiKeys(): Promise<number> {
+    const result = await this.pool.query(
+      'UPDATE public.user_settings SET byo_ai_key = NULL WHERE byo_ai_key IS NOT NULL'
+    );
+    return result.rowCount ?? 0;
   }
 
   async erase(userId: string): Promise<void> {

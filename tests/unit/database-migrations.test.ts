@@ -1149,6 +1149,39 @@ describe('Identity keys and company jobs (migration 00069, ADR-055)', () => {
   });
 });
 
+describe('Sign-in history (migration 00070, ADR-056)', () => {
+  const sql = fs.readFileSync(path.resolve('supabase/migrations/00070_sign_in_events.sql'), 'utf8');
+
+  it('adds one table that no client role can reach and that holds hashes only', () => {
+    expect(sql.match(/CREATE TABLE IF NOT EXISTS public\.\w+/g)).toEqual([
+      'CREATE TABLE IF NOT EXISTS public.sign_in_events',
+    ]);
+    expect(sql).toContain('ALTER TABLE public.sign_in_events ENABLE ROW LEVEL SECURITY');
+    expect(sql).toContain('REVOKE ALL ON public.sign_in_events FROM PUBLIC, anon, authenticated');
+    expect(sql).not.toMatch(/CREATE POLICY|GRANT |^\s+(email|ip|address) /im);
+    expect(sql).not.toMatch(/DELETE FROM|UPDATE public|INSERT INTO|DROP /i);
+  });
+});
+
+describe('Foreign-key indexes (migration 00071, GAP-028)', () => {
+  // That no key of a table in use is left without one: tests/pg/retention.test.ts.
+  it('adds 19 indexes and nothing else', () => {
+    const sql = fs.readFileSync(
+      path.resolve('supabase/migrations/00071_foreign_key_indexes.sql'),
+      'utf8'
+    );
+    const statements = sql
+      .replace(/^--.*$/gm, '')
+      .split(';')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    expect(statements).toHaveLength(19);
+    for (const statement of statements) {
+      expect(statement).toMatch(/^CREATE INDEX IF NOT EXISTS idx_\w+\s+ON public\.\w+ \(\w+\)$/);
+    }
+  });
+});
+
 describe('Notification types: database and domain agree (migration 00044)', () => {
   it('the CHECK constraint lists exactly the domain NotificationType values', async () => {
     const { NOTIFICATION_TYPES } = await import('../../packages/domain/src/notifications.js');

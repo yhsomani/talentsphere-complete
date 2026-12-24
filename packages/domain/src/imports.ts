@@ -9,6 +9,7 @@
  */
 import crypto from 'node:crypto';
 import { DomainError } from './core.js';
+import { FINISHED_IMPORT_DAYS, daysBefore } from './retention.js';
 import {
   latestDateOnEarth,
   validateWorkHistoryDates,
@@ -632,6 +633,32 @@ export function createImportBatch(params: {
 /** A batch waiting for review past its window is gone for every purpose. */
 export function isImportReviewExpired(batch: ImportBatch, nowIso: string): boolean {
   return batch.status === 'ready_for_review' && batch.reviewExpiresAt <= nowIso;
+}
+
+/** A confirmed or undone import that ended over 30 days ago is gone for its owner (BR-279). */
+export function isFinishedImportExpired(batch: ImportBatch, nowIso: string): boolean {
+  const finishedAt = batch.status === 'undone' ? batch.undoneAt : batch.appliedAt;
+  return Boolean(finishedAt) && finishedAt! < daysBefore(nowIso, FINISHED_IMPORT_DAYS);
+}
+
+/**
+ * What stays of an expired import while a role it added is on the profile: which
+ * roles they are and the source, so the profile still says that they were
+ * imported (import rule 3). What the file held goes. Undefined when no role is left.
+ */
+export function importMarker(
+  batch: ImportBatch,
+  roleExists: (workHistoryId: string) => boolean
+): ImportBatch | undefined {
+  if (batch.status !== 'applied') return undefined;
+  const items = batch.items
+    .filter((i) => i.createdRef?.type === 'workHistory' && roleExists(i.createdRef.id))
+    .map((i) => ({ id: i.id, kind: i.kind, payload: {}, createdRef: i.createdRef }) as ImportItem);
+  return items.length > 0 ? { ...batch, items, ignored: {} } : undefined;
+}
+
+export function isImportMarker(batch: ImportBatch): boolean {
+  return batch.items.every((item) => Object.keys(item.payload).length === 0);
 }
 
 /** Replaces an item's payload with the user's edit, cleaned like a parsed value. */

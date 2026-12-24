@@ -26,7 +26,7 @@ SOURCES = {
     "ssot_history": "docs/history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md",
 }
 EXPECTED_COUNTS = {
-    "features": 173, "business_rules": 256, "journeys": 28,
+    "features": 173, "business_rules": 260, "journeys": 28,
     "ssot_gaps": 38, "governance_gaps": 207,
 }
 KNOWN_CYCLE = [("F-45", "F-115", "F-45")]
@@ -247,7 +247,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         "features": [f"F-{n:02d}" if n < 100 else f"F-{n:03d}" for n in range(1, 174)],
         "business_rules": [*(f"BR-{n:02d}" for n in range(1, 36)),
                            *(f"BR-{n:03d}" for n in range(36, 249)),
-                           *(f"BR-{n:03d}" for n in range(269, 277))],
+                           *(f"BR-{n:03d}" for n in range(269, 281))],
         "journeys": [f"J-{n:02d}" for n in range(1, 29)],
         "ssot_gaps": [f"GAP-{n:03d}" for n in range(1, 39)],
         "governance_gaps": [f"GAP-{n:03d}" for n in (
@@ -257,7 +257,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
         )],
         "ssot_adrs": [f"ADR-{n:03d}" for n in range(1, 14)],
         "architecture_adrs": [f"ADR-{n:03d}" for n in range(1, 12)],
-        "detailed_decisions": [f"ADR-{n:03d}" for n in range(15, 56)],
+        "detailed_decisions": [f"ADR-{n:03d}" for n in range(15, 57)],
     }
     for name, target in expected.items():
         if sorted(inventories[name], key=id_key) != target:
@@ -297,7 +297,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
 
     crosswalk = docs["crosswalk"]
     markers = [
-        "173 rows", "256 rows", "28 rows", "GAP-038", "GAP-014",
+        "173 rows", "260 rows", "28 rows", "GAP-038", "GAP-014",
         "GAP-030", "25 exact numeric overlaps", "F-45 → F-115 → F-45",
         "24 dependency/phase inversions",
     ]
@@ -327,7 +327,7 @@ def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
 
     legacy_br = [value for value in br_ids if re.fullmatch(r"BR-\d{2}", value)]
     modern_br = [value for value in br_ids if re.fullmatch(r"BR-\d{3}", value)]
-    if len(legacy_br) != 35 or len(modern_br) != 221:
+    if len(legacy_br) != 35 or len(modern_br) != 225:
         errors.append("BR spelling inventory changed; resolve C-9 before normalizing")
 
     counts = {

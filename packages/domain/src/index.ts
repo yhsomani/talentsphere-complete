@@ -5,6 +5,7 @@
 
 export * from './auth.js';
 export * from './files.js';
+export * from './retention.js';
 export * from './imports.js';
 export * from './skill-signals.js';
 export * from './career-goals.js';

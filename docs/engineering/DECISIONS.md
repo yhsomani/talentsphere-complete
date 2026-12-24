@@ -1,6 +1,6 @@
 # Architecture decision records
 
-> **Status.** Living document. It holds the full text of every decision from ADR-015 on, and the state of the two early series. The next free number is ADR-055. The [ADR review](#adr-review-2026-11-30) is a snapshot of 2026-11-30 and does not cover later decisions.
+> **Status.** Living document. It holds the full text of every decision from ADR-015 on, and the state of the two early series. The next free number is ADR-057. The [ADR review](#adr-review-2026-11-30) is a snapshot of 2026-11-30 and does not cover later decisions.
 >
 > **How to use it.** A decision holds until a later one replaces it. The later record names the one that it replaces.
 
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- | --- |
 | ADR-001 | Supabase Auth issues sessions | Replaced by ADR-017, ADR-019, ADR-035 | Fastify modular monolith | In force (ADR-049) |
 | ADR-002 | React and Vite, Fastify monolith, PostgreSQL | In force | Pure domain functions | In force |
-| ADR-003 | Baseline tables, row-level security, deny by default | Partly met: RLS is on for all 118 tables, but the API role bypasses it (GAP-003) | Memory persistence | Replaced for the core by ADR-015 |
+| ADR-003 | Baseline tables, row-level security, deny by default | Partly met: RLS is on for all 119 tables, but the API role bypasses it (GAP-003) | Memory persistence | Replaced for the core by ADR-015 |
 | ADR-004 | Realtime is optional | Not built | Self-issued HMAC sessions | In force; the token travels in a cookie since ADR-019 |
 | ADR-005 | Stripe webhook idempotency and demo stubs | Idempotency in force; demo stubs dropped (DECISIONS, ADR review of 2026-11-30) | Shared Zod contracts | In force |
 | ADR-006 | Chrome extension | Not built | Central error envelope | In force |
@@ -526,8 +526,8 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 | Write the three account changes to `admin_audit_logs`, in the same transaction as the change | No migration; same pattern as GAP-006; the admin audit screen and filters already read it; each event has an account id, so `actor_id NOT NULL` holds | Sign-ins stay unaudited; the table name says "admin" |
 | Keep the in-memory list | Nothing to build | No forensic trail after a restart |
 
-- **Decision:** the second option, through `accountSecurityAudit` in `packages/domain/src/admin.ts`. A row holds the event name, the account id (as actor and target) and the time; no password, hash, token, email or IP address. Rows are kept like the other admin audit rows and are not removed by erasure (they hold only the account id); a retention period for audit rows stays open with GAP-026.
-- **Open:** sign-in auditing and its retention remain R-05b, for the owner.
+- **Decision:** the second option, through `accountSecurityAudit` in `packages/domain/src/admin.ts`. A row holds the event name, the account id (as actor and target) and the time; no password, hash, token, email or IP address. Rows are kept like the other admin audit rows and are not removed by erasure (they hold only the account id); they go after two years since ADR-056.
+- **Open then, settled 2026-12-24:** sign-in auditing and its retention (ADR-056).
 - **Verification:** `tests/integration/offer-and-auth-audit.test.ts` reads the rows through `GET /api/v1/admin/audit-logs` and checks that the new password and hash are absent; the same-transaction write is the `adminAudit` core op proven by `tests/pg/admin-audit.test.ts` (GAP-006).
 
 ### ADR-038 — Pipeline moves are audited durably; résumés use the existing tables (CA-15, T-007)
@@ -747,7 +747,7 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 | # | Decision | How it is built | What it does not do |
 | --- | --- | --- | --- |
 | 1 | A person must be 16 or older, confirmed from a date of birth at sign-up (BR-272, GAP-315) | `POST /auth/register` requires `dateOfBirth` and answers 422 to anybody younger. Birthdays are compared in UTC. The date is not stored, logged or returned | It does not prove the age: a person can enter another date. Accounts made before are not asked. The value 16 is still question 6 for counsel |
-| 2 | What a person wrote in a report is cleared after they erase their account, once the case and the time to appeal are over (BR-273, GAP-233) | The hourly sweep (`runRetentionPurge`) empties `moderation_reports.details`. The case itself stays | Reasons written in an appeal, and four other tables, have no decision yet |
+| 2 | What a person wrote in a report is cleared after they erase their account, once the case and the time to appeal are over (BR-273, GAP-233) | The hourly sweep (`runRetentionPurge`) empties `moderation_reports.details`. The case itself stays | Reasons written in an appeal, and four other tables, were decided later that day (ADR-056) |
 | 3 | Erasing an account keeps its invoices, because tax law can require it (BR-274, GAP-025) | `eraseUser` in `billing-store.ts` leaves `invoices`. They hold the account number, the amount, dates and payment references, and no name | How long they are kept is question 4 for counsel. If the law wants the buyer's name on them, this is not enough. Billing is off at launch (ADR-027) |
 | 4 | The launch database is PostgreSQL on the Oracle host (ADR-025, GAP-021) | Nothing to build | The hosted Supabase project is not used and stays 13 migrations behind. GAP-020 does not matter while `scripts/migrate.mjs` is the only tool that runs the migrations |
 | 5 | UptimeRobot watches the site and `/ready`, and healthchecks.io watches the backup (ADR-030, GAP-104) | `deploy/oracle/backup.sh` can already report. The accounts are the owner's to make | Error lines in the log alert nobody |
@@ -769,6 +769,26 @@ On 2026-11-26 the owner delegated every open decision in this repository to Clau
 
 - **Rejected for point 3:** correcting the rules with a join through `profiles.user_id`, as 00047 did for messages. It would add a dependency on Supabase Auth, which `scripts/check-new-hosted-migrations.mjs` refuses in new migrations, and a corrected write rule would let a person set the freshness of their own skills, enrol themselves or mark lessons as done.
 - **Rollback:** no data changes. A later migration can drop the three keys and the index, and restore the earlier `jobs_org_id_fkey` and policies. The code before this change works with the new schema.
+
+### ADR-056 — Sign-in history, how long records are kept, and what an erasure removes
+
+- **Status:** ACCEPTED 2026-12-24 by the owner, who approved each point below, including two migrations and the permanent deletions. Built in migrations `00070_sign_in_events.sql` and `00071_foreign_key_indexes.sql` and in the hourly privacy sweep (ADR-044).
+- **Context:** Sign-ins left no trace after a restart, several kinds of record had no time limit, and five tables kept rows about a person after an erasure although nobody had decided that.
+
+| # | Decision | How it is built | What it does not do |
+| --- | --- | --- | --- |
+| 1 | Each successful or failed sign-in is recorded for 90 days (BR-277, GAP-005) | `sign_in_events` holds the time, the outcome, the account if there is one, and the email and network address as keyed hashes (`deriveSignInHistoryKey`). Nobody waits for the write, so a sign-in works without it and takes no longer for an email that has an account. A person's own entries are in their data export as time and outcome | Attempts that a rate limit refuses before the email is looked at leave no entry, so a flood cannot fill the table. No screen or route shows the history: an operator reads it in the database. Changing `TOKEN_SECRET` changes the hashes, so entries from before and after cannot be matched |
+| 2 | Audit entries go after two years (BR-278, GAP-026, GAP-210) | `AdminAuditStore.purgeBefore` | The last status that an administrator set on an account directly stays, however old. An accepted appeal puts an account back to it (GAP-296); without it, an old suspension could come back |
+| 3 | A confirmed or undone import goes after 30 days (BR-279, GAP-026) | The row is deleted. If a role that it added is still on the profile, only the source and the ids of those roles stay, because the profile says that such a role was imported (import rule 3) | The records that a person accepted onto their profile stay |
+| 4 | The words of a report and of an appeal go one year after the case ended (BR-280). After an erasure they go when the case is over (BR-273), now also for an appeal | `isCaseTextExpired`, `isReportCaseOver` | The case, the decision and the moderator's reason stay: the person it is about must be able to read why |
+| 5 | An erasure also removes company memberships, notification settings and that person's sign-in history, and clears the rejection reason on their applications and the reason in their deletion requests (GAP-233, GAP-338) | `runErasure`. The memberships go after the jobs of a company without an administrator are closed, because that step finds the companies through them | It does not reach accounts erased before this change. No deployment is recorded, so none is known |
+| 6 | Courses that a person wrote and the record of who revoked a certificate stay after an erasure, with the account number only (GAP-233) | Nothing to build | |
+| 7 | Stored AI keys are refused and the saved ones deleted (GAP-224) | `PATCH /settings` answers 400 to a `byoAiKey`; the sweep empties `user_settings.byo_ai_key`; the setting `BYO_AI_KEY_ENCRYPTION_KEY` has no reader any more | The empty column stays |
+| 8 | 19 foreign keys get an index (GAP-028) | Migration 00071 | `skill_signals.skill_id` and the keys of the unused tables have none: nothing deletes what they point at |
+| 9 | Accepted as they are: the 48 tables that no code uses (GAP-030), database access rules that the API role bypasses (GAP-003), and a reference given from the emailed link without signing in, which is cleared by hand on request (GAP-338) | Nothing to build | |
+
+- **Rejected for point 1:** reusing `admin_audit_logs`. Its actor cannot be empty, and a failed sign-in for an unknown email has none (ADR-037).
+- **Rollback:** the code before this change works with both migrations. Deleted records do not come back.
 
 ## ADR review (2026-11-30)
 

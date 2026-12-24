@@ -27,6 +27,7 @@ import type { StripeGateway } from './stripe-gateway.js';
 import { eraseUserFiles, registerFileRoutes } from './file-routes.js';
 import {
   deriveFileUrlKey,
+  deriveSignInHistoryKey,
   deriveWorkEmailCodeKey,
   requestIdFrom,
   serializeRequest,
@@ -96,10 +97,19 @@ import {
   type StoredWorkHistory,
   unstorableValue,
 } from './storage/index.js';
+import type { SignInEvent } from './storage/sign-in-event-store.js';
 import {
   MINIMUM_AGE,
   isOldEnough,
+  isCaseTextExpired,
   isReportCaseOver,
+  isFinishedImportExpired,
+  isImportMarker,
+  importMarker,
+  AUDIT_LOG_YEARS,
+  SIGN_IN_HISTORY_DAYS,
+  daysBefore,
+  yearsBefore,
   DomainError,
   Role,
   Evidence,
@@ -944,6 +954,11 @@ export async function buildApp(
 
   const sha256Hex = (value: string): string =>
     crypto.createHash('sha256').update(value).digest('hex');
+  const signInHistoryKey = deriveSignInHistoryKey(
+    env.TOKEN_SECRET ?? crypto.randomBytes(32).toString('hex')
+  );
+  const signInHash = (value: string): string =>
+    crypto.createHmac('sha256', signInHistoryKey).update(value).digest('hex');
   const workEmailCodeKey = deriveWorkEmailCodeKey(
     env.TOKEN_SECRET ?? crypto.randomBytes(32).toString('hex')
   );
@@ -1159,6 +1174,28 @@ export async function buildApp(
     }
   );
 
+  // The sign-in history (ADR-056, GAP-005). Nobody waits for it: a sign-in works
+  // when the entry cannot be stored, and takes no longer for an email that has an
+  // account. A refused address leaves no entry, so a flood cannot fill the table.
+  const recordSignIn = (
+    req: FastifyRequest,
+    emailKey: string,
+    outcome: SignInEvent['outcome'],
+    userId?: string
+  ): void => {
+    void storage.signInEvents
+      .record({
+        id: crypto.randomUUID(),
+        occurredAt: new Date().toISOString(),
+        outcome,
+        userId,
+        emailHash: signInHash(`email:${emailKey}`),
+        addressHash: signInHash(`address:${loginAddressKey(req.ip)}`),
+        requestId: String(req.id),
+      })
+      .catch((err) => req.log.error({ err }, 'sign-in not added to the history'));
+  };
+
   app.post(
     '/api/v1/auth/login',
     { config: loginRateLimit },
@@ -1176,6 +1213,7 @@ export async function buildApp(
       if (loginFailureDecision(failures.length, env.AUTH_ACCOUNT_FAILURE_MAX) === 'refuse') {
         // Same cost as a real check, and the same answer for unknown emails.
         await verifyPassword(input.password, await timingDecoyHash);
+        recordSignIn(req, emailKey, 'failed', usersByEmail.get(emailKey)?.id);
         throw new DomainError(
           'RATE_LIMIT_EXCEEDED',
           'Too many sign-in attempts for this account. Wait 15 minutes, then try again.'
@@ -1188,11 +1226,13 @@ export async function buildApp(
       const checked = usersByEmail.get(emailKey);
       if (!checked) {
         await verifyPassword(input.password, await timingDecoyHash);
+        recordSignIn(req, emailKey, 'failed');
         throw new DomainError('UNAUTHENTICATED', 'Invalid email or password.');
       }
 
       const isValid = await verifyPassword(input.password, checked.passwordHash);
       if (!isValid) {
+        recordSignIn(req, emailKey, 'failed', checked.id);
         throw new DomainError('UNAUTHENTICATED', 'Invalid email or password.');
       }
       // The password may have changed while it was being checked. In turn with a
@@ -1204,10 +1244,12 @@ export async function buildApp(
           (user.passwordHash !== checked.passwordHash &&
             !(await verifyPassword(input.password, user.passwordHash)))
         ) {
+          recordSignIn(req, emailKey, 'failed', checked.id);
           throw new DomainError('UNAUTHENTICATED', 'Invalid email or password.');
         }
         loginFailuresByEmail.delete(emailKey);
         forgetLoginAttempt(req.ip);
+        recordSignIn(req, emailKey, 'succeeded', user.id);
 
         // Transparent upgrade: hashes written at the old work factor (10k
         // iterations) are re-hashed at the current one while the plaintext is in
@@ -2566,16 +2608,9 @@ export async function buildApp(
   // Account Settings, Privacy & GDPR/DPDP Erasure Routes (F-15, §31, BR-06)
   // ============================================================================
 
-  // Helper to safely format settings for HTTP responses (mask sensitive keys)
-  const sanitizeSettings = (settings: UserSettings) => {
-    return {
-      ...settings,
-      byoAiKey: settings.byoAiKey ? '••••••••' : null,
-    };
-  };
   // What the person is shown: profile visibility follows the profile (C-25).
   const settingsView = (settings: UserSettings) =>
-    sanitizeSettings(withProfileVisibility(settings, profilesByUserId.get(settings.userId)));
+    withProfileVisibility(settings, profilesByUserId.get(settings.userId));
 
   // Settings are read from PostgreSQL on first access, not reset on restart.
   // Another user's settings, or the caller's outside the Settings page: cache,
@@ -2626,12 +2661,6 @@ export async function buildApp(
     const updated = await settingsTurn(session.userId, async () => {
       const current = await loadSettings(session.userId);
       const next = updateUserSettings(current, input);
-      if (storage.mode === 'pg' && next.byoAiKey && !env.BYO_AI_KEY_ENCRYPTION_KEY) {
-        throw new DomainError(
-          'SERVICE_UNAVAILABLE',
-          'Saving a BYO AI key requires encrypted secret storage configuration.'
-        );
-      }
 
       // If profile visibility was changed, synchronize with profile entity
       if (input.profileVisibility) {
@@ -2728,9 +2757,14 @@ export async function buildApp(
     const files = (await storage.files.listByOwner(session.userId)).map(
       ({ storageKey: _key, ...rest }) => rest
     );
-    const imports = [...importBatchesById.values()].filter((b) => b.ownerId === session.userId);
-
     const now = new Date().toISOString();
+    const imports = [...importBatchesById.values()].filter(
+      (b) => b.ownerId === session.userId && !isFinishedImportExpired(b, now)
+    );
+    // The hashes are for operators and tell the person nothing.
+    const signInHistory = (await storage.signInEvents.listByUser(session.userId)).map(
+      ({ occurredAt, outcome }) => ({ occurredAt, outcome })
+    );
     const exportBundle = compileDataExportArchive({
       user: {
         id: user.id,
@@ -2767,6 +2801,7 @@ export async function buildApp(
       organizationMemberships: (orgMembershipsByUserId.get(session.userId) || []) as any,
       billing: subscription || invoices.length ? [{ subscription, invoices } as any] : [],
       erasureRequests: (await storage.erasureRequests.list(session.userId)) as any,
+      signInHistory,
       nowIso: now,
     });
 
@@ -3019,6 +3054,7 @@ export async function buildApp(
         // Notifications addressed to the person name their applications,
         // employers and referees.
         { kind: 'notificationsDeleteForRecipient', recipientId: profile.id },
+        { kind: 'notificationPreferencesDelete', profileId: profile.id },
         // What they wrote, and their place in every conversation.
         { kind: 'messagesDeleteForProfile', profileId: profile.id },
         // Imports hold the person's parsed file.
@@ -3046,6 +3082,7 @@ export async function buildApp(
             status: terminal ? application.status : 'withdrawn',
             withdrawnAt: terminal ? application.withdrawnAt : erasedAt,
             coverLetter: undefined,
+            rejectionReason: undefined,
             attachedEvidenceIds: [],
             updatedAt: erasedAt,
           },
@@ -3091,6 +3128,11 @@ export async function buildApp(
       if (stillRun) continue;
       await closeJobsOf(orgId, completedAt);
     }
+    // Last, because the loop above finds the companies through them (GAP-233).
+    for (const membership of [...(orgMembershipsByUserId.get(user.id) || [])]) {
+      await persist({ kind: 'membershipDelete', base: membership });
+    }
+    await storage.signInEvents.eraseUser(user.id, signInHash(`email:${erasedLimiterEmail}`));
     // In turn: a read by somebody else that is under way would keep a copy.
     await settingsTurn(session.userId, async () => {
       await storage.accountMetadata.erase(session.userId);
@@ -3279,14 +3321,9 @@ export async function buildApp(
     sendLog.delete(`ref-user:${session.userId}`);
     for (const address of erasedWorkAddresses) sendLog.delete(`code-addr:${address}`);
 
-    // Retained multi-party records (reviews, chat, organizational activity)
-    // need an approved per-domain redaction/retention policy before release.
-    // Kept deliberately until then (owner scope): interview assessments and
-    // scorecards (org-owned hiring records; only the candidate index is
-    // dropped above), endorsements the person gave, moderation reports,
-    // reviews, talent-pool memberships, course certificates, mentorship
-    // requests where the person is the mentor, alumni groups they created,
-    // auditLogs.
+    // What is kept, and why, is in tests/helpers/erasure-inventory.ts: records that
+    // belong to somebody else too, such as interview scorecards, certificates,
+    // moderation cases and the audit log, hold the account id and no name.
 
     // Mark the durable request history only after core erasure commits.
     // If this write fails, do not claim the lifecycle was updated.
@@ -3439,34 +3476,71 @@ export async function buildApp(
     }
     return count;
   }
-  // Retention (GAP-026, ADR-044): reset records a day after they expired, and
-  // imports nobody confirmed once their 7-day review ended (§10.1 rule 5).
+  // Retention (GAP-026, ADR-044, ADR-056): each kind of record goes when its time
+  // is over; the times are in packages/domain/src/retention.ts and auth.ts.
   async function runRetentionPurge(nowIso = new Date().toISOString()) {
     const resetTokens = await storage.passwordResets.purgeExpired(passwordResetPurgeBefore(nowIso));
-    let imports = 0;
-    for (const batch of [...importBatchesById.values()]) {
-      if (!isImportReviewExpired(batch, nowIso)) continue;
-      await persist({ kind: 'importBatchDelete', id: batch.id });
-      imports += 1;
-    }
-    // What people wrote in a report, once they have deleted their account and nothing
-    // is left to decide or appeal (BR-273). Each report is read when its turn comes:
-    // an appeal can be decided while the ones before it are stored.
-    let reportTexts = 0;
-    for (const id of [...moderationReportsById.keys()]) {
-      const report = moderationReportsById.get(id);
-      if (report?.details === undefined) continue;
-      if (usersById.get(report.reporterId)?.passwordHash !== ERASED_CREDENTIAL) continue;
-      if (!isReportCaseOver(report, moderationAppealsById.values(), nowIso)) continue;
-      await persist({ kind: 'moderationReport', value: { ...report, details: undefined } });
-      reportTexts += 1;
-    }
+    const signIns = await storage.signInEvents.purgeBefore(
+      daysBefore(nowIso, SIGN_IN_HISTORY_DAYS)
+    );
+    const auditLogs = await storage.adminAudit.purgeBefore(yearsBefore(nowIso, AUDIT_LOG_YEARS));
+    const aiKeys = await storage.accountMetadata.deleteStoredAiKeys();
+    const imports = await purgeImports(nowIso);
+    const { reportTexts, appealTexts } = await purgeCaseTexts(nowIso);
     // Finished jobs can still hold a reset token or work-email code, and the
     // per-dispatch purge never runs on a quiet server (Q1-17).
     await storage.jobs.purgeOlderThan(
       new Date(Date.parse(nowIso) - JOB_RETENTION_MS).toISOString()
     );
-    return { resetTokens, imports, reportTexts };
+    return { resetTokens, imports, reportTexts, appealTexts, signIns, auditLogs, aiKeys };
+  }
+  // Imports nobody confirmed once their 7-day review ended (§10.1 rule 5), and
+  // finished ones after 30 days (BR-279). A role that an import added keeps its
+  // source, so a marker without the contents stays while the role does.
+  async function purgeImports(nowIso: string): Promise<number> {
+    let count = 0;
+    for (const batch of [...importBatchesById.values()]) {
+      if (isImportReviewExpired(batch, nowIso)) {
+        await persist({ kind: 'importBatchDelete', id: batch.id });
+      } else if (isFinishedImportExpired(batch, nowIso)) {
+        const marker = importMarker(batch, (id) => verifiedWorkHistoriesById.has(id));
+        if (isImportMarker(batch) && marker?.items.length === batch.items.length) continue;
+        await persist(
+          marker
+            ? { kind: 'importBatch', value: marker, base: batch }
+            : { kind: 'importBatchDelete', id: batch.id }
+        );
+      } else continue;
+      count += 1;
+    }
+    return count;
+  }
+  // The words of a reporter or an appellant go once the case is over and they
+  // have deleted their account (BR-273), or else a year later (BR-280). Each
+  // record is read when its turn comes: an appeal can be decided while the ones
+  // before it are stored.
+  async function purgeCaseTexts(nowIso: string) {
+    const isErased = (userId: string) => usersById.get(userId)?.passwordHash === ERASED_CREDENTIAL;
+    const mayGo = (report: ModerationReport, authorId: string) =>
+      isErased(authorId)
+        ? isReportCaseOver(report, moderationAppealsById.values(), nowIso)
+        : isCaseTextExpired(report, moderationAppealsById.values(), nowIso);
+    let reportTexts = 0;
+    for (const id of [...moderationReportsById.keys()]) {
+      const report = moderationReportsById.get(id);
+      if (report?.details === undefined || !mayGo(report, report.reporterId)) continue;
+      await persist({ kind: 'moderationReport', value: { ...report, details: undefined } });
+      reportTexts += 1;
+    }
+    let appealTexts = 0;
+    for (const id of [...moderationAppealsById.keys()]) {
+      const appeal = moderationAppealsById.get(id);
+      const report = appeal && moderationReportsById.get(appeal.reportId);
+      if (!appeal?.reason || !report || !mayGo(report, appeal.appellantId)) continue;
+      await persist({ kind: 'moderationAppeal', value: { ...appeal, reason: '' } });
+      appealTexts += 1;
+    }
+    return { reportTexts, appealTexts };
   }
   app.decorate('runDueErasures', runDueErasures);
   app.decorate('repeatRecordedErasures', repeatRecordedErasures);
@@ -3922,6 +3996,9 @@ export async function buildApp(
       }
       case 'notificationPreferences':
         notificationPreferencesByUserId.set(op.value.userId, op.value);
+        return;
+      case 'notificationPreferencesDelete':
+        notificationPreferencesByUserId.delete(op.profileId);
         return;
       case 'notificationsDeleteForRecipient': {
         for (const n of notificationsByRecipientId.get(op.recipientId) || []) {

@@ -16,6 +16,7 @@ import {
   importedEvidenceFields,
   importedRecordInUse,
   importedWorkHistoryFields,
+  isFinishedImportExpired,
   isImportReviewExpired,
   parseImport,
   planImportCommit,
@@ -101,7 +102,8 @@ export function registerImportRoutes(app: FastifyInstance, deps: ImportRouteDeps
     if (
       !batch ||
       batch.ownerId !== userId ||
-      isImportReviewExpired(batch, new Date().toISOString())
+      isImportReviewExpired(batch, new Date().toISOString()) ||
+      isFinishedImportExpired(batch, new Date().toISOString())
     ) {
       throw new DomainError('NOT_FOUND', 'Import not found.');
     }
@@ -175,7 +177,12 @@ export function registerImportRoutes(app: FastifyInstance, deps: ImportRouteDeps
     const session = extractUser(req);
     const nowIso = new Date().toISOString();
     const mine = [...importBatchesById.values()]
-      .filter((b) => b.ownerId === session.userId && !isImportReviewExpired(b, nowIso))
+      .filter(
+        (b) =>
+          b.ownerId === session.userId &&
+          !isImportReviewExpired(b, nowIso) &&
+          !isFinishedImportExpired(b, nowIso)
+      )
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     return {
       imports: mine.map((b) => ({

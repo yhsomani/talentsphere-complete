@@ -58,7 +58,6 @@ describe('Account Settings, Privacy & GDPR Erasure Domain (F-15, §31, BR-06)', 
       expect(settings.marketingEmails).toBe(false);
       expect(settings.digestFrequency).toBe('daily');
       expect(settings.twoFactorEnabled).toBe(false);
-      expect(settings.byoAiKey).toBeNull();
       expect(settings.aiDataUsageConsent).toBe(false);
     });
   });
@@ -70,13 +69,11 @@ describe('Account Settings, Privacy & GDPR Erasure Domain (F-15, §31, BR-06)', 
         theme: 'dark',
         showEmail: true,
         digestFrequency: 'weekly',
-        byoAiKey: 'sk-test-key-12345',
       });
 
       expect(updated.theme).toBe('dark');
       expect(updated.showEmail).toBe(true);
       expect(updated.digestFrequency).toBe('weekly');
-      expect(updated.byoAiKey).toBe('sk-test-key-12345');
       expect(updated.language).toBe('en'); // Unchanged
     });
 
@@ -191,9 +188,8 @@ describe('Account Settings, Privacy & GDPR Erasure Domain (F-15, §31, BR-06)', 
   });
 
   describe('compileDataExportArchive (GDPR Art 15 & 20 Data Portability)', () => {
-    it('compiles full user data archive while stripping sensitive BYO keys', () => {
+    it('compiles full user data archive', () => {
       const settings = createDefaultUserSettings(userId);
-      settings.byoAiKey = 'sk-sensitive-api-key-never-export';
 
       const exportBundle = compileDataExportArchive({
         user: mockUser,
@@ -210,7 +206,6 @@ describe('Account Settings, Privacy & GDPR Erasure Domain (F-15, §31, BR-06)', 
       expect(exportBundle.exportMetadata.compliance).toEqual([]);
       expect(exportBundle.account.email).toBe(mockUser.email);
       expect(exportBundle.profile.fullName).toBe('Alex Chen');
-      expect(exportBundle.settings.byoAiKey).toBeUndefined(); // Scrubbed
       expect(exportBundle.evidence).toHaveLength(1);
       expect(exportBundle.applications).toHaveLength(1);
       expect(exportBundle.resumes).toHaveLength(1);

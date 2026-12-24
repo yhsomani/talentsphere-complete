@@ -83,6 +83,9 @@ const VALID: Record<string, string> = {
   'interview_scorecards.technical_correctness': '3',
   'salary_reports.base_salary_minor': '100000',
   'salary_reports.seniority_level': 'mid',
+  'sign_in_events.address_hash': 'a'.repeat(64),
+  'sign_in_events.email_hash': 'b'.repeat(64),
+  'sign_in_events.outcome': 'failed',
   'skill_freshness.freshness_band': 'fresh',
   'subscriptions.plan_tier': 'candidate_pro',
 };

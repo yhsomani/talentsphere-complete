@@ -62,6 +62,11 @@ import {
   PgFeatureFlagStore,
   type FeatureFlagStore,
 } from './feature-flag-store.js';
+import {
+  MemorySignInEventStore,
+  PgSignInEventStore,
+  type SignInEventStore,
+} from './sign-in-event-store.js';
 import { MemoryBillingStore, PgBillingStore, type BillingStore } from './billing-store.js';
 import {
   MemoryApplicationDraftStore,
@@ -123,6 +128,8 @@ export interface Storage {
   readonly connections: ConnectionStore;
   /** Administrator action trail (F-17, BR-067): durable in pg mode only. */
   readonly adminAudit: AdminAuditStore;
+  /** Sign-in history (ADR-056, migration 00070): durable in pg mode only. */
+  readonly signInEvents: SignInEventStore;
   /** Platform feature flags (F-35): durable in pg mode only. */
   readonly featureFlags: FeatureFlagStore;
   /** Subscriptions, invoices, entitlements, Stripe mapping and billing events (F-16). */
@@ -187,6 +194,7 @@ class PgStorage implements Storage {
   readonly adminAudit: AdminAuditStore;
   /** Platform feature flags (F-35): durable in pg mode only. */
   readonly featureFlags: FeatureFlagStore;
+  readonly signInEvents: SignInEventStore;
   readonly billing: BillingStore;
   readonly applicationDrafts: ApplicationDraftStore;
   readonly passwordResets: PasswordResetStore;
@@ -208,7 +216,7 @@ class PgStorage implements Storage {
   private closing = false;
   private readonly leaseLostListeners: Array<() => void> = [];
 
-  constructor(databaseUrl: string, encryptionKey?: string) {
+  constructor(databaseUrl: string) {
     this.target = redactDsn(databaseUrl);
     this.pool = new pg.Pool({
       // After a write with an unknown outcome the read model cannot be trusted:
@@ -237,13 +245,14 @@ class PgStorage implements Storage {
     this.jobs = createPgJobStore((sql, params) => this.pool.query(sql, params));
     this.core = new PgCoreStore(this.pool);
     this.erasureRequests = new PgErasureRequestStore(this.pool);
-    this.accountMetadata = new PgAccountMetadataStore(this.pool, encryptionKey);
+    this.accountMetadata = new PgAccountMetadataStore(this.pool);
     this.savedSearches = new PgSavedSearchStore(this.pool);
     this.jobAlerts = new PgJobAlertStore(this.pool);
     this.careerGoals = new PgCareerGoalStore(this.pool);
     this.connections = new PgConnectionStore(this.pool);
     this.savedJobs = new PgSavedJobStore(this.pool);
     this.adminAudit = new PgAdminAuditStore(this.pool);
+    this.signInEvents = new PgSignInEventStore(this.pool);
     this.featureFlags = new PgFeatureFlagStore(this.pool);
     this.billing = new PgBillingStore(this.pool);
     this.applicationDrafts = new PgApplicationDraftStore(this.pool);
@@ -377,6 +386,7 @@ class MemoryStorage implements Storage {
   readonly careerGoals: CareerGoalStore = new MemoryCareerGoalStore();
   readonly connections: ConnectionStore = new MemoryConnectionStore();
   readonly adminAudit: AdminAuditStore = new MemoryAdminAuditStore();
+  readonly signInEvents: SignInEventStore = new MemorySignInEventStore();
   readonly featureFlags: FeatureFlagStore = new MemoryFeatureFlagStore();
   readonly billing: BillingStore = new MemoryBillingStore();
   readonly applicationDrafts: ApplicationDraftStore = new MemoryApplicationDraftStore();
@@ -430,7 +440,6 @@ export function createStorage(env: {
   STORAGE?: StorageMode;
   DATABASE_URL: string;
   NODE_ENV: string;
-  BYO_AI_KEY_ENCRYPTION_KEY?: string;
 }): Storage {
   const fromProcess =
     process.env.STORAGE === 'pg' || process.env.STORAGE === 'memory'
@@ -438,7 +447,5 @@ export function createStorage(env: {
       : undefined;
   const mode: StorageMode =
     env.STORAGE ?? fromProcess ?? (env.NODE_ENV === 'test' ? 'memory' : 'pg');
-  return mode === 'pg'
-    ? new PgStorage(env.DATABASE_URL, env.BYO_AI_KEY_ENCRYPTION_KEY)
-    : new MemoryStorage();
+  return mode === 'pg' ? new PgStorage(env.DATABASE_URL) : new MemoryStorage();
 }
