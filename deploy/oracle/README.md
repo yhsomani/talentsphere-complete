@@ -1,7 +1,7 @@
 # Oracle Always Free staging — NOT evidence of a production release
 
 This deployment is an **unverified starting configuration** for Oracle Ampere ARM64.
-Public launch is blocked until [issues #44–#50](https://github.com/yhsomani/talentsphere-complete/issues) have appropriate acceptance evidence.
+Public launch is blocked until [issues #44–#49](https://github.com/yhsomani/talentsphere-complete/issues) have appropriate acceptance evidence.
 
 ## Host preparation
 

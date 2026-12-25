@@ -22,6 +22,21 @@ BEGIN
   END IF;
 END
 $$;
+
+-- The policies in a dump name Supabase's two roles. The migration runner creates
+-- them, but a restore onto a new host comes before any migration (GAP-379).
+-- They cannot log in, and nothing here lets the app role act as them.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
+    CREATE ROLE authenticated NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
+    CREATE ROLE anon NOLOGIN;
+  END IF;
+END
+$$;
+
 ALTER ROLE talentsphere_app WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION BYPASSRLS
   PASSWORD :'app_password';
 

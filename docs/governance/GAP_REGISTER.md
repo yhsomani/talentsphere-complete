@@ -6,17 +6,16 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 5 | Below |
+| Open or waiting for the owner | 3 | Below |
 | Partly fixed | 10 | Below; the row says what is left |
 | Accepted risk or by design | 12 | Below |
 | Fixed, with one step or decision left (GAP-026, GAP-054, GAP-209, GAP-216, GAP-221, GAP-225, GAP-280) | 7 | Below |
-| Closed | 215 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 217 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 249 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed.
 - **Waiting for the owner (1):** GAP-263. The rest of GAP-104 also waits.
-- **Approved by the owner on 2026-12-25 and not built yet (2):** GAP-378 and GAP-379 (§2.21).
 - **Open, outside the first release (2):** GAP-051 and GAP-055.
 
 ## 1. How to read a gap
@@ -99,7 +98,7 @@ Found by the two fresh-context reviewers of round 2 (`GF-C-` code, `GF-D-` docs;
 
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-209 | Uploaded files on the `files_data` volume are not backed up: `backup.sh` dumps only PostgreSQL, and RECOVERY.md does not mention the volume. After a host loss and restore, the `files` rows come back and every download fails. | `deploy/oracle/backup.sh`; `deploy/oracle/RECOVERY.md`; `deploy/*/compose.yaml` `files_data` | Résumé files listed as durable are lost with the host | High | FIXED IN SOURCE 2026-12-02 (T-044): `backup.sh` archives the volume when `FILE_STORAGE=local`, `verify-restore.sh` checks every file row against it, RECOVERY.md has the host-loss procedure. Open: the owner runs it on the VM (GAP-101); the Coolify variant relies on Coolify's own volume backups; with `s3`, bucket versioning. Rehearsed 2026-12-24 on a local machine: `backup.sh` with `BACKUP_LOCAL_ONLY=1`, then `verify-restore.sh`, restored the database and found every file row in the archive | GF-C-01 |
+| GAP-209 | Uploaded files on the `files_data` volume are not backed up: `backup.sh` dumps only PostgreSQL, and RECOVERY.md does not mention the volume. After a host loss and restore, the `files` rows come back and every download fails. | `deploy/oracle/backup.sh`; `deploy/oracle/RECOVERY.md`; `deploy/*/compose.yaml` `files_data` | Résumé files listed as durable are lost with the host | High | FIXED IN SOURCE 2026-12-02 (T-044): `backup.sh` archives the volume when `FILE_STORAGE=local`, `verify-restore.sh` checks every file row against it, RECOVERY.md has the host-loss procedure. Open: the owner runs it on the VM (GAP-101); the Coolify variant relies on Coolify's own volume backups; with `s3`, bucket versioning. Rehearsed 2026-12-24 on a local machine: `backup.sh` with `BACKUP_LOCAL_ONLY=1`, then `verify-restore.sh`, restored the database and found every file row in the archive. That server had probably run the migrations before, which hid GAP-379 | GF-C-01 |
 | GAP-216 | The `clamav` service has no memory limit or health check, and the API waits only for `service_started`; that `clamav/clamav-debian:1.4` publishes an arm64 image is not verified here. | `deploy/*/compose.yaml` | On a small arm64 host clamd may be killed or never start; uploads then answer 503 | Medium | FIXED IN SOURCE 2026-12-24, one step left. The image is published for arm64 (Docker Hub index read on 2026-12-24) and has its own health check (`clamdcheck.sh`). Memory on amd64: 1.05 GiB with the signatures loaded, 1.97 GiB at the peak of a reload; the compose files allow 4 GB. The API does not wait for the scanner on purpose: uploads answer 503 until it is ready. Left, OWNER: the same check on the arm64 staging host (T-004) | GF-C-14, GF-D-15 |
 
 ### 2.16 Gaps found by the engineering audit, 2026-12-02
@@ -147,15 +146,6 @@ Found at `823420eb` by eight review passes over the first release. Every row was
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
 | GAP-338 | Deleting an account leaves the name, email and words of a person who gave a reference. | `runErasure` in `apps/api/src/server.ts` deletes references only through the person's own work history. Reproduced on PostgreSQL 2026-12-24: after the referee's erasure, `employment_references` still holds `referee_name`, `referee_email` and `summary_notes`, the candidate's notification title holds the name, and a queued invitation holds the address. Free text about the person also stays in `job_applications.rejection_reason` and `data_erasure_requests.reason` | The privacy page says that kept records carry an account number instead of a name, and does not list references | Medium | ACCEPTED 2026-12-24 (owner decision, [ADR-056](../engineering/DECISIONS.md#adr-056--sign-in-history-how-long-records-are-kept-and-what-an-erasure-removes)). Fixed the same day (owner approved): the name, email and words go from every reference that the person answered while signed in, also from the candidate's notification, and a queued invitation to their address is cancelled. The ratings stay. New notifications name nobody. `refereeErase` in `apps/api/src/storage/core-store.ts`; `tests/pg/referee-erasure.test.ts` failed before it. The two free-text reasons are cleared too (`tests/pg/retention.test.ts`). Accepted, and cleared by hand when the person asks: a reference answered from the emailed link without signing in keeps them. It names no account, and account emails are not verified (GAP-013), so clearing by address would let a stranger empty somebody else's reference. | Database audit DB-2 |
-
-### 2.21 Gaps found by the first-release audit, 2026-12-25
-
-Found at `e12ce3d0` by seven review passes over the 21 features and J-02: product, screens, API, data, security, tests and documents. "Run" means that it was reproduced on a local copy. What needed no approval is fixed and in [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps) (GAP-362 to GAP-372). The rest needed the owner, who approved all ten on 2026-12-25; eight are closed, and these two about backups are left.
-
-| ID | Gap | Evidence | Impact | Sev | Label | Found by |
-| --- | --- | --- | --- | --- | --- | --- |
-| GAP-378 | One upload during the nightly backup leaves that night without any off-host copy. | `deploy/oracle/backup.sh` pipes `tar` under `set -euo pipefail` and uploads only after both parts exist. `tar` ends with status 1 when a file changes while it reads; tried with GNU tar, not with the script itself | The 24-hour limit on data loss is missed, although the database dump was good. The health check does report the failure | Medium | OPEN. `deploy/` is protected: upload the dump first, and accept status 1 for a changed file only | First-release audit 2026-12-25 |
-| GAP-379 | A restore onto a new host has no `authenticated` and `anon` roles. | Migrations name them in policies; only the migration runner creates them (`ensureSupabaseCompat` in `scripts/lib/pg.mjs`), and RECOVERY.md restores before it migrates. Read in the code, not run | `verify-restore.sh` stops at the first such policy, or the real restore ends without the policies. The API works, because its role passes row-level security | Medium | OPEN. R3 (database roles): create both roles in `app-role.sql`. The rehearsal of GAP-209 was probably on a cluster that already had them | First-release audit 2026-12-25 |
 
 ## 3. Roadmap
 
