@@ -82,6 +82,11 @@ Legal entries here are planning notes, not legal advice or compliance findings. 
 | RSK-33 | The product favours people with time, devices and good connections | Proof takes effort; tests need equipment | Repeats the unfairness it should reduce | Medium | High | Several forms of proof, low-data use, phone-first tasks, adjustments, "not shown" wording | Completion differs by device or language | Chief Product Officer |
 | RSK-34 | Skill vocabulary cannot be used as planned | Licence limits or poor fit with Indian roles | Rework of matching | Medium | Medium | OD-08; own vocabulary with mappings; attribution | No written permission before the build | Chief Product Officer |
 
+### 2.8 Product governance and target ratification
+
+| ID | Risk | Cause | Effect | Likelihood | Impact | Response | Early sign | Owner role |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| RSK-35 | Numeric NFR targets are treated as approved service objectives without explicit ratification | The greenfield blueprint contains detailed numeric thresholds before real workload, team capacity, budget and service ownership are measured and approved | Overbuilt or underbuilt capacity, release gates that cannot be met, or misleading external service commitments | Medium | High | Treat values as proposed product targets; approve a release-specific workload profile, target set, capacity, cost and operating cover under OD-44; validate assumptions in NFR §16; do not describe targets as measured SLOs or contractual SLAs | A plan, vendor quote, sales claim or customer contract cites an NFR target as an approved SLO/SLA without a recorded decision | Owner and CTO, with Finance |
 ## 3. Dependency register
 
 | ID | Dependency | Needed for | Needed before | If it is late or fails | Owner role |
@@ -114,7 +119,7 @@ Each decision has a working assumption, so that the blueprint is complete withou
 
 | ID | Question | Why it matters | Options | Working assumption in the blueprint | Decides | Before |
 | --- | --- | --- | --- | --- | --- | --- |
-| OD-01 | Is the entry plan accepted: early-career people in India with start-ups and small businesses, first in software, data and digital roles? | Sets every launch choice | Accept; begin with colleges; begin with another role family | Accepted | Owner | INI-01 starts |
+| OD-01 | Is the entry plan accepted: early-career people in India with start-ups and small businesses, first in software, data and digital roles? | Sets every launch choice | Accept; begin with colleges; begin with another role family | Current design default retains the entry wedge; formal owner acceptance is not recorded in §6 | Owner | INI-01 starts |
 | OD-02 | What money, team and dates are available, and at how many months of cash do we change the plan? | No date in the roadmap is meaningful without it | Own funds; outside investors; grants; smaller first release | Order is fixed, dates are not. No budget is stated | Owner with finance | R0 build |
 | OD-03 | Is the evidence in R1 enough for new graduates? | Tests and issued credentials arrive in R2. Many new graduates have no verified job | Confirmed contributions only; add a work sample reviewed by hand; bring one test forward | Contribution confirmation (PRJ-F04) is in R1, and the pilot adds work samples reviewed by hand | Owner | R1 build |
 | OD-04 | May we use the name TalentSphere, and in which classes and countries? | A forced change later costs trust and money | Clear and register; choose another name | The name is a working title | Counsel, then owner | Any public use |
@@ -139,14 +144,14 @@ Each decision has a working assumption, so that the blueprint is complete withou
 | OD-23 | On what terms may employer reviews and pay reports be published? | Defamation, privacy, false reviews | Verified and moderated; summary figures only; none | Verified contributors, moderation, right of reply, at least 10 people for figures | Counsel, then owner | R4, JOB-F08 and JOB-F09 |
 | OD-24 | Which country follows India, and do hiring and assessment features open there? | Several places treat them as high risk | One country with a small rule set; one with large demand; none | None chosen. Each country needs a completed country check | Owner | R5 |
 | OD-25 | What insurance and limits of liability do we need? | Hiring, data, payments and advice create claims | Cover by release; self-insure | Offers are obtained before R1 opens and again before R2 | Owner with finance and counsel | R1 opens |
-
+| OD-44 | Which NFR targets are accepted as release-specific product gates, and are any targets approved as external service objectives or contractual SLAs? | Numeric targets affect hosting cost, team coverage, release gates and customer commitments; none has been measured | Accept all blueprint targets; approve a subset per release after workload and cost evidence; revise targets; separately approve named external SLOs/SLAs | NFR values remain proposed design targets; no external service objective or SLA is approved. Security and safety controls remain governed by their owning specifications and cannot be weakened by treating performance targets as provisional | Owner with CTO and Finance | Before the R1 release target set is approved; before any external SLA/SLO is offered |
 ### 4.1 Order of answers
 
 | Before | Decisions |
 | --- | --- |
 | INI-01 starts | OD-01 |
 | R0 build | OD-02, OD-05, OD-06, OD-38, OD-39 |
-| R1 build | OD-03, OD-08, OD-37 |
+| R1 build | OD-03, OD-08, OD-37, OD-44 |
 | R1 opens, or any public use | OD-04, OD-07, OD-09, OD-10, OD-11, OD-16, OD-25, OD-27, OD-31, OD-32, OD-33, OD-35 |
 | R2 build or opening | OD-13, OD-14, OD-15, OD-17, OD-18, OD-28, OD-29, OD-30, OD-40, OD-43 |
 | R3 design or opening | OD-12, OD-19, OD-21 (mentoring), OD-26, OD-34, OD-41 |
@@ -180,14 +185,14 @@ These follow the same rules as section 4 but touch fewer files. A question that 
 
 ## 6. Decisions taken
 
-An answered decision keeps its ID and moves here with the date, the person who decided and the files that changed. None has been taken yet.
+An answered decision keeps its ID and moves here with the date, the person who decided and the files that changed. This register is the sole record of formal project-owner decisions. It is empty as of 2026-12-26; working assumptions and current design defaults elsewhere are not approvals.
 
 | ID | Decision | Date | Decided by | Files changed |
 | --- | --- | --- | --- | --- |
 
 ## 7. Conflicts between documents and unresolved source items
 
-Found by review on 2026-12-25. None is decided here: each side stays as written until the named person chooses; the choice is then made in the owning document and the line removed. Where a value protects people, build to the stricter side meanwhile.
+Found by review on 2026-12-26. None is decided here: each side stays as written until the named person chooses; the choice is then made in the owning document and the line removed. Where a value protects people, build to the stricter side meanwhile.
 
 | ID | Conflict or gap | Where | Decides |
 | --- | --- | --- | --- |
