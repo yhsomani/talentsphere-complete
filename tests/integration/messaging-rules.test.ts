@@ -8,9 +8,10 @@
  * account removes what that person wrote. Durability across a restart is
  * checked against Postgres in tests/pg/messaging.test.ts.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { MemoryAccountMetadataStore } from '../../apps/api/src/storage/account-store.js';
 
 type Json = Record<string, any>;
 
@@ -225,5 +226,29 @@ describe('Messaging: who may start a conversation, and what one is', () => {
     });
     expect(started.status).toBe(422);
     expect((await call(app, 'GET', '/api/v1/threads', rita.token)).body.threads).toHaveLength(1);
+  });
+
+  it('opens no conversation with somebody whose account is erased meanwhile (GAP-382)', async () => {
+    const leaving = await register(app, 'leaving@example.org', 'Lee Leaving');
+    await call(app, 'POST', `/api/v1/jobs/${jobId}/apply`, leaving.token, {});
+    // The erasure reads settings in the same turn, so it is run from inside the held read.
+    const read = MemoryAccountMetadataStore.prototype.getSettings;
+    let erased: Promise<{ status: number }> | undefined;
+    const spy = vi
+      .spyOn(MemoryAccountMetadataStore.prototype, 'getSettings')
+      .mockImplementationOnce(async function (this: MemoryAccountMetadataStore, userId: string) {
+        erased = call(app, 'POST', '/api/v1/settings/erasure/execute', leaving.token, {
+          currentPassword: 'a-long-enough-passphrase',
+        });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return read.call(this, userId);
+      });
+    const started = await call(app, 'POST', '/api/v1/threads', rita.token, {
+      recipientId: leaving.profile.id,
+      initialMessage: 'Hello?',
+    });
+    spy.mockRestore();
+    expect((await erased!).status).toBe(200);
+    expect(started.status).toBe(422);
   });
 });

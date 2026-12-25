@@ -222,8 +222,9 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
     // Opening an existing conversation without writing sends nothing.
     const sends = !!input.initialMessage || !directThreadBetween(profile.id, recipientProfile.id);
     if (sends && !replayed()) {
-      if (isErased(recipientProfile.userId)) throw nobodyLeft();
       await assertAcceptsMessagesFrom(profile, recipientProfile);
+      // Read after the await: the account can be erased meanwhile.
+      if (isErased(recipientProfile.userId)) throw nobodyLeft();
     }
 
     // Looked up after the await, so two concurrent starts share one thread.
