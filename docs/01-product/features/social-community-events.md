@@ -821,3 +821,771 @@ A message moves `held` → `sent` → `deleted`; a held message can also end as 
 | MSG-F05.A4 | Given a link marked unsafe after sending, when it is pressed, then it does not open and the reason is shown | MSG-F05.T4 | integration |
 | MSG-F05.A5 | Given a person who never took part, when they report by message ID, then the answer is 404 | MSG-F05.T5 | security |
 
+## COM — Communities
+
+COM owns places where many people share knowledge over time: groups, forums, question spaces and libraries. It decides membership, local rules and local moderation. It does not decide platform sanctions (TRS) and does not hold payment state (PAY). Each community names an owner who is responsible for it. Its worth is measured by answered questions and useful resources, not by time spent.
+
+### Community roles
+
+| Role | Can do |
+| --- | --- |
+| `owner` | Everything, including settings, roles, membership plan, archive and transfer. 1 to 5 people |
+| `moderator` | Approve members, handle the queue, remove or lock content, suspend a member locally, accept answers |
+| `expert` | Has a mark beside answers; may accept an answer to another person's question. Named by an owner with a stated reason |
+| `member` | Read, write and vote as the space allows |
+
+In a community that belongs to an organization, its `community_manager` has the rights of an owner. Each role is a bundle of the `community.*` permissions limited to one community.
+
+### Business rules
+
+| ID | Rule | Reason or source of the value |
+| --- | --- | --- |
+| COM-B01 | Community types are `public` (anyone reads, members write), `private` (listed, members read, joining by request or invitation), `unlisted` (invitation only, not listed) and `institution` (membership from the institution's or a course's records) | Clear expectations before joining |
+| COM-B02 | A person can create a community with a verified contact, an account older than 30 days and fewer than 3 communities owned. An organization must be verified (config) | Reduces throwaway communities |
+| COM-B03 | A community is listed only with a purpose, at least one rule, an owner and 3 starting threads (config) | An empty place helps nobody |
+| COM-B04 | A community always has an owner. When the last one is erased or restricted, moderators are offered ownership for 14 days in order of service; if nobody accepts, it is archived read-only after 30 days (config) | Unowned places become unsafe |
+| COM-B05 | When a community changes from `private` to `public`, only new content is public. Old content stays readable by members only | People wrote for a known audience |
+| COM-B06 | A space is of kind `discussion`, `questions` or `announcements`. It states who may write: members, experts and moderators, or moderators. At most 50 spaces (config) | Structure follows purpose |
+| COM-B07 | A thread has replies with one further level | Readable on small screens |
+| COM-B08 | A vote is "Useful" or "Needs correction". A person cannot vote on their own content. "Needs correction" asks for a reason that goes to the author and moderators and is not counted in public | Votes improve answers; they do not punish |
+| COM-B09 | The asker, an expert or a moderator accepts one answer. An asker may mark their own answer; it shows "Answered by the asker" and gives no evidence. Nobody else accepts their own answer | Honest acceptance |
+| COM-B10 | An accepted answer becomes evidence at level E1 only if the answerer switched this on, the thread names 1 to 3 skills, someone else accepted it, and the acceptance has stood for 7 days (config) | Low-strength proof must be real |
+| COM-B11 | At most 3 accepted answers between the same two people in 90 days count as evidence (config). SKL limits how many are listed for one skill. Unusual patterns go to TRS as a risk signal | Prevents trading of acceptances |
+| COM-B12 | A withdrawn acceptance, a removed answer, a switched-off consent or a sanction for manipulation withdraws the evidence | Evidence follows the truth |
+| COM-B13 | Moderators may remove content, lock a thread, warn, suspend for 1 to 90 days or remove a member, in their community only. Each action names a rule, gives a reason to the person and is logged | Fair and traceable |
+| COM-B14 | Reports about child safety, threats, self-harm, intimate images, illegal goods, fraud, impersonation or exposed personal data go to TRS at once. Community moderators can hide such content but cannot close the report | Serious harm needs trained staff |
+| COM-B15 | A report for a local rule that nobody handles in 72 hours, and any report against a moderator or owner, goes to TRS (config) | A queue must not be a dead end |
+| COM-B16 | A member can appeal a local action once, within 30 days (config), to an owner or moderator who did not take it. A community with a single moderator sends appeals to TRS | A second pair of eyes |
+| COM-B17 | A removed member may not rejoin for 90 days, or ever if the action says so; the end date is shown (config) | Predictable outcome |
+| COM-B18 | People aged 13 to 17 can join only communities of their own institution or course, are not shown in member lists to people outside it, and cannot join paid communities | Shared rule on minors |
+| COM-B19 | A leaving member chooses whether their threads and replies stay under their name or as "Former member". Deleted text leaves a placeholder where replies exist | Knowledge survives, names need not |
+| COM-B20 | Graduates are invited to an alumni community when the institution records graduation; they are never enrolled automatically. The directory shows only fields each person switched on | Consent for contact |
+| COM-B21 | A paid community states price, period, contents and refund rule before payment. Its owner needs an active seller account. Existing members get 30 days' notice of a price rise or of a change from free to paid (config) | Fair dealing |
+| COM-B22 | Paid access ends at the end of the paid period after cancellation, and at once on refund. The person can still export and delete their own content | A clear end |
+
+### Life cycles
+
+Community:
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> active: listing conditions met
+  active --> restricted: TRS action
+  restricted --> active: TRS reversal
+  active --> archived: owner archives or no owner
+  archived --> active: owner restores within 12 months
+  archived --> deleted: owner deletes or 12 months
+  restricted --> deleted: TRS decision
+  deleted --> [*]
+```
+
+Membership:
+
+```mermaid
+stateDiagram-v2
+  [*] --> requested: private community
+  [*] --> invited
+  [*] --> active: public or institution record
+  requested --> active: approved
+  requested --> declined
+  invited --> active: accepted
+  invited --> declined
+  invited --> lapsed: 30 days
+  active --> suspended: moderator action
+  suspended --> active: time over or appeal
+  active --> left
+  active --> removed: moderator action or record ended
+  active --> payment_ended: paid period over
+  payment_ended --> active: paid again
+```
+
+A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answer state: `unanswered`, `answered` or `accepted`. A local action is `active`, `under_appeal`, `upheld`, `reversed` or `ended`.
+
+### COM-F01 Community creation and membership
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Give people with a shared purpose a governed place |
+| Users | Community owners, `community_manager`, members |
+| User story | COM-F01.U1 As an owner I create a community with purpose, type and rules. <br>COM-F01.U2 As a person I find a community and join or ask to join. <br>COM-F01.U3 As a member I leave and decide what happens to my words |
+| Preconditions | COM-B02 is met |
+| Trigger | "Create a community"; "Join" |
+| Main flow | 1. The owner enters name, purpose, type, topics and rules. <br>2. The system creates default spaces. <br>3. The owner writes the starting threads and invites people. <br>4. The owner lists the community. <br>5. A person reads purpose and rules, agrees and joins. <br>6. They choose a notification level |
+| Alternative flows | Private: request with answers to up to 3 questions; a moderator approves. Invitation by link or name. Institution: members come from records. Transfer ownership, archive, restore |
+| Result | An active community with an accountable owner |
+| Rules | COM-B01, COM-B02, COM-B03, COM-B04, COM-B05, COM-B17, COM-B18, COM-B19 |
+| Input | Community details, questions, invitations, role changes |
+| Output | Community page, member list, role list |
+| Permissions | `community.community.create`, `community.membership.join`; through the role `community.community.manage`, `community.member.manage` |
+| Validation | Name 3 to 80 characters, unique address; purpose 30 to 500; 1 to 15 rules of up to 300 characters |
+| Errors | "This address is taken." "You can join again on {date}" |
+| Edge cases | A join request is approved twice: one membership. The last owner tries to leave: they must name a successor or archive. A moderator personally blocks a member: another moderator handles that member |
+| Depends on | SOC-F03 |
+| Integrations | INT-38, INT-40, INT-41; produces COM-V01, COM-V03; consumes ORG-V03, ORG-V05, IDN-V04, TRS-V01, TRS-V02 |
+| Screens / Data / API | COM-S01, COM-S02, COM-S03, COM-S09, COM-S10 / COM-E01, COM-E02 / COM-P01, COM-P02, COM-P03, COM-P04, COM-P05, COM-P06, COM-P07, COM-P08, COM-P09, COM-P10, COM-P11, COM-P36 |
+
+| ID | The system must |
+| --- | --- |
+| COM-F01.R1 | Show type, purpose, rules, owner, activity and price before a person joins |
+| COM-F01.R2 | List a community only when the conditions of COM-B03 are met, and name what is missing |
+| COM-F01.R3 | Keep one membership record per person and community |
+| COM-F01.R4 | Refuse any change that would leave an active community without an owner |
+| COM-F01.R5 | Answer "not found" for an unlisted community to anyone without a membership or invitation |
+| COM-F01.R6 | Keep content written while a community was private readable by members only after it becomes public |
+| COM-F01.R7 | Add and remove members of an institution community within 5 minutes of the record change |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| COM-F01.A1 | Given a new community without starting threads, when the owner lists it, then it stays a draft and the missing items are named | COM-F01.T1 | API |
+| COM-F01.A2 | Given a private community, when a moderator approves a request, then the person can read and write | COM-F01.T2 | E2E |
+| COM-F01.A3 | Given a single owner, when they leave, then it is refused with the choices "name a successor" and "archive" | COM-F01.T3 | API |
+| COM-F01.A4 | Given an unlisted community, when an outsider opens its address, then the answer is 404 and search does not show it | COM-F01.T4 | security |
+| COM-F01.A5 | Given a private community becomes public, when a visitor reads it, then old threads are absent | COM-F01.T5 | security |
+| COM-F01.A6 | Given a member is erased, when others open their threads, then the author is "Former member" and no personal data of the author remains | COM-F01.T6 | integration |
+
+### COM-F02 Discussion spaces
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Keep conversations findable by subject |
+| Users | Members, moderators |
+| User story | COM-F02.U1 As a moderator I arrange spaces by subject. <br>COM-F02.U2 As a member I start a thread and follow it. <br>COM-F02.U3 As a member I get a digest instead of constant alerts |
+| Preconditions | Active membership; the space allows writing |
+| Trigger | "New thread"; "Reply" |
+| Main flow | 1. The member opens a space. <br>2. They write a title and text and may add skills and files. <br>3. Similar threads are offered. <br>4. They post. <br>5. Followers are told by their chosen level. <br>6. Others reply |
+| Alternative flows | Pin, lock, move to another space. Edit with a mark. Delete. Announcement space: only moderators write |
+| Result | An ordered, searchable thread |
+| Rules | COM-B06, COM-B07, COM-B13, COM-B19, SOC-B05, SOC-B18 |
+| Input | Title, text, files, skills, notification level |
+| Output | Thread list by activity or date; unread marks |
+| Permissions | `community.thread.create`; spaces `community.community.manage`; pin, lock, move `community.content.moderate` |
+| Validation | Title 10 to 150 characters; text up to 20,000; up to 10 files of 25 MB |
+| Errors | "This thread is locked. You can read it but not reply" |
+| Edge cases | A thread is moved while someone writes a reply: the reply arrives in the new space. A thread is locked meanwhile: the text is kept as a draft |
+| Depends on | COM-F01 |
+| Integrations | INT-40, INT-41; produces COM-V03; consumes PLT-V01, TRS-V01, TRS-V02 |
+| Screens / Data / API | COM-S03, COM-S04, COM-S05, COM-S06 / COM-E03, COM-E04, COM-E05 / COM-P12, COM-P13, COM-P14, COM-P15, COM-P16, COM-P17, COM-P18, COM-P19, COM-P20, COM-P21, COM-P22 |
+
+| ID | The system must |
+| --- | --- |
+| COM-F02.R1 | Enforce on the server who may write in each space |
+| COM-F02.R2 | Offer up to 5 similar threads before a new one is posted |
+| COM-F02.R3 | Offer the notification levels all, my threads and mentions (default), daily digest and none |
+| COM-F02.R4 | Keep the text as a draft when a post is refused because the thread was locked, moved or removed |
+| COM-F02.R5 | Replace the text of a deleted post that has replies by a placeholder |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| COM-F02.A1 | Given a member in a discussion space, when they post a thread, then members see it at the top of the list and can find it by search | COM-F02.T1 | E2E |
+| COM-F02.A2 | Given an announcement space, when a member calls the create operation, then the answer is 403 | COM-F02.T2 | security |
+| COM-F02.A3 | Given a thread locked while a reply is being written, when it is sent, then it is refused and the text is kept | COM-F02.T3 | UI |
+| COM-F02.A4 | Given the level "daily digest", when 12 threads appear in a day, then one digest is sent | COM-F02.T4 | integration |
+
+### COM-F03 Questions and accepted answers
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Produce answers that others can reuse, and credit those who help |
+| Users | Members, experts |
+| User story | COM-F03.U1 As a member I ask a question and accept the answer that worked. <br>COM-F03.U2 As an expert I answer with sources. <br>COM-F03.U3 As a helper I let accepted answers support my skill |
+| Preconditions | A space of kind `questions` |
+| Trigger | "Ask a question" |
+| Main flow | 1. The asker writes a question and what they tried, and names 1 to 3 skills. <br>2. Members answer and add sources. <br>3. Members vote "Useful". <br>4. The asker accepts one answer. <br>5. The answer moves to the top. <br>6. After 7 days it becomes E1 evidence if COM-B10 is met |
+| Alternative flows | An expert or moderator accepts when the asker is silent for 14 days (config). Acceptance moves to a better answer. "Needs correction" with a reason. A question without an answer for 3 days is shown to experts |
+| Result | A question with a marked answer, and evidence by choice |
+| Rules | COM-B08, COM-B09, COM-B10, COM-B11, COM-B12 |
+| Input | Question, answer, sources, vote, acceptance |
+| Output | Ordered answers; mark with who accepted; evidence state for the answerer |
+| Permissions | `community.thread.create` to ask, answer and vote; acceptance by the asker, or by role `expert`, `moderator` or `owner` |
+| Validation | Title 15 to 150 characters; question and answer 30 to 20,000; a source has an address or citation |
+| Errors | "You cannot accept your own answer to someone else's question" |
+| Edge cases | Two accept at the same moment: one accepted answer, the asker's choice wins. The accepted answer is edited afterwards: "Edited after acceptance". An answer written with AI must be declared and gives no evidence |
+| Depends on | COM-F02 |
+| Integrations | INT-44; produces COM-V02 |
+| Screens / Data / API | COM-S04, COM-S05, COM-S06 / COM-E02, COM-E04, COM-E05, COM-E06 / COM-P16, COM-P20, COM-P23, COM-P24, COM-P25, COM-P26, COM-P36 |
+
+| ID | The system must |
+| --- | --- |
+| COM-F03.R1 | Keep at most one accepted answer for a question and show who accepted it |
+| COM-F03.R2 | Order answers by accepted first, then useful votes, then time |
+| COM-F03.R3 | Publish COM-V02 with state `accepted` only when every condition of COM-B10 and COM-B11 is met, and with state `unaccepted` when one ends |
+| COM-F03.R4 | Refuse a vote on one's own content and keep one vote per person and answer |
+| COM-F03.R5 | Ask for a declaration when an answer was written with AI, show it, and exclude the answer from evidence |
+| COM-F03.R6 | Show the answerer which answers count as evidence and let them switch this off, which withdraws them |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| COM-F03.A1 | Given an accepted answer with a named skill and the switch on, when 7 days pass, then one E1 evidence record exists for that skill | COM-F03.T1 | integration |
+| COM-F03.A2 | Given that evidence, when the acceptance is withdrawn, then the evidence is withdrawn | COM-F03.T2 | integration |
+| COM-F03.A3 | Given 3 counted answers between the same two people in 90 days, when a fourth is accepted, then it shows as accepted and gives no evidence | COM-F03.T3 | unit |
+| COM-F03.A4 | Given a member who is neither asker, expert nor moderator, when they accept an answer, then the answer is 403 | COM-F03.T4 | security |
+| COM-F03.A5 | Given asker and expert accept different answers at once, when both calls end, then the asker's choice is the only accepted answer | COM-F03.T5 | integration |
+
+### COM-F04 Knowledge library
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Keep the best guides and resources of a community in one maintained place |
+| Users | Owners, moderators, experts, members |
+| User story | COM-F04.U1 As an owner I curate guides and resources by subject. <br>COM-F04.U2 As a member I find the current version |
+| Preconditions | Active community |
+| Trigger | "Add to library", also from a thread or answer |
+| Main flow | 1. A curator adds a guide, link, file or accepted answer. <br>2. They set collection, summary, level and review date. <br>3. Members find it by collection and search. <br>4. The curator is reminded at the review date |
+| Alternative flows | A member proposes an item; a curator accepts or declines it with a reason. An item is marked "Outdated". The source thread is deleted: the item is withdrawn unless its author agreed to keep it |
+| Result | A dated, owned collection |
+| Rules | COM-B05, COM-B13, COM-B19 |
+| Input | Item kind, title, summary, source, collection, review date |
+| Output | Library list with version and date |
+| Permissions | `community.library.manage`; any member may propose |
+| Validation | Title 5 to 150, summary 20 to 500 characters; the person states the right to share |
+| Errors | "Say that you may share this resource" |
+| Edge cases | A linked page is gone: a weekly check marks it. A copyright report hides the file until TRS decides |
+| Depends on | COM-F02 |
+| Integrations | INT-35, INT-41; consumes PLT-V01, TRS-V01, TRS-V02 |
+| Screens / Data / API | COM-S07 / COM-E07 / COM-P27, COM-P28, COM-P29 |
+
+| ID | The system must |
+| --- | --- |
+| COM-F04.R1 | Show owner, last change and review date on each item |
+| COM-F04.R2 | Keep versions of guides and let a curator restore one |
+| COM-F04.R3 | Remind the curator at the review date and mark the item "Outdated" 30 days later if nobody reviewed it (config) |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| COM-F04.A1 | Given an accepted answer, when a curator adds it, then the item links to its thread and names its author | COM-F04.T1 | API |
+| COM-F04.A2 | Given an item 30 days past its review date, when a member opens it, then "Outdated" is shown | COM-F04.T2 | unit |
+| COM-F04.A3 | Given a member without curator rights, when they add an item, then it is stored as a proposal | COM-F04.T3 | API |
+
+### COM-F05 Community moderation
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Let communities keep their own order, with a sure path to the platform |
+| Users | Owners, moderators, members, `staff_moderator` |
+| User story | COM-F05.U1 As a member I report content and learn the result. <br>COM-F05.U2 As a moderator I work a queue with rules and history. <br>COM-F05.U3 As a member I appeal a local action |
+| Preconditions | The community has written rules |
+| Trigger | A report, an automatic flag, or a moderator's own finding |
+| Main flow | 1. A member reports and chooses "breaks a community rule" or "breaks a platform rule". <br>2. A local report enters the queue; a platform report goes to TRS. <br>3. A moderator opens it and sees content, context, the rule and earlier actions here. <br>4. They choose an action and write a reason. <br>5. The person is told, with the right to appeal. <br>6. The reporter is told that it was handled |
+| Alternative flows | Escalate at any time. Serious category: hidden and sent to TRS automatically. Nobody acts in 72 hours: escalated. Appeal: another moderator upholds or reverses. TRS decides differently: its decision replaces the local one |
+| Result | A logged local decision or a platform case |
+| Rules | COM-B13, COM-B14, COM-B15, COM-B16, COM-B17 |
+| Input | Report, rule, action, reason, duration |
+| Output | Queue, action log, notices |
+| Permissions | `community.content.moderate`, `community.member.manage`, `community.case.escalate`; members report with `trust.report.create` |
+| Validation | Reason 20 to 1,000 characters; suspension 1 to 90 days |
+| Errors | "You cannot act on a report about yourself" |
+| Edge cases | Two moderators act on one item: the first action stands and the second sees it. A moderator tries to act on an owner: refused, with "Escalate" offered. The content was edited after the report: the copy at report time is shown |
+| Depends on | COM-F01, TRS-F02 |
+| Integrations | INT-35; a report is a TRS-E01 record with a community route; consumes TRS-V01, TRS-V02 |
+| Screens / Data / API | COM-S05, COM-S08 / COM-E02, COM-E08 / COM-P30, COM-P31, COM-P32, COM-P33, COM-P37, COM-P39 |
+
+| ID | The system must |
+| --- | --- |
+| COM-F05.R1 | Send reports of the categories in COM-B14 to TRS within 60 seconds and hide the content until TRS decides |
+| COM-F05.R2 | Escalate a local report that is open for 72 hours, once |
+| COM-F05.R3 | Require a rule and a reason for each action and send both to the person |
+| COM-F05.R4 | Refuse a decision by a person who is the subject, the reporter, or, for an appeal, the first decider |
+| COM-F05.R5 | Never show moderators who reported an item |
+| COM-F05.R6 | Limit every local action to its own community |
+| COM-F05.R7 | Let TRS override a local decision and refuse a local action that contradicts it |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| COM-F05.A1 | Given a report of a threat, when it is sent, then the content is hidden, a TRS case exists, and the moderator cannot close it | COM-F05.T1 | integration |
+| COM-F05.A2 | Given a local report without action, when 72 hours pass, then it is escalated once | COM-F05.T2 | integration |
+| COM-F05.A3 | Given a removed reply, when the author appeals, then the first moderator cannot decide the appeal | COM-F05.T3 | API |
+| COM-F05.A4 | Given a moderator of community X, when they act on content of community Y, then the answer is 404 | COM-F05.T4 | security |
+| COM-F05.A5 | Given two moderators act at once, when both calls end, then one action exists and the second gets 409 | COM-F05.T5 | integration |
+
+### COM-F06 Alumni communities
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Keep graduates in touch with their institution and each other, by choice |
+| Users | Alumni, `institution_admin`, `placement_officer`, `community_manager` |
+| User story | COM-F06.U1 As a graduate I accept an invitation and choose what others see. <br>COM-F06.U2 As an institution I invite graduates and offer mentoring, jobs and events |
+| Preconditions | An institution community of the alumni kind; student records with a graduated status |
+| Trigger | ORG-V05 reports graduation, or a bulk invitation |
+| Main flow | 1. Graduation is recorded. <br>2. The graduate gets one invitation and one reminder. <br>3. They accept and choose directory fields. <br>4. They are placed in the spaces of their programme and year |
+| Alternative flows | A graduate from before the platform asks to join; the institution confirms, or a verified education entry is accepted. A decline ends all invitations |
+| Result | An active alumni membership with a chosen directory entry |
+| Rules | COM-B01, COM-B20 |
+| Input | Batches to invite; directory choices |
+| Output | Directory, membership figures |
+| Permissions | `community.member.manage` in the institution's context to invite; members read the directory |
+| Validation | At most 2 messages per graduate for one invitation |
+| Errors | "We could not confirm this degree. Ask the institution, or add a verified education entry" |
+| Edge cases | Graduation is corrected: an unused invitation is cancelled and an accepted membership goes to the institution for review. A person graduates twice: one membership with two programmes |
+| Depends on | COM-F01, ORG-F07 |
+| Integrations | INT-40; consumes ORG-V05, CRD-V03 |
+| Screens / Data / API | COM-S09, COM-S10 / COM-E01, COM-E02 / COM-P34, COM-P35, COM-P36 |
+
+| ID | The system must |
+| --- | --- |
+| COM-F06.R1 | Invite and never enrol a graduate automatically |
+| COM-F06.R2 | Show in the directory only name, programme and the fields the person switched on; the others are off at first |
+| COM-F06.R3 | Stop all invitations of that institution after a decline |
+| COM-F06.R4 | Show the institution figures only for groups of 10 or more |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| COM-F06.A1 | Given a recorded graduation, when the event arrives twice, then one invitation is sent | COM-F06.T1 | integration |
+| COM-F06.A2 | Given a member who switched on only "city", when another member opens the directory, then employer and contact are absent | COM-F06.T2 | security |
+| COM-F06.A3 | Given a graduate declined, when the institution sends a bulk invitation, then they are left out and counted as "declined" | COM-F06.T3 | API |
+
+### COM-F07 Paid memberships
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Let owners earn from a community they run well |
+| Users | Creators, professional bodies, members aged 18 or older |
+| User story | COM-F07.U1 As an owner I charge a monthly or yearly price. <br>COM-F07.U2 As a member I know what I pay for and can cancel easily |
+| Preconditions | The owner has an active seller account; the community has been active for 30 days (config) |
+| Trigger | "Set up paid membership"; "Join for {price}" |
+| Main flow | 1. The owner sets plan, price, free parts and refund rule. <br>2. PAY creates the product. <br>3. A person sees price, renewal date and contents. <br>4. They pay in PAY's checkout. <br>5. PAY confirms the entitlement. <br>6. The membership becomes active |
+| Alternative flows | Cancel: access until the period ends. Payment fails: grace by PAY's rules, then access ends. The community is archived: PAY refunds the remaining time |
+| Result | A membership backed by an entitlement |
+| Rules | COM-B18, COM-B21, COM-B22 |
+| Input | Plan, price, checkout |
+| Output | Membership state; owner's member count and earnings link |
+| Permissions | `community.plan.manage` for the owner; `payments.order.create` for the buyer |
+| Validation | One active plan with a monthly price, a yearly price or both, within PAY limits |
+| Errors | "Finish your seller account first" |
+| Edge cases | The payment succeeds and the event is late: the member sees "Confirming payment" and gets access on arrival. TRS restricts a paid community: renewals stop and unused time is refunded. A removed member: refund follows the stated rule |
+| Depends on | COM-F01, PAY-F04, PAY-F06 |
+| Integrations | INT-39; consumes PAY-V01, PAY-V02, PAY-V03 |
+| Screens / Data / API | COM-S09, COM-S11 / COM-E01, COM-E02 / COM-P38, COM-P40 |
+
+| ID | The system must |
+| --- | --- |
+| COM-F07.R1 | Grant paid access only from an entitlement confirmed by PAY |
+| COM-F07.R2 | Show price, period, renewal date, contents and refund rule before payment |
+| COM-F07.R3 | End access at the end of the paid period after cancellation and at once after a refund |
+| COM-F07.R4 | Give 30 days' notice before a price rise or a change from free to paid takes effect for members |
+| COM-F07.R5 | Refuse paid membership to a person under 18 |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| COM-F07.A1 | Given a paid order, when PAY-V03 arrives twice, then one active membership exists | COM-F07.T1 | integration |
+| COM-F07.A2 | Given a cancelled membership with 12 days left, when the member opens the community, then access works and the end date is shown | COM-F07.T2 | E2E |
+| COM-F07.A3 | Given a client that calls "join" without an entitlement, when the community is paid, then the answer is 402 | COM-F07.T3 | security |
+
+## EVT — Events and competitions
+
+EVT owns events from first draft to final result: webinars, workshops, hackathons, coding contests and career fairs. It decides places, attendance and rankings. It does not score contest attempts (ASM), move money (PAY) or decide hiring (REC). Its value is that being present, taking part and winning are recorded as three different things, each with a fair method behind it.
+
+### Business rules
+
+| ID | Rule | Reason or source of the value |
+| --- | --- | --- |
+| EVT-B01 | A verified organization can run every kind of event. A person can run a free webinar, workshop or meeting for up to 100 places, for a community they own (config). Paid tickets, contests, hackathons and fairs need a verified organization | Accountability grows with risk |
+| EVT-B02 | A session stores its local date and time, its IANA time zone and the resulting UTC time. If the zone's rules change, the local time holds and the UTC time is computed again. Every reader sees their own time and, for places, the local time | A door opens at local time |
+| EVT-B03 | A published event states organizer, format, times, language, price, refund rule, access needs that are met, whether it is recorded, and who can attend | People plan from facts |
+| EVT-B04 | A change of start by more than 15 minutes, of place, of format or of price tells every registered person. Paid attendees may cancel with a full refund for 7 days or until the start, whichever is first (config) | They bought something else |
+| EVT-B05 | Capacity counts confirmed registrations, held seats and open waiting-list offers. It never goes below zero free seats, whatever arrives at once | No overbooking by accident |
+| EVT-B06 | A seat is held for 15 minutes during payment (config). A payment that arrives after the hold ended takes a seat if one is free; otherwise it is refunded in full at once | Fair to buyers and to the queue |
+| EVT-B07 | The waiting list is served in order of joining for each ticket type. An offer lasts 24 hours, or 2 hours when the event starts within 48 hours; no offers are made in the last 2 hours (config) | Predictable and quick |
+| EVT-B08 | An organizer chooses one refund rule: full until 7 days before, full until 24 hours before, or none. A cancelled event is always refunded in full, without a request | Clear before payment |
+| EVT-B09 | The organizer's payout waits until the event has ended (INT-30) | Money for refunds stays available |
+| EVT-B10 | Check-in uses a signed ticket code. A device may work offline with a list that holds only name, ticket type and code hash, encrypted, and erased 24 hours after the event ends (config) | Works at a door without network, with little data |
+| EVT-B11 | When two devices scan one ticket, the earliest scan time counts and the second is shown as "Already checked in". Late uploads are accepted for 7 days and use the scan time (config) | One truth after an offline day |
+| EVT-B12 | Attendance needs a check-in, or online presence for at least 70% of the session time (config). It gives E1 at most and is private to the person | Presence is not skill |
+| EVT-B13 | A recording needs notice before joining and a visible sign during it. Attendees may take part without camera, microphone or shown name | Consent |
+| EVT-B14 | A hackathon team has 1 to 5 members (config). A person is in one team of an event. Teams are fixed when the submission time ends | Clear credit |
+| EVT-B15 | The server's time decides whether a submission is in time. An upload started before the deadline may finish within 5 minutes (config). The last complete submission counts | Weak connections should not decide |
+| EVT-B16 | Teams keep ownership of what they build. An organizer who wants rights says so in the event rules before registration | Fair terms |
+| EVT-B17 | Judging is blind where the format allows: names, photos, schools and employers are hidden until scores are locked. At least 3 judges score each entry against a published rubric, before they see each other's scores (config) | Reduces bias and copying |
+| EVT-B18 | A judge declares conflicts for each assigned entry: family, same team or employer, teaching or mentoring, or a financial interest. The system proposes known ones. A conflicted judge neither sees nor scores that entry. Judges, organizers' staff and sponsors' staff do not compete for prizes | Fairness that can be shown |
+| EVT-B19 | An entry's result is the mean of the judges' weighted scores. If two judges differ by more than 30% of the scale, one more judge scores it (config). Ties are broken by the rubric's criteria in published order, then stay equal | A stated method |
+| EVT-B20 | A contest ranks by points, then lower penalty time. Equal entries share a rank and the next rank is skipped (1, 1, 3) | Same rule as INT-11 |
+| EVT-B21 | When a task or its test data is wrong, every affected attempt is judged again by the same version. The board shows "Being judged again", results wait, and each person sees what changed for them | One correction for all |
+| EVT-B22 | Final results wait until every open integrity review of an entry in a prize place is decided. Other places are published with the note "Under review" where it applies. A similarity signal alone removes nobody; a named person decides after hearing the participant | A signal is not proof |
+| EVT-B23 | Results are provisional for 48 hours (config). A participant can appeal in that time. Afterwards results are final, and a correction needs a reason and a second person | Errors are found before prizes are given |
+| EVT-B24 | A public ranking shows only people who chose to appear, by name or alias. Others see their own rank in private. Their places stay visible as "Participant". People under 18 never appear by name | Recognition by choice |
+| EVT-B25 | A leaderboard belongs to one event or a named series, states its method and period, needs at least 10 participants, and is never a general score of a person | No single person score |
+| EVT-B26 | A person holds at most 3 places in booth queues at once and one meeting at a time. When called they have 3 minutes. The first miss moves them down 3 places, the second removes them (config) | Queues keep moving |
+| EVT-B27 | A booth sees a visitor's name and shared profile only after the person joins its queue and agrees. A résumé is shared by a separate choice for each employer. A meeting is not an application | Consent; no hidden screening |
+| EVT-B28 | People aged 13 to 17 join only events of their own institution or course that are marked open to them and name a safeguarding contact. They cannot buy tickets, join a fair queue or team up with unknown adults | Shared rule on minors |
+| EVT-B29 | Prizes are described with value, conditions and who gives them. The organizer delivers them; the platform does not hold or pay prize money | The platform does not pool funds |
+
+### Life cycles
+
+Event:
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> published: checks pass
+  published --> postponed: no new date yet
+  postponed --> published: new date set
+  published --> live: first session starts
+  live --> ended: last session ends
+  ended --> completed: attendance and results closed
+  published --> cancelled
+  postponed --> cancelled
+  live --> cancelled: stopped before the end
+  published --> restricted: TRS action
+  restricted --> published: TRS reversal
+  restricted --> cancelled: TRS decision
+  completed --> [*]
+  cancelled --> [*]
+```
+
+Registration:
+
+```mermaid
+stateDiagram-v2
+  [*] --> held: paid ticket chosen
+  [*] --> awaiting_approval: organizer approves
+  [*] --> confirmed: free place
+  [*] --> waitlisted: full
+  held --> confirmed: paid
+  held --> released: 15 minutes or payment failed
+  waitlisted --> offered: seat free
+  offered --> confirmed: accepted
+  offered --> held: accepted and payment due
+  offered --> released: time over
+  awaiting_approval --> confirmed
+  awaiting_approval --> declined
+  confirmed --> cancelled: person or organizer
+  waitlisted --> cancelled
+  cancelled --> [*]
+  released --> [*]
+  declined --> [*]
+```
+
+Competition entry and its result:
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> submitted: before deadline
+  submitted --> draft: reopened before deadline
+  submitted --> under_review: integrity review
+  submitted --> scored: judged or evaluated
+  under_review --> scored: cleared
+  under_review --> disqualified: named decision
+  scored --> under_review
+  scored --> provisional: results published
+  provisional --> final: 48 hours without open appeal
+  provisional --> scored: judged again
+  disqualified --> scored: appeal upheld
+  final --> [*]
+```
+
+A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused`. A place in a booth queue moves `waiting` → `called` → `meeting` → `done`, or ends as `left` or `missed`.
+
+### EVT-F01 Event creation and pages
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Publish an event that a person can judge and plan for |
+| Users | `event_organizer`, community owners, visitors |
+| User story | EVT-F01.U1 As an organizer I create an event with agenda, speakers and access facts. <br>EVT-F01.U2 As a visitor I find events by subject, date, place and language and see them in my time |
+| Preconditions | EVT-B01 is met |
+| Trigger | "Create an event" |
+| Main flow | 1. The organizer picks kind and format. <br>2. They enter title, description, skills, language and access facts. <br>3. They add sessions with time zone, place or online room, and speakers. <br>4. They set places and tickets (EVT-F02). <br>5. A check names what is missing. <br>6. They preview and publish |
+| Alternative flows | Copy an earlier event. Postpone, change or cancel after publishing. Host for a community. Limit to members, institution or invitation |
+| Result | A page with one address and calendar entries |
+| Rules | EVT-B01, EVT-B02, EVT-B03, EVT-B04, EVT-B08, EVT-B28, EVT-B29 |
+| Input | Event, sessions, speakers, access facts, audience |
+| Output | Event page, list entry, calendar file |
+| Permissions | `events.event.manage`, `events.event.publish`, `events.event.cancel` |
+| Validation | Title 10 to 120, description 50 to 10,000 characters; 1 to 100 sessions; end after start; start in the future; a place or an online room for each session |
+| Errors | "This session starts before the event opens." "Say whether the place has step-free access" |
+| Edge cases | A speaker did not agree: the name shows only after they confirm. A clock change falls inside the event. The organizer loses verification: sales stop and TRS decides |
+| Depends on | ORG-F02 |
+| Integrations | INT-40, INT-41, INT-50; produces EVT-V01, EVT-V05, EVT-V06; consumes ORG-V02, TRS-V01, TRS-V02 |
+| Screens / Data / API | EVT-S01, EVT-S02, EVT-S05 / EVT-E01, EVT-E02 / EVT-P01, EVT-P02, EVT-P03, EVT-P04, EVT-P05, EVT-P06, EVT-P07, EVT-P08, EVT-P09, EVT-P50, EVT-P52 |
+
+| ID | The system must |
+| --- | --- |
+| EVT-F01.R1 | Store local time, zone and UTC time for each session and show the reader's time with the zone name |
+| EVT-F01.R2 | Refuse to publish an event that lacks a fact named in EVT-B03 |
+| EVT-F01.R3 | Tell every registered person within 10 minutes of a change named in EVT-B04, and open the refund right |
+| EVT-F01.R4 | On cancellation stop registration at once, publish EVT-V05 and show "Cancelled" on the page |
+| EVT-F01.R5 | Show a speaker's or judge's name only after that person agreed |
+| EVT-F01.R6 | Keep the page of a past event with its status, and offer similar open events |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| EVT-F01.A1 | Given a session at 18:00 Asia/Kolkata, when a reader in Europe/Berlin opens the page in January, then it shows 13:30 with their zone and the local time | EVT-F01.T1 | unit |
+| EVT-F01.A2 | Given a draft without an access statement, when it is published, then it is refused and the field is named | EVT-F01.T2 | API |
+| EVT-F01.A3 | Given 50 registered people, when the start moves by one hour, then each gets one message and paid ones may cancel for a full refund | EVT-F01.T3 | integration |
+| EVT-F01.A4 | Given an event with sold tickets, when it is cancelled without a recent second factor, then the answer is 401 `step_up_required` | EVT-F01.T4 | security |
+| EVT-F01.A5 | Given a person without organization, when they publish a paid event, then it is refused with rule EVT-B01 | EVT-F01.T5 | API |
+
+### EVT-F02 Registration and ticketing
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Give out places fairly and correctly, free or paid |
+| Users | Attendees, organizers |
+| User story | EVT-F02.U1 As a visitor I register or buy a ticket. <br>EVT-F02.U2 As a person on the waiting list I get a fair offer. <br>EVT-F02.U3 As an organizer I manage registrations |
+| Preconditions | Event published; registration open |
+| Trigger | "Register" or "Get ticket" |
+| Main flow | 1. The person picks a ticket type. <br>2. They answer up to 10 questions; each states why it is asked. <br>3. The system takes or holds a seat. <br>4. A paid ticket goes through PAY's checkout. <br>5. The registration is confirmed. <br>6. The person gets a ticket code, a calendar entry and reminders |
+| Alternative flows | Full: join the waiting list. Approval by the organizer. Coupon or sponsored place. Cancel by the refund rule. Transfer of a ticket to another person is not offered; cancel and register again |
+| Result | A registration with one state and one seat |
+| Rules | EVT-B04, EVT-B05, EVT-B06, EVT-B07, EVT-B08, EVT-B09, EVT-B28 |
+| Input | Ticket type, answers, coupon |
+| Output | Ticket code, order reference, place in the waiting list |
+| Permissions | `events.registration.create`; organizer `events.ticket.manage`, `events.registration.read`, `events.registration.manage`, `events.registration.export` |
+| Validation | One registration for each person and event; ticket type on sale; questions must not ask for protected characteristics except optional access needs |
+| Errors | "Only the waiting list is open. You are number 4." "Your seat was held until 14:20. Choose again" |
+| Edge cases | Two people take the last seat at once; payment arrives late; capacity is lowered below the confirmed number (refused); an offer and a cancellation cross; the person is erased (seat freed, order kept by PAY) |
+| Depends on | EVT-F01, PAY-F02 |
+| Integrations | INT-30, INT-40, INT-50; produces EVT-V02; consumes PAY-V01, PAY-V02, IDN-V04 |
+| Screens / Data / API | EVT-S03, EVT-S04, EVT-S06 / EVT-E03, EVT-E04 / EVT-P10, EVT-P11, EVT-P12, EVT-P13, EVT-P14, EVT-P15, EVT-P16, EVT-P54 |
+
+| ID | The system must |
+| --- | --- |
+| EVT-F02.R1 | Take or hold a seat in one atomic step, so that confirmed, held and offered seats never exceed capacity |
+| EVT-F02.R2 | Release a held seat after 15 minutes and offer it to the first person on the waiting list |
+| EVT-F02.R3 | Confirm a paid registration only from PAY-V01 |
+| EVT-F02.R4 | Refund at once and in full a payment for which no seat is left |
+| EVT-F02.R5 | Show the full price with tax and the refund rule before payment |
+| EVT-F02.R6 | Show the person their waiting-list place and the end of an offer |
+| EVT-F02.R7 | Give organizers answers only for the stated purpose and delete them 90 days after the event (config) |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| EVT-F02.A1 | Given one free seat, when 100 people register at the same moment, then one is confirmed or held and 99 are offered the waiting list | EVT-F02.T1 | performance |
+| EVT-F02.A2 | Given a held seat, when 15 minutes pass without payment, then the first person on the waiting list has an offer | EVT-F02.T2 | integration |
+| EVT-F02.A3 | Given a payment that arrives after the hold ended and no free seat, when PAY-V01 is handled, then a full refund starts and the person is told | EVT-F02.T3 | integration |
+| EVT-F02.A4 | Given PAY-V01 arrives twice, when both are handled, then one confirmed registration exists | EVT-F02.T4 | integration |
+| EVT-F02.A5 | Given a buyer inside the refund period, when they cancel, then the refund amount is shown before confirming and the seat is freed | EVT-F02.T5 | E2E |
+| EVT-F02.A6 | Given a member of another organization, when they read the registrations, then the answer is 404 | EVT-F02.T6 | security |
+
+### EVT-F03 Attendance and participation record
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Record who was there, with or without a network, and give the person proof of it |
+| Users | Attendees, check-in staff, organizers |
+| User story | EVT-F03.U1 As door staff I scan tickets offline. <br>EVT-F03.U2 As an attendee I get a private record that I can show. <br>EVT-F03.U3 As an organizer I close attendance with corrections |
+| Preconditions | Confirmed registration; staff hold a role for this event |
+| Trigger | A scan, a name search at the door, or joining an online session |
+| Main flow | 1. Staff download the list on a device. <br>2. They scan a code. <br>3. The device checks signature and list, and shows name and ticket type. <br>4. It stores the scan with time and device. <br>5. It uploads when online. <br>6. The organizer closes attendance. <br>7. Records are published and evidence is made |
+| Alternative flows | Manual entry with a reason. Walk-in registration when seats are free. Undo a wrong scan. Online presence counted from the room. The attendee disputes a missing record within 14 days (config) |
+| Result | One attendance record for each person and session |
+| Rules | EVT-B10, EVT-B11, EVT-B12 |
+| Input | Ticket code, scan time, device; room presence |
+| Output | Attendance list; private record; E1 evidence |
+| Permissions | `events.attendance.record` |
+| Validation | Code signature valid; scan time not in the future and inside the session window plus 2 hours |
+| Errors | "Already checked in at 09:12." "This ticket is for another event." "This ticket was cancelled" |
+| Edge cases | A cancelled ticket is scanned by a device that is offline: accepted at the door and marked for review after upload. The device clock is wrong: the offset measured at download corrects the time. A device is lost: its list is revoked and expires by itself |
+| Depends on | EVT-F02, SKL-F03 |
+| Integrations | INT-33; produces EVT-V03; consumes PLT-V03 |
+| Screens / Data / API | EVT-S04, EVT-S06, EVT-S07 / EVT-E05 / EVT-P17, EVT-P18, EVT-P19, EVT-P20, EVT-P21 |
+
+| ID | The system must |
+| --- | --- |
+| EVT-F03.R1 | Check in a ticket without a network and upload the scans once when the network returns |
+| EVT-F03.R2 | Keep one check-in for each registration and session, with the earliest valid scan time |
+| EVT-F03.R3 | Hold on the device no more than EVT-B10 allows and erase it 24 hours after the event ends |
+| EVT-F03.R4 | Publish EVT-V03 only after the organizer closed attendance or 7 days after the end |
+| EVT-F03.R5 | Keep the attendance record visible to the attendee and the organizer only, unless the attendee shares it |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| EVT-F03.A1 | Given a device without network, when 200 tickets are scanned and the network returns, then 200 check-ins exist with their scan times | EVT-F03.T1 | E2E |
+| EVT-F03.A2 | Given two offline devices scan one ticket at 09:10 and 09:12, when both upload, then one check-in at 09:10 exists and the second is noted as a duplicate | EVT-F03.T2 | integration |
+| EVT-F03.A3 | Given an online attendee present for 69% of the time, when attendance is closed, then no evidence is made; with 70% it is E1 | EVT-F03.T3 | unit |
+| EVT-F03.A4 | Given a ticket code with a changed character, when it is scanned offline, then it is refused | EVT-F03.T4 | security |
+
+### EVT-F04 Webinars and workshops
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Run a live online session in which people can take part |
+| Users | Organizers, hosts, speakers, attendees |
+| User story | EVT-F04.U1 As a host I present, answer questions and run a poll. <br>EVT-F04.U2 As an attendee I ask, follow captions and get the resources |
+| Preconditions | An online session with a room; the person is registered |
+| Trigger | "Join", from 15 minutes before the start |
+| Main flow | 1. The attendee tests sound and picture, sees the recording notice and joins muted. <br>2. The host opens the session. <br>3. Attendees write questions and mark questions as useful. <br>4. The host answers live or in text. <br>5. Resources are shared. <br>6. The session ends and the follow-up page opens |
+| Alternative flows | Workshop with breakout groups. Weak network: sound only, or slides with captions. The host loses the connection: a co-host takes over. The room fails: a replacement link is sent to all |
+| Result | A held session with questions, resources and, if announced, a recording |
+| Rules | EVT-B12, EVT-B13, SOC-B18 |
+| Input | Questions, poll answers, resources |
+| Output | Question list with answers, presence time, recording |
+| Permissions | `events.session.host` for hosts; attendees need a confirmed registration |
+| Validation | Question 10 to 500 characters; 5 open questions for each person |
+| Errors | "This session opens at 17:45." "The host has closed questions" |
+| Edge cases | An attendee joins from two devices: presence is counted once. A question may be sent without a public name; hosts see the name. A removed attendee cannot rejoin that session |
+| Depends on | EVT-F01, PLT-F11 |
+| Integrations | Uses PLT-E19 rooms; INT-40; consumes PLT-V03, PLT-V01 |
+| Screens / Data / API | EVT-S08 / EVT-E02, EVT-E05 / EVT-P22, EVT-P23, EVT-P24, EVT-P56 |
+
+| ID | The system must |
+| --- | --- |
+| EVT-F04.R1 | Admit only registered people and give each a room token that ends with the session |
+| EVT-F04.R2 | Show the recording notice before joining and a recording sign during the session |
+| EVT-F04.R3 | Offer captions, keyboard use of all controls and a text way to ask |
+| EVT-F04.R4 | Count presence time once for each person across devices and reconnections |
+| EVT-F04.R5 | Publish recording and resources to registered people within 24 hours, for as long as the page states |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| EVT-F04.A1 | Given a registered attendee, when they join 10 minutes early, then they enter the waiting area and see the recording notice | EVT-F04.T1 | E2E |
+| EVT-F04.A2 | Given a forwarded link, when an unregistered person uses it, then they are sent to registration | EVT-F04.T2 | security |
+| EVT-F04.A3 | Given one person on two devices for the same 30 minutes, when presence is counted, then it is 30 minutes | EVT-F04.T3 | unit |
+| EVT-F04.A4 | Given a screen reader user, when they open the room, then they can ask a question and hear that it was answered | EVT-F04.T4 | accessibility |
+
+### EVT-F05 Hackathons
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Let teams build something in limited time and be judged fairly |
+| Users | Builders, judges, organizers, sponsors |
+| User story | EVT-F05.U1 As a builder I form a team and submit our work. <br>EVT-F05.U2 As a judge I score blind against a rubric and step back on a conflict. <br>EVT-F05.U3 As an organizer I publish results that hold up to questions |
+| Preconditions | Rules, rubric, deadlines, prizes and judge plan are published before registration opens |
+| Trigger | "Create a team"; "Submit"; "Start judging" |
+| Main flow | 1. Participants register and form teams by invitation or code. <br>2. The team works; a team thread and a draft entry are open. <br>3. The team submits before the deadline. <br>4. Judges declare conflicts and score. <br>5. The organizer checks open reviews and computes results. <br>6. Provisional results appear. <br>7. After the appeal time they are final, and the team may link the entry to its project |
+| Alternative flows | Look for a team or members on a board, by choice. A member leaves before the deadline. Pre-selection round. Extra judge when scores differ. A participant appeals |
+| Result | Final ranking with method, and evidence for listed members |
+| Rules | EVT-B14, EVT-B15, EVT-B16, EVT-B17, EVT-B18, EVT-B19, EVT-B22, EVT-B23, EVT-B28, EVT-B29 |
+| Input | Team, entry (title, summary, links, files, video, contributions, third-party work and AI use), scores |
+| Output | Ranking, awards, feedback for each team |
+| Permissions | `events.registration.create` for participants; `events.entry.judge`; `events.result.publish` |
+| Validation | Summary 100 to 3,000 characters; at least one link or file; every member confirms their contribution; score inside the rubric scale with a comment of at least 30 characters for each criterion below half |
+| Errors | "Submissions closed at 18:00. Your last complete version from 17:42 counts" |
+| Edge cases | Two members submit at once: the later complete version counts. The deadline is extended for all or for nobody. Every judge of an entry has a conflict: a new judge is named. A member is erased before results: the team stays, the name goes |
+| Depends on | EVT-F02, PRJ-F05 |
+| Integrations | INT-33; opens a team thread in MSG; produces EVT-V04 |
+| Screens / Data / API | EVT-S09, EVT-S10, EVT-S11, EVT-S13 / EVT-E06, EVT-E07, EVT-E08 / EVT-P25, EVT-P26, EVT-P27, EVT-P28, EVT-P29, EVT-P30, EVT-P31, EVT-P32, EVT-P33, EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P51, EVT-P57 |
+
+| ID | The system must |
+| --- | --- |
+| EVT-F05.R1 | Accept submissions by server time and keep every submitted version with its time |
+| EVT-F05.R2 | Hide the identity of teams from judges until their scores are locked |
+| EVT-F05.R3 | Ask each judge for a conflict declaration for each entry and remove access to conflicted entries |
+| EVT-F05.R4 | Hide other judges' scores until a judge has locked their own |
+| EVT-F05.R5 | Refuse results while an entry has fewer locked judgements than the published number, or an open review in a prize place |
+| EVT-F05.R6 | Show each team its scores by criterion and the comments, without judge names |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| EVT-F05.A1 | Given a deadline of 18:00, when a submission arrives at 18:06 whose upload began at 18:01, then it is refused and the last complete version counts | EVT-F05.T1 | API |
+| EVT-F05.A2 | Given a judge who mentors a team member on the platform, when entries are assigned, then the conflict is proposed and the entry goes to another judge | EVT-F05.T2 | integration |
+| EVT-F05.A3 | Given a judge calls the entry operation, when scores are open, then no name, photo, school or employer is in the answer | EVT-F05.T3 | security |
+| EVT-F05.A4 | Given two judges differ by 40% of the scale, when results are computed, then a further judge is required first | EVT-F05.T4 | unit |
+| EVT-F05.A5 | Given provisional results, when a participant appeals within 48 hours, then that place does not become final before a decision | EVT-F05.T5 | integration |
+
+### EVT-F06 Coding competitions
+
+ASM runs and scores the attempts. EVT owns the contest, its ranking and its results.
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Rank many people on the same tasks, at the same time, by an open method |
+| Users | Developers, students, institutions |
+| User story | EVT-F06.U1 As a participant I compete in a timed contest and see how I stand. <br>EVT-F06.U2 As an organizer I correct a wrong task for everyone. <br>EVT-F06.U3 As a participant I can answer a suspicion before results are final |
+| Preconditions | A published assessment version from ASM; scoring and penalty rules published |
+| Trigger | "Enter contest" at the start time |
+| Main flow | 1. The participant accepts the rules, including the AI rule. <br>2. EVT asks ASM for an attempt with one end time for all. <br>3. They solve tasks in ASM's workspace. <br>4. The board updates; it may freeze for the last part. <br>5. The contest ends and evaluation finishes. <br>6. Similarity and integrity reviews are decided. <br>7. Provisional, then final results appear |
+| Alternative flows | A window contest: each person starts within a window and has equal time. Extra time as an approved adjustment. Judging again after a task error. A platform outage: extension for all, or the affected task is removed for all |
+| Result | A ranking that can be explained row by row |
+| Rules | EVT-B20, EVT-B21, EVT-B22, EVT-B23, EVT-B24, EVT-B28 |
+| Input | Contest setup, attempts from ASM, review decisions |
+| Output | Standings, provisional and final results, E3 evidence for scores above the published mark |
+| Permissions | `events.registration.create`; `events.event.manage`; `events.result.publish`; `events.result.change` |
+| Validation | Duration 15 minutes to 12 hours; at least one task; one attempt for each person |
+| Errors | "The contest has ended. Your last submission from 11:59:58 counts" |
+| Edge cases | Many submissions in the last minute: submission time counts, not evaluation time. A late evaluation changes ranks after the freeze: ranks show "Evaluation running". One person with two accounts: a review, not automatic removal. A voided attempt after final results: a corrected version is published |
+| Depends on | ASM-F06, EVT-F02 |
+| Integrations | INT-11, INT-33; consumes ASM-V01, ASM-V02, ASM-V03; produces EVT-V04 |
+| Screens / Data / API | EVT-S11, EVT-S12, EVT-S13 / EVT-E07 / EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P38, EVT-P39, EVT-P40, EVT-P51, EVT-P53, EVT-P57 |
+
+| ID | The system must |
+| --- | --- |
+| EVT-F06.R1 | Rank by points, then lower penalty, share equal ranks and skip the next |
+| EVT-F06.R2 | Refresh the board within 15 seconds of an evaluation and show how many evaluations are still running |
+| EVT-F06.R3 | Judge again every attempt that a changed task affects, and publish no result until all are done |
+| EVT-F06.R4 | Hold prize places with an open integrity review and tell the participant what is asked, with 48 hours to answer (config) |
+| EVT-F06.R5 | Publish a correction as a new result version with a reason and tell each person whose place changed |
+| EVT-F06.R6 | Show no suspicion about a person in public |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| EVT-F06.A1 | Given two entries with equal points and penalty at the top, when ranks are computed, then they are 1, 1 and the next is 3 | EVT-F06.T1 | unit |
+| EVT-F06.A2 | Given wrong test data in one task, when it is corrected, then all attempts at that task are judged again and the board says so | EVT-F06.T2 | integration |
+| EVT-F06.A3 | Given a similarity signal on rank 2, when the organizer publishes, then rank 2 is held until a named person decides | EVT-F06.T3 | API |
+| EVT-F06.A4 | Given 2,000 submissions in the last minute, when the contest ends, then all are accepted and the board is current within 5 minutes | EVT-F06.T4 | performance |
+| EVT-F06.A5 | Given final results and a later voided attempt, when the correction is published, then version 2 names the reason and the evidence is replaced | EVT-F06.T5 | integration |
+
+### EVT-F07 Career fairs
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Let candidates and employers meet briefly, in turn, with respect for both sides' time |
+| Users | Students, job seekers, employers, institutions |
+| User story | EVT-F07.U1 As a student I queue for a few employers and get called. <br>EVT-F07.U2 As a recruiter I meet people one after another and note next steps. <br>EVT-F07.U3 As an institution I see how the fair went |
+| Preconditions | Fair published; booths belong to verified organizations; the visitor is registered and 18 or older |
+| Trigger | "Join queue" at a booth |
+| Main flow | 1. The visitor reads a booth's jobs. <br>2. They choose what to share and join the queue. <br>3. They see their place and expected wait. <br>4. The booth calls the next person. <br>5. The visitor joins within 3 minutes. <br>6. They talk for the booth's meeting length. <br>7. The recruiter writes a next step; the visitor can apply |
+| Alternative flows | Booked slots instead of a queue. Missed call. Leave the queue. The booth pauses or closes: waiting people are told and may leave contact by choice. In person: the same queue with a call to the desk |
+| Result | Short meetings, with follow-up only where the visitor agreed |
+| Rules | EVT-B26, EVT-B27, EVT-B28 |
+| Input | Booth details, queue entry, sharing choice, next step |
+| Output | Queue place, meeting link, follow-up list |
+| Permissions | `events.booth.manage`; visitors with a registration |
+| Validation | At most 3 queues at once; meeting length 5 to 20 minutes; note up to 500 characters |
+| Errors | "You are in 3 queues. Leave one to join another" |
+| Edge cases | Called at two booths at once: the first accepted call wins and the other keeps the place. The connection drops during a meeting: 2 minutes to return. The booth's staff leave: the queue pauses after 10 minutes without a call |
+| Depends on | EVT-F02, JOB-F01 |
+| Integrations | Reads jobs from JOB; adds an agreed contact to REC-E10 through REC; INT-40; consumes SOC-V03, PLT-V03 |
+| Screens / Data / API | EVT-S14, EVT-S15 / EVT-E10, EVT-E11 / EVT-P43, EVT-P44, EVT-P45, EVT-P46, EVT-P47, EVT-P48, EVT-P49 |
+
+| ID | The system must |
+| --- | --- |
+| EVT-F07.R1 | Keep the order of joining in each queue, with only the moves of EVT-B26 |
+| EVT-F07.R2 | Let one staff member call a person, also when two press "Call next" at once |
+| EVT-F07.R3 | Share only what the visitor chose for that booth, and stop access when they withdraw it |
+| EVT-F07.R4 | Show an expected wait from the last 5 meetings, or "Not known yet" |
+| EVT-F07.R5 | Create no application and no rejection from a meeting |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| EVT-F07.A1 | Given two staff call at the same moment, when both calls end, then they have two different visitors in queue order | EVT-F07.T1 | integration |
+| EVT-F07.A2 | Given a visitor misses a first call, when 3 minutes pass, then they are 3 places lower and are told | EVT-F07.T2 | unit |
+| EVT-F07.A3 | Given a visitor who did not share a résumé, when the recruiter opens the visitor, then no résumé is offered | EVT-F07.T3 | security |
+| EVT-F07.A4 | Given a visitor in 3 queues, when they join a fourth, then it is refused | EVT-F07.T4 | API |
+
+### EVT-F08 Leaderboards and recognition
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Recognize results of people who want it, with the method in view |
+| Users | Participants, organizers, visitors |
+| User story | EVT-F08.U1 As a participant I choose whether and how I appear. <br>EVT-F08.U2 As a visitor I see how a ranking was made |
+| Preconditions | Final results of an event or of a named series |
+| Trigger | Publication of final results; the participant's choice |
+| Main flow | 1. The organizer sets method, period and size. <br>2. Each participant sees their own rank in private and is asked whether to appear. <br>3. They choose name, alias or not at all. <br>4. The board shows the chosen people and the method. <br>5. A person may share the result (SOC-F05) |
+| Alternative flows | Change or withdraw at any time. Series: points from several events by a published table |
+| Result | A public ranking by consent |
+| Rules | EVT-B24, EVT-B25, SOC-B21 |
+| Input | Method, period, choice, alias |
+| Output | Board, own rank, method text |
+| Permissions | `events.leaderboard.join`; organizer `events.event.manage` |
+| Validation | Alias 3 to 30 characters, checked for impersonation and abuse; top 100 at most |
+| Errors | "This board opens when 10 people have results" |
+| Edge cases | A corrected result moves people: the board changes within 5 minutes. A person is erased: the place shows "Participant". Fewer than 10 participants: no board |
+| Depends on | EVT-F06 |
+| Integrations | INT-33; consumes ASM-V03, IDN-V04, IDN-V05 |
+| Screens / Data / API | EVT-S13, EVT-S05 / EVT-E09 / EVT-P41, EVT-P42, EVT-P55 |
+
+| ID | The system must |
+| --- | --- |
+| EVT-F08.R1 | Show nobody by name or alias before they chose it, for each event or series |
+| EVT-F08.R2 | Show method, period, number of participants and last change on every board |
+| EVT-F08.R3 | Remove a person's name from the board and its public copies within 5 minutes of withdrawal |
+| EVT-F08.R4 | Never combine boards into one score for a person |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| EVT-F08.A1 | Given a winner who made no choice, when a visitor opens the board, then rank 1 shows "Participant" | EVT-F08.T1 | E2E |
+| EVT-F08.A2 | Given a shown person, when they withdraw, then the name is gone within 5 minutes and their private rank stays | EVT-F08.T2 | integration |
+| EVT-F08.A3 | Given a participant aged 16, when they ask to appear by name, then it is refused | EVT-F08.T3 | security |

@@ -166,14 +166,14 @@ Used before changes to security, payout details, data export, deletion, and for 
 | Reason | Every suggestion says why in one line: "Because your goal is Data analyst and you have proof of SQL" |
 | Sources | Uses only data named in the privacy settings. Never protected characteristics, private messages, or test integrity signals |
 | Control | "Not for me", with optional reasons that change later results; "Why this?"; and a switch for all personalised suggestions |
-| Fit for a job | Three groups by requirement: "You have proof", "You say you have it", "Not shown yet", plus "The employer didn't say". No percentage, no score, no colour of the whole |
+| Fit for a job | One line for each dimension with "Meets", "Partly", "Does not meet" or "Not known", and the reason (JOB-B19). A required skill that nobody has shown is "Not known", never "Does not meet". No percentage, no score, no order, no colour of the whole |
 | Same view for both sides | A recruiter sees the same groups and wording as the candidate. No hidden extra |
-| Wording | "Not shown yet" and not "missing" or "weak". Never "you are unlikely to get this job" |
+| Wording | "Not known: no proof shown yet" and not "missing" or "weak". The gap view (CAR-F02) adds its own states and says "We don't know yet" (CAR-B06). Never "you are unlikely to get this job" |
 | Applying | Fit never blocks or delays the apply button |
 
 ### PAT-19 Promoted label
 
-Paid placement shows the word "Promoted" as text at the start of the item, with "Why am I seeing this?" naming who paid. It has the same card design as others and a visible border on the group. At most 1 in 5 items of a list (config), never the first item in search results for an organization's or person's name. It never appears in fit explanations, evidence, reviews, tests, messages, safety pages or for accounts under 18.
+Paid placement shows the word "Promoted" as text at the start of the item, with "Why am I seeing this?" naming who paid. It has the same card design as others and a visible border on the group. The share is limited: 1 of any 5 consecutive job results (JOB-B22), 1 of 10 items in the feed and never the first there (SOC-B14). A promoted item is never the first item in search results for an organization's or person's name. It never appears in fit explanations, evidence, reviews, tests, messages, safety pages or for accounts under 18.
 
 ### PAT-20 Evidence display
 
@@ -344,7 +344,7 @@ flowchart TD
   I --> J["Home with one next step"]
 ```
 
-The refusal for age reads: "TalentSphere is for people aged 18 and over at the moment. We haven't kept what you entered." To prevent repeated attempts with other dates, the device keeps only the fact that the check was failed, for 24 hours (config).
+Birth date and country are asked first (IDN-B03). The refusal reads: "We can't open an account for you at the moment. We haven't kept what you entered." It does not name the accepted age, because that would invite a second try. The policy page states the age for everyone. To prevent repeated attempts with other dates, the device keeps only the fact that the check was failed, for 24 hours (config).
 
 ## 6. Personalization
 
@@ -371,7 +371,7 @@ The refusal for age reads: "TalentSphere is for people aged 18 and over at the m
 
 Rules:
 
-1. Quiet hours are 21:00 to 08:00 in the person's zone (config). Only N1 security alerts and events that begin within 3 hours pass.
+1. Quiet hours are 21:00 to 08:00 in the person's zone (config). Only security notices and appointments that begin within 12 hours pass (PLT-B03). People under 18 have quiet hours from 20:00 (PLT-B08).
 2. Related items are joined: "5 new answers in 'Tally basics'".
 3. One event sends one message in one channel at a time. Reading it in one place clears it in all.
 4. The text says who, what and when, and works without opening: "Interview moved to Tuesday 14:00. Confirm?"
@@ -490,7 +490,7 @@ Layout changes are defined by the templates in the [screen specifications](SCREE
 
 Everything can be done on a phone. Five tasks tell the person that a larger screen is easier and still allow it: code editing, course authoring, pipeline boards, bulk imports, assessment building.
 
-Performance as part of the experience: page frame visible at once, response to a tap within 100 ms, and content priority over decoration. Budgets are owned by the [non-functional requirements](../02-architecture/NON_FUNCTIONAL_REQUIREMENTS.md).
+Performance as part of the experience: page frame visible at once, response to a tap within 100 ms, and content priority over decoration. Budgets are owned by the [non-functional requirements](../01-product/NFR.md).
 
 ## 12. Measurement and research
 

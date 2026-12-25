@@ -1123,7 +1123,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 
 ## 7. Outside systems
 
-Each outside system has one adapter in one domain. A provider can be replaced without a change in any other domain. Names of providers below are examples of what exists on the market. No provider has been chosen; selection is recorded in the [technology decisions](TECHNOLOGY_DECISIONS.md).
+Each outside system has one adapter in one domain. A provider can be replaced without a change in any other domain. Names of providers below are examples of what exists on the market. No provider has been chosen; selection is recorded in the [technology decisions](SYSTEM_ARCHITECTURE.md).
 
 ### 7.1 Rules for every adapter
 

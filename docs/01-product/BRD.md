@@ -638,7 +638,7 @@ Prices, commissions, packages, unit economics and scenarios belong to the [busin
 | Commission on mentoring | Mentors | Booking and payment | R3 | Free mentoring carries no fee |
 | Event tickets | Organizers | Fee on paid tickets | R3 | Free events are free |
 | Enterprise contract | Large employers | Hiring, learning, sign-in, connectors | R4 | Yearly, with data terms |
-| Freelance fee | Client, freelancer or both | Contract, protected payment, disputes | R5 | One disclosed fee, no payment to apply |
+| Freelance fee | Client | Contract, protected payment, disputes | R5 | One disclosed fee, no payment to apply |
 | Paid communities | Members through owners | Share of membership | R5 | Owner sets the price |
 | Partner interface use | Partners | High-volume or special connectors | R4 to R5 | Never the sale of personal data |
 

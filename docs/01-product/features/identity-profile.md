@@ -189,7 +189,7 @@ The age question comes first because the platform then holds no contact detail o
 | Edge cases | Two tabs finish the same registration: the second shows the signed-in state. Person moves country later: switches are checked again on the change. Temporary email domains are accepted but raise a risk signal to TRS |
 | Depends on | TRS-F07 for switches; the code-sending part of PLT-F01 |
 | Integrations (INT and event IDs) | INT-01, INT-40, INT-48 (providers); produces IDN-V01 |
-| Screens / Data / API (IDs) | IDN-S01, IDN-S02 / IDN-E01, IDN-E02, IDN-E03, IDN-E10 / IDN-P01, IDN-P02, IDN-P03, IDN-P04, IDN-P07, IDN-P08 |
+| Screens / Data / API (IDs) | IDN-S01, IDN-S02 / IDN-E01, IDN-E02, IDN-E03, IDN-E10 / IDN-P01, IDN-P02, IDN-P03, IDN-P04, IDN-P07, IDN-P08, IDN-P84 |
 
 | ID | The system must |
 | --- | --- |
@@ -326,7 +326,7 @@ Recovery is slow on purpose when proof is thin. A proof is one of: control of a 
 | Edge cases | Attacker and owner both hold a contact: any cancel wins, and a second cancelled request in 30 days makes every request in the next 30 days need two proofs. Person dies or is incapable: handled by the nominee process in IDN-F08. Phone number reassigned by the carrier: SMS alone gives only one proof, so the wait applies |
 | Depends on | IDN-F02, CRD-F05 for the identity-check proof from R2 |
 | Integrations (INT and event IDs) | INT-40; produces IDN-V07 |
-| Screens / Data / API (IDs) | IDN-S05 / IDN-E03, IDN-E05, IDN-E14 / IDN-P27, IDN-P28, IDN-P29, IDN-P30 |
+| Screens / Data / API (IDs) | IDN-S05 / IDN-E03, IDN-E05, IDN-E14 / IDN-P27, IDN-P28, IDN-P29, IDN-P30, IDN-P83 |
 
 | ID | The system must |
 | --- | --- |
@@ -565,7 +565,7 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | Edge cases | Guardians disagree: the stricter setting applies. A teen reports the guardian or feels unsafe: the report goes to trust staff and is not shown to the guardian. A school asks for many students: each still needs a guardian; the school's list never replaces consent. Guardian deletes their account: treated as withdrawal, with 30 days to replace. Teen moves to a country where teen accounts are off: restricted, export offered |
 | Depends on | IDN-F07, TRS-F02, CRD-F05 |
 | Integrations (INT and event IDs) | INT-36, INT-37, INT-40; produces IDN-V02, IDN-V05, IDN-V06; consumes CRD-V03 |
-| Screens / Data / API (IDs) | IDN-S17, IDN-S18, IDN-S19, IDN-S20 / IDN-E01, IDN-E06, IDN-E10, IDN-E12 / IDN-P61, IDN-P62, IDN-P63, IDN-P64, IDN-P65, IDN-P66, IDN-P67, IDN-P68 |
+| Screens / Data / API (IDs) | IDN-S17, IDN-S18, IDN-S19, IDN-S20 / IDN-E01, IDN-E06, IDN-E10, IDN-E12 / IDN-P61, IDN-P62, IDN-P63, IDN-P64, IDN-P65, IDN-P66, IDN-P67, IDN-P68, IDN-P84 |
 
 | ID | The system must |
 | --- | --- |

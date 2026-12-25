@@ -41,12 +41,12 @@ A fact and a skill are different subjects. A verified job proves that the job wa
 
 | Level | Source and condition | Producer (event) | Expiry |
 | --- | --- | --- | --- |
-| E0 | The person added the skill. No evidence record is written | SKL-F02 | — |
+| E0 | The person added the skill, or uploaded a file that nobody has checked. No evidence record is written | SKL-F02, CRD-F01 | — |
 | E1 | Course completed without graded work | LRN (LRN-V03) | None |
 | E1 | Published project that lists the skill | PRJ (PRJ-V01) | None |
 | E1 | Event attended | EVT (EVT-V03) | None |
 | E1 | Accepted community answer tagged with the skill | COM (COM-V02) | None |
-| E1 | Uploaded or imported credential that could not be checked, or a document that staff reviewed without an answer from the issuer | CRD (CRD-V03) | As printed on it |
+| E1 | Imported credential with a valid signature but an issuer that is not known, or a document that staff reviewed without an answer from the issuer | CRD (CRD-V03) | As printed on it |
 | E2 | Contribution confirmed by a named collaborator | PRJ (PRJ-V02) | None |
 | E2 | Endorsement that meets SKL-B15 | SKL-F04 | None |
 | E2 | Client confirmed the work, with the client's consent | FRL (FRL-V03) | None |
@@ -54,10 +54,10 @@ A fact and a skill are different subjects. A verified job proves that the job wa
 | E3 | Test passed in `open` or `standard` mode with a published pass mark, not a practice or mock attempt | ASM (ASM-V02) | 24 months (config) |
 | E3 | Graded assignment, project or capstone, or a course that includes graded work linked to the skill | LRN (LRN-V03, LRN-V04) | 24 months (config) |
 | E3 | Contest result with a published method and at least one solved problem that needs the skill | EVT (EVT-V04) | 24 months (config) |
-| E3 | Imported credential with a valid signature from a recognized issuer, matched to the holder, that states an assessment of the skill | CRD (CRD-V03) | As stated in it |
+| E3 | Imported credential with a valid signature from a known issuer, matched to the holder, that states an assessment of the skill. It is E4 if it also states an identity-checked, controlled assessment | CRD (CRD-V03) | As stated in it |
 | E4 | Passed validation exam in `controlled` mode with a passed identity check | ASM and CRD (ASM-V02, CRD-V01) | 24 months (config) |
 | E4 | Credential from a verified issuer whose template declares a controlled, identity-checked assessment of the skill | CRD (CRD-V01) | As set by the template |
-| E4, claim only | Employment, degree or licence confirmed by the responsible organization | CRD (CRD-V03) | As set by the source |
+| E4, claim only | Employment, degree or licence confirmed by the responsible organization, or proven by a signed credential of a known issuer | CRD (CRD-V03) | As set by the source |
 
 A hiring test creates evidence only when its definition allows it and the candidate agrees after seeing the result. An attempt under integrity review creates nothing until the review clears it. A validation exam pass and the badge issued for it are one proof: the badge record supersedes the attempt record.
 
@@ -842,3 +842,708 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | ASM-F05.A4 | Given a member without the permission, when they publish through the API, then the answer is 403 | ASM-F05.T4 | security |
 | ASM-F05.A5 | Given no AI mode is chosen, when the author publishes, then the field is named as missing | ASM-F05.T5 | UI |
 
+### ASM-F06 Assessment delivery
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Let a person take a test calmly, with correct time and no lost work, on weak connections too |
+| Users | Test takers: learners, candidates, students, contest participants |
+| User story | ASM-F06.U1 As a candidate with an unstable connection, I want my answers kept, so that the network does not decide my result.<br>ASM-F06.U2 As a person who needs extra time, I want it without telling the employer, so that I am judged on skill.<br>ASM-F06.U3 As a test taker, I want to know the rules before the clock starts, so that nothing surprises me |
+| Preconditions | An open assignment or booking. The person accepted the conditions. For controlled mode, the identity check passed |
+| Trigger | "Open test" from an invitation, a course, an application or an exam booking |
+| Main flow | 1. The lobby shows the conditions of ASM-B13 and checks browser, connection and, if needed, microphone.<br>2. The person starts; the server sets the deadline.<br>3. They answer, flag questions and see answered and open counts.<br>4. Answers are saved with a sequence number, and the saved time is shown.<br>5. They review the summary and submit.<br>6. They get a receipt with time and number of answers |
+| Alternative flows | **Connection lost:** a banner shows it, work continues on loaded questions, answers wait in the browser; the clock keeps running. **Device lost:** the person signs in elsewhere and continues. **Time ends:** saved answers are submitted. **Platform incident:** the lost time is added and shown. **Declining a hiring test:** the employer sees "Declined" without a reason |
+| Result | A submitted attempt and event ASM-V01 |
+| Rules | ASM-B09, ASM-B10, ASM-B11, ASM-B12, ASM-B13, ASM-B16, ASM-B19, ASM-B22, ASM-B27 |
+| Input | Answers, flags, heartbeats, consent to recording, adjustment request |
+| Output | Paper, remaining time, saved state, receipt |
+| Permissions | `assessment.attempt.take` and the own assignment. An organizer sees state, not answers, until submission. Adjustments: `assessment.adjustment.manage`; for hiring tests only platform staff decide, so the employer never learns of the request |
+| Validation | Answer shape and size for each type. A sequence number older than the stored one is ignored |
+| Errors | "Not saved yet. We keep trying; you can go on". "Time is over. Your last saved answers were submitted at 10:45". "This test is open on another device. Continue here?" |
+| Edge cases | A changed device clock has no effect. The window closes during an attempt: the attempt keeps its full time unless the conditions said that all stop together. The browser lacks a function: the lobby says so before the clock starts |
+| Depends on | ASM-F05 |
+| Integrations | INT-09, INT-10, INT-11, INT-40, INT-42; ASM-V01 |
+| Screens / Data / API | ASM-S08, ASM-S09, ASM-S20, ASM-S22 / ASM-E05, ASM-E06, ASM-E07, ASM-E14 / ASM-P27, ASM-P28, ASM-P29, ASM-P30, ASM-P31, ASM-P32, ASM-P33, ASM-P49, ASM-P50, ASM-P51, ASM-P52 |
+
+| ID | The system must |
+| --- | --- |
+| ASM-F06.R1 | Compute the deadline on the server as start time plus duration, plus the approved adjustment, plus credited incident time |
+| ASM-F06.R2 | Save each changed answer within 5 seconds and confirm it with the server's time; keep unsent answers in the browser until confirmed |
+| ASM-F06.R3 | Accept saves and submission until 30 seconds after the deadline (config), then submit the last saved answers by itself within 60 seconds |
+| ASM-F06.R4 | Restore the attempt on another device with all saved answers and the correct remaining time, and make the earlier screen read-only |
+| ASM-F06.R5 | Load the next questions of the open section in advance so that a loss of connection of up to 5 minutes does not stop work |
+| ASM-F06.R6 | Announce remaining time at 10, 5 and 1 minutes, visually and to screen readers, and let the person hide the clock between these |
+| ASM-F06.R7 | Apply adjustments without any trace in what organizers, graders or employers can read |
+| ASM-F06.R8 | Store one submission per attempt, however often the request is repeated |
+| ASM-F06.R9 | Never send answer keys, hidden tests or points of unseen questions to the browser |
+| ASM-F06.R10 | Refuse AI service requests from a person with a running `ai_none` attempt, on every surface, and say why |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| ASM-F06.A1 | Given a 60-minute test with 25% extra time, when it starts at 10:00:00 UTC, then the deadline is 11:15:00 UTC whatever the device clock says | ASM-F06.T1 | unit |
+| ASM-F06.A2 | Given the connection fails for 3 minutes, when it returns before the deadline, then all answers written meanwhile are saved in order | ASM-F06.T2 | E2E |
+| ASM-F06.A3 | Given a save arrives 31 seconds after the deadline, when it is processed, then it is refused with `attempt_closed` and the last earlier save counts | ASM-F06.T3 | API |
+| ASM-F06.A4 | Given the person submits twice at once, when both requests finish, then one submission and one ASM-V01 exist | ASM-F06.T4 | integration |
+| ASM-F06.A5 | Given a person has extra time, when the recruiter reads the result by screen, API or export, then nothing shows an adjustment | ASM-F06.T5 | security |
+| ASM-F06.A6 | Given a running `ai_none` attempt, when the person asks the career assistant in another tab, then the request is refused with the reason | ASM-F06.T6 | integration |
+| ASM-F06.A7 | Given a screen reader and 400% zoom, when a person completes a test with every closed type, then all steps work and each time warning is announced once | ASM-F06.T7 | accessibility |
+
+### ASM-F07 Evaluation and grading
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Turn answers into a score that can be explained, with a human decision where judgement is needed |
+| Users | Graders, faculty, instructors, hiring managers, test takers |
+| User story | ASM-F07.U1 As a grader, I want a rubric and no names, so that I grade the work.<br>ASM-F07.U2 As a test taker, I want to see how my result came about and ask for a check, so that I can trust it.<br>ASM-F07.U3 As an exam owner, I want to correct a wrong key once for everyone, so that all are treated alike |
+| Preconditions | The attempt is submitted |
+| Trigger | ASM-V01; a grader opens the queue; a key correction; a regrade request |
+| Main flow | 1. Closed, code, SQL and spreadsheet answers are scored by rule.<br>2. Open answers enter the grading queue.<br>3. A grader scores each criterion and comments.<br>4. If two graders are required, the second does not see the first; a large difference goes to a third.<br>5. The evaluation becomes final and is released under ASM-B16.<br>6. ASM-V02 goes to SKL, CRD, REC, LRN, EVT and CAR |
+| Alternative flows | The person asks for a regrade within 14 days (config), stating question and reason; a different grader answers. A corrected key starts a regrade of all affected attempts with a preview. A grader declares a conflict of interest and the item moves on |
+| Result | A final evaluation with section scores, pass or fail, and feedback |
+| Rules | ASM-B07, ASM-B08, ASM-B14, ASM-B15, ASM-B16, ASM-B17 |
+| Input | Rubric scores, comments, corrections, regrade reason |
+| Output | Evaluation, result page, events |
+| Permissions | `assessment.attempt.grade` for assigned items; `assessment.result.release` to release; `assessment.attempt.read` for hiring use. The person reads their own result. Regrade request: `assessment.appeal.create` |
+| Validation | Each criterion scored within its range. A comment is required for a score under 50% of a criterion or an override |
+| Errors | "Criterion 3 needs a score". "This attempt is under review, so the result can't be released yet" |
+| Edge cases | A code job ended with `platform_error`: the score waits and the job is repeated. A grader leaves: items return to the queue after 48 hours (config). A regrade crosses the pass mark upwards: evidence and credentials are created; the earlier result stays in the history |
+| Depends on | ASM-F06 |
+| Integrations | INT-07, INT-08, INT-09, INT-10, INT-11; ASM-V02, ASM-V03 |
+| Screens / Data / API | ASM-S10, ASM-S11, ASM-S12 / ASM-E07, ASM-E09 / ASM-P34, ASM-P35, ASM-P36, ASM-P37, ASM-P38, ASM-P39, ASM-P40 |
+
+| ID | The system must |
+| --- | --- |
+| ASM-F07.R1 | Score automatic types by the published rules and give the same score for the same answer and version every time |
+| ASM-F07.R2 | Hide name, photo, organization and earlier scores from graders, and give each answer a random label |
+| ASM-F07.R3 | Refuse to finalize while an open answer has no human score |
+| ASM-F07.R4 | Require two independent graders in validation exams and a third when totals differ by more than 10% of the points (config) |
+| ASM-F07.R5 | Hold release and all outgoing results while an integrity review is open |
+| ASM-F07.R6 | Keep every evaluation with its number, grader, rubric version and reason, and mark the earlier one superseded |
+| ASM-F07.R7 | Show the person total, section scores, pass mark, grader comments and, if the author allows it, the correct answers |
+| ASM-F07.R8 | Preview a mass regrade with counts of raised, unchanged and protected scores before it runs |
+| ASM-F07.R9 | Answer a regrade request within 10 working days (config) with a reason |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| ASM-F07.A1 | Given an essay without a human score, when finalizing is tried, then it is refused | ASM-F07.T1 | API |
+| ASM-F07.A2 | Given two graders give 60 and 75 of 100, when the second saves, then a third grader is asked | ASM-F07.T2 | integration |
+| ASM-F07.A3 | Given a corrected key would raise 40 scores and lower 3, when the regrade runs, then 40 rise, 3 keep their score and the preview showed both numbers | ASM-F07.T3 | integration |
+| ASM-F07.A4 | Given a grader opens an answer, when the page and its data are inspected, then no identity field is present | ASM-F07.T4 | security |
+| ASM-F07.A5 | Given an open integrity review, when scoring ends, then no ASM-V02 is sent and the person sees "Result on hold" with the reason | ASM-F07.T5 | integration |
+| ASM-F07.A6 | Given ASM-V02 for evaluation 2 arrives before evaluation 1, when consumers process both, then evaluation 2 stays current | ASM-F07.T6 | integration |
+
+### ASM-F08 Skill validation exams
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Offer platform exams whose result an employer can rely on, at two strengths |
+| Users | All individuals; employers as readers |
+| User story | ASM-F08.U1 As a self-taught developer, I want one exam that many employers accept, so that I do not repeat the same test for each application.<br>ASM-F08.U2 As a recruiter, I want to know what the exam covered and under which conditions, so that I can judge its value |
+| Preconditions | An active exam for the skill. For the controlled form: identity check passed (CRD-F05) and consent to recording, or a supervised place |
+| Trigger | "Prove this skill" on a skill, plan or exam page |
+| Main flow | 1. The person reads outline, length, conditions, price, retake rule and what the badge will say.<br>2. They choose the standard or the controlled form.<br>3. They pay if there is a price, or use an entitlement.<br>4. They take the exam.<br>5. A pass issues a badge and evidence: E3 for standard, E4 for controlled.<br>6. The result page suggests next steps |
+| Alternative flows | Fail: section results and the date of the next possible attempt; nothing is published. Reuse: the person attaches the badge to applications without a new test |
+| Result | A badge with level, date, expiry, conditions and outline, or a private result |
+| Rules | ASM-B03, ASM-B15, ASM-B17, ASM-B18, ASM-B19, SKL-B08, SKL-B10 |
+| Input | Form choice, payment, consent, answers |
+| Output | Result, badge, evidence |
+| Permissions | `assessment.attempt.take`, adults only. Publishing an exam needs `assessment.definition.publish` and a second person |
+| Validation | Retake wait and yearly limit. One open booking per exam |
+| Errors | "You can take this exam again from 12 March". "The identity check did not finish, so only the standard form is open to you" |
+| Edge cases | Paid but unable to sit because of a platform incident: free new booking or full refund by choice. The verified name differs from the profile name: the badge uses the verified name with the person's consent. An exam is retired: valid badges stay valid until expiry |
+| Depends on | ASM-F06, ASM-F07, CRD-F02; the controlled form also CRD-F05 |
+| Integrations | INT-07, INT-08; ASM-V02, CRD-V01, PAY-V01 |
+| Screens / Data / API | ASM-S08, ASM-S10, ASM-S13 / ASM-E03, ASM-E05, ASM-E06 / ASM-P29, ASM-P34, ASM-P41, ASM-P42 |
+
+| ID | The system must |
+| --- | --- |
+| ASM-F08.R1 | Publish for each exam an outline with weights, length, form, pass mark, conditions, price, validity and, once at least 30 people took it, their number |
+| ASM-F08.R2 | Require a passed identity check for the controlled form before the clock starts |
+| ASM-F08.R3 | Issue one badge on a pass with the evidence level that the conditions justify, within 10 minutes after the result is final |
+| ASM-F08.R4 | Enforce the 14-day wait and 4 attempts in 12 months (config), counting from each start and leaving out technical voids |
+| ASM-F08.R5 | Show failed attempts to nobody but the person |
+| ASM-F08.R6 | Set the pass mark by a documented method with at least three subject experts and review it yearly or after 200 attempts (config) |
+| ASM-F08.R7 | Give a new booking or a refund, by the person's choice, when the platform prevented the attempt |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| ASM-F08.A1 | Given a pass in the standard form, when the result is final, then one badge exists and the skill has E3, not E4 | ASM-F08.T1 | integration |
+| ASM-F08.A2 | Given no passed identity check, when the person starts the controlled form, then the start is refused before the clock runs | ASM-F08.T2 | API |
+| ASM-F08.A3 | Given a failed attempt 5 days ago, when a new booking is made, then it is refused with the next date | ASM-F08.T3 | API |
+| ASM-F08.A4 | Given a failed attempt, when a recruiter, a connection or a visitor looks at the person, then nothing shows it | ASM-F08.T4 | security |
+| ASM-F08.A5 | Given the badge job runs twice for one pass, when it ends, then one badge exists | ASM-F08.T5 | integration |
+
+### ASM-F09 Integrity and appeals
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Protect the meaning of results without treating people as suspects |
+| Users | Test takers; reviewers in organizations and on the trust team |
+| User story | ASM-F09.U1 As a test taker, I want to see what was noticed and explain it, so that I am judged fairly.<br>ASM-F09.U2 As a reviewer, I want the context beside each signal, so that I do not mistake a weak connection for cheating |
+| Preconditions | The conditions named the monitoring mode and the person accepted them |
+| Trigger | A signal pattern above the threshold of the test, a report, or a similarity finding |
+| Main flow | 1. Signals are stored with time and question.<br>2. After submission the pattern is compared with the threshold; one signal alone opens a review only for `identity_mismatch` or a strong `similar_answer`.<br>3. A review opens, the result is held and ASM-V04 is sent.<br>4. A reviewer looks at signals, answers and context and either closes the case or asks the person.<br>5. The person sees the points in plain words, explains and may add files.<br>6. The reviewer decides: cleared, attempt voided, or retake offered, with a written reason.<br>7. The person can appeal to a different reviewer |
+| Alternative flows | Clearing releases the result. An upheld case voids the attempt, sends ASM-V03 and revokes what was derived from it. Repeated upheld cases can be referred to TRS, which alone decides on accounts |
+| Result | A reasoned decision and a closed case |
+| Rules | ASM-B19, ASM-B20, ASM-B21, ASM-B25 |
+| Input | Signals, recordings where consented, explanation, files |
+| Output | Notice, decision, appeal decision |
+| Permissions | `assessment.integrity.read` to look, `assessment.integrity.decide` to decide; never the grader, author or hiring manager of the same attempt. `assessment.appeal.create` for the person; `assessment.appeal.decide` for a person who did not decide before |
+| Validation | A decision needs a reason of 50 to 2,000 characters and names the points relied on. Explanation up to 3,000 characters and 5 files |
+| Errors | "This attempt was graded by you, so another person must review it" |
+| Edge cases | No explanation in 7 days: the reviewer decides on what exists; silence is not an admission. For a person with an approved adjustment, `focus_lost` is not counted. The employer closes the job during the review: the case is still finished. An organization without a second reviewer: the platform's trust team decides the appeal |
+| Depends on | ASM-F06, TRS-F03 |
+| Integrations | INT-13, INT-35; ASM-V03, ASM-V04 |
+| Screens / Data / API | ASM-S14, ASM-S15 / ASM-E10, ASM-E11 / ASM-P32, ASM-P43, ASM-P44, ASM-P45, ASM-P46, ASM-P47, ASM-P48 |
+
+| ID | The system must |
+| --- | --- |
+| ASM-F09.R1 | Collect only the signals listed for the mode, and list them to the person before the start |
+| ASM-F09.R2 | Never change a score, a hiring stage or an account because of a signal without a named person's decision |
+| ASM-F09.R3 | Tell the person within 1 working day after a review opens what was noticed, what happens next and by when |
+| ASM-F09.R4 | Give 7 days to explain and decide within 10 working days after that (config); remind the reviewer at 7 working days and escalate at 10 |
+| ASM-F09.R5 | Show reviewers known innocent causes beside each signal and connection incidents at the same time |
+| ASM-F09.R6 | Tell an employer only "Result on hold" during a review and "Result not available" after an upheld one |
+| ASM-F09.R7 | Accept one appeal within 14 days and refuse the first reviewer as its decider |
+| ASM-F09.R8 | Delete recordings by ASM-B25 and log each opening with person and reason |
+| ASM-F09.R9 | Perform no emotion, gaze, voice or face analysis and offer no setting to enable it |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| ASM-F09.A1 | Given an attempt with ten `focus_lost` signals, when it is scored, then the score is the same as without them | ASM-F09.T1 | integration |
+| ASM-F09.A2 | Given a review is upheld, when it closes, then ASM-V03 is sent and the evidence and badge from the attempt are revoked | ASM-F09.T2 | integration |
+| ASM-F09.A3 | Given the first reviewer opens the appeal, when they try to decide, then it is refused | ASM-F09.T3 | security |
+| ASM-F09.A4 | Given a recruiter reads a held result, when page and API are inspected, then neither signals nor reasons are present | ASM-F09.T4 | security |
+| ASM-F09.A5 | Given an appeal clears the attempt, when it closes, then the original result is released and new evidence is recorded | ASM-F09.T5 | integration |
+| ASM-F09.A6 | Given a case closed 31 days ago, when the recording is requested, then it no longer exists | ASM-F09.T6 | integration |
+
+### ASM-F10 System design and case exercises
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Assess open problems where the reasoning matters more than one right answer |
+| Users | Engineers, designers, business roles; reviewers |
+| User story | ASM-F10.U1 As a product manager, I want to solve a business case and get structured feedback, so that I can improve my reasoning.<br>ASM-F10.U2 As a reviewer, I want to comment on a part of the diagram, so that feedback is specific |
+| Preconditions | A canvas, spreadsheet, essay or file question with a rubric |
+| Trigger | A practice exercise, a course task or a section of a test |
+| Main flow | 1. The person reads the brief, constraints and rubric headings.<br>2. They build a diagram or workbook and write the reasoning.<br>3. They submit.<br>4. A reviewer scores by rubric and pins comments to parts of the work.<br>5. The person reads the comments and, in practice, may submit one improved version |
+| Alternative flows | In practice without a reviewer: a self-check against a model answer. AI may draft comments for the reviewer, marked as a draft |
+| Result | A scored or commented exercise |
+| Rules | ASM-B14, ASM-B15, ASM-B23 |
+| Input | Shapes, links, text outline, cells, files |
+| Output | Rubric scores, pinned comments |
+| Permissions | As ASM-F07 |
+| Validation | Canvas up to 500 objects. The text outline is required before submitting |
+| Errors | "Add a short outline so that reviewers who can't see the drawing can follow it" |
+| Edge cases | The drawing cannot be loaded in a reviewer's browser: the outline and an image are shown. An object with a comment is deleted in the improved version: the comment stays with a snapshot |
+| Depends on | ASM-F07 |
+| Integrations | INT-10, INT-42; ASM-V02 |
+| Screens / Data / API | ASM-S12, ASM-S16 / ASM-E07, ASM-E09 / ASM-P31, ASM-P36, ASM-P37 |
+
+| ID | The system must |
+| --- | --- |
+| ASM-F10.R1 | Offer a canvas with boxes, arrows, text, groups and an undo history that works by keyboard |
+| ASM-F10.R2 | Build an editable text outline from the canvas objects and keep it with the answer |
+| ASM-F10.R3 | Show rubric headings before the start and full criteria with the result |
+| ASM-F10.R4 | Attach reviewer comments to an object, cell or paragraph |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| ASM-F10.A1 | Given a keyboard-only person, when they add two boxes and link them, then the drawing and the outline show both and the link | ASM-F10.T1 | accessibility |
+| ASM-F10.A2 | Given a comment on a box, when the person opens the result, then the comment leads to that box and its outline line | ASM-F10.T2 | E2E |
+| ASM-F10.A3 | Given an AI draft comment, when the reviewer has not confirmed it, then the person never sees it | ASM-F10.T3 | security |
+
+### ASM-F11 Mock interviews
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Practise an interview with a peer, a mentor or a guided simulator and get useful, private feedback |
+| Users | Job seekers, students, mentors |
+| User story | ASM-F11.U1 As a job seeker, I want to practise with someone at my level, so that the real interview feels familiar.<br>ASM-F11.U2 As a nervous candidate, I want to rehearse alone first, so that I can make mistakes in private |
+| Preconditions | Adults only. A chosen role or topic |
+| Trigger | "Practise an interview" on an application, the plan or the practice page |
+| Main flow | 1. The person picks topic, language, length and partner type.<br>2. **Peer:** they give free times; the system pairs people; each interviews the other for half the time with a guide and questions. **Mentor:** booking goes through MNT-F03. **Simulator:** an AI partner, labelled as such, asks from a reviewed question set by text or speech.<br>3. They meet in the mock room.<br>4. Each gives feedback in four areas: understanding, approach, explaining ideas, next step.<br>5. The person keeps notes and picks one thing to improve |
+| Alternative flows | No match in 72 hours: offer more times, a mentor or the simulator. Partner missing after 15 minutes: the room offers the simulator; two no-shows in 60 days pause peer matching for that person for 14 days (config) |
+| Result | Private feedback and an optional plan item |
+| Rules | ASM-B23, ASM-B26, ASM-B27 |
+| Input | Topic, times, feedback, notes |
+| Output | Room, questions, feedback, simulator summary |
+| Permissions | `assessment.practice.use`; only the participants see the session. No recruiter or organization can see that it took place |
+| Validation | Length 20 to 90 minutes. Feedback 20 to 2,000 characters per area |
+| Errors | "Nobody is free at these times yet. Add two more times or start with the simulator" |
+| Edge cases | One person blocks or reports the other during the session: the room closes for both and TRS gets the report. The AI service is down: a fixed question list with a timer replaces the simulator |
+| Depends on | MNT-F03, PLT-F07 |
+| Integrations | INT-18, INT-40, INT-42; MNT-V01, PLT-V03 |
+| Screens / Data / API | ASM-S17, ASM-S18 / ASM-E12 / ASM-P53, ASM-P54, ASM-P55, ASM-P56 |
+
+| ID | The system must |
+| --- | --- |
+| ASM-F11.R1 | Pair peers by topic, language, level and time, never by photo, age, gender or institution |
+| ASM-F11.R2 | Show only first name, language and topic until both confirm the time |
+| ASM-F11.R3 | Label the simulator as AI at all times and base its feedback on the text of the answers, never on voice, face or mood |
+| ASM-F11.R4 | Keep all mock interview data out of evidence, applications, recruiter search and organization reports |
+| ASM-F11.R5 | Provide report, block and leave on the room screen at all times |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| ASM-F11.A1 | Given two people with one common time and topic, when matching runs, then one room is scheduled and both are told in their time zones | ASM-F11.T1 | integration |
+| ASM-F11.A2 | Given a person of 16 with guardian consent, when they ask for a peer interview, then it is not offered | ASM-F11.T2 | security |
+| ASM-F11.A3 | Given a finished simulator session, when the ledger and applications are checked, then nothing was added | ASM-F11.T3 | integration |
+| ASM-F11.A4 | Given the AI service is unavailable, when a session starts, then the fixed question list is offered | ASM-F11.T4 | E2E |
+
+### ASM-F12 Live technical interview room
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Run a real interview on shared code or a shared canvas, with structured private notes that feed the scorecard |
+| Users | Interviewers, candidates |
+| User story | ASM-F12.U1 As an interviewer, I want editor, task and notes in one place, so that I can listen instead of switching windows.<br>ASM-F12.U2 As a candidate, I want to try the room before the interview, so that the tool does not cost me time |
+| Preconditions | An interview scheduled in REC (REC-F05) with the technical room selected |
+| Trigger | The interviewer or candidate opens the interview link |
+| Main flow | 1. The candidate sees who will attend and tests audio and editor beforehand.<br>2. Both join; the interviewer admits the candidate.<br>3. The interviewer opens a prepared question; both edit and run code or draw.<br>4. The interviewer writes private notes under the scorecard criteria.<br>5. On ending, code, drawing and notes are attached to the interview; the scorecard opens with the notes |
+| Alternative flows | Video fails: the room keeps editor and chat, and shows the phone option set by the recruiter. An observer joins only if named to the candidate before the start |
+| Result | An interview record in REC with the shared work |
+| Rules | ASM-B05, ASM-B22, ASM-B26, ASM-B27 |
+| Input | Questions, code, drawing, notes, chat |
+| Output | Final work, notes for the scorecard |
+| Permissions | `assessment.interview_room.host` and named participants. Candidates never see notes; other interviewers see them only after submitting their own scorecard |
+| Validation | Up to 6 participants. Length up to 180 minutes |
+| Errors | "Reconnecting. Your code is saved". "The interviewer has not arrived yet. You will be told if this is moved" |
+| Edge cases | Two people edit the same line: both changes are merged and shown. A screen reader user can switch on "Follow changes", which announces edits by line. The interview runs over: the room stays open 30 minutes after the planned end |
+| Depends on | ASM-F02, REC-F05 |
+| Integrations | INT-21; REC-V02, PLT-V03 |
+| Screens / Data / API | ASM-S19 / ASM-E08, ASM-E12 / ASM-P57, ASM-P58, ASM-P59, ASM-P60 |
+
+| ID | The system must |
+| --- | --- |
+| ASM-F12.R1 | Merge simultaneous edits without loss and show each participant's name at their cursor |
+| ASM-F12.R2 | Keep interviewer notes out of the candidate's page, data stream and exports |
+| ASM-F12.R3 | Offer the candidate a trial room from the time of the invitation |
+| ASM-F12.R4 | Show who is present and announce joins; allow no hidden participant |
+| ASM-F12.R5 | Restore code, drawing and notes after a reconnect within 10 seconds |
+| ASM-F12.R6 | Pass the final work and notes to REC once, as part of the hiring record |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| ASM-F12.A1 | Given two people type in one line at once, when edits settle, then both see the same text and no character is lost | ASM-F12.T1 | integration |
+| ASM-F12.A2 | Given the interviewer writes notes, when the candidate's network traffic is inspected, then no note is in it | ASM-F12.T2 | security |
+| ASM-F12.A3 | Given the candidate's connection drops for one minute, when it returns, then code and position are restored | ASM-F12.T3 | E2E |
+| ASM-F12.A4 | Given the room ends twice through a retry, when REC reads the interview, then one record exists | ASM-F12.T4 | integration |
+
+### ASM-F13 Assessment history and analytics
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Give people their results in one place and tell authors which questions work |
+| Users | Test takers, authors, exam owners |
+| User story | ASM-F13.U1 As a learner, I want to see my results over time, so that I know what improved.<br>ASM-F13.U2 As an author, I want to see questions that confuse people, so that I can fix them |
+| Preconditions | At least one attempt; for item figures at least 30 attempts (config) |
+| Trigger | Opening "Tests" or the analytics tab of a test |
+| Main flow | 1. The person sees upcoming, finished and expired tests with conditions, result and next step.<br>2. The author sees attempts, completion, score spread and time.<br>3. For each question: share correct, discrimination, median time, chosen wrong options, exposure and fault reports.<br>4. Weak questions carry a reason and lead to the editor |
+| Alternative flows | The person exports results through the data export. An author compares two versions |
+| Result | Private history; better questions |
+| Rules | ASM-B03, ASM-B12, ASM-B16, ASM-B18 |
+| Input | Filters |
+| Output | History list, item statistics |
+| Permissions | The person reads their own. `assessment.analytics.read` shows groups, never one person's score |
+| Validation | Group figures need at least 10 people; item statistics at least 30 attempts (config) |
+| Errors | "Figures appear after 30 attempts. There are 12 so far" |
+| Edge cases | Voided and trial attempts are left out. A question used in several tests shows figures for each and overall |
+| Depends on | ASM-F07 |
+| Integrations | INT-41; no outgoing events |
+| Screens / Data / API | ASM-S20, ASM-S21 / ASM-E01, ASM-E06, ASM-E09 / ASM-P61, ASM-P62 |
+
+| ID | The system must |
+| --- | --- |
+| ASM-F13.R1 | List all attempts of the person with purpose, organization, state, result when released and actions allowed now |
+| ASM-F13.R2 | Compute for each question the share correct, the discrimination (correlation of item and rest score) and the median time |
+| ASM-F13.R3 | Mark a question for review when discrimination is under 0.15, or the share correct is under 10% or over 95% (config) |
+| ASM-F13.R4 | Suppress figures below the group floors, including after filtering |
+| ASM-F13.R5 | Leave out trial, voided and practice attempts, and never report adjustments |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| ASM-F13.A1 | Given 29 attempts, when the author opens item statistics, then the figure is withheld with the count needed | ASM-F13.T1 | API |
+| ASM-F13.A2 | Given a filter leaves 8 people, when group figures are requested, then they are suppressed | ASM-F13.T2 | security |
+| ASM-F13.A3 | Given a hiring result not yet released, when the candidate opens the history, then it shows "Waiting for Example Ltd" and the latest release rule | ASM-F13.T3 | UI |
+
+## CRD — Credentials and verification
+
+CRD answers one question for anyone who asks: "is this claim true, now?". It issues signed credentials, asks the responsible organization to confirm jobs and degrees, checks identity through a provider, and corrects or withdraws what turns out to be wrong. It does not decide who deserves a certificate (LRN, ASM and the issuer do) and it does not rank people. In the interface a course result is a "certificate", a proven skill is a "badge" and "credential" is the collective name.
+
+### CRD business rules
+
+| ID | Rule | Reason or source of the value |
+| --- | --- | --- |
+| CRD-B01 | A new credential is visible only to its holder. The holder alone decides about profile, sharing and applications | The person owns the record |
+| CRD-B02 | Only a verified organization issues in its own name. For an independent instructor, the platform organization issues and names the instructor as teacher | GEN-B30; an unknown issuer proves little |
+| CRD-B03 | A credential is signed when issued and never edited. A correction issues a new one that supersedes it; the old link points to the new one | A signature is worthless if content can change |
+| CRD-B04 | One active credential per holder, template and source record. A renewal supersedes the earlier one | Prevents inflated counts |
+| CRD-B05 | The public page shows: status, title, name as printed, issuer and its verification state, issue and expiry date, criteria, conditions and evidence level. Nothing else. For a holder under 18 it shows first name and initial | Least data |
+| CRD-B06 | A check code has at least 128 bits of randomness. A wrong code always gives the same "not found" answer | Codes cannot be guessed or listed |
+| CRD-B07 | A template sets expiry: none, or 1 to 120 months. Expired is not revoked: the page says "Was valid until" | Accurate wording |
+| CRD-B08 | Suspending or revoking needs a reason from the list: issued in error, criteria not met, integrity finding, issuer request, holder request, signing key compromised. The holder is told first, with the reason and the way to dispute. The public page shows the status within 60 seconds and never the reason | Fairness and accuracy |
+| CRD-B09 | A claim is answered by the named organization through a member with `credentials.verification.respond`. Nobody answers a claim about themselves. A contact outside the platform is used only at a domain that staff checked independently of the claimant | The main fraud route is a friend posing as the employer |
+| CRD-B10 | A request gets reminders after 5 and 10 days and closes after 14 days (config) as `expired`, shown to the person as "No reply" | Matches the integration contract; assumption |
+| CRD-B11 | No reply, "unable to answer" and "declined" are neutral. Others see "Not verified", the same as for a claim that was never sent. No filter, ranking or label uses these outcomes | Silence of an old employer says nothing about the person |
+| CRD-B12 | A verifier answers only the listed fields (organization, title or degree, dates) and may confirm skills by name. There is no field for opinions, performance or reasons for leaving | Prevents an unofficial blacklist |
+| CRD-B13 | A document reviewed by staff without an answer from the organization gives E1 and the text "Document reviewed", never "Verified" | The document can be genuine and the claim false |
+| CRD-B14 | A person can have 5 open requests (config) and ask the same organization about the same claim again after 30 days (config) | Protects organizations from repeated mail |
+| CRD-B15 | For an identity check the platform stores: provider, reference, result, document country, whether the name matched, whether the person is 18 or over, date and expiry. It never receives or stores the document image, its number, the face image or a biometric template | Least data; identity theft risk |
+| CRD-B16 | No single identity document is compulsory. The Aadhaar number is never asked for or stored. The provider offers at least two document types per country, and a manual check exists for people the automatic check fails | Lawful choice and inclusion; counsel confirms per country |
+| CRD-B17 | A passed identity check is valid for 24 months (config), or until the verified name changes. 3 tries in 24 hours, then a manual check | Assumption |
+| CRD-B18 | A dispute goes first to the issuer or verifier, who has 10 working days (config). Without an answer or agreement the platform decides within 10 working days. A dispute alone does not change the status | Ends every dispute; stops disputes used as delay |
+| CRD-B19 | When an issuer closes or loses verification, its credentials stay checkable with the text "Issuer no longer active" or "Issuer not verified now" and the date. They are revoked only when fraud by the issuer is shown | Holders did nothing wrong |
+| CRD-B20 | An imported credential passes three checks: signature, known issuer, and holder match. Missing one check, it is shown with what is missing and never as "Verified" | Anyone can sign a file and call themselves a university |
+| CRD-B21 | Money never buys, speeds up or keeps a credential status. A refund does not revoke an earned certificate; the refund rule of the course decides whether a refund is still possible after completion | GEN-B14 |
+| CRD-B22 | After revocation or correction, the platform tells signed-in people who opened the holder's share link in the last 12 months (config) and hiring teams with an open application that relied on it | They should not keep relying on it |
+
+### CRD life cycles
+
+Credential:
+
+```mermaid
+stateDiagram-v2
+  [*] --> awaiting_claim: recipient has no account
+  [*] --> active: issued and signed
+  [*] --> unverified: uploaded by the holder
+  awaiting_claim --> active: recipient claims it
+  awaiting_claim --> lapsed: 180 days unclaimed
+  unverified --> active: check passed
+  active --> suspended: serious doubt under review
+  suspended --> active: doubt removed
+  suspended --> revoked
+  active --> expired: expiry date passed
+  active --> superseded: corrected or renewed
+  active --> revoked
+  expired --> revoked: later finding
+```
+
+Verification request:
+
+```mermaid
+stateDiagram-v2
+  [*] --> sent: person confirms the fields
+  sent --> confirmed
+  sent --> confirmed_with_changes: verifier corrects a field
+  sent --> declined: the claim is not right, reason given
+  sent --> unable: records missing or policy
+  sent --> expired: 14 days without answer
+  sent --> cancelled: person withdraws
+  expired --> sent: another route or a new try
+  unable --> in_document_review: person adds documents
+  expired --> in_document_review: person adds documents
+  in_document_review --> document_reviewed
+  in_document_review --> declined
+```
+
+Identity check:
+
+```mermaid
+stateDiagram-v2
+  [*] --> started: consent given
+  started --> with_provider
+  with_provider --> passed
+  with_provider --> failed
+  with_provider --> needs_review: name differs or automatic check unsure
+  needs_review --> passed
+  needs_review --> failed
+  started --> cancelled
+  passed --> expired: 24 months or name change
+  failed --> started: new try
+```
+
+Credential dispute:
+
+```mermaid
+stateDiagram-v2
+  [*] --> with_issuer
+  with_issuer --> resolved: issuer corrects or person accepts
+  with_issuer --> with_platform: refused or 10 working days pass
+  with_platform --> resolved: corrected, upheld or rejected
+  with_issuer --> withdrawn
+  with_platform --> withdrawn
+```
+
+### CRD-F01 Credential wallet
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | One place for everything a person has earned or can prove, with full control of who sees it |
+| Users | All individuals |
+| User story | CRD-F01.U1 As a graduate, I want my degree, certificates and badges together, so that I can show them when needed.<br>CRD-F01.U2 As a holder, I want to stop a shared link, so that I control my data |
+| Preconditions | An account |
+| Trigger | A credential is issued, a claim is verified, or the person adds one |
+| Main flow | 1. The person opens "Credentials" and sees items grouped as verified, not verified and expired.<br>2. They open one and see issuer, dates, criteria, linked skills, status and history.<br>3. They show it on the profile or create a share link with an end date.<br>4. They see each active link, how often it was opened, and can stop it |
+| Alternative flows | Add from elsewhere: upload a PDF or image, or enter a link; it is stored as "Uploaded by you", E0, with the offer to verify. A credential sent by email before the person had an account is claimed after confirming that address |
+| Result | A private wallet with chosen views |
+| Rules | CRD-B01, CRD-B05, CRD-B06, CRD-B20 |
+| Input | File, title, issuer, dates, link options |
+| Output | Wallet list, share link, PDF |
+| Permissions | `credentials.credential.share`; holder only |
+| Validation | PDF, PNG or JPEG up to 10 MB. Issue date not in the future. Share end date 1 day to 24 months. At most 20 active links for each credential |
+| Errors | "This file could not be checked for safety. Try another file" |
+| Edge cases | The holder hides a credential used in an application: the frozen copy there stays, the public view ends. The same certificate is uploaded and later issued on the platform: the person is asked to merge them. Links opened by the holder are not counted |
+| Depends on | SKL-F03 |
+| Integrations | INT-12, INT-02; PLT-V01, CRD-V01 |
+| Screens / Data / API | CRD-S01, CRD-S02, CRD-S03 / CRD-E02, CRD-E07 / CRD-P01, CRD-P02, CRD-P03, CRD-P04, CRD-P05, CRD-P06, CRD-P07, CRD-P08, CRD-P09, CRD-P20 |
+
+| ID | The system must |
+| --- | --- |
+| CRD-F01.R1 | List all credentials of the holder with status, source and visibility, and keep each private until the holder acts |
+| CRD-F01.R2 | Create share links with a purpose note, an end date and a stop action that works within 60 seconds |
+| CRD-F01.R3 | Label an uploaded file "Uploaded by you, not verified" on every surface where others can see it |
+| CRD-F01.R4 | Let the holder delete uploaded items and hide, but not delete, issued ones |
+| CRD-F01.R5 | Attach a credential issued to an email address only to an account that confirmed that address |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| CRD-F01.A1 | Given a new badge, when another person views the profile, then it is not shown until the holder adds it | CRD-F01.T1 | security |
+| CRD-F01.A2 | Given a stopped link, when it is opened after 60 seconds, then the page says that the link has ended and shows no data | CRD-F01.T2 | API |
+| CRD-F01.A3 | Given an uploaded certificate, when it is added to the profile, then it carries "not verified" and gives no evidence | CRD-F01.T3 | integration |
+| CRD-F01.A4 | Given a credential sent to an address, when an account without that address tries to claim it, then it is refused | CRD-F01.T4 | security |
+| CRD-F01.A5 | Given an issued credential, when the holder tries to delete it, then only hiding is offered and the status record stays | CRD-F01.T5 | UI |
+
+### CRD-F02 Credential issuing
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Issue signed certificates and badges that state what was done, under which conditions and for how long they count |
+| Users | Instructors, institutions, employers, event organizers |
+| User story | CRD-F02.U1 As an institution, I want certificates to go out when results are final, so that nobody waits for paper.<br>CRD-F02.U2 As an employer, I want the criteria on the certificate, so that I know what it means |
+| Preconditions | The organization is verified. A template is published |
+| Trigger | LRN-V03, ASM-V02, EVT-V03, EVT-V04, CAM-V02, FRL-V03 with a template; or a manual or bulk issue |
+| Main flow | 1. An authorized person creates a template: kind, title, criteria, conditions, skills, expiry, design.<br>2. A second look by preview; then publishing.<br>3. A source event or a person issues.<br>4. The system checks issuer, template, duplicate and the holder's confirmed name.<br>5. It signs, stores, sends CRD-V01 and tells the holder |
+| Alternative flows | Bulk issue from a CSV: preview by row, then a background job with a report. A recipient without an account gets an email to claim it. Signing is unavailable: the item waits as "Certificate pending" and is retried hourly |
+| Result | A signed credential with a check code |
+| Rules | CRD-B02, CRD-B03, CRD-B04, CRD-B07, CRD-B21, SKL-B08 |
+| Input | Template fields; recipients; dates |
+| Output | Credential, PDF, check code, issue report |
+| Permissions | `credentials.template.manage`; `credentials.credential.issue` with step-up for manual and bulk issue |
+| Validation | Title 5 to 120, criteria 50 to 2,000 characters. 0 to 20 skills. Bulk up to 5,000 rows (config). A template that declares a controlled assessment must name its identity check and supervision method |
+| Errors | "Row 31: this person already holds this certificate". "Verify your organization before issuing" |
+| Edge cases | The template changes after issue: earlier credentials keep their version. The same event arrives twice: one credential. The issuer is restricted between event and signing: nothing is issued and the holder sees who must act |
+| Depends on | CRD-F01, ORG-F05 |
+| Integrations | INT-04, INT-08, INT-26, INT-32, INT-33; CRD-V01, ORG-V02 |
+| Screens / Data / API | CRD-S04, CRD-S05, CRD-S06 / CRD-E01, CRD-E02, CRD-E09 / CRD-P10, CRD-P11, CRD-P12, CRD-P13, CRD-P14, CRD-P15, CRD-P22, CRD-P47 |
+
+| ID | The system must |
+| --- | --- |
+| CRD-F02.R1 | Refuse issuing by an organization that is not verified or is restricted at the moment of signing |
+| CRD-F02.R2 | Require criteria and conditions in every template and print them on the credential page |
+| CRD-F02.R3 | Sign each credential with the issuer's own key held in the key service; no person and no application log can read a private key |
+| CRD-F02.R4 | Issue at most one active credential for a holder, template and source, however often the event arrives |
+| CRD-F02.R5 | Ask the holder to confirm the printed name before the first credential is issued |
+| CRD-F02.R6 | Report a bulk issue by row as issued, waiting for claim, duplicate or refused with the reason |
+| CRD-F02.R7 | Keep old public keys published after a rotation, so that earlier signatures can still be checked |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| CRD-F02.A1 | Given an unverified organization, when it issues by API, then the answer is `rule_violated` with GEN-B30 | CRD-F02.T1 | security |
+| CRD-F02.A2 | Given LRN-V03 arrives twice, when processing ends, then one certificate exists | CRD-F02.T2 | integration |
+| CRD-F02.A3 | Given a CSV of 100 rows with 3 duplicates and 2 bad dates, when it is issued, then 95 are issued and 5 rows show their reason | CRD-F02.T3 | integration |
+| CRD-F02.A4 | Given one changed character in the signed content, when the signature is checked, then it is invalid | CRD-F02.T4 | security |
+| CRD-F02.A5 | Given a key was rotated, when an older credential is checked, then it is still valid | CRD-F02.T5 | integration |
+
+### CRD-F03 Public verification page
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Let anyone check a credential in seconds, without an account |
+| Users | Employers, institutions, the public |
+| User story | CRD-F03.U1 As a recruiter with a paper certificate, I want to scan its code and see whether it is valid today, so that I do not rely on paper |
+| Preconditions | A check code, link or QR code |
+| Trigger | Opening `/verify/{code}` or typing the code at `/verify` |
+| Main flow | 1. The checker opens the link.<br>2. The page shows the status first, in words, then name, title, issuer, dates, criteria and conditions.<br>3. The checker compares the name with the person or paper.<br>4. If something is wrong, they report it |
+| Alternative flows | Superseded: "Replaced" with a link to the new one. The holder ended this link: "The holder has ended this link. Ask them for a new one" |
+| Result | A true present answer |
+| Rules | CRD-B05, CRD-B06, CRD-B07, CRD-B08, CRD-B19 |
+| Input | Code |
+| Output | One of: valid, was valid until, on hold, revoked, replaced, link ended, not found |
+| Permissions | Public |
+| Validation | Codes ignore spaces, hyphens and letter case |
+| Errors | "We don't know this code. Check for typing mistakes. A code we don't know can't be confirmed" |
+| Edge cases | Name printed on a forged paper differs from the page: the page tells the checker to compare. Many wrong codes from one address: slowed, then a challenge. The page works without scripts |
+| Depends on | CRD-F02 |
+| Integrations | INT-13; CRD-V02, CRD-V04 |
+| Screens / Data / API | CRD-S07 / CRD-E02, CRD-E03, CRD-E07 / CRD-P21, CRD-P22, CRD-P23, CRD-P24 |
+
+| ID | The system must |
+| --- | --- |
+| CRD-F03.R1 | Show the present status from the source, at most 60 seconds old |
+| CRD-F03.R2 | Show only the fields in CRD-B05 and exclude the page from search engines |
+| CRD-F03.R3 | Give the same answer and response time class for unknown and malformed codes |
+| CRD-F03.R4 | State on the page the web address that genuine checks use, to expose copied pages |
+| CRD-F03.R5 | Accept a report of misuse from anyone and open a case in TRS |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| CRD-F03.A1 | Given a credential revoked one minute ago, when its page is opened, then it says "Revoked" with the date and no reason | CRD-F03.T1 | E2E |
+| CRD-F03.A2 | Given a valid page, when its source is inspected, then no email, account ID or profile link is present | CRD-F03.T2 | security |
+| CRD-F03.A3 | Given 1,000 random codes from one address, when they are requested, then limits apply and no answer differs from "not found" | CRD-F03.T3 | security |
+| CRD-F03.A4 | Given a screen reader, when the page opens, then the status is the first content after the heading | CRD-F03.T4 | accessibility |
+
+### CRD-F04 Employment and education verification
+
+R1 depends on this feature for its strongest proof, and many organizations will not answer at first. The design therefore gives the person a useful next step after every outcome and never lets silence look like a bad sign.
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Let the organization named in a claim confirm it, once, for all future employers |
+| Users | Professionals, graduates; verifiers in companies and institutions; verification staff |
+| User story | CRD-F04.U1 As a professional, I want my former employer to confirm my job once, so that later employers need not ask again.<br>CRD-F04.U2 As a personnel officer, I want to answer in under two minutes, so that I can answer at all.<br>CRD-F04.U3 As a person whose employer never replies, I want another way, so that I am not stuck |
+| Preconditions | The claim is on the profile |
+| Trigger | "Get this verified" beside a job or degree |
+| Main flow | 1. The person picks the claim and sees exactly which fields go to whom.<br>2. The system finds the route: a verified organization on the platform goes to its inbox.<br>3. The person agrees and sends.<br>4. A verifier compares with their records and answers: confirm, confirm with changes, not right, or unable to answer. They may confirm listed skills.<br>5. CRD-V03 is sent; the profile shows "Verified by" and the date |
+| Alternative flows | **Not on the platform:** staff check the organization's domain from an independent source within 3 working days (config); then a single-use link goes to a work address at that domain. **No reply:** the person is offered a second contact, a named former manager (E2 confirmation), a document review (E1) or a new try after 30 days. **Unable:** the same choices. **Organization closed or merged:** the successor, or documents. **Changes:** the person accepts the corrected fields into the profile or opens a dispute. **Official document systems:** used from R4 when access is approved |
+| Result | A verified claim, or a neutral open end with a next step |
+| Rules | CRD-B09, CRD-B10, CRD-B11, CRD-B12, CRD-B13, CRD-B14 |
+| Input | Claim, optional contact, consent; answer fields; documents |
+| Output | Outcome, date, verifier organization, evidence |
+| Permissions | `credentials.verification.request`; `credentials.verification.respond`; `credentials.verification.review` for staff |
+| Validation | Consent recorded. Single-use link valid for 14 days. "Not right" needs a reason of 20 to 500 characters that only the person reads. Documents: PDF, PNG or JPEG, up to 5 files of 10 MB |
+| Errors | "This organization already has your request from 2 May". "This link has been used or has ended" |
+| Edge cases | The verifier is the person: refused. The claim is edited during the check: the result applies to the version sent. Several verifiers answer: the first counts, the second is told. The verifier's organization later turns out to be fake: TRS action revokes its answers. A verifier wants to retract: a new answer with a reason starts a correction. Documents are deleted 30 days after the decision |
+| Depends on | PRO-F02, ORG-F05 |
+| Integrations | INT-02, INT-40; CRD-V03, PRO-V03, REC-V04 |
+| Screens / Data / API | CRD-S08, CRD-S09, CRD-S10, CRD-S14 / CRD-E04, CRD-E05 / CRD-P25, CRD-P26, CRD-P27, CRD-P28, CRD-P29, CRD-P30, CRD-P31, CRD-P32, CRD-P33, CRD-P34 |
+
+| ID | The system must |
+| --- | --- |
+| CRD-F04.R1 | Show the person the exact fields and the receiving organization, and store consent for the purpose `verification` before sending |
+| CRD-F04.R2 | Never use a contact given only by the claimant without an independent check of its domain by staff |
+| CRD-F04.R3 | Remind after 5 and 10 days, close after 14 days (config) and offer at least two next steps the same day |
+| CRD-F04.R4 | Show others "Not verified" for every outcome except a confirmation, without telling which outcome it was |
+| CRD-F04.R5 | Refuse an answer from the claimant, from a member without the permission or with a used link |
+| CRD-F04.R6 | Give verifiers only the answer fields in CRD-B12 and no free text to employers |
+| CRD-F04.R7 | Create a verified claim automatically when an offer accepted on the platform starts, after both sides confirm the start date |
+| CRD-F04.R8 | Remove the verified mark within 10 seconds when a verified field is edited, and offer a new request |
+| CRD-F04.R9 | Let an organization answer up to 200 requests in one list (config) by confirming row by row |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| CRD-F04.A1 | Given a verified former employer, when its officer confirms, then the claim shows "Verified by" and has E4 evidence | CRD-F04.T1 | E2E |
+| CRD-F04.A2 | Given no answer for 14 days, when the request closes, then the person sees "No reply" with next steps and a recruiter sees "Not verified" | CRD-F04.T2 | integration |
+| CRD-F04.A3 | Given the officer answers "not right", when a recruiter opens the profile, then neither the answer nor the reason is visible | CRD-F04.T3 | security |
+| CRD-F04.A4 | Given the claimant is also an administrator of the organization, when they answer their own request, then it is refused | CRD-F04.T4 | security |
+| CRD-F04.A5 | Given the claimant names a free-mail address as contact, when they send, then no mail goes there and the request waits for a staff check | CRD-F04.T5 | API |
+| CRD-F04.A6 | Given two officers answer at the same time, when both submit, then one answer is stored and the other gets `state_conflict` | CRD-F04.T6 | integration |
+| CRD-F04.A7 | Given a reviewed document only, when the claim is shown, then it says "Document reviewed" at E1 | CRD-F04.T7 | integration |
+
+### CRD-F05 Identity verification
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Confirm that a real person stands behind a high-trust role or a controlled exam, and keep the least data |
+| Users | Sellers, mentors, instructors, controlled-exam takers, anyone who wishes |
+| User story | CRD-F05.U1 As a mentor, I want to prove who I am without giving my papers to TalentSphere, so that people trust me and my data is safe |
+| Preconditions | Adult account; consent for this purpose |
+| Trigger | A feature that needs it, or "Verify my identity" in settings |
+| Main flow | 1. The page says why it is needed, what the provider does, what TalentSphere keeps and the alternative.<br>2. The person consents and goes to the provider.<br>3. The provider checks a document and that the person is present.<br>4. A signed message brings the result.<br>5. The account shows "Identity checked" with month and year |
+| Alternative flows | The name differs: staff see only the two names and the match result, and decide. The automatic check fails 3 times or the person cannot use it: a manual check by video call with the provider. The person refuses: functions that do not need it stay open |
+| Result | A yes or no with a date; no documents on the platform |
+| Rules | CRD-B15, CRD-B16, CRD-B17 |
+| Input | Consent, country, legal name for comparison |
+| Output | Result, name match, adult yes or no, expiry |
+| Permissions | `credentials.identity_check.start` for oneself; `credentials.identity_check.review` for exceptions |
+| Validation | Provider messages are accepted only with a valid signature and a known reference |
+| Errors | "The check could not be completed. This does not affect your account. You can try again or ask for a manual check" |
+| Edge cases | One identity on two accounts: the provider's repeated-person mark opens a case; no automatic block. The person's name has one word or another script: a manual comparison. Withdrawn consent: the result is deleted and roles that need it are paused after notice |
+| Depends on | IDN-F07 |
+| Integrations | Identity-check provider behind the CRD adapter; CRD-V03, IDN-V05 |
+| Screens / Data / API | CRD-S11, CRD-S14 / CRD-E06 / CRD-P35, CRD-P36, CRD-P37, CRD-P38 |
+
+| ID | The system must |
+| --- | --- |
+| CRD-F05.R1 | Store only the fields of CRD-B15 and reject a provider message that contains more than the agreed fields |
+| CRD-F05.R2 | Explain before consent what is checked, who checks it, what is kept and what happens on refusal |
+| CRD-F05.R3 | Offer at least two document types and a manual route in every country where the feature is open |
+| CRD-F05.R4 | Show others only "Identity checked" and month and year, and only if the person's role requires it or they choose it |
+| CRD-F05.R5 | Expire the result after 24 months (config) with notice 60 and 14 days before |
+| CRD-F05.R6 | Treat a failed check as private and give no restriction because of it alone |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| CRD-F05.A1 | Given a passed check, when the stored record is inspected, then it has no document number, image or face data | CRD-F05.T1 | security |
+| CRD-F05.A2 | Given a provider message with a wrong signature, when it arrives, then it is refused and logged | CRD-F05.T2 | security |
+| CRD-F05.A3 | Given the same provider message twice, when both are processed, then one result and one CRD-V03 exist | CRD-F05.T3 | integration |
+| CRD-F05.A4 | Given a married name on the document and another on the profile, when staff approve, then the check passes and both names stay private | CRD-F05.T4 | E2E |
+| CRD-F05.A5 | Given a person withdraws consent, when it is processed, then the result is gone and the affected roles were told first | CRD-F05.T5 | integration |
+
+### CRD-F06 Revocation, correction and dispute
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Fix or withdraw a claim fairly, and tell those who relied on it |
+| Users | Issuers, verifiers, holders, staff |
+| User story | CRD-F06.U1 As an issuer, I want to correct a misspelled name, so that the certificate stays usable.<br>CRD-F06.U2 As a holder, I want to contest a revocation, so that an error does not cost me a job |
+| Preconditions | An issued credential or an answered verification |
+| Trigger | An error, an integrity finding, a report, a holder's request, a compromised key |
+| Main flow | 1. An authorized person chooses correct, suspend or revoke, with a reason.<br>2. The system shows who is affected and asks for step-up sign-in.<br>3. The holder is told first.<br>4. The status changes, the public page follows, and CRD-V02 or CRD-V04 is sent.<br>5. SKL stops counting the evidence; hiring teams with an open application see a neutral notice |
+| Alternative flows | **Dispute:** the holder states what is wrong and adds files; the issuer answers; unresolved cases go to staff, whose decision binds. **Holder request:** a holder can ask for removal of their name from a credential. **Key compromise:** all credentials signed with the key after the suspected date are re-signed or revoked in one supervised job |
+| Result | A correct present status and a complete history |
+| Rules | CRD-B03, CRD-B08, CRD-B18, CRD-B19, CRD-B22 |
+| Input | Action, reason, corrected fields, dispute text, files |
+| Output | New status, new credential, notices, decision |
+| Permissions | `credentials.credential.revoke`; `credentials.dispute.create`; `credentials.dispute.respond`; `credentials.dispute.decide` for staff who did not act before |
+| Validation | Reason from the list plus 20 to 1,000 characters. A dispute within 12 months of the action |
+| Errors | "This credential was already replaced on 3 June" |
+| Edge cases | A bulk revocation above 50 (config) needs a second person. A dispute succeeds: a corrected credential is issued and linked to the old one; the revoked record is not reopened. The issuer no longer exists: staff decide |
+| Depends on | CRD-F02 |
+| Integrations | INT-13, INT-35; CRD-V02, CRD-V04, SKL-V02 |
+| Screens / Data / API | CRD-S06, CRD-S12, CRD-S13 / CRD-E03, CRD-E08, CRD-E09 / CRD-P16, CRD-P17, CRD-P18, CRD-P19, CRD-P39, CRD-P40, CRD-P41, CRD-P42, CRD-P43, CRD-P44, CRD-P47 |
+
+| ID | The system must |
+| --- | --- |
+| CRD-F06.R1 | Record every status change with actor, reason class, time and earlier status, and allow no deletion of this history |
+| CRD-F06.R2 | Send the holder's notice before any other notice of the same change |
+| CRD-F06.R3 | Issue a correction as a new signed credential and point the old page to it |
+| CRD-F06.R4 | Show third parties the status and date, never the reason |
+| CRD-F06.R5 | Move a dispute to staff after 10 working days without an issuer's answer (config) and decide within 10 more |
+| CRD-F06.R6 | Tell the people in CRD-B22 within 24 hours, in neutral words, and never change an application stage |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| CRD-F06.A1 | Given a revoked badge, when the public page, the profile and an open application are read within 5 minutes, then all show it as not valid | CRD-F06.T1 | E2E |
+| CRD-F06.A2 | Given a correction, when the old link is opened, then it says "Replaced" and leads to the new credential | CRD-F06.T2 | E2E |
+| CRD-F06.A3 | Given a revocation of 51 credentials by one person, when it is confirmed, then it waits for a second person | CRD-F06.T3 | security |
+| CRD-F06.A4 | Given an issuer is silent for 10 working days, when the job runs, then the dispute is with the platform and both sides are told | CRD-F06.T4 | integration |
+| CRD-F06.A5 | Given a member without the permission, when they revoke by API, then it is refused and audited | CRD-F06.T5 | security |
+
+### CRD-F07 Portable credentials
+
+| Aspect | Specification |
+| --- | --- |
+| Objective | Take credentials out and bring them in through open standards |
+| Users | All individuals, issuers |
+| User story | CRD-F07.U1 As a holder, I want my badges in a format that other systems can check, so that I am not tied to one site.<br>CRD-F07.U2 As a learner with badges from elsewhere, I want them recognized, so that I do not start again |
+| Preconditions | An issued credential, or a file or link in a supported format |
+| Trigger | "Export" on a credential, or "Add from elsewhere" |
+| Main flow | 1. Export: the person chooses Open Badges 3.0 (signed file or picture with the file inside) and sees which fields it holds.<br>2. Import: the person gives a file or link; the system checks format, signature, issuer, holder and status.<br>3. The person proves control of the address or key named in it.<br>4. The result page shows each check in words.<br>5. Skills named by the issuer are mapped to the taxonomy, and the person confirms the mapping |
+| Alternative flows | Open Badges 2.0 is accepted for import only. An issuer that is not known can be proposed to staff |
+| Result | A file that can be checked anywhere, or an imported credential with an honest label |
+| Rules | CRD-B01, CRD-B20, SKL-B08 |
+| Input | File, link, proof of control |
+| Output | Signed file; check result |
+| Permissions | Holder only |
+| Validation | 1 MB for each file, 200 imports for each person (config). Outside addresses are fetched through the protected fetch service |
+| Errors | "The signature is valid, but we don't know this issuer" |
+| Edge cases | The status address does not answer: "Status not checked since" and the date. The issuer revokes later: the daily check updates the wallet and evidence. A file names another person: it is refused |
+| Depends on | CRD-F02 |
+| Integrations | INT-54, INT-43; CRD-V03 |
+| Screens / Data / API | CRD-S02, CRD-S03 / CRD-E02, CRD-E09 / CRD-P22, CRD-P23, CRD-P45, CRD-P46 |
+
+| ID | The system must |
+| --- | --- |
+| CRD-F07.R1 | Export each issued credential as an Open Badges 3.0 credential in the W3C Verifiable Credentials 2.0 data model, with a status address that others can read |
+| CRD-F07.R2 | Import Open Badges 2.0 and 3.0 and report signature, issuer, holder and status checks separately |
+| CRD-F07.R3 | Accept an import as "Verified, issued elsewhere" only when all three checks of CRD-B20 pass |
+| CRD-F07.R4 | Check the status of imported credentials daily and show the date of the last answer |
+| CRD-F07.R5 | Keep exported credentials checkable after the holder leaves, without personal data on the platform |
+
+| ID | Given / When / Then | Test ID | Test level |
+| --- | --- | --- | --- |
+| CRD-F07.A1 | Given an exported badge, when an independent checker reads it, then the signature is valid | CRD-F07.T1 | integration |
+| CRD-F07.A2 | Given a self-signed file that names a known university, when it is imported, then it says that the issuer is not known | CRD-F07.T2 | security |
+| CRD-F07.A3 | Given a badge issued to another address, when it is imported, then it is refused until control of that address is proven | CRD-F07.T3 | security |
+| CRD-F07.A4 | Given an outside status address on an internal network, when it is fetched, then the request is blocked | CRD-F07.T4 | security |

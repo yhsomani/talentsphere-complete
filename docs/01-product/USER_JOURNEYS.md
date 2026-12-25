@@ -237,7 +237,7 @@ flowchart LR
 | --- | --- | --- | --- | --- |
 | 1 | Compares his present role with the target | Shows routes, shared skills and how sure the information is | CAR-F04, SKL-F06 | He sees that part of his experience counts |
 | 2 | Sets the goal, weekly hours and lowest acceptable pay | Keeps the pay limit private | CAR-F01, PRO-F07 | — |
-| 3 | Reviews gaps | Separates "have proof", "claimed", "missing" and "nice to have" | CAR-F02 | The list is short enough to believe in |
+| 3 | Reviews gaps | Separates what is proven, what is only claimed, what is not known yet and what he could add | CAR-F02 | The list is short enough to believe in |
 | 4 | Accepts a plan | Spreads learning, one project and applications over the hours he has | CAR-F03 | The date is honest, even if it is far away |
 | 5 | Learns and builds a project from his own field | Turns the guided project into a portfolio draft | LRN-F03, LRN-F06, LRN-F15, PRJ-F01 | The project joins his old and new worlds |
 | 6 | Talks to a mentor who made a similar move | Suggests people by goal and evidence, with reasons | MNT-F02, MNT-F03, MNT-F04 | A person says it is possible and what to skip |
@@ -246,7 +246,7 @@ flowchart LR
 | 9 | Compares the offer with his present job | Lays out pay, benefits, place and growth side by side | CAR-F07 | He decides with facts, including "stay for now" |
 
 **Main alternative.** After two weeks he finds that he dislikes the work. He changes the goal in one step; learning and evidence remain, and the plan is rebuilt.
-**Failure and recovery.** He falls three weeks behind. The plan does not show red marks. It offers three choices: new date, smaller plan, pause (CAR-F03). Reminders stop during a pause.
+**Failure and recovery.** He falls three weeks behind. The plan does not show red marks. Each step whose date passed offers four choices: move, make smaller, skip, done (CAR-F03). He can also pause the goal. Reminders stop during a pause.
 **End state.** New role, or a clear and informed decision not to change.
 **Evidence of success.** Share who complete the first plan item within 14 days; share of plans still active or closed on purpose after 90 days; interviews in the target role; reported outcome.
 **Releases.** R2: steps 2 to 5, 7, 8. R3: steps 1, 6, 9.
@@ -823,6 +823,6 @@ flowchart LR
 | Use | Rule |
 | --- | --- |
 | Release gate | A release is accepted only if its journeys pass end to end, including the failure paths written here, with the assistive technology listed in [accessibility](../03-experience/ACCESSIBILITY.md) |
-| Test design | Each journey has at least one end-to-end test for the main path and one for the failure path, owned by the [testing strategy](../04-engineering/TESTING_STRATEGY.md) |
+| Test design | Each journey has at least one end-to-end test for the main path and one for the failure path, owned by the [testing strategy](../04-engineering/TEST_STRATEGY.md) |
 | Research | Each journey is tried with at least five people from the segment before its release, following the [usability test plan](../03-experience/UX_SPECIFICATION.md#12-measurement-and-research) |
 | Change | A new feature must name the journey step it improves. If there is none, the feature or the journey is missing |

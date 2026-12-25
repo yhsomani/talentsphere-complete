@@ -519,7 +519,11 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `campus.drive.join` | Take part in drives of the own institution | P | 2 | — |
 | `campus.placement.log` | Keep the own internship log, evaluate and raise issues | P | 2 | — |
 | `campus.explorer.use` | Use the school explorer | P | 1 | — |
+| `campus.explorer.assign` | Assign explorer activities to an own class | O | 2 | — |
+| `campus.explorer.manage` | Write explorer activities | S | 2 | — |
+| `campus.explorer.publish` | Approve and publish explorer activities; never by their author | S | 3 | RS |
 | `campus.internship.manage` | Set internship terms on posts in scope | O | 2 | — |
+| `campus.internship.review` | Decide the check of an unpaid internship | S | 3 | RS |
 | `campus.placement.read` | See placements in scope | O | 3 | — |
 | `campus.placement.supervise` | Confirm logs, hold check-ins, handle issues | O | 2 | — |
 | `campus.placement.evaluate` | Evaluate an intern | O | 3 | — |
@@ -532,11 +536,14 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `campus.drive.publish` | Open a drive to students and employers | O | 3 | — |
 | `campus.drive.participate` | Take part in a drive as an employer | O | 3 | — |
 | `campus.eligibility.override` | Admit or exclude a student against the rule | O | 4 | RS |
+| `campus.appeal.decide` | Decide a student's placement appeal; never by the first decider | O | 4 | RS |
 | `campus.participation.manage` | Manage participants, rounds and attendance | O | 3 | — |
 | `campus.policy.manage` | Set placement policy, such as the one-offer rule | O | 3 | — |
 | `campus.outcome.record` | Record placement outcomes | O | 3 | — |
 | `campus.relationship.manage` | Manage employer or campus relations | O | 2 | — |
 | `campus.report.read` | See outcome reports for groups | O | 2 | — |
+| `campus.report.create` | Create a frozen placement report | O | 3 | — |
+| `campus.report.publish` | Publish a placement report; never by its creator | O | 4 | RS |
 | `campus.report.export` | Export named outcome data for a stated duty | O | 4 | SU, RS, LG |
 
 ### 8.14 Freelance (FRL) and ventures (VEN)
@@ -549,6 +556,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `freelance.proposal.read` | Compare proposals to own briefs | P O | 3 | — |
 | `freelance.contract.read` | See contracts to which one is a party | P O | 3 | — |
 | `freelance.contract.accept` | Agree to a contract or a change | P O | 4 | SU |
+| `freelance.team.manage` | Set members and shares of a contract team | P O | 3 | SU to change shares |
 | `freelance.milestone.submit` | Deliver work | P O | 2 | — |
 | `freelance.milestone.accept` | Accept work, which releases money | P O | 4 | SU |
 | `freelance.dispute.create` | Open a work dispute | P O | 3 | — |
@@ -831,6 +839,7 @@ A role or permission that is not in a table has no grant there. The checks in se
 | `freelance.dispute.create` | A | – | – |
 | `freelance.review.create` | A | – | – |
 | `freelance.service.publish` | – | – | `freelancer` Y |
+| `freelance.team.manage` | – | – | `freelancer` A |
 | `freelance.proposal.submit` | – | – | `freelancer` Y |
 | `freelance.milestone.submit` | – | – | `freelancer` A |
 | `ventures.venture.create` | – | – | `founder` Y |
@@ -890,3 +899,619 @@ A role or permission that is not in a table has no grant there. The checks in se
 **Limits (L) for guardians.** They act for the linked minor only, in consent, data requests, appeals and disputes. A guardian buys for a minor from the own adult account.
 
 A person who owns a community or an event personally holds, for that record only, those permissions of `community_manager` or `event_organizer` that have context P in section 8.10.
+
+### 9.2 Organization context
+
+Every role also holds what `member` (MB) holds. Every member holds `trust.report.create`, `trust.appeal.create`, `trust.ticket.create`, `platform.file.create`, `platform.search.use`, `messaging.message.send`, `organizations.member.read`, and `platform.ai.use` when the organization's policy allows it. A policy can limit the member list to the own unit.
+
+**Identity, organization, billing and integrations**
+
+| Permission | OW | AD | BM | PA | IA | LA | AN |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `identity.role.read` | Y | Y | – | – | – | – | – |
+| `identity.role.manage` | Y | Y | – | – | – | – | – |
+| `identity.grant.read` | Y | Y | – | – | – | – | – |
+| `identity.grant.manage` | Y | L | – | – | – | – | – |
+| `identity.delegation.create` | Y | Y | Y | Y | Y | Y | – |
+| `identity.delegation.manage` | Y | Y | – | – | – | – | – |
+| `identity.sso.manage` | Y | Y | – | – | – | – | – |
+| `identity.access_review.run` | Y | Y | – | – | – | – | – |
+| `organizations.settings.read` | Y | Y | Y | – | – | – | – |
+| `organizations.settings.manage` | Y | Y | – | – | – | – | – |
+| `organizations.policy.manage` | Y | Y | – | – | – | – | – |
+| `organizations.member.invite` | Y | Y | – | Y | Y | – | – |
+| `organizations.member.remove` | Y | L | – | – | – | – | – |
+| `organizations.unit.manage` | Y | Y | – | – | – | – | – |
+| `organizations.verification.submit` | Y | Y | – | – | – | – | – |
+| `organizations.page.manage` | Y | Y | – | – | – | – | – |
+| `organizations.ownership.transfer` | Y | – | – | – | – | – | – |
+| `organizations.organization.close` | Y | – | – | – | – | – | – |
+| `organizations.data.export` | L | – | – | – | – | – | – |
+| `organizations.analytics.read` | Y | Y | – | Y | Y | Y | Y |
+| `payments.billing.read` | Y | – | Y | – | – | – | – |
+| `payments.billing.manage` | Y | – | Y | – | – | – | – |
+| `payments.order.create` | Y | – | Y | – | – | – | – |
+| `payments.subscription.manage` | Y | – | Y | – | – | – | – |
+| `payments.refund.request` | Y | – | Y | – | – | – | – |
+| `payments.seat.assign` | Y | Y | Y | – | – | Y | – |
+| `payments.seller_account.manage` | Y | – | Y | – | – | – | – |
+| `payments.payout.read` | Y | – | Y | – | – | – | – |
+| `payments.discount.manage` | Y | – | Y | – | – | – | – |
+| `trust.org_audit.read` | Y | Y | – | – | – | – | – |
+| `trust.org_audit.export` | Y | – | – | – | – | – | – |
+| `platform.api_client.manage` | Y | Y | – | – | – | – | – |
+| `platform.webhook.manage` | Y | Y | – | – | – | – | – |
+| `platform.connector.manage` | Y | Y | – | – | – | – | – |
+| `platform.ai_policy.manage` | Y | Y | – | – | – | – | – |
+
+- L for `org_admin`: not for a person who holds `org_owner`, and never to give `org_owner`.
+- L for the data export: candidate and student records are included only when the person also holds the matching export permission.
+- `identity.delegation.create` is also held by RC, HM, PO, CM and EO.
+
+**Jobs and recruitment**
+
+| Permission | RC | HM | IV | AG | PA | AN | MB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `jobs.posting.read` | Y | Y | A | Y | – | – | – |
+| `jobs.posting.create` | Y | Y | – | Y | – | – | – |
+| `jobs.posting.update` | Y | A | – | Y | – | – | – |
+| `jobs.posting.publish` | Y | – | – | Y | – | – | – |
+| `jobs.posting.close` | Y | – | – | Y | – | – | – |
+| `jobs.promotion.manage` | Y | – | – | – | – | – | – |
+| `jobs.application.read` | Y | Y | – | Y | – | – | – |
+| `jobs.referral.create` | Y | Y | Y | – | Y | – | Y |
+| `jobs.referral.manage` | Y | – | – | – | Y | – | – |
+| `jobs.employer_review.respond` | Y | – | – | – | Y | – | – |
+| `jobs.pay_insight.read` | Y | Y | – | Y | Y | – | – |
+| `jobs.distribution.manage` | Y | – | – | – | – | – | – |
+| `recruitment.requisition.read` | Y | A | – | – | Y | – | – |
+| `recruitment.requisition.create` | Y | Y | – | – | – | – | – |
+| `recruitment.requisition.approve` | – | L | – | – | Y | – | – |
+| `recruitment.team.manage` | Y | Y | – | Y | – | – | – |
+| `recruitment.candidate.read` | Y | Y | L | Y | – | – | – |
+| `recruitment.candidate.read_pay` | Y | Y | – | Y | – | – | – |
+| `recruitment.candidate.create` | Y | – | – | Y | – | – | – |
+| `recruitment.candidate.comment` | Y | Y | – | Y | – | – | – |
+| `recruitment.candidate.move` | Y | Y | – | Y | – | – | – |
+| `recruitment.candidate.reject` | Y | Y | – | L | – | – | – |
+| `recruitment.candidate.export` | L | – | – | – | – | – | – |
+| `recruitment.adjustment.read` | Y | – | L | – | – | – | – |
+| `recruitment.screening.manage` | Y | Y | – | Y | – | – | – |
+| `recruitment.assessment.assign` | Y | – | – | Y | – | – | – |
+| `recruitment.assessment.read` | Y | Y | L | Y | – | – | – |
+| `recruitment.interview.read` | Y | Y | A | Y | – | – | – |
+| `recruitment.interview.schedule` | Y | Y | – | Y | – | – | – |
+| `recruitment.interview.conduct` | A | A | A | A | – | – | – |
+| `recruitment.scorecard.submit` | A | A | A | A | – | – | – |
+| `recruitment.scorecard.read` | Y | Y | L | – | – | – | – |
+| `recruitment.decision.record` | L | Y | – | – | – | – | – |
+| `recruitment.offer.read` | Y | Y | – | L | Y | – | – |
+| `recruitment.offer.prepare` | Y | – | – | – | – | – | – |
+| `recruitment.offer.approve` | – | L | – | – | Y | – | – |
+| `recruitment.offer.send` | Y | – | – | – | – | – | – |
+| `recruitment.offer.withdraw` | Y | – | – | – | – | – | – |
+| `recruitment.message.send` | Y | Y | – | Y | – | – | – |
+| `messaging.request.send` | Y | – | – | Y | – | – | – |
+| `messaging.org_thread.read` | Y | Y | – | Y | – | – | – |
+| `messaging.org_thread.reply` | Y | Y | – | Y | – | – | – |
+| `recruitment.template.manage` | Y | – | – | Y | – | – | – |
+| `recruitment.search.use` | Y | – | – | Y | – | – | – |
+| `recruitment.pool.manage` | Y | – | – | Y | – | – | – |
+| `recruitment.outreach.send` | Y | – | – | Y | – | – | – |
+| `recruitment.workflow.manage` | L | – | – | – | – | – | – |
+| `recruitment.analytics.read` | Y | Y | – | Y | – | Y | – |
+| `recruitment.client.manage` | – | – | – | Y | – | – | – |
+| `recruitment.submission.create` | – | – | – | Y | – | – | – |
+| `recruitment.handover.send` | Y | – | – | – | Y | – | – |
+| `profile.person.read` | Y | Y | L | Y | – | – | – |
+| `skills.evidence.read` | Y | Y | L | Y | – | – | – |
+| `skills.role_profile.manage` | Y | Y | – | – | Y | – | – |
+| `skills.demand.read` | Y | Y | – | Y | Y | Y | – |
+| `assessment.interview_room.host` | A | A | A | A | – | – | – |
+
+- **Interviewer:** sees the pack of the own interviews only: snapshot, evidence, the results that the interview plan includes, and adjustments that affect the interview. No pay. Other scorecards appear after the own one is submitted.
+- **Agency recruiter:** rejects only before submission to the client; afterwards the client decides. Sees the state of an offer, and its terms only when the client shares them.
+- **Recruiter:** export and workflow need a grant with `org` scope, and a policy can switch export off. A recruiter records the decision only when the job has no hiring manager.
+- **Approval limits:** a hiring manager approves requisitions and offers up to `max_pay_band` in the grant; `people_admin` approves above it. When only one person in the organization may hire, that person, as `org_owner`, holds `recruitment.offer.approve` and may approve an own offer after step-up. The audit entry says "sole approver".
+
+**Learning, assessment and credentials**
+
+| Permission | LA | CA | FA | IA | PA | AN |
+| --- | --- | --- | --- | --- | --- | --- |
+| `learning.course.read` | Y | A | Y | Y | – | – |
+| `learning.course.create` | Y | Y | Y | – | – | – |
+| `learning.course.update` | Y | A | A | – | – | – |
+| `learning.course.submit` | Y | A | A | – | – | – |
+| `learning.course.approve` | Y | – | – | – | – | – |
+| `learning.course.publish` | Y | – | – | – | – | – |
+| `learning.course.archive` | Y | – | – | – | – | – |
+| `learning.learner.read` | Y | – | Y | Y | – | – |
+| `learning.enrolment.manage` | Y | – | Y | Y | – | – |
+| `learning.submission.grade` | – | – | Y | – | – | – |
+| `learning.grade.change` | – | – | Y | – | – | – |
+| `learning.completion.override` | Y | – | – | Y | – | – |
+| `learning.cohort.manage` | Y | – | Y | Y | – | – |
+| `learning.live_session.host` | – | – | Y | – | – | – |
+| `learning.announcement.send` | Y | – | Y | – | – | – |
+| `learning.analytics.read` | Y | – | Y | Y | – | Y |
+| `learning.path.manage` | Y | – | – | – | – | – |
+| `learning.programme.manage` | – | – | – | Y | – | – |
+| `learning.credit.approve` | – | – | – | Y | – | – |
+| `learning.aid.manage` | Y | – | – | Y | – | – |
+| `learning.aid.decide` | Y | – | – | Y | – | – |
+| `learning.interop.manage` | Y | – | – | Y | – | – |
+| `assessment.question.read` | Y | A | Y | – | – | – |
+| `assessment.question.manage` | Y | A | Y | – | – | – |
+| `assessment.question.approve` | Y | – | Y | – | – | – |
+| `assessment.definition.read` | Y | A | Y | – | – | – |
+| `assessment.definition.manage` | Y | A | Y | – | – | – |
+| `assessment.definition.publish` | Y | – | Y | – | – | – |
+| `assessment.assignment.create` | Y | – | Y | – | – | – |
+| `assessment.adjustment.manage` | – | – | Y | Y | – | – |
+| `assessment.attempt.read` | – | – | Y | – | – | – |
+| `assessment.attempt.grade` | – | – | Y | – | – | – |
+| `assessment.result.release` | – | – | Y | – | – | – |
+| `assessment.integrity.read` | – | – | Y | Y | – | – |
+| `assessment.integrity.decide` | – | – | Y | – | – | – |
+| `assessment.appeal.decide` | – | – | – | Y | – | – |
+| `assessment.analytics.read` | Y | A | Y | Y | – | Y |
+| `credentials.template.read` | Y | – | Y | Y | Y | – |
+| `credentials.template.manage` | Y | – | – | Y | – | – |
+| `credentials.credential.read` | Y | – | – | Y | Y | – |
+| `credentials.credential.issue` | Y | – | – | Y | Y | – |
+| `credentials.credential.revoke` | Y | – | – | Y | Y | – |
+| `credentials.verification.respond` | – | – | – | Y | Y | – |
+| `credentials.dispute.respond` | Y | – | – | Y | Y | – |
+| `organizations.training.assign` | Y | – | – | – | Y | – |
+| `organizations.training.read` | Y | – | – | – | L | – |
+
+- L: `people_admin` sees by name only training that a law or policy makes mandatory.
+- **Hiring tests.** For tests used for a job in scope, RC also holds `assessment.question.read`, `assessment.question.manage`, `assessment.definition.read`, `assessment.definition.manage`, `assessment.definition.publish` and `assessment.adjustment.manage`. RC, HM and assigned IV hold `assessment.attempt.read` and `assessment.attempt.grade`. RC and HM hold `assessment.integrity.read` and `assessment.integrity.decide`. An appeal goes to platform staff when no different person in the organization can decide it.
+- **Employers without `people_admin`.** OW holds `credentials.verification.respond` until a `people_admin` is named.
+
+**Institution, workforce and campus**
+
+| Permission | RC | PA | IA | PO | FA | AN | MB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `organizations.program.manage` | – | – | Y | – | – | – | – |
+| `organizations.student.read` | – | – | Y | Y | Y | – | – |
+| `organizations.student.manage` | – | – | Y | – | – | – | – |
+| `organizations.student.import` | – | – | Y | – | – | – | – |
+| `organizations.student.export` | – | – | Y | – | – | – | – |
+| `organizations.workforce.read` | – | Y | – | – | – | – | – |
+| `organizations.workforce.manage` | – | Y | – | – | – | – | – |
+| `organizations.succession.manage` | – | A | – | – | – | – | – |
+| `organizations.internal_opportunity.manage` | Y | Y | – | – | – | – | – |
+| `campus.internship.manage` | Y | – | – | – | – | – | – |
+| `campus.explorer.assign` | – | – | – | – | Y | – | – |
+| `campus.placement.read` | Y | Y | Y | Y | Y | – | A |
+| `campus.placement.supervise` | – | Y | – | Y | Y | – | A |
+| `campus.placement.evaluate` | – | Y | – | – | Y | – | A |
+| `campus.placement.complete` | – | Y | – | Y | – | – | – |
+| `campus.agreement.sign` | – | Y | – | Y | – | – | – |
+| `campus.apprenticeship.manage` | – | Y | – | Y | – | – | – |
+| `campus.programme.manage` | Y | Y | – | – | – | – | – |
+| `campus.drive.read` | Y | – | Y | Y | L | – | – |
+| `campus.drive.manage` | – | – | – | Y | – | – | – |
+| `campus.drive.publish` | – | – | – | Y | – | – | – |
+| `campus.drive.participate` | Y | – | – | – | – | – | – |
+| `campus.eligibility.override` | – | – | – | Y | – | – | – |
+| `campus.appeal.decide` | – | – | Y | Y | – | – | – |
+| `campus.participation.manage` | – | – | – | Y | – | – | – |
+| `campus.policy.manage` | – | – | Y | Y | – | – | – |
+| `campus.outcome.record` | – | – | – | Y | – | – | – |
+| `campus.relationship.manage` | Y | – | – | Y | – | – | – |
+| `campus.report.read` | – | – | Y | Y | – | Y | – |
+| `campus.report.create` | – | – | – | Y | – | – | – |
+| `campus.report.publish` | – | – | Y | – | – | – | – |
+| `campus.report.export` | – | – | Y | Y | – | – | – |
+| `career.plan.read` | – | A | – | A | A | – | A |
+| `career.outcome.read` | – | – | Y | Y | – | Y | – |
+| `projects.contribution.confirm` | – | – | – | – | A | – | A |
+
+- A member marked A in a campus row is the named supervisor of the intern. L: faculty see a drive as dates and rounds, without offers or pay.
+- **Relations that need no permission.** A line manager recorded in `ORG-E12 WorkforceRecord` reads training state and agreed skills of direct reports only. A named reviewer of an `ORG-E13 InternalOpportunity` reads who is interested in it. Nobody else does, owners and administrators included.
+- `org_owner` gets no succession plan by role.
+
+**Public voice, communities, events, mentoring, services and ventures**
+
+| Permission | OW | AD | CM | EO | FA | LA | PA | PO | AN |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `social.org_update.manage` | Y | Y | Y | – | – | – | – | – | – |
+| `social.org_update.publish` | Y | Y | Y | – | – | – | – | – | – |
+| `social.newsletter.publish` | Y | Y | Y | – | – | – | – | – | – |
+| `social.series.manage` | Y | Y | Y | – | – | – | – | – | – |
+| `social.audience.read` | Y | Y | Y | – | – | – | – | – | Y |
+| `community.community.create` | Y | Y | – | – | – | – | – | – | – |
+| `community.community.manage` | – | – | Y | – | – | – | – | – | – |
+| `community.member.manage` | – | – | Y | – | – | – | – | – | – |
+| `community.content.moderate` | – | – | Y | – | – | – | – | – | – |
+| `community.case.escalate` | – | – | Y | – | – | – | – | – | – |
+| `community.library.manage` | – | – | Y | – | – | – | – | – | – |
+| `community.plan.manage` | Y | – | Y | – | – | – | – | – | – |
+| `community.analytics.read` | Y | – | Y | – | – | – | – | – | Y |
+| `events.event.manage` | – | – | – | Y | – | – | – | Y | – |
+| `events.event.publish` | – | – | – | Y | – | – | – | Y | – |
+| `events.event.cancel` | – | – | – | Y | – | – | – | Y | – |
+| `events.ticket.manage` | – | – | – | Y | – | – | – | – | – |
+| `events.registration.read` | – | – | – | Y | – | – | – | Y | – |
+| `events.registration.manage` | – | – | – | Y | – | – | – | Y | – |
+| `events.registration.export` | – | – | – | Y | – | – | – | – | – |
+| `events.attendance.record` | – | – | – | Y | A | – | – | Y | – |
+| `events.session.host` | – | – | – | Y | A | – | – | Y | – |
+| `events.entry.judge` | – | – | – | – | A | – | – | – | – |
+| `events.result.publish` | – | – | – | Y | – | – | – | – | – |
+| `events.result.change` | – | – | – | Y | – | – | – | – | – |
+| `platform.meeting.host` | – | – | A | A | A | – | – | A | – |
+| `mentorship.programme.manage` | – | – | – | – | – | Y | Y | – | – |
+| `mentorship.match.decide` | – | – | – | – | – | Y | Y | – | – |
+| `mentorship.report.read` | – | – | – | – | – | Y | Y | – | Y |
+| `projects.opportunity.publish` | – | – | Y | – | Y | – | – | – | – |
+| `freelance.service.publish` | Y | – | – | – | – | – | – | – | – |
+| `freelance.brief.manage` | Y | – | – | – | – | – | – | – | – |
+| `freelance.proposal.submit` | Y | – | – | – | – | – | – | – | – |
+| `freelance.proposal.read` | Y | – | – | – | – | – | – | – | – |
+| `freelance.contract.read` | Y | – | – | – | – | – | – | – | – |
+| `freelance.contract.accept` | Y | – | – | – | – | – | – | – | – |
+| `freelance.team.manage` | Y | – | – | – | – | – | – | – | – |
+| `freelance.milestone.submit` | Y | – | – | – | – | – | – | – | – |
+| `freelance.milestone.accept` | Y | – | – | – | – | – | – | – | – |
+| `freelance.dispute.create` | Y | – | – | – | – | – | – | – | – |
+| `freelance.review.create` | Y | – | – | – | – | – | – | – | – |
+| `ventures.programme.manage` | Y | – | – | Y | – | – | – | – | – |
+| `ventures.application.read` | Y | – | – | Y | – | – | – | – | – |
+| `ventures.application.decide` | Y | – | – | – | – | – | – | – | – |
+
+- RC holds `events.booth.manage`, `events.registration.read` for the own booth, and `platform.meeting.host` for own interviews. HM, IV and AG hold `platform.meeting.host` for own interviews.
+- Any member can be made a judge or host of one event. That assignment gives only `events.entry.judge`, or `events.session.host` with `platform.meeting.host`, for that event.
+- Only owners can commit the organization to a service contract by default. A larger client puts the freelance permissions into a custom role.
+
+### 9.3 Staff
+
+| Permission | SH | SM | ST | SC | SV | SF | SP | SA | SS | SR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `identity.role.read` | – | – | – | – | – | – | – | Y | Y | Y |
+| `identity.grant.read` | – | – | – | – | – | – | – | Y | Y | Y |
+| `identity.access_review.run` | – | – | – | – | – | – | – | Y | Y | – |
+| `identity.account.read` | Y | Y | Y | – | Y | Y | Y | – | Y | – |
+| `identity.account.read_contact` | L | – | Y | – | Y | – | Y | – | – | – |
+| `identity.account.restrict` | – | – | Y | – | – | – | – | – | Y | – |
+| `identity.account.restore` | – | – | Y | – | – | – | – | – | – | – |
+| `identity.account.merge` | – | – | Y | – | Y | – | – | – | – | – |
+| `identity.recovery.review` | – | – | Y | – | Y | – | – | – | Y | – |
+| `identity.session.revoke` | – | – | Y | – | – | – | – | – | Y | – |
+| `identity.security_event.read` | – | – | Y | – | – | – | – | – | Y | Y |
+| `identity.consent.read` | – | – | – | – | – | – | Y | – | – | Y |
+| `identity.data_request.manage` | – | – | – | – | – | – | Y | – | – | – |
+| `identity.guardian_link.review` | – | – | – | – | Y | – | Y | – | – | – |
+| `identity.staff_role.manage` | – | – | – | – | – | – | – | Y | Y | – |
+| `profile.profile.read_private` | L | – | L | – | L | – | L | – | – | – |
+| `skills.evidence.read` | – | – | Y | – | Y | – | – | – | – | – |
+| `skills.role_profile.manage` | – | – | – | Y | – | – | – | – | – | – |
+| `skills.demand.read` | – | – | – | Y | – | – | – | – | – | – |
+| `skills.taxonomy.manage` | – | – | – | Y | – | – | – | – | – | – |
+| `skills.taxonomy.publish` | – | – | – | Y | – | – | – | – | – | – |
+| `skills.evidence.revoke` | – | – | Y | – | Y | – | – | – | – | – |
+| `assessment.question.read` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.question.manage` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.question.approve` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.definition.read` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.definition.manage` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.definition.publish` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.adjustment.manage` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.attempt.read` | – | – | Y | Y | – | – | – | – | – | – |
+| `assessment.attempt.grade` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.result.release` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.integrity.read` | – | – | Y | Y | – | – | – | – | – | – |
+| `assessment.integrity.decide` | – | – | Y | Y | – | – | – | – | – | – |
+| `assessment.appeal.decide` | – | – | Y | Y | – | – | – | – | – | – |
+| `assessment.analytics.read` | – | – | – | Y | – | – | – | – | – | – |
+| `assessment.execution.manage` | – | – | – | – | – | – | – | Y | Y | – |
+| `credentials.template.read` | – | – | Y | – | Y | – | – | – | – | – |
+| `credentials.credential.read` | – | – | Y | – | Y | – | – | – | – | – |
+| `credentials.credential.revoke` | – | – | Y | – | Y | – | – | – | – | – |
+| `credentials.verification.review` | – | – | – | – | Y | – | – | – | – | – |
+| `credentials.dispute.decide` | – | – | – | – | Y | – | – | – | – | – |
+| `credentials.identity_check.review` | – | – | – | – | Y | – | – | – | – | – |
+| `credentials.signing_key.rotate` | – | – | – | – | – | – | – | Y | Y | – |
+| `learning.course.read` | – | – | – | Y | – | – | – | – | – | – |
+| `learning.quality_review.decide` | – | – | – | Y | – | – | – | – | – | – |
+| `learning.course.unpublish` | – | – | Y | Y | – | – | – | – | – | – |
+| `learning.aid.manage` | – | – | – | – | – | Y | – | – | – | – |
+| `learning.aid.decide` | – | – | – | Y | – | – | – | – | – | – |
+| `social.topic.manage` | – | Y | – | Y | – | – | – | – | – | – |
+| `messaging.reported_message.read` | – | Y | Y | – | – | – | – | – | – | – |
+| `jobs.posting.read` | – | Y | Y | – | – | – | – | – | – | – |
+| `jobs.posting.review` | – | Y | Y | – | – | – | – | – | – | – |
+| `campus.internship.review` | – | – | Y | – | – | – | – | – | – | – |
+| `campus.explorer.manage` | – | – | – | Y | – | – | – | – | – | – |
+| `campus.explorer.publish` | – | – | – | Y | – | – | – | – | – | – |
+| `freelance.dispute.decide` | – | – | Y | – | – | L | – | – | – | – |
+| `career.outcome.read` | – | – | – | Y | – | – | – | – | – | – |
+| `career.path.manage` | – | – | – | Y | – | – | – | – | – | – |
+| `mentorship.mentor.review` | – | – | Y | – | Y | – | – | – | – | – |
+| `mentorship.safeguarding.handle` | – | – | Y | – | – | – | – | – | – | – |
+| `organizations.organization.read` | Y | Y | Y | – | Y | Y | Y | – | – | – |
+| `organizations.verification.decide` | – | – | – | – | Y | – | – | – | – | – |
+| `organizations.organization.restrict` | – | – | Y | – | Y | – | – | – | – | – |
+| `organizations.organization.restore` | – | – | Y | – | Y | – | – | – | – | – |
+| `organizations.organization.merge` | – | – | – | – | Y | – | – | – | – | – |
+| `payments.product.manage` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.price.publish` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.commission.manage` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.tax_rule.manage` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.discount.manage` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.order.read` | L | – | Y | – | – | Y | – | – | – | – |
+| `payments.payout.read` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.refund.approve` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.credit.decide` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.payout.hold` | – | – | Y | – | – | Y | – | – | – | – |
+| `payments.payout.release` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.held_fund.release` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.dispute.manage` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.seller_account.review` | – | – | – | – | Y | – | – | – | – | – |
+| `payments.ledger.read` | – | – | – | – | – | Y | – | – | – | Y |
+| `payments.ledger.adjust` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.ledger.export` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.reconciliation.run` | – | – | – | – | – | Y | – | – | – | – |
+| `payments.period.close` | – | – | – | – | – | Y | – | – | – | – |
+| `trust.case.read` | – | Y | Y | – | – | – | Y | – | – | – |
+| `trust.case.assign` | – | Y | Y | – | – | – | – | – | – | – |
+| `trust.case.decide` | – | Y | Y | – | – | – | – | – | – | – |
+| `trust.action.reverse` | – | Y | Y | – | – | – | – | – | – | – |
+| `trust.appeal.decide` | – | Y | Y | – | – | – | – | – | – | – |
+| `trust.quality.review` | – | – | Y | – | – | – | – | – | – | Y |
+| `trust.signal.read` | – | – | Y | – | – | – | – | – | Y | – |
+| `trust.rule.manage` | – | – | Y | – | – | – | – | – | Y | – |
+| `trust.ticket.read` | Y | – | – | – | – | – | Y | – | – | – |
+| `trust.ticket.reply` | Y | – | – | – | – | – | Y | – | – | – |
+| `trust.access_grant.request` | Y | – | Y | – | Y | – | Y | – | Y | – |
+| `trust.access_grant.approve` | – | – | Y | – | – | – | Y | – | Y | – |
+| `trust.break_glass.use` | – | – | – | – | – | – | – | Y | Y | – |
+| `trust.audit.read` | – | – | – | – | – | – | Y | – | Y | Y |
+| `trust.audit.export` | – | – | – | – | – | – | – | – | – | Y |
+| `trust.config.read` | – | – | – | – | – | Y | – | Y | Y | Y |
+| `trust.config.manage` | – | – | – | – | – | – | – | Y | – | – |
+| `trust.config.publish` | – | – | – | – | – | – | – | Y | – | – |
+| `trust.flag.manage` | – | – | – | – | – | – | – | Y | Y | – |
+| `trust.policy.publish` | – | – | – | – | – | – | Y | – | – | – |
+| `trust.legal_hold.manage` | – | – | – | – | – | – | Y | – | – | – |
+| `trust.grievance.handle` | – | – | – | – | – | – | Y | – | – | – |
+| `trust.transparency.publish` | – | – | – | – | – | – | Y | – | – | – |
+| `trust.dashboard.read` | – | – | Y | – | – | Y | Y | Y | Y | Y |
+| `trust.incident.manage` | – | – | – | – | – | – | – | Y | Y | – |
+| `platform.ai_policy.manage` | – | – | – | – | – | – | – | Y | – | – |
+| `platform.ai_model.manage` | – | – | – | – | – | – | – | Y | – | – |
+| `platform.ai_request.read` | – | – | – | – | – | – | Y | – | Y | – |
+| `platform.analytics.read` | – | – | – | – | – | – | – | Y | – | Y |
+| `platform.metric.manage` | – | – | – | – | – | – | – | Y | – | – |
+| `platform.template.manage` | – | – | – | – | – | – | – | Y | – | – |
+| `platform.broadcast.send` | – | – | – | – | – | – | Y | Y | – | – |
+| `platform.translation.manage` | – | – | – | Y | – | – | – | Y | – | – |
+| `platform.help.manage` | Y | – | – | Y | – | – | – | Y | – | – |
+| `platform.file.quarantine` | – | – | Y | – | – | – | – | – | Y | – |
+| `platform.partner.approve` | – | – | – | – | – | – | – | Y | Y | – |
+| `platform.search.reindex` | – | – | – | – | – | – | – | Y | – | – |
+| `platform.job.manage` | – | – | – | – | – | – | – | Y | – | – |
+| `platform.event.replay` | – | – | – | – | – | – | – | Y | – | – |
+| `platform.health.read` | – | – | – | – | – | – | – | Y | Y | – |
+
+- L for `profile.profile.read_private` and `identity.account.read_contact`: only with an approved access grant for the person of the case or ticket (section 14.2).
+- L for orders and support: state, date and product, no payment details.
+- L for freelance disputes: `staff_trust_analyst` decides; `staff_finance` is the second person above the limit, and carries out the money part with `payments.held_fund.release`.
+
+## 10. Ownership and party rules
+
+| Record | Who owns or controls it | Who else reaches it |
+| --- | --- | --- |
+| Profile, résumé, skills, plan, projects, private notes | The person | Audiences that the person chose |
+| Application snapshot | The candidate and the employer; frozen when sent | Hiring team in scope. The candidate always sees what was sent |
+| Candidate record, notes, scorecards | The employer | Not the candidate. A data request returns what law requires, decided by the employer with help from `staff_privacy` |
+| Offer | The employer until sent; then both are parties | The institution sees state only, when the drive policy and the student's notice say so |
+| Conversation | Its participants | Nobody else, except reported messages in a case |
+| Organization thread | The organization, through scope on the linked record | The external participant |
+| Course content | Its author, or the organization in whose context it was made | Learners, as enrolled |
+| Attempt and answers | The test taker and the assigning organization | Graders in scope |
+| Credential | The issuer controls content and status, the holder controls display | Anyone with a link that the holder shared |
+| Student record | The institution | The student reads it and can ask for correction |
+| Workforce record | The employer | The employee reads it |
+| Booking, contract | Both parties | Staff, in a dispute |
+| Report about someone | The reporter and the platform | The subject learns the decision and the content concerned, never the reporter's name |
+
+- Leaving an organization ends access at once. Work that was made in its context stays with it. The person keeps the own profile, credentials and evidence (GEN-B02).
+- When an owner's account is erased, a jointly owned record passes to the other owner. A record of only that person is removed or anonymized by its deletion rule.
+- Changing the owner of an organization record needs a permission holder in the same organization. Records never move between organizations, except in a staff merge.
+
+## 11. Tenant boundaries
+
+1. Every organization record carries `org_id`. The active context sets the tenant for the whole transaction. The application checks it first and PostgreSQL row-level security checks it again.
+2. A person who belongs to two organizations sees each through its own context. No screen, search, export or notification mixes them.
+3. Data crosses a tenant boundary only through one of these recorded acts: an application, a client submission, a drive invitation, an internship agreement, a verification request, a service contract, or a share by the person. Each one copies or shows the named fields only, and can be ended.
+4. An agency and its client are two tenants. The client sees submitted candidates. The agency sees the outcome of its own submissions.
+5. An institution and an employer in a drive are two tenants. The employer sees participants who joined and only the fields that the drive names.
+6. Caches, search indexes, files, queues, logs and AI requests carry the tenant and are checked by it.
+7. Figures that compare organizations use at least 10 organizations and 10 people in each group.
+8. Joining platform staff rights with an organization role is not possible: staff accounts have no memberships.
+
+## 12. Visibility levels
+
+The person sets a level for each section of the profile (`PRO-E07`) and for each shareable object. A higher row includes fewer people. The level answers "who may see it"; the permission answers "who may open such records at all". Both must hold.
+
+| Level | Who sees it | Search engines | Typical use |
+| --- | --- | --- | --- |
+| `public` | Everyone, without sign-in | Yes, when the person agreed to indexing | Public page, published portfolio |
+| `signed_in` | Every signed-in adult who is not blocked | No | Headline, skills |
+| `connections` | Accepted connections | No | Posts to contacts, current goals |
+| `applied_employers` | Organizations with an open application or an accepted contact request, through their hiring roles | No | Pay wishes, notice period, selected evidence |
+| `institution` | Named staff of the institution in which the person has an active student record, by role | No | Marks, placement preferences |
+| `private` | The person only | No | The default for every new section |
+
+- A named-person share (`IDN-E10` with a target) adds one viewer without changing the level.
+- A block wins over every level. A sanction, legal hold or age rule can only narrow visibility.
+- The current employer can be excluded. It then does not see open-to-work state or preferences, in search or in counts.
+- Pay, disability and health adjustments, contact details and identity results can never be `public` or `signed_in`.
+- "View as" shows the page as each audience sees it, using the same decision service.
+- A supervised minor can use only `institution`, `private` and named people.
+
+## 13. Delegation and temporary grants
+
+| Kind | Entity | Who | Limits |
+| --- | --- | --- | --- |
+| Delegation | `IDN-E09` | A member lends own permissions to another member of the same organization | Names the permissions and scope; at most 90 days (config); cannot be passed on; ends when the lender loses the right or leaves; the receiver must accept |
+| Temporary role | `IDN-E08` with end date | Holder of `identity.grant.manage` | At most 12 months (config) for external people such as contract recruiters; reminder 7 days before the end |
+| Assignment | On the record | Interviewer, judge, grader, supervisor | Ends with the task, at the latest 30 days after it closes |
+| Staff access grant | `TRS-E07` | Staff | Section 14.2 |
+| Partner access | `PLT-E13`, `PLT-E14` | A person or an organization allows a client | Section 16 |
+
+- **Not delegable:** `identity.grant.manage`, `identity.role.manage`, `identity.sso.manage`, `organizations.ownership.transfer`, `organizations.organization.close`, `organizations.policy.manage`, every export permission, `payments.billing.manage`, `payments.seller_account.manage`, and everything in the personal context.
+- `recruitment.offer.approve` may be delegated, for holidays. The delegate is bound by the lender's limit and by the rule that a preparer cannot approve.
+- Work done under a delegation shows both names: "Asha for Ravi".
+- Nobody can give or lend a permission that they do not hold in that scope.
+
+## 14. Staff access
+
+### 14.1 Base rules
+
+- Staff use a separate host, a staff account tied to the company directory, a hardware-bound passkey and a managed device. The staff account is not their personal account.
+- Staff roles are given for 6 months (config) and need renewal.
+- Every view of a P3 or P4 record writes who, whose record, which fields, why, and for which case.
+- Contact details, documents and payout details are masked. Revealing one field is a separate, logged act.
+- Staff cannot act as a user. Support shows the person how, or uses a co-browsing view that the person starts, that hides P3 and P4 fields, and that the person can end.
+- Bulk reading above 50 personal records an hour (config) stops the session and alerts `staff_security`.
+- People see staff access to their private data in their own activity log, unless law or a safety investigation forbids it. The hold on telling is reviewed every 90 days (config).
+
+### 14.2 Access grants
+
+```mermaid
+stateDiagram-v2
+  [*] --> Requested: staff member names person, fields, case and reason
+  Requested --> Approved: a different approver agrees
+  Requested --> Refused
+  Requested --> Expired: no answer in 24 hours
+  Approved --> Active: first use, after step-up
+  Active --> Ended: time is over, case closed or ended by hand
+  Active --> Revoked: misuse suspected
+  Refused --> [*]
+  Expired --> [*]
+  Ended --> [*]
+  Revoked --> [*]
+```
+
+A grant covers one person or one organization, named record types and one case. It lasts 60 minutes by default and 8 hours at most (config). When the person asked for help, the person's own confirmation in the ticket replaces the approver for P2 and P3 data. P4 data always needs an approver.
+
+### 14.3 Break-glass
+
+Break-glass is for a threat to life, an active attack or an outage that normal grants cannot serve in time.
+
+1. The holder of `trust.break_glass.use` states the reason and incident, and passes step-up.
+2. The security on-call, the platform on-call and the auditor are alerted at once.
+3. Access lasts at most 60 minutes (config), covers what the incident names, and every action is recorded.
+4. A person who did not use it reviews it within 2 working days. The review records whether it was justified and what would make it unnecessary next time.
+5. Credentials that were exposed are rotated.
+
+Direct database access for people does not exist in normal work. In an emergency it goes through the same steps and a recorded session.
+
+## 15. Moderation access
+
+| Situation | What a moderator sees | What stays hidden |
+| --- | --- | --- |
+| Public content is reported | The content, its earlier versions, the thread | The reporter's name, unless needed and logged |
+| A private message is reported | The reported message and up to 10 messages around it (config) | The rest of the conversation |
+| A profile is reported | What the reporter could see | Private sections, unless a grant is approved |
+| A job post is reported | The post, versions, organization state, complaint history | Candidates and applications |
+| A community case is escalated | The case file of the community | Unrelated private threads |
+| Serious harm: threat to life, child safety, extortion | What the case needs, through `staff_trust_analyst` | Everything unrelated |
+
+- Community moderators work only in their community and cannot see platform risk signals.
+- Material that shows child sexual abuse is never copied, exported or shown again. A trained `staff_trust_analyst` follows the law's reporting path.
+- Moderators are assigned; they cannot pick cases about people or organizations they know. They can hand a case back.
+
+## 16. Service and partner clients
+
+**Internal services.** Each process role has its own identity, short-lived credentials and only the rights it needs. A background job carries the account, context and purpose of the request that caused it, and the decision is made again when it runs. System jobs have a named system actor with a fixed list of permissions. No service holds a general "all" right. The sandbox has no identity in the core system.
+
+**Partner clients** (PLT-F10, `PLT-E14`):
+
+| Scope | Allows | Also needed |
+| --- | --- | --- |
+| `profile:read` | Read profile sections that the person selected | Person's authorization |
+| `evidence:read` | Read evidence that the person selected | Person's authorization |
+| `credentials:write` | Issue credentials for the client's own organization | Verified organization, `credentials.credential.issue` of the creator |
+| `credentials:verify` | Check a credential from its link | Nothing personal is returned beyond the credential |
+| `jobs:read` | Read public posts | — |
+| `jobs:write` | Create and change posts of the client's organization | Verified organization |
+| `applications:read` | Read applications of the client's organization | Employer role and field rules apply |
+| `applications:status` | Report a stage back | A rejection needs the name of the deciding person |
+| `hires:read` | Read accepted hires for handover | `recruitment.handover.send` of the approver |
+| `learning:launch` | Launch and receive results through learning-tool standards | Institution or enterprise agreement |
+| `learning:results` | Read or send results of assigned learning | Organization administrator |
+| `directory:sync` | Create, change and end members | Enterprise sign-in set up; cannot give `org_owner` |
+| `webhooks:manage` | Subscribe own endpoints | — |
+
+- A client never has more rights than the person or organization that authorized it. When that person's right ends, the client's access ends.
+- Personal scopes last 90 days (config) without use, then need new authorization. People see and end every connection in one place.
+- No partner scope gives access to private messages, integrity signals, minors' data, identity documents, internal notes or scorecards.
+
+## 17. Separation of duties
+
+| No. | Must be different people | Enforced |
+| --- | --- | --- |
+| 1 | Preparer and approver of an offer | When the organization has more than one person who may hire |
+| 2 | Requester and approver of a requisition | Always |
+| 3 | First decider and decider of the appeal (GEN-B24) | Always, in moderation, assessment, campus and verification |
+| 4 | Author and approver of a question, course or platform exam | Always for platform exams and quality review; by policy inside organizations |
+| 5 | Creator and publisher of a placement report | Always |
+| 6 | Requester and approver of a staff access grant or staff role | Always |
+| 7 | Author and approver of a configuration, price, commission, tax or detection rule | Always |
+| 8 | Requester and approver of a refund above the limit, ledger adjustment or payout release | Always |
+| 9 | Person who changes payout details and person who releases a held payout | Always |
+| 10 | Decider of a money dispute and person who carries it out | Above the limit |
+| 11 | Developer of a change and its reviewer | Always, in the delivery pipeline |
+| 12 | User of break-glass and its reviewer | Always |
+
+**Staff role pairs that nobody may hold together:** `staff_auditor` with any other; `staff_finance` with `staff_platform_admin`; `staff_finance` with `staff_verification`; `staff_moderator` with `staff_support`; `staff_privacy` with `staff_platform_admin`; `staff_security` with `staff_finance`. A person holds at most two staff roles. A small launch team therefore needs at least five people with staff roles, and access requests wait when no second person is available.
+
+## 18. Conflict of interest
+
+The system refuses, or passes the task to someone else, when the acting person:
+
+- is the subject, the reporter or a party of the case, or decided an earlier step of it;
+- would grade, review, endorse as assessor, or approve own work, or pay themselves (GEN-B35);
+- is an accepted connection of the person concerned, and the act is a platform verification, a moderation decision, a quality review or an exam grading;
+- belonged, in the last 24 months (config), to the organization concerned, and the act is a staff decision about it;
+- is a judge of an entry of the own team, organization or student;
+- is a mentor, instructor or seller rating own services, or belongs to an organization whose review is concerned;
+- is a candidate for the job on whose hiring team the person sits. That person loses access to the job's pipeline while the application is open.
+
+People can declare a further conflict on any assigned task. Declaring one reassigns the task and is not held against them. An interviewer who knows a candidate declares the relationship on the scorecard; the hiring team sees it.
+
+## 19. Access review
+
+| Review | Who | How often (config) | If it is not done |
+| --- | --- | --- | --- |
+| Owners, administrators, billing, export rights in an organization | `org_owner` | Every 6 months; every 3 months from 200 members | Reminders for 14 days, then exports are paused |
+| All other organization grants | Holder of `identity.access_review.run` | Every 12 months | Grants unused for 180 days are proposed for removal |
+| Staff roles | Role holder's manager and `staff_security` | Every 3 months | The role ends |
+| Service and partner clients | `staff_security`; the organization for its own | Every 6 months | Unused clients are disabled after 90 days |
+| Break-glass and access grants | `staff_auditor` | A sample every month | Reported to the owner of the platform |
+
+An administrator sees at any time: unused rights, people without a second factor, external people, delegations and custom roles with sensitive permissions. Joining, changing role and leaving are handled at the event, not at the review: a leaver loses access in the same transaction, and through directory sync within 5 minutes (config).
+
+## 20. Test expectations
+
+| No. | Expectation | Level |
+| --- | --- | --- |
+| 1 | Every operation in the OpenAPI document names an access rule, and every permission named exists in section 8 | unit, in the pipeline |
+| 2 | For each role and permission, an allowed and a refused case run against the matrix in section 9 | integration |
+| 3 | Every organization operation is called with a valid member of another organization and answers 404 | security |
+| 4 | Each operation on one record is called with another person's ID, a changed `org_id` and a changed parent ID | security |
+| 5 | Row-level security refuses cross-tenant rows when the application check is switched off in a test build | security |
+| 6 | Removing a role, membership or consent stops an open session, stream, socket, export and running job in the stated time | integration |
+| 7 | Each two-person action fails with one person, with the same person twice, after expiry and after a changed request | API |
+| 8 | Step-up is asked for after 10 minutes, and never for an action that would be refused anyway | API |
+| 9 | Search, counts, autocomplete, notifications, exports and AI answers leave out what the caller may not open | security |
+| 10 | Each separation and conflict rule has a refused case | API |
+| 11 | Minor and guardian limits hold in every domain, through a direct API call as well as the screens | security |
+| 12 | Permission failure of the decision service closes access | integration |
+| 13 | Staff reading creates an audit entry and an entry in the person's activity log | integration |
+| 14 | A person removed as last owner, a self-promotion and a grant above the own rights are refused, also when sent at the same moment | API |

@@ -74,7 +74,7 @@ Periods are assumptions until counsel confirms them ([open decisions](../05-proj
 | RT-FIN | Kept 8 years after the financial year, with personal fields reduced to what tax law needs |
 | RT-CRED | A credential and its status history are kept while the issuer supports verification. The holder can hide it; erasure leaves a status record without personal data |
 | RT-AUD | Audit entries, 24 months; financial and staff access entries, 8 years |
-| RT-LOG | Security and system logs, at least 180 days, at most 12 months |
+| RT-LOG | Security and system logs, kept 12 months, deleted within 13 months |
 | RT-EPH | Drafts, imports, code runs, temporary files, 30 days unless stated |
 | RT-TRS | Reports and cases, 24 months after closing; serious harm cases as law requires |
 | RT-HOLD | A legal hold suspends every rule above for the named records |
