@@ -41,7 +41,7 @@ The type selects which modules are offered and which verification evidence is as
 | ORG-B15 | A student record belongs to the institution. The person's profile belongs to the person. They are linked only after the person accepts, and neither overwrites the other | Ownership and consent |
 | ORG-B16 | A bulk import writes nothing before a person has seen the preview and confirmed it. It can be rolled back within 72 hours (config). A row changed after the import is not rolled back and is listed | Bulk mistakes are the main risk in institution data |
 | ORG-B17 | When a student graduates, leaves or transfers, the record is closed with a date and reason, seats and campus eligibility end, and the institution sees nothing new about the person unless the person agrees as an alumnus | Purpose has ended |
-| ORG-B18 | For learning that an employer assigned or paid for, the employer may see: assigned, started, percentage complete, completed, completion date, and pass or fail where the assignment said so before the person started. It never sees notes, course questions, answers, time of day, time spent, or attempts before the pass | Enough to manage training, not to watch people |
+| ORG-B18 | For learning that an employer assigned or paid for, the employer may see: assigned, due date, started, completed with its date, and passed or not passed for a mandatory test. The person is told this before they start. It never sees scores, percentage complete, notes, course questions, answers, attempts, time of day or time spent (same rule as LRN-B39) | Enough to manage training, not to watch people |
 | ORG-B19 | Learning, assessments, goals, applications and mentoring that a person does in personal context are never shown to an employer, not even as a count | Private career development must be safe |
 | ORG-B20 | An employee's skills appear in the workforce directory only by that person's agreement, skill by skill if wanted, and stop within 24 hours of withdrawal. Someone who has not agreed is shown as "Not shared" | Agreement is not real if refusal is visible as refusal |
 | ORG-B21 | Interest in an internal opportunity is visible only to the opportunity's named reviewers. The current manager is told only when the employee has confirmed that they may be | People stop applying if their manager finds out |
@@ -202,7 +202,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | Preconditions | Verified email; second factor set up (IDN-F03) |
 | Trigger | "Create an organization" in the context switcher or on the employer or institution page |
 | Main flow | 1. Person enters name, type, country, website and their own position<br>2. System looks for verified organizations with the same website domain or a similar name in the country<br>3. No match is found, or the person says "This is a different organization"<br>4. System creates the organization, its root unit, the owner membership and default policies in one transaction<br>5. The person's context switches to the new organization and shows a setup list |
-| Alternative flows | **Match found:** the person can ask that organization's admins for access; the request reveals no member names. **Close:** owner confirms with step-up, sees what blocks closing, and starts the 30-day period. **Cancel closing:** any owner, any time before the date |
+| Alternative flows | **Match found:** the person can ask that organization's admins for access; the request reveals no member names. **Close:** owner confirms with step-up, sees what blocks closing, and starts the 30-day period; if there is another owner, that owner must agree first. **Cancel closing:** any owner, any time before the date |
 | Result | Organization `active`, verification `unverified`, one owner |
 | Rules | ORG-B01, ORG-B02, ORG-B03, ORG-B10, ORG-B25 |
 | Input | Name, type, country, website, size band, own position |
@@ -220,7 +220,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.R1 | Create the organization, root unit, owner membership and default policy set in one transaction, or none of them |
 | ORG-F01.R2 | Refuse a fourth unverified organization owned by one account with rule ID ORG-B01 |
 | ORG-F01.R3 | Compare the website's registrable domain and a normalized name with verified organizations in the same country and show up to 3 possible matches before creating |
-| ORG-F01.R4 | Generate a unique lower-case web name of 3 to 60 characters, and refuse reserved words |
+| ORG-F01.R4 | Generate a unique lower-case handle of 3 to 30 characters, and refuse reserved words |
 | ORG-F01.R5 | List every item that blocks closing, by type and count, and start the closing period only when there is none |
 | ORG-F01.R6 | During `closing`, block new posts, orders and invitations, show the closing date to all members and let any owner cancel |
 | ORG-F01.R7 | At closing, end all memberships, publish ORG-V02 with level `closed`, and keep finance and hiring records by their retention class |
@@ -715,7 +715,7 @@ Default refund rules (config, shown at checkout and copied to the order line):
 | --- | --- | --- |
 | Course | Full, within 14 days and with at most 30% of required items opened; a course with an issued certificate counts as fully used | Full |
 | Mentoring session | Full until 24 hours before; 50% until 2 hours before; then none | Full if the mentor cancels or does not come |
-| Event ticket | Full until 48 hours before, unless the organizer set a more generous rule | Full on cancellation; choice of refund or new date on a move |
+| Event ticket | By the option the organizer chose before the first sale (EVT-B08); full until 48 hours before if none was chosen | Full on cancellation; choice of refund or new date on a move |
 | Plan, monthly | Not refunded; access to the period end | The part not delivered |
 | Plan, yearly | Full within 14 days of the first purchase or a renewal; then not refunded | The part not delivered |
 | Job promotion | The part not yet delivered | Full for the affected days |
@@ -1126,7 +1126,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | Preconditions | Adult or verified organization; country supported by the partner |
 | Trigger | "Start selling"; a sale; the weekly payout run |
 | Main flow | 1. Seller accepts seller terms and sees the commission rule that applies<br>2. Seller completes the partner's checks on the partner's page and enters tax details<br>3. Account becomes `active` and paid offers can be published<br>4. Each sale adds an earning with price, discount, commission, tax and withholding, and its release date<br>5. Released earnings are paid in the weekly run<br>6. Seller gets a statement per payout |
-| Alternative flows | **Checks need more:** list of what is missing. **Payout failed:** reason and "Correct bank details". **Hold:** finance holds with a reason and tells the seller, unless that would harm an investigation. **Revenue share:** a plan's pool is divided by a published formula and appears as an earning line each month. **Close:** remaining balance is paid out below the minimum, after the last hold ends |
+| Alternative flows | **Checks need more:** list of what is missing. **Payout failed:** reason and "Correct bank details". **Hold:** finance holds with a reason and tells the seller, unless that would harm an investigation. **Revenue share:** if a plan ever includes other sellers' content, its pool is divided by a published formula and appears as an earning line each month. No plan does so at the start. **Close:** remaining balance is paid out below the minimum, after the last hold ends |
 | Result | Earnings, payouts and statements that add up to the ledger |
 | Rules | PAY-B03, PAY-B07, PAY-B17, PAY-B18, PAY-B19, PAY-B20, PAY-B21, PAY-B29, PAY-B34 |
 | Input | Terms, legal name, tax details, bank account on the partner's page |

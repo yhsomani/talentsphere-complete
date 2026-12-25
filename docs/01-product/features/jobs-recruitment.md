@@ -1305,7 +1305,7 @@ Allowed automations: remind a person, ask for a scorecard, propose interview tim
 | Edge cases | Two overlapping filters could reveal a person: the second is suppressed.<br>One group is 10 or more and the rest fewer: the remainder is hidden too.<br>Erased people stay only in counts |
 | Depends on | REC-F02, PLT-F09 |
 | Integrations | INT-37; PLT-F09 metric definitions |
-| Screens / Data / API | REC-S18 / REC-E05, REC-E16, PLT-E12 / REC-P55, REC-P56, REC-P57 |
+| Screens / Data / API | REC-S18, JOB-S06 / REC-E05, REC-E16, PLT-E12 / REC-P55, REC-P56, REC-P57 |
 
 A selection rate of a group below 80% of the highest group's rate (config) is marked "Look closer" with questions to check: wording, sources, knock-out questions, test, panel. The mark is a prompt for people. It is not a finding of discrimination, and the 80% figure is a starting assumption for counsel.
 

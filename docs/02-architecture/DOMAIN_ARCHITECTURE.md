@@ -212,8 +212,8 @@ Domains publish facts in the past tense through the outbox. The name format is `
 | ORG-V03 | `organizations.membership.changed` | IDN, PLT, MSG, REC |
 | ORG-V04 | `organizations.training.assigned` | LRN, PLT |
 | ORG-V05 | `organizations.student.status_changed` | CAM, COM, LRN |
-| PAY-V01 | `payments.order.paid` | LRN, EVT, MNT, JOB, PLT |
-| PAY-V02 | `payments.order.refunded` | LRN, EVT, MNT, JOB |
+| PAY-V01 | `payments.order.paid` | LRN, EVT, MNT, COM, JOB, PLT |
+| PAY-V02 | `payments.order.refunded` | LRN, EVT, MNT, COM, JOB |
 | PAY-V03 | `payments.entitlement.changed` | all gated domains |
 | PAY-V04 | `payments.payout.settled` | PLT |
 | PAY-V05 | `payments.held_fund.secured` | FRL |

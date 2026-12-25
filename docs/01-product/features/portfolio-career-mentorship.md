@@ -267,6 +267,8 @@ In R2 only a narrow, read-only connection to source hosts is needed. The general
 
 ### PRJ-F04 Contribution confirmation
 
+First release: R1, because a confirmed contribution is one of the few proofs above E1 that a person can have before tests and certificates arrive in R2. Everything it needs is in R1 or earlier: projects, the evidence ledger, notifications, message rules and trust cases. Three later features add to it and are not needed. Portfolio pages (R2) show the confirmation; in R1 the project page and the profile show it. Checked repository signals (R2) stand beside the statement; in R1 the confirmer reads plain links. Drafts from finished milestones (PRJ-F05, R3) save typing; in R1 the person writes the statement. A confirmer is chosen by exact profile address, from accepted people on the project, or by email invitation, so no network connection (SOC, R3) is needed.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Turn "I did this" into a statement that another named person stands behind. |
@@ -974,6 +976,9 @@ Booking (MNT-E03):
 ```mermaid
 stateDiagram-v2
   [*] --> held: slot chosen
+  [*] --> waitlisted: full group
+  waitlisted --> held: seat offered
+  waitlisted --> cancelled: by mentee
   held --> expired: 10 minutes
   held --> requested: offering needs an answer
   held --> awaiting_payment: paid, no answer needed
@@ -1191,7 +1196,7 @@ stateDiagram-v2
 | --- | --- |
 | MNT-F04.R1 | Give joining rights only to the parties and, in supervised programmes, the named supervisor. |
 | MNT-F04.R2 | Decide attendance from PLT-V03 and let either side contest it within 72 hours. |
-| MNT-F04.R3 | Publish MNT-V02 once for each completed booking, or MNT-V03 with the end kind when it did not take place. |
+| MNT-F04.R3 | Publish MNT-V02 once for each booking that took place or that the mentee missed, and MNT-V03 with the end kind in every other case. |
 | MNT-F04.R4 | Keep private notes unreadable to the other party, supervisors and staff outside a logged grant. |
 | MNT-F04.R5 | Add an action to a plan only when the plan's owner chooses it. |
 | MNT-F04.R6 | Show who changed a shared note and when, and restore earlier text for 30 days. |

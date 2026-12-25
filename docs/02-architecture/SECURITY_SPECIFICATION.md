@@ -388,7 +388,7 @@ Signals never use protected characteristics, language, religion, caste, region o
 | Correction | Own data at once. Data that an organization stated: a request to it with an answer within 30 days (config), and a note of dispute meanwhile |
 | Deletion | 14 days to change one's mind, complete within 30 days, backups gone 35 days after erasure |
 | Nomination | A person can name someone who may act after death or incapacity. The nominee can ask for closing and export of what the person allowed |
-| Grievance | A named officer, receipt within 48 hours, answer within 15 days (config) |
+| Grievance | A named officer, receipt within 48 hours, answer within 7 days for complaints about content and 15 days for others (config) |
 | Automated advice | The person can ask how it came about, correct the data, object and have a person look at it |
 
 Consent is not used where someone cannot freely refuse, such as an employee toward an employer. Such uses need another ground, chosen with counsel, or are left out.

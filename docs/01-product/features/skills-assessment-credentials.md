@@ -909,7 +909,7 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | Edge cases | A code job ended with `platform_error`: the score waits and the job is repeated. A grader leaves: items return to the queue after 48 hours (config). A regrade crosses the pass mark upwards: evidence and credentials are created; the earlier result stays in the history |
 | Depends on | ASM-F06 |
 | Integrations | INT-07, INT-08, INT-09, INT-10, INT-11; ASM-V02, ASM-V03 |
-| Screens / Data / API | ASM-S10, ASM-S11, ASM-S12 / ASM-E07, ASM-E09 / ASM-P34, ASM-P35, ASM-P36, ASM-P37, ASM-P38, ASM-P39, ASM-P40 |
+| Screens / Data / API | ASM-S10, ASM-S11, ASM-S12 / ASM-E07, ASM-E09 / ASM-P34, ASM-P35, ASM-P36, ASM-P37, ASM-P38, ASM-P39, ASM-P40, ASM-P65 |
 
 | ID | The system must |
 | --- | --- |

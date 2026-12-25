@@ -874,6 +874,7 @@ erDiagram
 | `account_id` | ref(IDN-E01) | |
 | `state` | enum(held,awaiting_approval,waitlisted,offered,confirmed,declined,released,cancelled) | |
 | `held_until?`, `offered_until?` | timestamptz | |
+| `hold_extended` | bool | Default false; one extension |
 | `waitlist_no?` | bigint | Rising number for the ticket type |
 | `order_id?` | ref(PAY-E04) | |
 | `answers?` | json | P3; removed 90 days after the event |
@@ -1056,7 +1057,7 @@ One visitor's place at one booth. Added to the register: it has its own life cyc
 | `share_resume_version_id?` | ref(PRO-E06) | Separate choice |
 | `share_contact` | bool | Default false; allows follow-up |
 | `called_at?`, `called_by?`, `met_from?`, `met_until?` | timestamptz, ref(IDN-E01), timestamptz, timestamptz | |
-| `misses` | int | 0 to 2 |
+| `misses`, `extra_time_used` | int, bool | 0 to 2; one extension |
 | `next_step?` | enum(invite_to_apply,contact_later,no_step) | Written by staff; not a rejection |
 | `note?` | text(500) | P3, employer only |
 | `state` | enum(waiting,called,meeting,done,left,missed) | |

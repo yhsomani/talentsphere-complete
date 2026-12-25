@@ -234,7 +234,7 @@ The age question comes first because the platform then holds no contact detail o
 | Edge cases | A flood of wrong passwords slows password sign-in only; passkeys and open sessions still work, so an attacker cannot lock the owner out. A password changed on one device ends all other sessions. "Remember this device" skips the second factor for 30 days on that browser, never the step-up |
 | Depends on | IDN-F01 |
 | Integrations (INT and event IDs) | INT-40, INT-48; produces IDN-V07 for risky sign-ins |
-| Screens / Data / API (IDs) | IDN-S03, IDN-S04, IDN-S07 / IDN-E02, IDN-E03, IDN-E04, IDN-E14 / IDN-P04, IDN-P05, IDN-P06, IDN-P07, IDN-P08, IDN-P09, IDN-P11, IDN-P12, IDN-P13, IDN-P14 |
+| Screens / Data / API (IDs) | IDN-S03, IDN-S04, IDN-S07, IDN-S24 / IDN-E02, IDN-E03, IDN-E04, IDN-E14 / IDN-P04, IDN-P05, IDN-P06, IDN-P07, IDN-P08, IDN-P09, IDN-P11, IDN-P12, IDN-P13, IDN-P14 |
 
 | ID | The system must |
 | --- | --- |
@@ -541,6 +541,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F08.A5 | Given an export link from yesterday, when it is opened by someone else, then the file is not served | IDN-F08.T5 | security |
 | IDN-F08.A6 | Given a legal hold on two messages, when erasure runs, then only those two messages remain and are restricted | IDN-F08.T6 | integration |
 | IDN-F08.A7 | Given deletion was requested twice at the same time, when both run, then one request exists | IDN-F08.T7 | API |
+| IDN-F08.A8 | Given a wrong job title held by an employer, when the person asks for a correction and the employer refuses, then the person sees the reason and a way to take it to privacy staff | IDN-F08.T8 | integration |
 
 ### IDN-F09 Guardian-linked accounts
 

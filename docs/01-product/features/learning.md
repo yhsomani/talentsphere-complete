@@ -286,7 +286,7 @@ The catalogue competes with sites where every course claims to be the best. Its 
 | LRN-F02.A1 | Given a paid order, when PAY-V01 is delivered three times, then one enrolment with one purchase grant exists | LRN-F02.T1 | integration |
 | LRN-F02.A2 | Given an enrolment with a purchase grant and an organization grant, when the order is refunded, then the lessons stay open | LRN-F02.T2 | integration |
 | LRN-F02.A3 | Given only a purchase grant, when the order is refunded, then lessons answer "access ended" and notes and grades still open | LRN-F02.T3 | E2E |
-| LRN-F02.A4 | Given a person who calls the enrolment operation for a paid course without a paid order, then it answers 402 and no enrolment exists | LRN-F02.T4 | security |
+| LRN-F02.A4 | Given a paid course, when a person asks the enrolment operation for free access, then it answers 402 and no enrolment exists | LRN-F02.T4 | security |
 | LRN-F02.A5 | Given a cohort with one place, when two people enrol at the same moment, then one gets it and the other sees the next dates | LRN-F02.T5 | integration |
 | LRN-F02.A6 | Given a learner on version 2.0, when 3.0 is published, then the learner stays on 2.0 until they accept the offer | LRN-F02.T6 | E2E |
 | LRN-F02.A7 | Given a learner who deletes their account, when erasure has run, then the enrolment has no personal data and the completion rate of past periods is unchanged | LRN-F02.T7 | integration |
@@ -936,7 +936,7 @@ An institution remains the only source of academic authority. LRN carries its st
 | Input | Packages: SCORM 1.2, SCORM 2004 4th edition, cmi5 with xAPI, Common Cartridge. Tools: LTI 1.3 with Advantage services |
 | Output | Mapping report; package; launch; score |
 | Permissions | `learning.interop.manage` with step-up; transfer: `learning.course.update` |
-| Validation | Package up to 2 GB and 5,000 files (config); keys and addresses by `https`; signature, nonce and time of every message |
+| Validation | Package up to 500 MB and 5,000 files (config); keys and addresses by `https`; signature, nonce and time of every message |
 | Errors | Unreadable package: file and reason. Tool does not answer: the lesson stays open with "Try again", and the administrator is told after 5 failures in an hour (config) |
 | Edge cases | A package reports 100% in 3 seconds: basis `tool_reported`, E1 at most. Same package imported twice: warning and choice. Imported video without captions blocks publishing like any other |
 | Depends on | LRN-F11; PLT-F10 |

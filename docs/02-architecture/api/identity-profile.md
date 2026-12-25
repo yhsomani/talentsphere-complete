@@ -2,7 +2,7 @@
 
 Operations and events of IDN and PRO. Style, headers, access codes, errors, rate classes, idempotency (**IK**) and event rules are in the [API specification](../API_SPECIFICATION.md); permission names are in [access control](../ACCESS_CONTROL.md). Everything is target design.
 
-Conventions of this part: "version" in the last column means that `If-Match` is needed. Operations under `/v1/auth` are used without a session and always need a CSRF token or app attestation from browsers and apps. Lists use the shared cursor paging.
+Conventions of this part: "version" in the last column means that `If-Match` is needed. Operations under `/v1/auth` are used without a session and always need a CSRF token or app attestation from browsers and apps. Lists use the shared cursor paging. Codes such as `code_wrong`, `password_leaked` and `limit_reached` are field codes inside a `validation_failed` answer; a 410 has the code `not_found` and the end date.
 
 ## IDN operations
 
@@ -32,7 +32,7 @@ Conventions of this part: "version" in the last column means that `If-Match` is 
 | ID | Method and route | Purpose | Access | Request (parameters and body with types and limits) | Success response | Particular errors | Rate / IK / audit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | IDN-P31 | `GET /v1/me` | Account summary | USR | — | 200 `account_id`, `state`, `state_reason`?, `age_band`, `adult_review_due`, `country`, `language`, `time_zone`, `two_step`, `hold_until`? | — | RL-READ |
-| IDN-P84 | `PATCH /v1/me` | Change name, country, language, time zone or birth date | USR + OWN; birth date +SU | `account_name`?, `country`?, `region`?, `language`?, `time_zone`?, `birth_date`? | 200 account | 422 `rule_violated` IDN-B39; 409 `country_not_open` with the effect | RL-WRITE; version; `identity.account.update` |
+| IDN-P84 | `PATCH /v1/me` | Change name, country, language, time zone or birth date | USR + OWN; birth date +SU | `account_name`?, `country`?, `region`?, `language`?, `time_zone`?, `birth_date`? | 200 account | 422 `rule_violated` IDN-B39; 422 `rule_violated` IDN-B04 with the effect of a closed country | RL-WRITE; version; `identity.account.update` |
 | IDN-P11 | `GET /v1/me/sessions` | Active sessions | USR + OWN | — | 200 list with device, city, `last_seen_at`, `is_current` | — | RL-READ |
 | IDN-P12 | `DELETE /v1/me/sessions/{sessionId}` | End one session | USR + OWN | — | 204 | — | RL-WRITE; security event |
 | IDN-P13 | `POST /v1/me/sessions/end-others` | End all others | USR + OWN | — | 200 `ended` int | — | RL-WRITE; security event |

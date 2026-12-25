@@ -1434,19 +1434,19 @@ Direct access to the production database is not part of normal work. When it is 
 
 | Scope | Allows | Also needed |
 | --- | --- | --- |
-| `profile:read` | Read profile sections that the person selected | Person's authorization |
-| `evidence:read` | Read evidence that the person selected | Person's authorization |
-| `credentials:write` | Issue credentials for the client's own organization | Verified organization, `credentials.credential.issue` of the creator |
-| `credentials:verify` | Check a credential from its link | Nothing personal is returned beyond the credential |
-| `jobs:read` | Read public posts | — |
-| `jobs:write` | Create and change posts of the client's organization | Verified organization |
-| `applications:read` | Read applications of the client's organization | Employer role and field rules apply |
-| `applications:status` | Report a stage back | A rejection needs the name of the deciding person |
-| `hires:read` | Read accepted hires for handover | `recruitment.handover.send` of the approver |
-| `learning:launch` | Launch and receive results through learning-tool standards | Institution or enterprise agreement |
-| `learning:results` | Read or send results of assigned learning | Organization administrator |
-| `directory:sync` | Create, change and end members | Enterprise sign-in set up; cannot give `org_owner` |
-| `webhooks:manage` | Subscribe own endpoints | — |
+| `profile.basic` | Read name, headline and picture | Person's authorization |
+| `profile.resume` | Read one résumé version that the person selected | Person's authorization |
+| `profile.evidence` | Read evidence that the person selected | Person's authorization |
+| `credentials.issue` | Issue credentials for the client's own organization | Verified organization; `credentials.credential.issue` held by the creator |
+| `credentials.verify` | Check the status of a credential by its code | — |
+| `jobs.read` | Read the own organization's posts, and open posts for approved boards | — |
+| `jobs.write` | Create, change and close the own organization's posts | Verified organization |
+| `applications.read` | Read applications to the own organization's posts, without protected characteristics | Employer field rules; the candidate's notice names the connected system |
+| `applications.stage.write` | Report a stage back | A rejection or offer needs the ID of the person who decided |
+| `hires.read` | Read accepted hires for handover | `recruitment.handover.send` held by the creator |
+| `learning.read` | Read assigned training and completion of the own organization | — |
+| `learning.launch` | Launch learning and receive results through learning-tool standards | Institution or enterprise agreement |
+| `directory.sync` | Create, change and end members | Enterprise sign-in; can never give `org_owner` |
 
 - A client never has more rights than the person or organization that authorized it. When that person's right ends, the client's access ends.
 - Personal scopes last 90 days (config) without use, then need new authorization. People see and end every connection in one place.
@@ -1469,7 +1469,7 @@ Direct access to the production database is not part of normal work. When it is 
 | 11 | Developer of a change and its reviewer | Always, in the delivery pipeline |
 | 12 | User of break-glass and its reviewer | Always |
 
-**Staff role pairs that nobody may hold together:** `staff_auditor` with any other; `staff_finance` with `staff_platform_admin`; `staff_finance` with `staff_verification`; `staff_moderator` with `staff_support`; `staff_privacy` with `staff_platform_admin`; `staff_security` with `staff_finance`. A person holds at most two staff roles. A small launch team therefore needs at least five people with staff roles, and access requests wait when no second person is available.
+**Staff role pairs that nobody may hold together:** `staff_auditor` with any other; `staff_finance` with `staff_platform_admin`; `staff_finance` with `staff_verification`; `staff_moderator` with `staff_support`; `staff_privacy` with `staff_platform_admin`; `staff_security` with `staff_finance`. A person holds at most two staff roles. Filling every staff role therefore takes at least six people. A role whose permissions need a second person needs two holders, or its actions wait. The launch team plans for this before R1.
 
 ## 18. Conflict of interest
 

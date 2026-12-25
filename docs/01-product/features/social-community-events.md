@@ -175,7 +175,7 @@ The feed is a bounded reading list. It favours items a person can act on, and it
 | Edge cases | A post is deleted or its audience narrowed while the page is open: the next read or action shows "No longer available"; a person follows nobody; a burst of posts from one organization |
 | Depends on | SOC-F01, SOC-F03 |
 | Integrations | INT-41; consumes CAR-V01, IDN-V05, LRN-V01, EVT-V01, PRJ-V01, TRS-V01, TRS-V02; reads promoted jobs through the JOB interface |
-| Screens / Data / API | SOC-S03 / SOC-E02, SOC-E04, SOC-E14 / SOC-P16, SOC-P17, SOC-P14, SOC-P15 |
+| Screens / Data / API | SOC-S02, SOC-S03 / SOC-E02, SOC-E04, SOC-E14 / SOC-P16, SOC-P17, SOC-P14, SOC-P15 |
 
 | ID | The system must |
 | --- | --- |
@@ -262,7 +262,7 @@ The feed is a bounded reading list. It favours items a person can act on, and it
 | Edge cases | Two devices react at once: the last write wins and one row stays. The commenter is erased: the comment stays as "Former member" without its text only when it has replies. A repost of a repost points to the original |
 | Depends on | SOC-F03 |
 | Integrations | INT-35, INT-40; produces SOC-V02 for quotes and reposts; consumes IDN-V04, TRS-V01, TRS-V02 |
-| Screens / Data / API | SOC-S05, SOC-S03 / SOC-E06, SOC-E07, SOC-E04 / SOC-P24, SOC-P25, SOC-P26, SOC-P27, SOC-P28, SOC-P29, SOC-P18 |
+| Screens / Data / API | SOC-S03, SOC-S04, SOC-S05, SOC-S08 / SOC-E06, SOC-E07, SOC-E04 / SOC-P24, SOC-P25, SOC-P26, SOC-P27, SOC-P28, SOC-P29, SOC-P18 |
 
 | ID | The system must |
 | --- | --- |
@@ -304,7 +304,7 @@ This feature gives a verified result reach. The card is read live from its owner
 | Edge cases | Revocation while the composer is open; a team result (each member shares separately); a dispute in progress (the card shows "Under review"); a restored credential does not republish by itself |
 | Depends on | SOC-F03, CRD-F01 |
 | Integrations | INT-12, INT-13; consumes CRD-V01, CRD-V02, EVT-V04, PRJ-V01; produces SOC-V02, SOC-V04 |
-| Screens / Data / API | SOC-S06 / SOC-E04, SOC-E14 / SOC-P30, SOC-P31, SOC-P18 |
+| Screens / Data / API | SOC-S02, SOC-S05, SOC-S06 / SOC-E04, SOC-E14 / SOC-P30, SOC-P31, SOC-P18 |
 
 | ID | The system must |
 | --- | --- |
@@ -378,7 +378,7 @@ This feature gives a verified result reach. The card is read live from its owner
 | Edge cases | The mail provider retries: no second copy. Unsubscribe during a send: messages not yet handed over are dropped. The same address subscribes twice. An issue is deleted: the online copy goes, sent mail cannot be recalled, and the author is told so |
 | Depends on | SOC-F06, PLT-F01 |
 | Integrations | INT-40, INT-37; consumes PLT-V02 routed by PLT, IDN-V04, IDN-V05 |
-| Screens / Data / API | SOC-S09, SOC-S10 / SOC-E10, SOC-E11, SOC-E09 / SOC-P36, SOC-P37, SOC-P38, SOC-P39, SOC-P40, SOC-P41, SOC-P58 |
+| Screens / Data / API | SOC-S08, SOC-S09, SOC-S10 / SOC-E10, SOC-E11, SOC-E09 / SOC-P36, SOC-P37, SOC-P38, SOC-P39, SOC-P40, SOC-P41, SOC-P58 |
 
 | ID | The system must |
 | --- | --- |
@@ -417,7 +417,7 @@ This feature gives a verified result reach. The card is read live from its owner
 | Edge cases | Two topics are merged in a taxonomy release: followers move once. A mention in a post the person cannot see sends no notification. A person who blocked the writer never appears in suggestions |
 | Depends on | SOC-F03, SKL-F01 |
 | Integrations | INT-43, INT-40; consumes SKL-V04 |
-| Screens / Data / API | SOC-S11, SOC-S04 / SOC-E12, SOC-E02 / SOC-P42, SOC-P43, SOC-P44, SOC-P45, SOC-P08, SOC-P09 |
+| Screens / Data / API | SOC-S02, SOC-S04, SOC-S05, SOC-S11 / SOC-E12, SOC-E02 / SOC-P42, SOC-P43, SOC-P44, SOC-P45, SOC-P08, SOC-P09 |
 
 | ID | The system must |
 | --- | --- |
@@ -455,7 +455,7 @@ ORG-F06 owns the page and its facts. This feature adds the organization's posts,
 | Edge cases | Verification is lost: posts are hidden from the public and editing stops until it is restored. The editor leaves: posts stay with the organization. An editor is in the wrong context: the composer names the publishing identity before posting |
 | Depends on | ORG-F05, SOC-F03 |
 | Integrations | INT-38, INT-35; consumes ORG-V02, ORG-V03; produces SOC-V02, SOC-V04 |
-| Screens / Data / API | SOC-S12, SOC-S13 / SOC-E04, SOC-E02 / SOC-P46, SOC-P47, SOC-P48, SOC-P59, SOC-P08, SOC-P09 |
+| Screens / Data / API | SOC-S04, SOC-S12, SOC-S13 / SOC-E04, SOC-E02 / SOC-P46, SOC-P47, SOC-P48, SOC-P59, SOC-P08, SOC-P09 |
 
 | ID | The system must |
 | --- | --- |
@@ -493,7 +493,7 @@ ORG-F06 owns the page and its facts. This feature adds the organization's posts,
 | Edge cases | At the publishing time the account is restricted or the attached credential is revoked: the item goes back to draft with a notice. A clock change: the local time holds |
 | Depends on | SOC-F06, PLT-F09 |
 | Integrations | INT-40; reads metrics from PLT and links to PAY for earnings |
-| Screens / Data / API | SOC-S14 / SOC-E04, SOC-E09, SOC-E10 / SOC-P49, SOC-P50, SOC-P51 |
+| Screens / Data / API | SOC-S04, SOC-S07, SOC-S14 / SOC-E04, SOC-E09, SOC-E10 / SOC-P49, SOC-P50, SOC-P51 |
 
 | ID | The system must |
 | --- | --- |
@@ -529,7 +529,7 @@ ORG-F06 owns the page and its facts. This feature adds the organization's posts,
 | Edge cases | A connection ends before forwarding: the request expires. A second contact cannot be asked for the same target while the first request is open. A block at any stage ends it silently |
 | Depends on | SOC-F01, MSG-F01 |
 | Integrations | INT-34, INT-40 |
-| Screens / Data / API | SOC-S15 / SOC-E13, SOC-E14 / SOC-P52, SOC-P53, SOC-P54, SOC-P55, SOC-P60 |
+| Screens / Data / API | SOC-S01, SOC-S02, SOC-S15 / SOC-E13, SOC-E14 / SOC-P52, SOC-P53, SOC-P54, SOC-P55, SOC-P60 |
 
 | ID | The system must |
 | --- | --- |
@@ -726,7 +726,7 @@ A message moves `held` → `sent` → `deleted`; a held message can also end as 
 | Edge cases | The same person is candidate and employee of the organization: roles stay separate by acting context. The opening call arrives twice: one thread. An organization is restricted: its side cannot write, the other side can read. A minor and an adult share a course: all teachers of that course can see the thread, and the header says so |
 | Depends on | MSG-F01 |
 | Integrations | INT-21; consumes REC-V02, FRL-V01, VEN-V01, MNT-V01, COM-V01, ORG-V03; opened by interface calls from JOB, REC, LRN, EVT, FRL, VEN and MNT |
-| Screens / Data / API | MSG-S02, MSG-S01 / MSG-E01, MSG-E02, MSG-E03 / MSG-P01, MSG-P03, MSG-P04, MSG-P05, MSG-P17 |
+| Screens / Data / API | MSG-S01, MSG-S02, MSG-S06 / MSG-E01, MSG-E02, MSG-E03 / MSG-P01, MSG-P03, MSG-P04, MSG-P05, MSG-P17 |
 
 | ID | The system must |
 | --- | --- |
@@ -766,7 +766,7 @@ A message moves `held` → `sent` → `deleted`; a held message can also end as 
 | Edge cases | Two members have blocked each other: each sees the other's messages collapsed, and neither can add the other to a new group. New members see messages only from their joining time |
 | Depends on | MSG-F01 |
 | Integrations | INT-40; consumes SOC-V03; used by SOC-F11 and PRJ-F05 |
-| Screens / Data / API | MSG-S04, MSG-S06, MSG-S02 / MSG-E01, MSG-E02 / MSG-P18, MSG-P19, MSG-P20, MSG-P21, MSG-P26 |
+| Screens / Data / API | MSG-S02, MSG-S04, MSG-S06 / MSG-E01, MSG-E02 / MSG-P18, MSG-P19, MSG-P20, MSG-P21, MSG-P26 |
 
 | ID | The system must |
 | --- | --- |
@@ -802,7 +802,7 @@ A message moves `held` → `sent` → `deleted`; a held message can also end as 
 | Edge cases | The sender deletes the message before the report: its text is still available for 30 days. The reporter deletes their account: the evidence stays with the case. Pattern checks are down: messages are delivered and links are checked when pressed |
 | Depends on | MSG-F01, TRS-F02 |
 | Integrations | INT-35; produces MSG-V01; consumes TRS-V01, TRS-V02, PLT-V01 |
-| Screens / Data / API | MSG-S07, MSG-S02 / MSG-E03 / MSG-P22, MSG-P23 |
+| Screens / Data / API | MSG-S02, MSG-S07 / MSG-E03 / MSG-P22, MSG-P23 |
 
 | ID | The system must |
 | --- | --- |
@@ -965,7 +965,7 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 | Edge cases | A thread is moved while someone writes a reply: the reply arrives in the new space. A thread is locked meanwhile: the text is kept as a draft |
 | Depends on | COM-F01 |
 | Integrations | INT-40, INT-41; produces COM-V03; consumes PLT-V01, TRS-V01, TRS-V02 |
-| Screens / Data / API | COM-S03, COM-S04, COM-S05, COM-S06 / COM-E03, COM-E04, COM-E05 / COM-P12, COM-P13, COM-P14, COM-P15, COM-P16, COM-P17, COM-P18, COM-P19, COM-P20, COM-P21, COM-P22 |
+| Screens / Data / API | COM-S03, COM-S04, COM-S05, COM-S06, COM-S09 / COM-E03, COM-E04, COM-E05 / COM-P12, COM-P13, COM-P14, COM-P15, COM-P16, COM-P17, COM-P18, COM-P19, COM-P20, COM-P21, COM-P22 |
 
 | ID | The system must |
 | --- | --- |
@@ -1184,7 +1184,7 @@ EVT owns events from first draft to final result: webinars, workshops, hackathon
 | EVT-B03 | A published event states organizer, format, times, language, price, refund rule, access needs that are met, whether it is recorded, and who can attend | People plan from facts |
 | EVT-B04 | A change of start by more than 15 minutes, of place, of format or of price tells every registered person. Paid attendees may cancel with a full refund for 7 days or until the start, whichever is first (config) | They bought something else |
 | EVT-B05 | Capacity counts confirmed registrations, held seats and open waiting-list offers. It never goes below zero free seats, whatever arrives at once | No overbooking by accident |
-| EVT-B06 | A seat is held for 15 minutes during payment (config). A payment that arrives after the hold ended takes a seat if one is free; otherwise it is refunded in full at once | Fair to buyers and to the queue |
+| EVT-B06 | A seat is held for 15 minutes during payment (config). The person can extend it once by 15 minutes, for accessibility. A payment that arrives after the hold ended takes a seat if one is free; otherwise it is refunded in full at once | Fair to buyers and to the queue |
 | EVT-B07 | The waiting list is served in order of joining for each ticket type. An offer lasts 24 hours, or 2 hours when the event starts within 48 hours; no offers are made in the last 2 hours (config) | Predictable and quick |
 | EVT-B08 | An organizer chooses one refund rule: full until 7 days before, full until 24 hours before, or none. A cancelled event is always refunded in full, without a request | Clear before payment |
 | EVT-B09 | The organizer's payout waits until the event has ended (INT-30) | Money for refunds stays available |
@@ -1204,7 +1204,7 @@ EVT owns events from first draft to final result: webinars, workshops, hackathon
 | EVT-B23 | Results are provisional for 48 hours (config). A participant can appeal in that time. Afterwards results are final, and a correction needs a reason and a second person | Errors are found before prizes are given |
 | EVT-B24 | A public ranking shows only people who chose to appear, by name or alias. Others see their own rank in private. Their places stay visible as "Participant". People under 18 never appear by name | Recognition by choice |
 | EVT-B25 | A leaderboard belongs to one event or a named series, states its method and period, needs at least 10 participants, and is never a general score of a person | No single person score |
-| EVT-B26 | A person holds at most 3 places in booth queues at once and one meeting at a time. When called they have 3 minutes. The first miss moves them down 3 places, the second removes them (config) | Queues keep moving |
+| EVT-B26 | A person holds at most 3 places in booth queues at once and one meeting at a time. When called they have 3 minutes and can ask once for 3 more. The first miss moves them down 3 places, the second removes them (config) | Queues keep moving |
 | EVT-B27 | A booth sees a visitor's name and shared profile only after the person joins its queue and agrees. A résumé is shared by a separate choice for each employer. A meeting is not an application | Consent; no hidden screening |
 | EVT-B28 | People aged 13 to 17 join only events of their own institution or course that are marked open to them and name a safeguarding contact. They cannot buy tickets, join a fair queue or team up with unknown adults | Shared rule on minors |
 | EVT-B29 | Prizes are described with value, conditions and who gives them. The organizer delivers them; the platform does not hold or pay prize money | The platform does not pool funds |
@@ -1297,7 +1297,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | Edge cases | A speaker did not agree: the name shows only after they confirm. A clock change falls inside the event. The organizer loses verification: sales stop and TRS decides |
 | Depends on | ORG-F02 |
 | Integrations | INT-40, INT-41, INT-50; produces EVT-V01, EVT-V05, EVT-V06; consumes ORG-V02, TRS-V01, TRS-V02 |
-| Screens / Data / API | EVT-S01, EVT-S02, EVT-S05 / EVT-E01, EVT-E02 / EVT-P01, EVT-P02, EVT-P03, EVT-P04, EVT-P05, EVT-P06, EVT-P07, EVT-P08, EVT-P09, EVT-P50, EVT-P52 |
+| Screens / Data / API | EVT-S01, EVT-S02, EVT-S05, EVT-S06 / EVT-E01, EVT-E02 / EVT-P01, EVT-P02, EVT-P03, EVT-P04, EVT-P05, EVT-P06, EVT-P07, EVT-P08, EVT-P09, EVT-P50, EVT-P52 |
 
 | ID | The system must |
 | --- | --- |
@@ -1337,12 +1337,12 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | Edge cases | Two people take the last seat at once; payment arrives late; capacity is lowered below the confirmed number (refused); an offer and a cancellation cross; the person is erased (seat freed, order kept by PAY) |
 | Depends on | EVT-F01, PAY-F02 |
 | Integrations | INT-30, INT-40, INT-50; produces EVT-V02; consumes PAY-V01, PAY-V02, IDN-V04 |
-| Screens / Data / API | EVT-S03, EVT-S04, EVT-S06 / EVT-E03, EVT-E04 / EVT-P10, EVT-P11, EVT-P12, EVT-P13, EVT-P14, EVT-P15, EVT-P16, EVT-P54 |
+| Screens / Data / API | EVT-S02, EVT-S03, EVT-S04, EVT-S05, EVT-S06 / EVT-E03, EVT-E04 / EVT-P10, EVT-P11, EVT-P12, EVT-P13, EVT-P14, EVT-P15, EVT-P16, EVT-P54, EVT-P60, EVT-P61 |
 
 | ID | The system must |
 | --- | --- |
 | EVT-F02.R1 | Take or hold a seat in one atomic step, so that confirmed, held and offered seats never exceed capacity |
-| EVT-F02.R2 | Release a held seat after 15 minutes and offer it to the first person on the waiting list |
+| EVT-F02.R2 | Release a held seat after 15 minutes, or 30 when extended, and offer it to the first person on the waiting list |
 | EVT-F02.R3 | Confirm a paid registration only from PAY-V01 |
 | EVT-F02.R4 | Refund at once and in full a payment for which no seat is left |
 | EVT-F02.R5 | Show the full price with tax and the refund rule before payment |
@@ -1379,7 +1379,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | Edge cases | A cancelled ticket is scanned by a device that is offline: accepted at the door and marked for review after upload. The device clock is wrong: the offset measured at download corrects the time. A device is lost: its list is revoked and expires by itself |
 | Depends on | EVT-F02, SKL-F03 |
 | Integrations | INT-33; produces EVT-V03; consumes PLT-V03 |
-| Screens / Data / API | EVT-S04, EVT-S06, EVT-S07 / EVT-E05 / EVT-P17, EVT-P18, EVT-P19, EVT-P20, EVT-P21 |
+| Screens / Data / API | EVT-S04, EVT-S06, EVT-S07 / EVT-E05 / EVT-P17, EVT-P18, EVT-P19, EVT-P20, EVT-P21, EVT-P58, EVT-P59 |
 
 | ID | The system must |
 | --- | --- |
@@ -1455,7 +1455,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | Edge cases | Two members submit at once: the later complete version counts. The deadline is extended for all or for nobody. Every judge of an entry has a conflict: a new judge is named. A member is erased before results: the team stays, the name goes |
 | Depends on | EVT-F02, PRJ-F05 |
 | Integrations | INT-33; opens a team thread in MSG; produces EVT-V04 |
-| Screens / Data / API | EVT-S09, EVT-S10, EVT-S11, EVT-S13 / EVT-E06, EVT-E07, EVT-E08 / EVT-P25, EVT-P26, EVT-P27, EVT-P28, EVT-P29, EVT-P30, EVT-P31, EVT-P32, EVT-P33, EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P51, EVT-P57 |
+| Screens / Data / API | EVT-S05, EVT-S09, EVT-S10, EVT-S11, EVT-S13 / EVT-E06, EVT-E07, EVT-E08 / EVT-P25, EVT-P26, EVT-P27, EVT-P28, EVT-P29, EVT-P30, EVT-P31, EVT-P32, EVT-P33, EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P51, EVT-P57 |
 
 | ID | The system must |
 | --- | --- |
@@ -1497,7 +1497,7 @@ ASM runs and scores the attempts. EVT owns the contest, its ranking and its resu
 | Edge cases | Many submissions in the last minute: submission time counts, not evaluation time. A late evaluation changes ranks after the freeze: ranks show "Evaluation running". One person with two accounts: a review, not automatic removal. A voided attempt after final results: a corrected version is published |
 | Depends on | ASM-F06, EVT-F02 |
 | Integrations | INT-11, INT-33; consumes ASM-V01, ASM-V02, ASM-V03; produces EVT-V04 |
-| Screens / Data / API | EVT-S11, EVT-S12, EVT-S13 / EVT-E07 / EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P38, EVT-P39, EVT-P40, EVT-P51, EVT-P53, EVT-P57 |
+| Screens / Data / API | EVT-S05, EVT-S11, EVT-S12, EVT-S13 / EVT-E07 / EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P38, EVT-P39, EVT-P40, EVT-P51, EVT-P53, EVT-P57 |
 
 | ID | The system must |
 | --- | --- |
@@ -1575,7 +1575,7 @@ ASM runs and scores the attempts. EVT owns the contest, its ranking and its resu
 | Edge cases | A corrected result moves people: the board changes within 5 minutes. A person is erased: the place shows "Participant". Fewer than 10 participants: no board |
 | Depends on | EVT-F06 |
 | Integrations | INT-33; consumes ASM-V03, IDN-V04, IDN-V05 |
-| Screens / Data / API | EVT-S13, EVT-S05 / EVT-E09 / EVT-P41, EVT-P42, EVT-P55 |
+| Screens / Data / API | EVT-S05, EVT-S13 / EVT-E09 / EVT-P41, EVT-P42, EVT-P55 |
 
 | ID | The system must |
 | --- | --- |

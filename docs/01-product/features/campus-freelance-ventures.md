@@ -274,7 +274,7 @@ Internships do not get their own posting or application system. A second system 
 | Edge cases | Part stipend, part benefits: only money counts as stipend. A range is allowed when the maximum is at most twice the minimum. A post moved to a region where unpaid is not allowed returns to `draft`. A student who applies to two posts of one employer has two applications |
 | Depends on | JOB-F01, JOB-F05, ORG-F05 |
 | Integrations | Consumes JOB-V01, JOB-V02; search through INT-41; pipeline through INT-19 |
-| Screens / Data / API | CAM-S01, CAM-S02, CAM-S03 / CAM-E01, JOB-E01 / CAM-P01, CAM-P02, CAM-P03, CAM-P04 |
+| Screens / Data / API | CAM-S01, CAM-S02, CAM-S03 / CAM-E01, JOB-E01 / CAM-P01, CAM-P02, CAM-P03, CAM-P04, CAM-P76 |
 
 | ID | The system must |
 | --- | --- |
@@ -674,7 +674,7 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | Rules | CAM-B26, CAM-B28, CAM-B29 |
 | Input | Chosen interests, saved items, reflections |
 | Output | Kinds of work, activities, a personal list, class completion |
-| Permissions | Student: `campus.explorer.use`, own data. Guardian: activity titles and dates. Teacher: completion of assigned activities for own class (`campus.explorer.assign`). Staff: `campus.explorer.edit`, `campus.explorer.publish`. Employers and recruiters: none |
+| Permissions | Student: `campus.explorer.use`, own data. Guardian: activity titles and dates. Teacher: completion of assigned activities for own class (`campus.explorer.assign`). Staff: `campus.explorer.manage`, `campus.explorer.publish`. Employers and recruiters: none |
 | Validation | Reflection at most 2,000 characters with a reminder not to write contact details; activities rated for the age range |
 | Errors | No guardian link: "A parent or guardian needs to agree first" with the next step |
 | Edge cases | A visitor from a search engine sees a kind of work without an account and without tracking. A sponsored activity is not allowed. Reflections are not scanned; the page always shows help contacts for the country |
@@ -713,7 +713,7 @@ FRL lets a person or a small team sell a clear piece of work to a client, and le
 | FRL-B04 | A brief shows a fixed budget or a range, or the label "Budget not given". The maximum of a range is at most twice the minimum | Freelancers must be able to judge a brief |
 | FRL-B05 | A brief may not ask for free finished work. A trial is a paid milestone | Unpaid trials exploit freelancers |
 | FRL-B06 | The contract is the version that both parties accept. Until then nobody owes work or money | One agreed text |
-| FRL-B07 | Platform fee, partner fee and expected tax lines are shown to both parties before they accept, and stay fixed for that contract | No later surprises |
+| FRL-B07 | The platform fee is 10% of the milestone (config), charged to the client on top. The freelancer receives the agreed price, less only tax that law makes the payer withhold. Price, fee and tax lines are shown to both parties before they accept and stay fixed for that contract | The [business model](../BUSINESS_MODEL.md) sets the fee; the total stays easy to read |
 | FRL-B08 | Work on a milestone starts after its money is secured. Before that, the page says "Wait before you start" | Unpaid work is the main risk of freelancing |
 | FRL-B09 | Scope, price, date or acceptance terms change only through a change request that the other party accepts within 7 days (config). Silence is a refusal | Prevents scope drift |
 | FRL-B10 | After delivery the client has an acceptance period of 14 days (config; a contract may set 7 to 21). A request for changes ends the period; the next delivery starts it again | The freelancer must not wait for ever |
@@ -897,7 +897,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | ID | The system must |
 | --- | --- |
 | FRL-F01.R1 | publish a service only for an account with a passed identity check and a usable seller account |
-| FRL-F01.R2 | show for each package the price before and with the known tax and client fee |
+| FRL-F01.R2 | show for each package the freelancer's price, the platform fee on top and the total that the client pays with known tax |
 | FRL-F01.R3 | show evidence with its level and source, and claims without evidence as "Claimed" |
 | FRL-F01.R4 | order search results by relevance and stated filters, and label paid placement "Promoted" |
 | FRL-F01.R5 | copy the chosen package version into the contract draft |
@@ -960,7 +960,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | User story | **FRL-F03.U1** As a freelancer, I want to propose milestones and prices, so that the contract writes itself.<br>**FRL-F03.U2** As a client, I want proposals side by side, so that I choose on more than price.<br>**FRL-F03.U3** As a freelancer, I want an answer, even when it is no |
 | Preconditions | The brief is `open`; the freelancer capability is active |
 | Trigger | The freelancer chooses "Write a proposal" |
-| Main flow | 1. The freelancer writes how they will do the work, proposes milestones, prices and dates, and answers the client's questions.<br>2. They choose portfolio items and evidence, and see their net amount after fees.<br>3. They submit.<br>4. The client reads, shortlists and compares up to four.<br>5. The client selects one; a contract draft opens.<br>6. When that contract is active, the brief is `awarded` and the client answers the others |
+| Main flow | 1. The freelancer writes how they will do the work, proposes milestones, prices and dates, and answers the client's questions.<br>2. They choose portfolio items and evidence, and see what they will receive and what the client will pay in total.<br>3. They submit.<br>4. The client reads, shortlists and compares up to four.<br>5. The client selects one; a contract draft opens.<br>6. When that contract is active, the brief is `awarded` and the client answers the others |
 | Alternative flows | **Several awards:** a client may award up to the number of places in the brief.<br>**Edit:** possible until the client opens the proposal; later changes make a new version.<br>**Withdraw:** at any time before selection |
 | Result | One proposal `selected`; others `not_selected` with a reason category |
 | Rules | FRL-B03, FRL-B07 |
@@ -977,7 +977,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | ID | The system must |
 | --- | --- |
 | FRL-F03.R1 | store one active proposal for each freelancer and brief |
-| FRL-F03.R2 | show the freelancer the fee and expected net amount before submission |
+| FRL-F03.R2 | show the freelancer, before submission, the amount they will receive, tax that may be withheld, and the total that the client pays with the fee |
 | FRL-F03.R3 | list proposals by time received by default, and allow sorting by price, date and rating; no computed order of people |
 | FRL-F03.R4 | create a contract draft with the milestones of the selected proposal version |
 | FRL-F03.R5 | tell every other proposer the result within 24 hours of the contract becoming active, with the reason category chosen by the client |
@@ -1075,7 +1075,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | FRL-F05.R1 | show "Money secured" only after PAY-V05, never after a browser return |
 | FRL-F05.R2 | request release once for each accepted milestone, with the milestone ID as natural key |
 | FRL-F05.R3 | name the licensed partner that holds the money, and never describe the platform as the holder |
-| FRL-F05.R4 | show both parties the same amounts: price, fee, tax lines, net payout and expected date |
+| FRL-F05.R4 | show both parties the same amounts: milestone price, client fee on top, tax lines, payout and expected date |
 | FRL-F05.R5 | show the outside-payment warning in the contract thread when text or an image caption proposes it, at most once a day for each thread, and let the reader report it |
 | FRL-F05.R6 | refuse signing off a split whose parts do not add up to the held amount in minor units |
 | FRL-F05.R7 | let a freelancer export yearly days with an open contract and payout totals |
@@ -1085,7 +1085,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | FRL-F05.A1 | Given a planned milestone, when the partner confirms the payment, then both see "Money secured" and the freelancer is told to start | FRL-F05.T1 | E2E |
 | FRL-F05.A2 | Given the browser returns with success and no PAY-V05 has come, when the page loads, then it says that confirmation is awaited | FRL-F05.T2 | integration |
 | FRL-F05.A3 | Given acceptance is sent twice, when PAY handles both, then one release is made | FRL-F05.T3 | integration |
-| FRL-F05.A4 | Given a held INR 40,000.00 and an agreed split of 25,000.00 and 15,000.01, when it is signed, then it is refused | FRL-F05.T4 | unit |
+| FRL-F05.A4 | Given a held milestone price of INR 40,000.00 and an agreed split of 25,000.00 and 15,000.01, when it is signed, then it is refused | FRL-F05.T4 | unit |
 | FRL-F05.A5 | Given a message "pay me directly", when it is shown, then the warning appears and the message is delivered | FRL-F05.T5 | integration |
 | FRL-F05.A6 | Given a person who is not a party, when they request the milestone's money state, then 404 is returned | FRL-F05.T6 | security |
 
@@ -1340,7 +1340,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | Edge cases | Two members edit one assumption: the later one sees both versions. The last active member leaves: the venture closes and is kept 90 days (config) for return. A member is erased: contributions show "Former member" |
 | Depends on | PRJ-F01 |
 | Integrations | PRJ interface for milestones; INT-45, INT-42; produces VEN-V01, VEN-V02 |
-| Screens / Data / API | VEN-S01, VEN-S02, VEN-S03, VEN-S04 / VEN-E01, VEN-E02, VEN-E03 / VEN-P01, VEN-P02, VEN-P03, VEN-P04, VEN-P05, VEN-P06, VEN-P07, VEN-P08, VEN-P09, VEN-P10, VEN-P11 |
+| Screens / Data / API | VEN-S01, VEN-S02, VEN-S03, VEN-S04 / VEN-E01, VEN-E02, VEN-E03 / VEN-P01, VEN-P02, VEN-P03, VEN-P04, VEN-P05, VEN-P06, VEN-P07, VEN-P08, VEN-P09, VEN-P10, VEN-P11, VEN-P32 |
 
 **Agreement checklist topics:** roles and decisions; time each person gives; money put in and spent; what happens to rights in the work; how shares will be decided; what happens when someone leaves; other jobs and employer consent; confidentiality; how to settle a disagreement. Each topic has questions to discuss, a state for each member, and an optional link to the team's own document. The platform stores no share percentages.
 
@@ -1423,7 +1423,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | Edge cases | A reviewer is a member of an applying venture: they are excluded from it. A programme is cancelled after confirmation: ventures are told and paid fees are refunded through PAY. The venture withdraws: the programme loses access to the summary, and keeps its decision record |
 | Depends on | VEN-F01, EVT-F02, MNT-F04 |
 | Integrations | INT-45; EVT and MNT interfaces; INT-40 |
-| Screens / Data / API | VEN-S07, VEN-S08 / VEN-E05, VEN-E06 / VEN-P18, VEN-P19, VEN-P20, VEN-P21, VEN-P22, VEN-P23, VEN-P24, VEN-P25, VEN-P26 |
+| Screens / Data / API | VEN-S07, VEN-S08 / VEN-E05, VEN-E06 / VEN-P18, VEN-P19, VEN-P20, VEN-P21, VEN-P22, VEN-P23, VEN-P24, VEN-P25, VEN-P26, VEN-P33 |
 
 | ID | The system must |
 | --- | --- |
