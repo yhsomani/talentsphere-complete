@@ -6,16 +6,17 @@ What is wrong or missing today, found by comparing the code, the database and th
 
 | State | Gaps | Where |
 | --- | ---: | --- |
-| Open or waiting for the owner | 13 | Below |
+| Open or waiting for the owner | 8 | Below |
 | Partly fixed | 10 | Below; the row says what is left |
 | Accepted risk or by design | 12 | Below |
 | Fixed, with one step or decision left (GAP-026, GAP-054, GAP-209, GAP-216, GAP-221, GAP-225, GAP-280) | 7 | Below |
-| Closed | 207 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 212 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
 That is 249 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed.
-- **Waiting for the owner (11):** GAP-263, and GAP-373 to GAP-382 (§2.21). The rest of GAP-104 also waits.
+- **Waiting for the owner (1):** GAP-263. The rest of GAP-104 also waits.
+- **Approved by the owner on 2026-12-25 and not built yet (5):** GAP-375, GAP-376, GAP-378, GAP-379 and GAP-382 (§2.21).
 - **Open, outside the first release (2):** GAP-051 and GAP-055.
 
 ## 1. How to read a gap
@@ -149,19 +150,14 @@ Found at `823420eb` by eight review passes over the first release. Every row was
 
 ### 2.21 Gaps found by the first-release audit, 2026-12-25
 
-Found at `e12ce3d0` by seven review passes over the 21 features and J-02: product, screens, API, data, security, tests and documents. "Run" means that it was reproduced on a local copy. What needed no approval is fixed and in [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps) (GAP-362 to GAP-372). These need the owner first.
+Found at `e12ce3d0` by seven review passes over the 21 features and J-02: product, screens, API, data, security, tests and documents. "Run" means that it was reproduced on a local copy. What needed no approval is fixed and in [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps) (GAP-362 to GAP-372). The rest needed the owner, who approved all ten on 2026-12-25; the five about personal data are closed, and these are left.
 
 | ID | Gap | Evidence | Impact | Sev | Label | Found by |
 | --- | --- | --- | --- | --- | --- | --- |
-| GAP-373 | A hiring team keeps reading a person's live profile after that person withdrew. | `GET /jobs/:id/applications` in `apps/api/src/application-routes.ts` returns the current profile, evidence and work history whatever the status; `workHistoryReader` asks `appliedToTeamOf` without `openOnly`. Run: a private profile, edited after the withdrawal, was still readable by the recruiter | A person cannot end a company's access except by deleting the account | Medium | OPEN. R3: the owner decides what a team may see after a withdrawal, and whether a rejection is the same | First-release audit 2026-12-25 |
-| GAP-374 | The public work-history graph shows that a referee did not confirm a role. | `buildWorkHistoryGraph` in `packages/domain/src/work-history-graph.ts` sets the weight of a `referred_by` edge to 0.5 instead of 1.0, also when referees are redacted. Read in the code. No page calls the route | Anyone can learn a referee's answer, which SECURITY.md says that even the hiring team never sees | Low | OPEN. R3 (personal data in an answer): one constant weight for everybody but the person | First-release audit 2026-12-25 |
 | GAP-375 | One platform admin can supply the second admin that a ban needs. | `PATCH /admin/users/:id/roles` in `apps/api/src/admin-routes.ts` needs one admin, who can give the role to an account of their own. Read in the code. The grant is in the audit log | The rule that a ban takes two people (BR-068, GAP-320) can be passed by one stolen or dishonest admin account | Low | OPEN. R3: a second admin for this grant, or an accepted risk | First-release audit 2026-12-25 |
 | GAP-376 | Jobs stay open when nobody at the employer runs them any more. | `closeJobsOf` runs only when an account that still is an admin is deleted (`runErasure` in `apps/api/src/server.ts`). Run: after the employer's only admin left, was removed, was demoted or was suspended, a new application still answered 201 | People apply to a job that nobody reads, the harm that GAP-313 and GAP-333 closed for deletion | Medium | OPEN. R3 (membership): the owner decides to refuse, to close or to pause. Until then [OPERATIONS](../quality/OPERATIONS.md) says to pause the jobs first | First-release audit 2026-12-25 |
-| GAP-377 | The reference form is wrong about who reads the answers. | `apps/web/src/pages/ReferencePage.tsx` says that the answers are shared with companies. Run: the hiring team gets only the level of the role; the candidate gets the ratings and the note in the data export | A referee writes for employers, who never see it, and is not told that the candidate can | Medium | OPEN. R3 (privacy statement): the owner approves the new words, or decides that the candidate may not read the answers | First-release audit 2026-12-25 |
 | GAP-378 | One upload during the nightly backup leaves that night without any off-host copy. | `deploy/oracle/backup.sh` pipes `tar` under `set -euo pipefail` and uploads only after both parts exist. `tar` ends with status 1 when a file changes while it reads; tried with GNU tar, not with the script itself | The 24-hour limit on data loss is missed, although the database dump was good. The health check does report the failure | Medium | OPEN. `deploy/` is protected: upload the dump first, and accept status 1 for a changed file only | First-release audit 2026-12-25 |
 | GAP-379 | A restore onto a new host has no `authenticated` and `anon` roles. | Migrations name them in policies; only the migration runner creates them (`ensureSupabaseCompat` in `scripts/lib/pg.mjs`), and RECOVERY.md restores before it migrates. Read in the code, not run | `verify-restore.sh` stops at the first such policy, or the real restore ends without the policies. The API works, because its role passes row-level security | Medium | OPEN. R3 (database roles): create both roles in `app-role.sql`. The rehearsal of GAP-209 was probably on a cluster that already had them | First-release audit 2026-12-25 |
-| GAP-380 | The data export leaves out the notification choices. | `compileDataExportArchive` has no section for them. Run: `allowMessages` was saved and is not in the export | ADR-043 asks for every durable store that erasure clears | Low | OPEN. R3 (personal data): one more section in the export | First-release audit 2026-12-25 |
-| GAP-381 | The subject of a conversation survives the deletion of the person who wrote it. | `messagesDeleteForProfile` in `apps/api/src/storage/core-store.ts` deletes messages and participants, not the subject. Run through the API. The web app sends only the job title as subject | Text of an erased person can stay, if it was sent through the API | Low | OPEN. R3 (erasure): clear the subject when a participant is erased | First-release audit 2026-12-25 |
 | GAP-382 | Two rules of the API do not fit the product. A cover letter of 3,001 to 5,000 characters can be saved as a draft and is refused on applying. A message to a person who deleted their account answers 201. | `SaveApplicationDraftInputSchema` and `SubmitApplicationInputSchema` in `packages/contracts/src/index.ts`; SSOT says 5,000. `POST /threads/:id/messages` in `apps/api/src/message-routes.ts` | Only for callers of the API: the web app stops at 3,000, and shows no form in such a conversation | Low | OPEN. R3 (public contract): one limit for both, and 422 when nobody is left | First-release audit 2026-12-25 |
 
 ## 3. Roadmap

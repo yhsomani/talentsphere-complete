@@ -93,6 +93,8 @@ export interface DataExportPayload {
   /** Messages the person wrote. */
   messagesSent: Array<Record<string, unknown>>;
   notifications: Array<Record<string, unknown>>;
+  /** Missing when the person never opened or changed them. */
+  notificationPreferences?: Record<string, unknown>;
   /** Skills the person tracks for freshness (GAP-213). */
   skillFreshness: Array<Record<string, unknown>>;
   /** Résumé exports made from the person's résumés, including deleted ones (GAP-213). */
@@ -385,6 +387,7 @@ export function compileDataExportArchive(params: {
   referencesGiven?: Array<Record<string, unknown>>;
   messagesSent?: Array<Record<string, unknown>>;
   notifications?: Array<Record<string, unknown>>;
+  notificationPreferences?: Record<string, unknown>;
   skillFreshness?: Array<Record<string, unknown>>;
   resumeExports?: Array<Record<string, unknown>>;
   savedJobs?: Array<Record<string, unknown>>;
@@ -444,6 +447,7 @@ export function compileDataExportArchive(params: {
     referencesGiven: params.referencesGiven || [],
     messagesSent: params.messagesSent || [],
     notifications: params.notifications || [],
+    notificationPreferences: params.notificationPreferences,
     skillFreshness: params.skillFreshness || [],
     resumeExports: params.resumeExports || [],
     savedJobs: params.savedJobs || [],

@@ -7,6 +7,8 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   applicationForCandidate,
+  sharesCandidateWithTeam,
+  withdrawnApplicationForTeam,
   applicationMoveAudit,
   assertAttachableEvidence,
   candidateApplicationUpdate,
@@ -232,7 +234,11 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
 
       // The candidate never sees the hiring team's private rejection note (C-18),
       // also when they have joined that team since (GAP-335).
-      const visible = isCandidate ? applicationForCandidate(application) : application;
+      const visible = isCandidate
+        ? applicationForCandidate(application)
+        : sharesCandidateWithTeam(application)
+          ? application
+          : withdrawnApplicationForTeam(application);
       return reply.status(200).send({ application: visible });
     }
   );
@@ -263,6 +269,19 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
       );
       const enriched = list.map((app) => {
         const candidate = profilesById.get(app.candidateId);
+        if (!sharesCandidateWithTeam(app)) {
+          return {
+            ...withdrawnApplicationForTeam(app),
+            candidate: candidate && {
+              id: candidate.id,
+              userId: candidate.userId,
+              fullName: candidate.fullName,
+            },
+            evidence: [],
+            workHistorySummary: { roles: 0, emailVerifiedRoles: 0, bestTier: 'none' as const },
+            workHistory: [],
+          };
+        }
         // Verified work history is the evidence recruiters weigh most; give the
         // pipeline a summary without a request per applicant.
         const histories = candidate ? workHistoriesOf(candidate.userId) : [];

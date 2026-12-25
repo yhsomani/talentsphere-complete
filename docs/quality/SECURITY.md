@@ -451,8 +451,8 @@ Features of the first release only. The legal basis of each row is for counsel; 
 | Account, sign-in and security | Name, email, password hash, session records, IP address in logs and sign-in limits, security events | Brevo, for password-reset mail | F-01, F-21 |
 | A profile and its evidence | Name, headline, biography, location, skills, evidence links | Whoever the person's visibility setting allows | F-12, F-60, F-84, F-96 |
 | Résumés | Résumé text, uploaded files, exports | Only the person | F-13 |
-| Checking work history | Employer, title, dates, work email address, the referee's name, email and answers | The work mailbox and the referee, through Brevo. The hiring team of a job the person applied to sees each role with its dates and level, and whether an email was confirmed (`rolesForReviewers`), never the address, the referee or the answers | F-94 |
-| Applying and hiring | Application, cover letter, attached evidence, status, the team's notes and rejection reason | The hiring team of that company, whatever the visibility setting is. The person does not see the rejection reason | F-04, F-05, F-06, F-25, F-36, F-56 |
+| Checking work history | Employer, title, dates, work email address, the referee's name, email and answers | The work mailbox and the referee, through Brevo. The hiring team of a job the person applied to sees each role with its dates and level, and whether an email was confirmed (`rolesForReviewers`), never the address, the referee or the answers. The candidate can read the answers | F-94 |
+| Applying and hiring | Application, cover letter, attached evidence, status, the team's notes and rejection reason | The hiring team of that company, whatever the visibility setting is. The person does not see the rejection reason. After a withdrawal the team keeps only the name, the status and the dates (GAP-373), and the records of the parked interview and feedback tools | F-04, F-05, F-06, F-25, F-36, F-56 |
 | Messages and notices | Messages between two people, notices, preferences | The other person. A moderator, only for a message that its receiver reported | F-10, F-14 |
 | Safety | Reports with free text, decisions, appeals, admin actions | Moderators and platform admins | F-17, F-24 |
 | Handling requests | Export and deletion requests and their dates | The person | F-15 |
@@ -477,7 +477,7 @@ Stripe is off for the launch (ADR-027). No AI provider is connected, and the AI 
 - **After a restore,** erased accounts come back and are erased again before the API takes traffic. For that, file storage keeps the id of each erased account and the time (ADR-024). With local file storage, losing the host also loses the records made since the last backup.
 - **Rights:** a copy and a deletion are on the Profile page. Correcting, restricting, objecting, and requests from people without an account are handled by a person ([OPERATIONS §7](OPERATIONS.md#a-privacy-request)).
 - **Withdrawing consent to AI use** (`aiDataUsageConsent`, off by default and shown on no screen) stops the assistant from reading skills at the next question. It removes nothing from earlier conversations, which live in memory only.
-- **The notice is incomplete:** it does not say that moderators can read a reported message or that referees' notes appear in the candidate's export.
+- **The notice is incomplete:** it does not say that moderators can read a reported message, or that a candidate can read the answers of their referees. The reference form tells the referee (GAP-377).
 
 ### Questions for counsel (T-002)
 

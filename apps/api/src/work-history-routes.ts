@@ -19,6 +19,7 @@ import {
   canViewProfile,
   createWorkHistory,
   isPlatformAdmin,
+  statusForOthers,
   isVerifiedHiringViewer,
   referenceLinkExpired,
   requestEmploymentReference,
@@ -72,7 +73,8 @@ export interface WorkHistoryRouteDeps {
     referenceType?: string;
     referenceId?: string;
   }): Notification | null;
-  appliedToTeamOf(candidate: Profile, member: Profile): boolean;
+  /** The candidate applied to a team of this member, and has not withdrawn. */
+  sharedWithTeamOf(candidate: Profile, member: Profile): boolean;
   viewerIsConnected(viewerId: string | undefined, profile: { userId: string }): boolean;
   hasHiringMembership(userId: string | undefined): boolean;
   /** Shared with account erasure. */
@@ -107,7 +109,7 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
     hashWorkEmailCode,
     safeEqualHex,
     notificationFor,
-    appliedToTeamOf,
+    sharedWithTeamOf,
     viewerIsConnected,
     hasHiringMembership,
     cancelQueuedWorkHistoryEmails,
@@ -693,7 +695,7 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
     // the profile's visibility, as the pipeline already shows their profile
     // and evidence (review REV-08).
     const viewerProfile = session ? profilesByUserId.get(session.userId) : undefined;
-    const appliedToViewer = !!viewerProfile && appliedToTeamOf(profile, viewerProfile);
+    const appliedToViewer = !!viewerProfile && sharedWithTeamOf(profile, viewerProfile);
     if (
       !appliedToViewer &&
       !canViewProfile(profile, session?.userId, (session?.roles ?? []) as Role[], {
@@ -755,8 +757,13 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
             })),
           };
         }
-        const { corporateEmail: _mailbox, ...withoutMailbox } = view;
-        return withoutMailbox;
+        // The time of the last change moves when a referee answers, so beside no
+        // visible reference it would tell that one said no (GAP-374).
+        const { corporateEmail: _mailbox, updatedAt: _changed, ...shown } = view;
+        return {
+          ...shown,
+          verificationStatus: statusForOthers(h.verificationStatus),
+        };
       });
 
       return reply.status(200).send({

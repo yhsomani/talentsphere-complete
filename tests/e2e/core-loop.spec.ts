@@ -211,7 +211,10 @@ test('the candidate sees the new status and can withdraw', async () => {
   // ...and the recruiter's pipeline reflects it.
   await recruiter.reload();
   await recruiter.getByTestId('pipeline-filter-closed').click();
-  await expect(
-    recruiter.locator('[data-testid^="applicant-"]', { hasText: candidateName })
-  ).toContainText('Withdrawn');
+  const gone = recruiter.locator('li[data-testid^="applicant-"]', { hasText: candidateName });
+  await expect(gone).toContainText('Withdrawn');
+  // The name, the status and the date are all that is left (GAP-373).
+  await expect(gone).toContainText('Applied');
+  await expect(gone.getByRole('button', { name: 'Read application' })).toHaveCount(0);
+  await expect(gone.getByText('See each role')).toHaveCount(0);
 });

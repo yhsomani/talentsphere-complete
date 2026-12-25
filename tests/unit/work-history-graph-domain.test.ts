@@ -602,6 +602,22 @@ describe('Verified Work History Network & References Domain (F-162, F-94, F-84)'
 
       expect(graphVerifiedOnly.nodes.some((n) => n.label === 'Stripe')).toBe(false);
       expect(graphVerifiedOnly.nodes.some((n) => n.label === 'Acme Technologies')).toBe(true);
+
+      // 3. A referee who did not confirm the role is the candidate's business only:
+      // for others the graph is the one without that reference (GAP-374).
+      const build = (references: EmploymentReference[], redactReferees: boolean) =>
+        buildWorkHistoryGraph({
+          candidateId: 'cand_1',
+          candidateName: 'Alex Mercer',
+          workHistories: [wh1, wh2],
+          references,
+          includeUnverified: true,
+          redactReferees,
+        });
+      const denied = { ...ref1, id: 'ref_no', confirmTitle: false };
+      expect(build([ref1, denied], true)).toEqual(build([ref1], true));
+      expect(build([ref1], true).edges.filter((e) => e.type === 'referred_by')).toHaveLength(1);
+      expect(build([denied], false).edges.find((e) => e.type === 'referred_by')?.weight).toBe(0.5);
     });
 
     it('keeps employers and skills apart when their names are not in Latin letters', () => {

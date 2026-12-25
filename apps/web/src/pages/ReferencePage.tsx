@@ -256,8 +256,12 @@ export const ReferencePage: React.FC = () => {
         <>
           <p className="gap-below">
             <strong>{request.candidateName}</strong> listed you, {request.refereeName}, as their{' '}
-            {request.relationship.replace('_', ' ')} at <strong>{request.companyName}</strong>. Your
-            answers are shared with companies they apply to; they cannot edit them.
+            {request.relationship.replace('_', ' ')} at <strong>{request.companyName}</strong>.
+          </p>
+          <p className="gap-below" data-testid="reference-readers">
+            {request.candidateName} can read your answers and your note, and cannot change them.
+            Companies do not see them. They see how well the role is confirmed and, from three
+            references on, their average rating.
           </p>
           <form onSubmit={review} data-testid="reference-form">
             <fieldset className="question">
@@ -301,7 +305,7 @@ export const ReferencePage: React.FC = () => {
             <div className="question">
               <TextArea
                 id="reference-notes"
-                label="Anything else a future employer should know?"
+                label="Anything you want to add?"
                 optional
                 maxLength={2000}
                 value={notes}

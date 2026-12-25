@@ -221,7 +221,7 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `GET /evidence/:id`, `GET /evidence/subject/:subjectId` | 200 / 403 / 404 unchanged | Callers other than the owner, `platform_admin`, `verification_staff` and `moderator` get the record without its internal metadata (K-03) |
 | `POST /notifications/mark-read` | 422 `VALIDATION_FAILED` | Neither `"all": true` nor a non-empty `notificationIds` (e.g. `{}`) (AMD-20) |
 | `PATCH /profile/me`, `PATCH /settings` with `profileVisibility` | 409 `CONFLICT` | Another write to the same profile is still running (GAP-323) |
-| `POST /settings/export` | 200 | `data.reportsFiled` holds the reports the caller filed, in the same form as `GET /moderation/reports/my` (`reportForReporter`): no `resolvedBy`, no `resolutionNotes`. Reports about the caller are not in it (GAP-233). `data.appealsWritten` holds the caller's own appeals without `reviewedBy` and `decisionNotes` (`appealForAppellant`) |
+| `POST /settings/export` | 200 | `data.notificationPreferences` holds the notification choices once the person has opened or changed them (GAP-380). `data.reportsFiled` holds the reports the caller filed, in the same form as `GET /moderation/reports/my` (`reportForReporter`): no `resolvedBy`, no `resolutionNotes`. Reports about the caller are not in it (GAP-233). `data.appealsWritten` holds the caller's own appeals without `reviewedBy` and `decisionNotes` (`appealForAppellant`) |
 | `PATCH /settings` with `byoAiKey` | 400 | AI keys cannot be saved, and no response holds the field any more (ADR-056) |
 | Any signed-in request | 409 `CONFLICT` | The account is being deleted at that moment (GAP-323) |
 | `POST /notifications/mark-read`, `GET /threads/:id` | 200 | Two requests that mark the same notification read at once both succeed; before 2026-12-23 the second got 409 `CONFLICT` |
@@ -237,6 +237,8 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /candidates/work-history/:id/references/request` | 409 `CONFLICT` | The referee is the candidate's account email or this role's work email, another of the candidate's own addresses, or already asked on this role and the request is still live (AMD-21, K-01). A request whose link expired, or a declined one, can be asked again (K-02) |
 | `POST /candidates/work-history/:id/references/request` | 429 / 503 | Over 10 per account per hour (AMD-06). 503 if delivery is not configured or the invitation could not be queued; the stored request is removed and the budget is returned, so a retry is accepted (K-02, K-05) |
 | `POST /alumni/affiliations/:id/verify` | 422 | The `email_domain` method while account emails are unverified. Creating an affiliation with a matching domain no longer auto-verifies it (stays `unverified`, 201) (AMD-03) |
+| `GET /applications/:id`, `GET /jobs/:id/applications` | 200 | For the hiring team a withdrawn application has no `coverLetter`, no evidence and no work history (empty lists, zero counts), and `candidate` holds only `id`, `userId` and `fullName` (GAP-373) |
+| `GET /candidates/:candidateId/work-history`, `GET /candidates/:candidateId/work-history-graph` | 200 | Only the person and platform admins see `pending_verification`; for others such a role is `unverified`, the list has no `updatedAt`, and the graph leaves out a reference that did not confirm it (GAP-374) |
 | `GET /candidates/:candidateId/work-history-graph` | 400 | `includeUnverified` other than `true/false/1/0` (AMD-10) |
 | `POST /billing/stripe-webhook` | 503 | Stripe could not be reached to re-fetch the subscription; nothing recorded, Stripe redelivers (AMD-16) |
 | `GET /ready` | 200 / 503 | See Readiness (AMD-13, K-08) |
@@ -382,7 +384,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `GET /api/v1/feedback/aggregate-insights` | public; parked | handler | E |
 | `POST /api/v1/skills/freshness` | own | `RegisterSkillFreshnessInputSchema` | P |
 | `GET /api/v1/skills/freshness/my` | own | handler | P |
-| `GET /api/v1/candidates/:candidateProfileId/skills/freshness` | own; company: `review_candidates` where the person applied; or platform admin | handler | P |
+| `GET /api/v1/candidates/:candidateProfileId/skills/freshness` | own; company: `review_candidates` where the person applied and has not withdrawn; or platform admin | handler | P |
 | `POST /api/v1/skills/:skillId/reverify` | own | `ReverifySkillInputSchema` | P |
 | `POST /api/v1/skills/freshness/refresh-all` | platform admin | handler | P |
 | `POST /api/v1/interviews/questions` | company: `review_candidates`; parked | `CreateInterviewQuestionInputSchema` | P |
@@ -399,7 +401,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `POST /api/v1/interviews/assessments/:id/ai-feedback` | participants: the assigned interviewer, or company: `review_candidates`; never the candidate; parked | handler | P |
 | `POST /api/v1/interviews/assessments/:id/review` | participants: the assigned interviewer, or company: `review_candidates`; never the candidate; parked | handler | P |
 | `POST /api/v1/reputation/signals` | moderator; parked | `AddReputationSignalInputSchema` | E |
-| `GET /api/v1/reputation/users/:userId` | own; company: `review_candidates` where the person applied, and role: recruiter, hiring_manager; or platform admin; parked | handler | E |
+| `GET /api/v1/reputation/users/:userId` | own; company: `review_candidates` where the person applied and has not withdrawn, and role: recruiter, hiring_manager; or platform admin; parked | handler | E |
 | `GET /api/v1/reputation/my/signals` | own; parked | handler | E |
 | `POST /api/v1/reputation/recovery` | own; parked | `StartRecoveryPlanInputSchema` | E |
 | `POST /api/v1/reputation/recovery/:planId/tasks/:taskId/complete` | moderator; parked | handler | E |
@@ -598,7 +600,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `POST /api/v1/candidates/work-history/:id/references/request` | own, or platform admin | `RequestEmploymentReferenceInputSchema` | P |
 | `GET /api/v1/references/:refId` | link token | handler | P |
 | `POST /api/v1/candidates/work-history/references/:refId/submit` | link token; never the candidate | `SubmitEmploymentReferenceInputSchema` | P |
-| `GET /api/v1/candidates/:candidateId/work-history` | public, by visibility; also company: `review_candidates` where the person applied | handler | P |
-| `GET /api/v1/candidates/:candidateId/work-history-graph` | public, by visibility; also company: `review_candidates` where the person applied | `QueryWorkHistoryGraphSchema` | P |
+| `GET /api/v1/candidates/:candidateId/work-history` | public, by visibility; also company: `review_candidates` where the person applied and has not withdrawn | handler | P |
+| `GET /api/v1/candidates/:candidateId/work-history-graph` | public, by visibility; also company: `review_candidates` where the person applied and has not withdrawn | `QueryWorkHistoryGraphSchema` | P |
 | `DELETE /api/v1/candidates/work-history/:id` | own | handler | P |
 | `GET /api/v1/internal/worker-jobs` | test only | handler | S |

@@ -200,3 +200,26 @@ export function applicationForCandidate(application: JobApplication): JobApplica
   const { rejectionReason: _rejectionReason, ...visible } = application;
   return visible;
 }
+
+/**
+ * Whether the hiring team may read the candidate's profile, work history and
+ * evidence because of this application. A withdrawal ends that (GAP-373).
+ */
+export function sharesCandidateWithTeam(application: Pick<JobApplication, 'status'>): boolean {
+  return application.status !== 'withdrawn';
+}
+
+/** What the hiring team keeps of an application that was withdrawn: status and dates. */
+export function withdrawnApplicationForTeam(application: JobApplication): JobApplication {
+  return {
+    id: application.id,
+    jobId: application.jobId,
+    candidateId: application.candidateId,
+    status: application.status,
+    attachedEvidenceIds: [],
+    submittedAt: application.submittedAt,
+    withdrawnAt: application.withdrawnAt,
+    createdAt: application.createdAt,
+    updatedAt: application.updatedAt,
+  };
+}

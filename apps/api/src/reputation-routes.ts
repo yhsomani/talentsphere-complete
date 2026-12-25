@@ -21,6 +21,7 @@ import {
   type ReputationScore,
   type ReputationSignal,
   isPlatformAdmin,
+  sharesCandidateWithTeam,
 } from '@talentsphere/domain';
 import {
   AddReputationSignalInputSchema,
@@ -151,7 +152,7 @@ export function registerReputationRoutes(app: FastifyInstance, deps: ReputationR
               const orgIds = orgIdsWhere(session.userId, 'review_candidates');
               return (applicationsByCandidateId.get(candidateProfile.id) || []).some((a) => {
                 const job = jobsById.get(a.jobId);
-                return !!job && orgIds.has(job.orgId);
+                return sharesCandidateWithTeam(a) && !!job && orgIds.has(job.orgId);
               });
             })()
           : false;

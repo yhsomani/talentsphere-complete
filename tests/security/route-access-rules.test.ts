@@ -88,10 +88,8 @@ const RULES: Record<string, Person[]> = {
     'member',
     'outsider'
   ),
-  'own; company: `review_candidates` where the person applied; or platform admin': [
-    'casey',
-    ...company('review_candidates'),
-  ],
+  'own; company: `review_candidates` where the person applied and has not withdrawn; or platform admin':
+    ['casey', ...company('review_candidates')],
   'own, or company: `review_candidates`': ['casey', ...company('review_candidates')],
   'own; or whoever verified it, except a peer; or role: verification_staff': [
     'casey',

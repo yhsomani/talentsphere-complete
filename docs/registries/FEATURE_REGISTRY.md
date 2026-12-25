@@ -411,7 +411,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F60-1 | The server enforces `public`, `recruiters_only`, `connections_only` and `private` for profile, evidence and work history |
 | AC-F60-2 | `recruiters_only` data opens only to someone with a hiring role who is also a hiring member of a company |
 | AC-F60-3 | `connections_only` is not offered while connections are outside the release. A person who chose it earlier still sees it |
-| AC-F60-4 | The hiring team of a job that the person applied to can see a private profile, and the person is told so before applying |
+| AC-F60-4 | The hiring team of a job that the person applied to can see a private profile, and the person is told so before applying. After a withdrawal that application shows only the name, the status and the dates (owner decision 2026-12-25, GAP-373) |
 
 | ID | F-84 Skills taxonomy |
 | --- | --- |
