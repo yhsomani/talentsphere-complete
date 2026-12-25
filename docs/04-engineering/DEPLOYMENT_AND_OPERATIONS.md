@@ -432,6 +432,7 @@ A lettered release opens only when each line has a named person and a link to pr
 One list for trust and law. Each line needs an owner and proof; the binding rule is in the owning document.
 
 - [ ] A qualified lawyer reviewed the points listed in [security §12](../02-architecture/SECURITY_SPECIFICATION.md#12-legal-documents-that-the-platform-needs)
+- [ ] Counsel documented whether TalentSphere (or a specific component) is an e-commerce entity and/or marketplace e-commerce entity for G.S.R. 789(E). Where applicable, the 1 January 2027 commencement duties are evidenced before the relevant activity opens, including annual dark-pattern self-audit/certificate, sponsored-listing disclosure, prior-price display, grievance handling and marketplace-specific consumer-data/bundling rules.
 - [ ] Privacy notice and terms are published and linked from public page footers, sign-up, account settings, apps and e-mail footers; acceptance is recorded
 - [ ] Marketing consent is separate and unticked; every marketing message has a working one-step unsubscribe
 - [ ] Each data class has a retention period, with a rule for inactive accounts
