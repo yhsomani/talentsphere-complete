@@ -29,7 +29,7 @@ A domain never waits for an event in order to answer a person. If the person mus
 | Permissions | An event consumer acts as the system, limited to its registered event types. A call acts as the person who started it, with that person's active context. System rights never widen what a person may see |
 | Consent | No new consent is needed when the flow is part of a service that the person asked for. Any other purpose is named in the entry and checked at the moment of use, not only when it was given |
 | Minors | From R3, a flow that would show, recommend, contact, sell to or recruit a person aged 13 to 17 stops at the source |
-| Audit | The consumer writes the event ID as the cause of its change. An audit entry is written where the entry names one |
+| Audit | The consumer writes the event ID as the cause of its change. An audit entry is written where the entry names one. Audit names look like permissions but name the action, so not every one is a permission. Permissions are in [access control](ACCESS_CONTROL.md) |
 | Notification | Only PLT sends messages to people (INT-40). An entry says "notify" when the source raises such a request |
 
 ### 1.3 Timing classes
@@ -181,7 +181,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Failure scenarios | The organization is not on the platform; nobody there holds the permission; the person changes the claim during the check; the verifier's organization loses its own verification |
 | Recovery | Not on the platform: the request can be sent to a business email of a domain that staff have checked, or the claim stays unverified. No permission holder: the owner of the organization is asked. Changed claim: the result applies to the snapshot version and the claim shows "Changed since verification" |
 | Retry | RY-C for the request, RY-E for the result |
-| Audit | `credentials.verification.requested`, `credentials.verification.answered` with the verifier's account and organization |
+| Audit | `credentials.verification.request`, `credentials.verification.respond` with the verifier's account and organization |
 | INT-02.T1 | Given a verified organization confirms a claim, then the profile shows the mark and SKL holds one E4 record with the CRD result as its source |
 | INT-02.T2 | Given the outcome is declined, then no evidence exists, the claim stays visible as unverified, and only the person sees the reason |
 | INT-02.T3 | Given the title is edited after confirmation, then the mark is gone within 10 seconds and the history keeps the old result |
@@ -322,7 +322,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Business objective | A recruiter sees a relevant result in the context of the application |
 | Data owner | ASM owns attempts and scores; REC holds a reference and a displayed status |
 | Data contract | Assignment: `assessment_version_id` uuid · `candidate_record_id` uuid · `account_id` uuid · `opens_at`, `due_at` timestamptz · `accommodation_ref`? uuid · `reuse_allowed` bool. Return: `assignment_id` uuid with the events of INT-07 |
-| Permissions | `recruitment.assessment.assign` to assign; `recruitment.assessment.view` to read a score. REC reads the score by a call to ASM for each view. Adjustments for a disability are known to ASM only; REC sees "Standard conditions apply" in every case |
+| Permissions | `recruitment.assessment.assign` to assign; `recruitment.assessment.read` to read a score. REC reads the score by a call to ASM for each view. Adjustments for a disability are known to ASM only; REC sees "Standard conditions apply" in every case |
 | Consent | The candidate accepts the test, its rules and its retention before starting. Declining is possible and is shown as "Declined" |
 | Expected behaviour | 1. The assignment appears in the candidate's application with the reason, length and deadline.<br>2. REC shows invited, started, submitted, evaluated or expired.<br>3. The result never moves the candidate. A person decides.<br>4. While an integrity review is open, REC shows "Result under review" without the signals.<br>5. A voided attempt shows "No valid result" and offers a new attempt if the review allows it |
 | Timing | Assignment TM-1; status TM-2 |
@@ -332,7 +332,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Audit | `recruitment.assessment.assign`; every read of a score |
 | INT-09.T1 | Given a submitted and evaluated attempt, then the candidate record shows the result and its stage has not changed |
 | INT-09.T2 | Given withdrawal before evaluation, then REC never receives a readable score |
-| INT-09.T3 | Security: given a hiring team member without `recruitment.assessment.view`, then the score is absent from the API answer, not only hidden on the screen |
+| INT-09.T3 | Security: given a hiring team member without `recruitment.assessment.read`, then the score is absent from the API answer, not only hidden on the screen |
 | INT-09.T4 | Given an open integrity review, then no signal, video or count reaches REC |
 
 ### INT-10 Quiz or exam result to the course
@@ -450,17 +450,17 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | SKL-V01, SKL-V02, SKL-V03, JOB-V01; calls from CAR to SKL for the role map and to JOB for one chosen posting |
 | Business objective | A person sees what is missing for the role they want, based on proof and real demand |
 | Data owner | SKL owns role profiles and evidence; JOB owns postings; CAR owns the gap snapshot |
-| Data contract | Role map: `role_profile_id` uuid · `requirements` [{`skill_id`, `importance` enum(required, helpful), `expected_level` enum(beginner, working, advanced, expert), `basis` enum(taxonomy, postings), `sample_size` int}] · `updated_at`. Person: `person_skill_id`, `skill_id`, `highest_valid_level`, `last_demonstrated_at`? |
+| Data contract | Role map: `role_profile_id` uuid · `requirements` [{`skill_id`, `importance` enum(required, helpful), `expected_level` enum(foundation, working, advanced, expert), `basis` enum(taxonomy, postings), `sample_size` int}] · `updated_at`. Person: `person_skill_id`, `skill_id`, `highest_valid_level`, `last_demonstrated_at`? |
 | Permissions | CAR reads the skills of the goal's owner only |
 | Consent | Purpose `career_guidance`. Without it the person can still compare by hand on a job page |
-| Expected behaviour | 1. CAR computes a snapshot when a goal is set, when evidence changes, and when the role map changes.<br>2. Each requirement is one of: shown with proof, claimed only, proof is old, not shown, unknown.<br>3. The view states the source and sample size of each requirement.<br>4. Fewer than 10 postings behind a requirement: only the taxonomy is used, and the screen says so.<br>5. The result is not visible to employers |
+| Expected behaviour | 1. CAR computes a snapshot when a goal is set, when evidence changes, and when the role map changes.<br>2. Each requirement gets one state as defined in CAR-B04.<br>3. The view states the source and sample size of each requirement.<br>4. Live demand is used only from at least 30 posts of at least 5 employers (SKL-B18). Below that only the taxonomy is used, and the screen says so.<br>5. The result is not visible to employers |
 | Timing | TM-1 when the person opens the page; TM-3 after events |
 | Failure scenarios | No role map exists for a rare role |
 | Recovery | The person picks up to 5 real postings as the reference, or starts from skills |
 | Retry | RY-E for events; RY-C with the last snapshot and its date shown |
 | Audit | None |
-| INT-15.T1 | Given new E3 evidence for a required skill, then the gap moves to "shown with proof" within 5 minutes |
-| INT-15.T2 | Given 9 postings, then posting-based demand is not used and the text says that the sample is too small |
+| INT-15.T1 | Given new E3 evidence for a required skill, then the requirement moves to `met` within 5 minutes |
+| INT-15.T2 | Given 29 posts, then posting-based demand is not used and the text says that the sample is too small |
 | INT-15.T3 | Security: given a recruiter, then no API answer contains another person's gap snapshot |
 
 ### INT-16 Gap to learning
@@ -533,7 +533,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Business objective | Every application reaches the employer exactly once, as the candidate sent it |
 | Data owner | JOB owns the application and snapshot; REC owns the candidate record and stage |
 | Data contract | JOB-V03: `application_id` uuid · `posting_id` uuid · `posting_version_id` uuid · `account_id` uuid · `snapshot_id` uuid · `source` enum(search, alert, recommendation, referral, campus, agency, internal, external) · `referral_id`? uuid · `drive_id`? uuid · `submitted_at` timestamptz. JOB-V04: `application_id` · `posting_id` · `account_id` · `withdrawn_at` · `reason_code`? enum |
-| Permissions | REC reads the snapshot only for members of that job's hiring team with `recruitment.candidate.view` |
+| Permissions | REC reads the snapshot only for members of that job's hiring team with `recruitment.candidate.read` |
 | Consent | The application is the consent for this job and this employer. Use for a talent pool needs its own consent |
 | Expected behaviour | 1. REC creates one candidate record in the first stage and links the snapshot.<br>2. The candidate sees "Received" as soon as JOB has stored the application, not only after REC reacts.<br>3. Withdrawal closes the candidate record, cancels interviews and tests, and hides contact details from the hiring team.<br>4. A new application after withdrawal or rejection creates a new record and shows earlier ones to people with the right to see them |
 | Timing | TM-2 |
@@ -659,13 +659,13 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | Call from CAM to ORG, "check eligibility"; ORG-V05 |
 | Business objective | Eligibility uses the institution's records, so students cannot be wrongly excluded or included by typing errors |
 | Data owner | ORG holds the record for the institution |
-| Data contract | Call: `rule` {`program_ids`, `batch_ids`, `min_grade`? decimal(5,2), `max_open_backlogs`? int}, `account_id`. Answer: `eligible` bool, `failed_rules` code[], `record_version` int. ORG-V05: `student_record_id` uuid · `account_id`? uuid · `institution_id` uuid · `batch_id` uuid · `status` enum(active, on_leave, graduated, left) · `changed_at` |
-| Permissions | CAM gets yes or no with rule codes. The employer sees only that a student is eligible, and the grade only if the student includes it |
+| Data contract | Call: `rule` {`program_ids`, `batch_ids`, `min_marks`? decimal(5,2), `max_open_backlogs`? int, `max_past_backlogs`? int, `max_study_gap_months`? int}, `account_id`. Answer: `result` enum(eligible, not_eligible, cannot_check), `failed_rules` code[], `missing_facts` code[], `record_version` int. ORG-V05: `student_record_id` uuid · `account_id`? uuid · `institution_id` uuid · `batch_id` uuid · `status` enum(active, on_leave, graduated, left, transferred) · `changed_at` |
+| Permissions | CAM gets the result with rule codes. The employer sees only that a student is eligible, and the grade only if the student includes it |
 | Consent | The student linked their account to the student record |
 | Expected behaviour | 1. Eligibility is checked when a student opens the drive and again when they register.<br>2. A failed rule is explained to the student with the recorded value and the way to ask for a correction.<br>3. A placement officer can grant an exception with a reason.<br>4. A change of record before registration closes is applied; after that it needs an officer's decision |
 | Timing | TM-1 |
 | Failure scenarios | The import of grades is late; a student is not linked |
-| Recovery | The officer can set "Check by hand". An unlinked student gets the linking step first |
+| Recovery | A missing fact gives "Cannot be checked yet" with the missing item, never "Not eligible" (CAM-B15). An officer can decide such a case by hand. An unlinked student gets the linking step first |
 | Retry | RY-C |
 | Audit | `campus.eligibility.override` with a reason |
 | INT-25.T1 | Given a grade below the rule, then the student sees the rule, their recorded value and "Ask for a correction" |
@@ -680,10 +680,10 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | CAM-V02 |
 | Business objective | An internship ends with proof that the student can use for years |
 | Data owner | CAM owns placement and evaluation; CRD the record; SKL the evidence |
-| Data contract | `placement_id` uuid · `account_id` uuid · `employer_org_id` uuid · `institution_id`? uuid · `role_title` text(120) · `started_on`, `ended_on` date · `completion` enum(completed, ended_early) · `confirmed_by` uuid · `skill_claims` [{`skill_id`, `level` enum(E2)}] |
+| Data contract | `placement_id` uuid · `account_id` uuid · `employer_org_id` uuid · `institution_id`? uuid · `role_title` text(120) · `started_on`, `ended_on` date · `completion` enum(completed, ended_early) · `confirmed_by` uuid · `skill_claims` [{`skill_id`, `level` enum(E1, E2)}] |
 | Permissions | The supervisor signs with `campus.placement.evaluate` |
 | Consent | Written evaluation text stays private to the intern, the supervisor and the institution unless the intern shares it |
-| Expected behaviour | 1. CRD issues an experience record: role, organization, dates, completed.<br>2. The dates and role are E4 if the employer is verified. The skills that the supervisor confirmed are E2.<br>3. PRO offers a draft experience entry.<br>4. An internship that ended early creates no certificate. The person can still list it, and the employer can confirm the dates |
+| Expected behaviour | 1. CRD issues an experience record: role, organization, dates, completed.<br>2. With a verified employer the dates and role are E4, and the skills that the supervisor confirmed are E2. With an unverified employer both are E1 (CAM-B11).<br>3. PRO offers a draft experience entry.<br>4. An internship that ended early creates no certificate. The person can still list it, and the employer can confirm the dates |
 | Timing | TM-2 |
 | Failure scenarios | The supervisor left before signing |
 | Recovery | Another person with the permission signs; after 14 days (config) the institution is asked to help |
@@ -691,7 +691,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Audit | `campus.placement.complete` |
 | INT-26.T1 | Given completion with 3 confirmed skills, then one record and 3 E2 evidence entries exist |
 | INT-26.T2 | Given `ended_early`, then no certificate is issued and no reason is shown to others |
-| INT-26.T3 | Given an unverified employer, then the record says "Issuer not verified" and gives no E4 |
+| INT-26.T3 | Given an unverified employer, then the record says "Issuer not verified" and dates, role and skills are E1 |
 
 ### INT-27 Assigned training
 
@@ -702,8 +702,8 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Business objective | An organization trains its people and sees whether it worked |
 | Data owner | ORG owns the assignment; LRN owns enrolment and progress |
 | Data contract | ORG-V04: `assignment_id` uuid · `org_id` uuid · `unit_id`? uuid · `target_type` enum(course, path) · `target_id` uuid · `account_ids` uuid[] (at most 500 in one event) · `due_on`? date · `mandatory` bool · `seat_source` enum(licence, purchase, free). LRN-V02: `enrolment_id`, `account_id`, `course_id`, `org_id`?, `assignment_id`?, `started_at`. LRN-V05: `enrolment_id`, `account_id`, `org_id`?, `signal` enum(inactive, behind_schedule, failing) |
-| Permissions | `organizations.training.assign`. Reports go to people with `organizations.training.report` for their units |
-| Consent | The employee is told what the employer sees: assigned, started, completed, due date, and pass or not passed for mandatory tests. Answers, notes and other courses are never shared |
+| Permissions | `organizations.training.assign`. Reports go to people with `organizations.training.read` for their units |
+| Consent | The employee is told what the employer sees: assigned, started, completed, due date, and pass or not passed for mandatory tests. Answers, notes, scores and other courses are never shared (LRN-B39, ORG-B18). LRN-V05 reaches ORG only for programmes of an institution, never for an employer |
 | Expected behaviour | 1. LRN takes a seat through the entitlement (INT-39) and creates one enrolment for each person.<br>2. If the person already has a personal enrolment, it is linked after they agree, and their earlier progress counts.<br>3. ORG updates the assignment from events.<br>4. When membership ends, access ends with it, but the learner keeps certificates and evidence |
 | Timing | TM-3 for up to 5,000 people |
 | Failure scenarios | Not enough seats; some people cannot be enrolled |
@@ -724,15 +724,15 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | Call from LRN to PAY, "create order"; then PAY-V01 and PAY-V02 |
 | Business objective | Access follows payment exactly, in both directions |
 | Data owner | LRN owns the course and enrolment; PAY owns price, order, entitlement and refund |
-| Data contract | Order call: `buyer_account_id` uuid · `payer_org_id`? uuid · `lines` [{`product_id`, `quantity` int, `subject_type` enum(course, booking, ticket, promotion, plan), `subject_id` uuid}] · `return_path`. PAY-V01: `order_id` uuid · `buyer_account_id` uuid · `org_id`? uuid · `lines` [{`order_line_id`, `product_kind` enum, `subject_type`, `subject_id`, `beneficiary_account_id`? uuid}] · `paid_at`. PAY-V02: `order_id`, `refund_id` uuid, `buyer_account_id`, `lines` [{`order_line_id`, `subject_type`, `subject_id`, `full` bool}], `reason_class` enum(buyer_request, seller_cancelled, service_failure, chargeback, fraud), `refunded_at` |
+| Data contract | Order call: `buyer_account_id` uuid · `payer_org_id`? uuid · `lines` [{`product_id`, `quantity` int, `subject_type` enum(course, booking, ticket, promotion, plan), `subject_id` uuid}] · `return_path`. PAY-V01: `order_id` uuid · `buyer_type` enum(account, org) · `buyer_id` uuid · `lines` [{`order_line_id`, `product_kind` enum, `subject_type`, `subject_id`, `beneficiary_account_id`? uuid, `quantity` int, `entitlement_id`? uuid}] · `paid_at` · `on_account` bool. The event holds no amounts. PAY-V02: `order_id`, `refund_id` uuid, `full` bool, `lines` [{`order_line_id`, `subject_type`, `subject_id`, `access_ends` bool}], `cause` enum(request, cancelled_service, dispute, chargeback, platform) |
 | Permissions | The buyer sees the order. The instructor sees the enrolment and earnings, not payment details |
 | Consent | The price with tax, the refund rule and the access period are shown before payment. Buyers must be 18 or older |
-| Expected behaviour | See [section 8.3](#83-paid-course-with-refund). In short: 1. LRN reserves nothing; PAY takes the price from its own catalogue, never from the browser.<br>2. PAY-V01 creates the enrolment.<br>3. PAY-V02 for a full refund ends access; a partial refund does not.<br>4. A certificate earned before a refund is kept unless the reason is fraud or chargeback |
+| Expected behaviour | See [section 8.3](#83-paid-course-with-refund). In short: 1. LRN reserves nothing; PAY takes the price from its own catalogue, never from the browser.<br>2. PAY-V01 creates the enrolment.<br>3. PAY-V02 closes the access grant of each line with `access_ends` true. Access from another source stays.<br>4. PAY asks LRN for the share of required items opened before it decides a refund (LRN-B08).<br>5. No refund or chargeback revokes a credential by itself (PAY-B26) |
 | Timing | Access TM-2 after payment is confirmed. The page shows "Payment received, opening your course" and then opens it |
 | Failure scenarios | Payment succeeds but the course has closed in the meantime; the buyer closes the browser; the confirmation is late |
 | Recovery | A closed course leads to an automatic full refund. The order page always shows the true state, also after the browser was closed |
 | Retry | RY-C with an idempotency key; RY-E. Natural key: `order_line_id` |
-| Audit | `payments.order.create`, `payments.refund.create` |
+| Audit | `payments.order.create`, `payments.refund.approve` |
 | INT-28.T1 | Given a payment confirmed twice by the provider, then one enrolment and one set of ledger entries exist |
 | INT-28.T2 | Given a full refund, then lessons are closed within 10 seconds and the learner's own notes can still be exported |
 | INT-28.T3 | Given the browser sends a lower price, then the order uses the catalogue price |
@@ -749,13 +749,13 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data contract | MNT-V01: `booking_id` uuid · `mentor_account_id`, `mentee_account_id` uuid · `order_id`? uuid · `starts_at`, `ends_at` · `programme_id`? uuid. MNT-V02: `booking_id`, `session_id`, `mentor_account_id`, `mentee_account_id`, `order_id`?, `result` enum(held, mentee_absent), `ended_at`. MNT-V03: `booking_id`, `order_id`?, `cancelled_by` enum(mentee, mentor, system), `notice_hours` int, `refund_percent` int(0 to 100), `cancelled_at` |
 | Permissions | Only the two parties and `staff_finance` see the amounts |
 | Consent | The cancellation rule is shown before payment and stored with the booking |
-| Expected behaviour | 1. The slot is held for 15 minutes (config) during checkout.<br>2. PAY-V01 confirms the booking.<br>3. The mentor's share becomes payable 48 hours after the session (config), unless a problem is reported.<br>4. MNT computes the refund percentage from the stored rule; PAY carries it out. Cancellation by the mentor, or absence of the mentor, always returns 100%.<br>5. Absence is judged from PLT-V03 and can be contested for 48 hours (config) |
+| Expected behaviour | 1. The slot is held for 10 minutes (config, MNT-B07) during checkout.<br>2. PAY-V01 confirms the booking.<br>3. The mentor's share becomes payable 3 days after the session (config, PAY-B18), unless a problem is reported within 72 hours.<br>4. MNT computes the refund percentage from the stored rule; PAY carries it out. Cancellation by the mentor, or absence of the mentor, always returns 100%.<br>5. Absence is judged from PLT-V03 and can be contested for 72 hours (config) |
 | Timing | Slot TM-1; confirmation TM-2 |
 | Failure scenarios | Payment is confirmed after the slot was released; the platform's room failed |
 | Recovery | If the slot is still free, it is booked; otherwise the money is returned in full with an offer of other times. A room failure counts as cancellation by the system: full refund or a new time, by the mentee's choice |
 | Retry | RY-C with an idempotency key; RY-E. Natural key: `booking_id` |
-| Audit | `mentorship.booking.cancel`, `payments.refund.create` |
-| INT-29.T1 | Given a held session with no report, then the mentor's share is payable after 48 hours and not before |
+| Audit | `mentorship.booking.cancel`, `payments.refund.approve` |
+| INT-29.T1 | Given a held session with no report, then the mentor's share is payable after 3 days and not before |
 | INT-29.T2 | Given the mentor cancels 1 hour before, then the refund is 100% |
 | INT-29.T3 | Given payment confirmation arrives after the slot went to another person, then a full refund starts without a request |
 
@@ -770,12 +770,12 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data contract | EVT-V02: `registration_id` uuid · `event_id` uuid · `account_id` uuid · `ticket_type_id` uuid · `order_id`? uuid · `confirmed_at`. EVT-V05: `event_id` uuid · `org_id`? uuid · `reason_class` enum(organizer, platform_policy, provider_failure) · `cancelled_at` |
 | Permissions | `events.event.cancel` for cancellation |
 | Consent | Refund terms are shown before payment |
-| Expected behaviour | 1. EVT holds a seat for 15 minutes (config) during checkout.<br>2. PAY-V01 confirms the registration; a free ticket is confirmed without PAY.<br>3. On EVT-V05, PAY refunds all paid orders in full, in batches.<br>4. A refund frees the seat and offers it to the waiting list, unless the event is cancelled or has started.<br>5. The organizer's payout waits until the event has ended |
+| Expected behaviour | 1. EVT holds a seat for 15 minutes (config) during checkout.<br>2. PAY-V01 confirms the registration; a free ticket is confirmed without PAY.<br>3. On EVT-V05, PAY refunds all paid orders in full, in batches.<br>4. A refund frees the seat and offers it to the waiting list, unless the event is cancelled or has started.<br>5. The organizer's payout waits until 3 days after the event has ended (config, PAY-B18) |
 | Timing | Confirmation TM-2; refund orders for a cancelled event start within 1 hour |
 | Failure scenarios | The organizer's balance does not cover the refunds |
 | Recovery | Because the payout waits, funds are normally with the payment partner. A shortfall becomes a receivable from the organizer and does not delay attendees |
 | Retry | RY-C with an idempotency key; RY-E. Natural key: `order_line_id` |
-| Audit | `events.event.cancel`, `payments.refund.create` |
+| Audit | `events.event.cancel`, `payments.refund.approve` |
 | INT-30.T1 | Given 200 paid registrations, when the event is cancelled, then 200 refunds start and each attendee gets one message |
 | INT-30.T2 | Given the last seat and two buyers, then one holds it and the other joins the waiting list without payment |
 | INT-30.T3 | Given the refund event is replayed, then no second refund is made |
@@ -788,7 +788,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | FRL-V01; call from FRL, "secure milestone"; PAY-V05; FRL-V02; PAY-V06; FRL-V04 |
 | Business objective | The freelancer knows the money is there, and the client knows it moves only for accepted work |
 | Data owner | FRL owns the contract, milestone and acceptance; PAY owns the held fund |
-| Data contract | FRL-V01: `contract_id` uuid · `client_account_id` uuid · `client_org_id`? uuid · `freelancer_account_id` uuid · `currency` char(3) · `milestone_ids` uuid[]. Secure call: `contract_id`, `milestone_id`, `amount` money. PAY-V05: `held_fund_id` uuid · `contract_id` · `milestone_id` · `amount` money · `secured_at`. FRL-V02: `contract_id`, `milestone_id`, `accepted_by` enum(client, automatic, dispute_decision), `accepted_at`. PAY-V06: `held_fund_id`, `contract_id`, `milestone_id`, `direction` enum(to_freelancer, to_client, split), `amount` money, `released_at`. FRL-V04: `dispute_id` uuid, `contract_id`, `milestone_id`, `opened_by` uuid, `opened_at` |
+| Data contract | FRL-V01: `contract_id` uuid · `client_account_id` uuid · `client_org_id`? uuid · `freelancer_account_id` uuid · `currency` char(3) · `milestone_ids` uuid[]. Secure call: `contract_id`, `milestone_id`, `amount` money. PAY-V05: `held_fund_id` uuid · `contract_id` · `milestone_id` · `secured_at`. FRL-V02: `contract_id`, `milestone_id`, `accepted_by` enum(client, automatic, dispute_decision), `accepted_at`. PAY-V06: `held_fund_id`, `contract_id`, `milestone_id`, `outcome` enum(released, returned, split), `at` timestamptz. FRL reads amounts from PAY by a call. FRL-V04: `dispute_id` uuid, `contract_id`, `milestone_id`, `opened_by` uuid, `opened_at` |
 | Permissions | Only the client can secure and accept. Only the dispute decision can split |
 | Consent | Both parties sign the terms, including the automatic acceptance period |
 | Expected behaviour | See [section 8.7](#87-contract-milestone). In short: 1. Work on a milestone shows "Money secured" only after PAY-V05.<br>2. Acceptance releases; no answer within 14 days after delivery (config) counts as acceptance after two reminders.<br>3. A dispute blocks release until it is decided.<br>4. The licensed partner holds the money; TalentSphere holds a record only |
@@ -812,7 +812,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data contract | `contract_id` uuid · `freelancer_account_id` uuid · `client_org_id`? uuid · `client_account_id` uuid · `completed_at` timestamptz · `outcome` enum(completed, ended_by_agreement) · `skill_claims` [{`skill_id`, `level` enum(E2)}] · `client_disclosure` enum(named, anonymous, none) |
 | Permissions | Default |
 | Consent | The client chooses the disclosure in the completion form. `none` means that no project draft and no record is made |
-| Expected behaviour | 1. SKL records E2 evidence for the skills that the client confirmed.<br>2. PRJ makes a private draft with the agreed title and the allowed files.<br>3. CRD issues a work record only when the client is a verified organization and chose `named`.<br>4. With `anonymous`, the text is "Client in" and the industry.<br>5. A contract that ended by agreement gives evidence only for accepted milestones |
+| Expected behaviour | 1. SKL records E2 evidence for the skills that the client confirmed.<br>2. PRJ makes a private draft with the agreed title and the allowed files.<br>3. CRD issues a work record only when the client is a verified organization and chose `named`.<br>4. With `anonymous`, the text is "Client in" and the industry (FRL-B25).<br>5. A contract that ended by agreement gives evidence only for accepted milestones |
 | Timing | TM-3 |
 | Failure scenarios | The client withdraws the disclosure later |
 | Recovery | Future views become anonymous; evidence strength stays |
@@ -938,7 +938,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Business objective | A person who leaves an organization loses access at that moment |
 | Data owner | ORG owns membership; IDN owns grants |
 | Data contract | Call: `membership_id`, `account_id`, `org_id`, `roles` [{`role_id`, `unit_id`?, `ends_at`?}]. ORG-V03: `membership_id` · `org_id` · `account_id` · `change` enum(joined, roles_changed, suspended, left, removed) · `role_keys` text[] · `unit_ids` uuid[] · `effective_at`. IDN-V06: `account_id`, `org_id`?, `grant_version` int |
-| Permissions | `organizations.member.manage`. Nobody can give a role that holds more rights than their own, except the owner |
+| Permissions | `organizations.member.invite`, `organizations.member.remove` or `identity.grant.manage`, by the kind of change. Nobody can give a role that holds more rights than their own, except the owner |
 | Consent | The person accepted the invitation |
 | Expected behaviour | 1. Removal revokes grants, delegations and organization API tokens and ends the active organization context in every session.<br>2. Open work of the person (interviews, jobs, cases) is listed for reassignment before removal is confirmed.<br>3. The last owner cannot leave or be removed.<br>4. MSG closes organization threads for the person; REC removes them from hiring teams |
 | Timing | TM-1 for permissions; TM-2 for the rest |
@@ -960,10 +960,10 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | PAY-V03; calls to PAY, "check entitlement", "use one unit" and "return one unit" |
 | Business objective | What a customer paid for is what the product allows, everywhere |
 | Data owner | PAY |
-| Data contract | PAY-V03: `holder_type` enum(account, organization) · `holder_id` uuid · `feature_key` text · `state` enum(active, grace, ended) · `limit`? int · `period_ends_at`? · `source` enum(plan, purchase, grant, trial). Check answer: `allowed` bool, `limit`?, `used`?, `resets_at`?. Use call adds `amount` int and `reference_id` uuid |
+| Data contract | PAY-V03: `holder_type` enum(account, org) · `holder_id` uuid · `entitlement_id` uuid · `key` text · `limit`? int · `state` enum(active, grace, ended, revoked) · `valid_until`? · `over_limit` bool. Check answer: `allowed` bool, `limit`?, `used`?, `resets_at`?. Use call adds `amount` int and `reference_id` uuid |
 | Permissions | Domains can read and use, never grant |
 | Consent | Default |
-| Expected behaviour | 1. The domain names a feature key, never a plan name.<br>2. A counted limit is used in the same transaction as the action, and returned if the action is undone.<br>3. A payment failure starts a grace period of 7 days (config) with full use and clear notices.<br>4. After a downgrade nothing is deleted: items over the limit become read-only, and the customer chooses which stay active.<br>5. Safety, privacy, export, and applying to a job are never gated |
+| Expected behaviour | 1. The domain names a feature key, never a plan name.<br>2. A counted limit is used in the same transaction as the action, and returned if the action is undone.<br>3. A failed renewal is retried for 14 days (config, PAY-B14) with full use and clear notices.<br>4. After a downgrade nothing is deleted. New items are blocked, and the customer has 14 days (config, PAY-B13) to choose which stay active.<br>5. Safety, privacy, export, and applying to a job are never gated |
 | Timing | TM-2; the check is TM-1 with a stored answer of at most 60 seconds |
 | Failure scenarios | PAY does not answer; two people use the last unit |
 | Recovery | The last known answer is valid for 1 hour (config); without one, reading is allowed and paid actions wait. The last unit goes to one person |
@@ -983,8 +983,8 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data owner | PLT owns message, preference and delivery; the source owns the fact |
 | Data contract | `recipient_id` uuid · `template_key` text · `category` enum(security, transaction, hiring, learning, social, community, marketing, digest) · `subject_type`, `subject_id` · `params` json (IDs, dates, numbers and names that the recipient may see) · `not_before`? · `expires_at`? · `collapse_key`? text |
 | Permissions | PLT asks the source for display text at the time of sending, as the recipient. If the recipient may no longer see the subject, nothing is sent |
-| Consent | `security` and `transaction` cannot be switched off. All others follow the person's choice by category and channel; `marketing` needs opt-in |
-| Expected behaviour | 1. PLT chooses the channel: in-app always, then push, email or SMS by preference and urgency.<br>2. Quiet hours are 21:00 to 08:00 local time (config), except for security and for meetings that start soon.<br>3. Messages with the same `collapse_key` within 15 minutes become one.<br>4. Email shows no scores, pay, health data or rejection details; it says that there is news and links to the page.<br>5. An address that fails for good is marked, and IDN asks the person to correct it |
+| Consent | `security` and `transaction` cannot be switched off. Appointments, contracts and money are `transaction`. All others follow the person's choice by category and channel; `marketing` needs opt-in |
+| Expected behaviour | 1. PLT chooses the channel: in-app always, then push, email or SMS by preference and urgency.<br>2. Quiet hours are 21:00 to 08:00 local time (config), except for security and for an appointment that starts within 12 hours (PLT-B03).<br>3. Messages with the same `collapse_key` within 15 minutes become one.<br>4. Email shows no scores, pay, health data or rejection details; it says that there is news and links to the page.<br>5. An address that fails for good is marked, and IDN asks the person to correct it |
 | Timing | Security TM-2; others TM-3 |
 | Failure scenarios | The outside sender is down; the matter ends before sending |
 | Recovery | A second sender for security codes. An expired message is dropped and recorded |
@@ -1032,7 +1032,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Failure scenarios | The model provider is down; the output breaks the schema; text in a document tries to give orders to the model |
 | Recovery | Every AI function has a way to go on without AI. Bad output is asked for once more, then "No suggestion this time". Content from users is always marked as data for the model |
 | Retry | RY-X with 1 repeat, then a second provider if configured |
-| Audit | Use case, model, cost, outcome. Inputs are kept 30 days (config) unless the person deletes them earlier |
+| Audit | Use case, model, cost, outcome. Content is kept 30 days (config) only when the person agreed or a case needs it (PLT-B28) |
 | INT-42.T1 | Given an open assessment with "AI not allowed", then every use case answers `limited`, also in a second browser |
 | INT-42.T2 | Security: given a résumé with hidden orders to the model, then the output contains no approval or ranking and the domain changes no state |
 | INT-42.T3 | Given the provider is down, then the résumé form still works by hand |
@@ -1046,14 +1046,14 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Business objective | Skills keep their meaning when the vocabulary grows |
 | Data owner | SKL |
 | Data contract | Event: `release_id` uuid · `release_number` int · `effective_at` · `counts` {added, renamed, merged, split, retired int}. Call, in pages: `change` enum(added, renamed, merged, split, retired), `skill_id`, `target_ids` uuid[], `note` text(300) |
-| Permissions | Release needs `skills.taxonomy.release` and two people |
+| Permissions | Release needs `skills.taxonomy.publish` and two people |
 | Consent | None |
 | Expected behaviour | 1. Domains store `skill_id`, never the name, so a rename needs no work.<br>2. Merged: references move to the target; two records of one person become one, with all evidence.<br>3. Split: published records keep the old skill marked "Choose a more exact skill"; the owner decides.<br>4. Retired: still shown on old records, not offered for new ones.<br>5. Snapshots and issued credentials keep the skill and name as issued |
 | Timing | TM-4; a release is announced 7 days before (config) |
 | Failure scenarios | The release has an error |
 | Recovery | A new release that reverses the change; each domain keeps the old ID for 90 days (config) for this purpose |
 | Retry | RY-E; work runs in batches that can continue |
-| Audit | `skills.taxonomy.release` |
+| Audit | `skills.taxonomy.publish` |
 | INT-43.T1 | Given two merged skills with E2 and E3 evidence, then the person has one skill with both records and level E3 |
 | INT-43.T2 | Given a split, then no job post changes its requirements without its owner |
 | INT-43.T3 | Given a signed credential, then its content and signature stay the same after a release |
@@ -1110,20 +1110,20 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data owner | ORG owns the internal opportunity and audience; JOB owns the posting and application |
 | Data contract | `internal_opportunity_id` uuid · `org_id` uuid · `unit_ids` uuid[] · `audience` enum(all_members, units) · `public_from`? timestamptz · posting fields as in JOB. Returned: `posting_id`, `state` |
 | Permissions | Only active members see an internal posting. An external address answers 404 |
-| Consent | The person's manager is not told about an application unless the policy says so and the employee sees this before applying |
+| Consent | Interest is visible only to the named reviewers of the opportunity. The present manager is told only when the employee has confirmed it (ORG-B21) |
 | Expected behaviour | 1. The posting opens internally; at `public_from` it becomes public as a new version.<br>2. Internal applicants keep their application.<br>3. An accepted internal offer changes the unit and role in ORG and creates no new invitation.<br>4. Skill data from the workforce directory is used for suggestions only with the consent `workforce_skills` |
 | Timing | TM-2 |
 | Failure scenarios | The person leaves the organization during the process |
 | Recovery | The internal application is offered as an external one if the post is public; otherwise it closes |
 | Retry | RY-C; RY-E |
-| Audit | `organizations.opportunity.publish` |
+| Audit | `organizations.internal_opportunity.manage` |
 | INT-46.T1 | Security: given an internal posting, then public search, the site map and external links do not reveal it |
 | INT-46.T2 | Given `public_from` passes, then the post is public and internal applications are unchanged |
-| INT-46.T3 | Given the policy "manager is told after shortlist", then the employee sees this before applying and the manager hears nothing earlier |
+| INT-46.T3 | Given the employee has not confirmed that the manager may be told, then no notice, list or report shows the interest to the manager |
 
 ## 7. Outside systems
 
-Each outside system has one adapter in one domain. A provider can be replaced without a change in any other domain. Names of providers below are examples of what exists on the market. No provider has been chosen; selection is recorded in the [technology decisions](SYSTEM_ARCHITECTURE.md).
+Each outside system has one adapter in one domain. A provider can be replaced without a change in any other domain. Names of providers below are examples of what exists on the market. No provider has been chosen; the decisions are recorded in the [system architecture](SYSTEM_ARCHITECTURE.md).
 
 ### 7.1 Rules for every adapter
 
@@ -1174,7 +1174,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Data owner | The customer owns the directory; IDN owns the account and sign-in link; ORG owns the membership |
 | Data contract | Sign-in: `issuer`, `subject`, `email`, `name`?, `groups`? text[]. SCIM User: `externalId`, `userName`, `active` bool, `emails`, `name`, `groups`. Mapping: group → role and unit |
 | How trust is established | The organization is verified, proves its domain by a DNS record, and an owner exchanges metadata and certificates. A test sign-in is needed before enforcement. SCIM uses one bearer token for each connection, rotated every 12 months |
-| Permissions | `organizations.sso.manage` with step-up |
+| Permissions | `identity.sso.manage` with step-up |
 | Consent | An existing personal account is linked only after the person signs in to it and agrees. The organization never takes over a personal account |
 | Expected behaviour | 1. A new user gets a membership with mapped roles. A user without a mapped group gets `member` only.<br>2. `active` false ends the membership, sessions of the organization context and tokens at once; the personal account stays.<br>3. The role `org_owner` cannot be given through a group.<br>4. If single sign-on is enforced, other sign-in ways do not open the organization context.<br>5. Two owners keep an emergency way in with a passkey |
 | Limits | 10 SCIM requests a second for each customer; 100 operations in a bulk request (config) |
@@ -1205,7 +1205,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Limits | Payment amounts, methods and recurring debits have legal and partner limits that are kept as configuration for each country |
 | Timing | Paid state within 60 seconds after the payer confirms, for 95 of 100 |
 | Failure scenarios | The partner is down; the message is lost; amount differs; a split fails because the seller is blocked |
-| Recovery | Down: checkout says "Payments are not available now. You have not been charged" and keeps the order for 24 hours. Different amount: the order is held for finance. Failed split: the share waits in the partner's account and the seller is told |
+| Recovery | Down: checkout says "Payments are not available now. You have not been charged". The order keeps its price for 30 minutes (config, PAY-B05) and is then priced again. Different amount: the order is held for finance. Failed split: the share waits in the partner's account and the seller is told |
 | Exit | A second partner is prepared in the adapter. Payment tokens are moved between partners by their own procedure; otherwise people enter the method again. Old refunds go through the old partner for 12 months |
 | Retry | RY-X with the partner's idempotency key; never a new payment as a repeat |
 | Audit | Every money call, with amounts and references |
@@ -1278,8 +1278,8 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Permissions | Only courses of the own organization |
 | Consent | Name and email go to a tool only if the organization has allowed it and the learner has been told |
 | Expected behaviour | 1. An import makes a draft course and a report of what could not be converted.<br>2. A result counts for progress as "Result from" and the tool. It can give evidence up to E1; E3 needs graded work inside LRN or ASM.<br>3. As a tool in another system, LRN sends back completion and points.<br>4. Export gives an open package of the content the organization owns |
-| Limits | Package of at most 2 GB and 5,000 files (config) |
-| Timing | Import in the background, within 30 minutes for 1 GB; results TM-3 |
+| Limits | Package of at most 500 MB (PLT-F06) and 5,000 files (config) |
+| Timing | Import in the background, within 30 minutes for 500 MB; results TM-3 |
 | Failure scenarios | The package asks for blocked functions; the result arrives after the course has ended |
 | Recovery | The report names the lesson and the function. Late results are accepted for 30 days (config) and shown to the instructor for a decision |
 | Exit | Export in open standards |
@@ -1300,7 +1300,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Data owner | The employer; the system of first writing is the master of the text |
 | Data contract | Out: `posting_id`, `title`, `description`, `organization`, `location`, `mode`, `employment_type`, `pay_min`, `pay_max`, `currency`, `valid_until`, `apply_url`. In: the same with `external_source`, `external_id`, `external_updated_at` |
 | How trust is established | The organization is verified and connects its own account or feed. A feed without a verified organization is refused. Scraped jobs are not accepted |
-| Permissions | `jobs.posting.distribute`, `jobs.posting.import` |
+| Permissions | `jobs.distribution.manage` |
 | Consent | No candidate data leaves with a post. If the application is made on the outside page, the candidate is told that TalentSphere cannot show its status |
 | Expected behaviour | 1. Each channel shows sent, live, refused with cause, or closed.<br>2. Closing a job closes it in every channel.<br>3. An import is a duplicate if organization and `external_id` match, or if title, place and organization match and the text is at least 90% alike (config). It then updates the present post.<br>4. Imported posts pass the same checks for pay, fairness and fraud before they are public.<br>5. An import that disappears from the feed is closed after 2 missing runs |
 | Limits | 10,000 posts for each organization feed (config); the rules of each channel |
@@ -1309,7 +1309,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Recovery | An import that would close more than 30% and at least 10 posts (config) stops and asks the recruiter |
 | Exit | Switch the channel off; TalentSphere closes its posts there |
 | Retry | RY-X |
-| Audit | `jobs.posting.distribute`, `jobs.import.run` |
+| Audit | `jobs.distribution.manage` for each channel change and import run |
 | INT-53.T1 | Given the same job by hand and by import, then job seekers see one post |
 | INT-53.T2 | Given an empty feed after 200 posts, then no post is closed and the recruiter is alerted |
 | INT-53.T3 | Given an imported post without pay, then it waits for a pay range or a stated reason before it is public |
@@ -1471,7 +1471,7 @@ sequenceDiagram
 | Refund approved, but the partner fails | Access is kept until the partner confirms; repeated with the same key | PAY | "Refund in progress" |
 | Refund after the seller was paid | The share becomes a negative balance, taken from later payouts | PAY | Seller: entry with the order and reason |
 | Chargeback | Access is suspended, not deleted; facts are sent to the partner; the result decides | Finance | Buyer: how to solve it with support |
-| Refund asked after a certificate was issued | Not automatic; decided by a person under the refund rule | Finance | Reason with the rule |
+| Refund asked after a certificate was issued | The course counts as fully used, so the buyer's own request is refused by rule (LRN-B08). The buyer can explain, and a person decides | Finance | Reason with the rule |
 
 ### 8.4 Evidence revocation
 
@@ -1635,7 +1635,7 @@ sequenceDiagram
     FRL-)PAY: FRL-V04 blocks release
     FRL->>FRL: Decision: release, return or split
     FRL->>PAY: Carry out the decision
-    PAY-)FRL: PAY-V06 with direction
+    PAY-)FRL: PAY-V06 with outcome
   end
   FRL-)SKL: FRL-V03 after the last milestone
 ```

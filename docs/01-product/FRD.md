@@ -146,7 +146,7 @@ Base: PLT-F11, PLT-B39, PAT-12, INT-21, INT-50.
 
 | ID | Behaviour | Input → output | Exceptions |
 | --- | --- | --- | --- |
-| FR-26 | A chosen slot is held for 15 minutes (config) while the person finishes the step, with the end time shown. Two people can never confirm the same slot. After the hold, the slot is checked again and booked if it is still free | Slot → hold | The price in a checkout is held longer (PAY-B05); the slot is not |
+| FR-26 | A chosen slot is held for 15 minutes (config) while the person finishes the step, with the end time shown. Two people can never confirm the same slot. After the hold, the slot is checked again and booked if it is still free | Slot → hold | Mentoring holds a slot for 10 minutes (MNT-B07). The price in a checkout is held longer (PAY-B05); the slot is not |
 | FR-27 | On-site times use the zone of the place. Online times use the reader's zone, and show the other party's zone if it differs | Moment → text with zone names | None |
 | FR-28 | Before a move or cancellation is confirmed, the page shows its effect on money, places and other people. Everyone affected gets one message | Change → effect, message | None |
 | FR-29 | A deadline is a moment with a zone. A date alone means 23:59:59 of that day in the zone of the owner of the deadline, and each reader sees it in their own zone | Date and zone → moment | Dates set by law keep the zone of the law |
@@ -451,7 +451,7 @@ Interviews, mentoring sessions, places at events, office hours.
 ```mermaid
 stateDiagram-v2
   [*] --> held: slot chosen
-  held --> expired: 15 minutes without completion
+  held --> expired: hold ended
   held --> pending: other side must agree
   held --> confirmed: complete
   pending --> confirmed: accepted
@@ -475,7 +475,7 @@ stateDiagram-v2
 | Hold | Counts as occupied for others (FR-26) |
 | Move | Keeps the booking and its ID and raises its sequence number. Each side can move it twice without the other's agreement (config) |
 | Cancel | Stores who, when and the notice time, because refunds depend on them |
-| No-show | Set at the earliest 15 minutes after the start (config), by a person or from presence in the room. It can be contested for 48 hours (config) |
+| No-show | Set at the earliest 15 minutes after the start (config), by a person or from presence in the room. It can be contested for 72 hours (config) |
 
 ### 24.3 Requests between two parties
 
