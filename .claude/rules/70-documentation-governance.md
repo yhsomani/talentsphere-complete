@@ -1,8 +1,10 @@
-# Documentation
+# Documentation Governance
 
-Adds to [AGENTS.md](../../AGENTS.md), which wins on permissions, risk, approval and merging. Values live in the linked owner; do not copy them here.
+Adds to [AGENTS.md](../../AGENTS.md). Owner: [Governance](../../docs/governance/GOVERNANCE.md), [SSOT.md](../../SSOT.md).
 
-- Change the owning document in the same change that alters behaviour or an approved decision ([governance](../../docs/governance/GOVERNANCE.md)).
-- One subject, one owner: link instead of repeating. Change an existing document before creating one.
-- Write by hand. Never reuse an identifier. No archives or dated reports.
-- Keep the [traceability matrix](../../docs/05-project-management/REQUIREMENTS_TRACEABILITY.md) in step.
+- Hand-author sources; generated indexes/matrices/censuses only (if `OD-A11` approved). No generated requirements.
+- IDs from [SSOT.md](../../SSOT.md) registry only; never reuse/renumber; freeze new families. Every requirement: acceptance + verification.
+- Values live in [Values Register](../../docs/00-governance/VALUES_REGISTER.md); `"(config)"` without range+authority is a defect. Assumptions labelled, excluded from acceptance.
+- Controlled [Glossary](../../docs/GLOSSARY.md) terms only; banned synonyms linted. One entry point ([SSOT.md](../../SSOT.md)); [INDEX](../../docs/INDEX.md) generated/synced.
+- Legacy/quarantined files are never authority and never copied from. Dated reports go to Git history.
+- Docs change with behaviour in the same PR; stale doc = defect with owner.

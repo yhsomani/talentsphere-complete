@@ -1,6 +1,8 @@
 # TalentSphere — Plans, pricing and entitlements
 
-> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text.
+> [!CAUTION]
+> **QUARANTINED LEGACY TEST FIXTURE — DO NOT USE FOR PRODUCT OR PRICING DECISIONS.**
+> Automated tests read this file by its path. It predates the blueprint, contains superseded USD/candidate-pays numbers, and has **no authority**. [Business Model](01-product/BUSINESS_MODEL.md) and [SSOT.md](../SSOT.md) own pricing intent. Delete this file once test fixtures are migrated.
 
 > **Status.** Living document: plans, limits and how the code enforces them. Prices are not approved.
 

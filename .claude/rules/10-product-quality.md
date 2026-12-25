@@ -1,9 +1,10 @@
-# Product quality and review
+# Product Quality
 
-Adds to [AGENTS.md](../../AGENTS.md), which wins on permissions, risk, approval and merging. Values live in the linked owner; do not copy them here.
+Adds to [AGENTS.md](../../AGENTS.md). Owner: [PRD](../../docs/01-product/PRD.md), [Business Rules](../../docs/01-product/BUSINESS_RULES.md), [Feature Catalog](../../docs/01-product/FEATURE_CATALOG.md).
 
-- No fake data, fake metrics, fake reviews or unsupported claims, in the product or about it ([business rules](../../docs/01-product/BUSINESS_RULES.md)).
-- Ready to implement means: an ID, actors, permissions, failure paths, acceptance criteria and tests exist ([engineering standards §15](../../docs/04-engineering/ENGINEERING_STANDARDS.md#15-ready-and-done)).
-- Never call a feature built, secure or production-ready without evidence from the exact commit.
-- Test behaviour and failure paths at the levels of the [test strategy](../../docs/04-engineering/TEST_STRATEGY.md). A bug fix starts with a failing test.
-- Review code by the [review method](../../docs/engineering/CODE_REVIEW_SPEC.md).
+- Requirements are authoritative; every important feature has acceptance criteria + verification method before build.
+- No single person score. Named human decisions with reasons. Explained fit, unknowns shown.
+- Payment never changes evidence, verification, reviews, or fit (`GEN-B14`). Never sell credibility, personal data, or visibility that outweighs relevance.
+- Evidence levels labelled honestly (`E0`–`E4`); participation is not competence; unvalidated levels say so.
+- Scope tiers respected: `option`/`excluded` features get no schema, API, screen, or backlog. Adding to `R1` removes something.
+- Employer duties (answer every applicant, pay shown, reasons) and candidate ownership/consent are not traded for conversion.

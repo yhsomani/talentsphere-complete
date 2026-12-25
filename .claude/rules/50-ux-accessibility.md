@@ -1,9 +1,10 @@
-# Experience and accessibility
+# UX and Accessibility
 
-Adds to [AGENTS.md](../../AGENTS.md), which wins on permissions, risk, approval and merging. Values live in the linked owner; do not copy them here.
+Adds to [AGENTS.md](../../AGENTS.md). Owner: [UX Specification](../../docs/03-experience/UX_SPECIFICATION.md), [Accessibility](../../docs/03-experience/ACCESSIBILITY.md), [Design System](../../docs/03-experience/DESIGN_SYSTEM.md).
 
-- Meet the [accessibility specification](../../docs/03-experience/ACCESSIBILITY.md). Every pointer action has a keyboard way.
-- Respect reduced motion; follow the [motion rules](../../docs/03-experience/DESIGN_SYSTEM.md#29-motion).
-- Destructive actions are deliberate, and recoverable where possible.
-- Use the [interaction patterns](../../docs/03-experience/UX_SPECIFICATION.md#2-interaction-patterns) and design tokens; improve interaction without redesigning what works.
-- Before public release, every applicable commercial and consent journey needs the independent review record in [UX Specification §10.1](../../docs/03-experience/UX_SPECIFICATION.md#101-review-record-for-commercial-and-consent-journeys) and the launch gate in [Deployment §17](../../docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md#17-launch-readiness).
+- Accessibility mandatory: WCAG AA target, exception register with equal way + expiry, class-1 non-waivable.
+- Every screen: `loading`/`empty`/`no-match`/`partial-error`/`whole-error`/`no-permission`/`offline`/`stale`/`conflict`/`restricted` in state matrix.
+- One visually dominant action; 320 px, 200% text, keyboard, TalkBack/NVDA paths are core, not edge.
+- Never lose work: offline behaviour per action class; shared-device default no sensitive local persistence.
+- No dark patterns: promotion labelled and capped, notifications only for real deadlines/events, consent at moment of use, Hindi parity gate.
+- Shortcuts registered, scoped, disable-all available; motion respects reduced-motion; nothing moves by itself.

@@ -1,10 +1,10 @@
 # Security
 
-Adds to [AGENTS.md](../../AGENTS.md), which wins on permissions, risk, approval and merging. Values live in the linked owner; do not copy them here.
+Adds to [AGENTS.md](../../AGENTS.md). Owner: [Security Specification](../../docs/02-architecture/SECURITY_SPECIFICATION.md), [Access Control](../../docs/02-architecture/ACCESS_CONTROL.md).
 
-- Consider security in every workflow you touch; use the [controls](../../docs/02-architecture/SECURITY_SPECIFICATION.md#6-controls).
-- Never trust client-side validation alone. The server checks every input, file and price.
-- Every mutation checks authorization on the server. Tenant and user data stay isolated.
-- Never expose secrets in code, bundles, logs, URLs or answers. Never log sensitive data.
-- A change to sign-in, access, money, uploads, personal data or a webhook needs a security review and tests for the refused cases.
-- Do not enable link-based password reset while CF-22 is open. If the owner approves it, implement and verify the conditional lifecycle in CTL-73; otherwise retain CTL-05 and the approved code-based recovery path.
+- Every mutation: authorisation derived from sensitivity, tenant scope server-derived, fail closed. Header selects among held contexts only.
+- `Sens.3`/`4` actions need required factor class; SMS never step-up/recovery for `Sens.4`; step-up bound to action+target.
+- Touching auth/tenant/files/webhooks/payments/keys ⇒ read the named `CTL` controls first and add refused-case tests (other-person/other-tenant/other-parent).
+- Files: quarantine, scan, re-encode, no SVG, revocable short links, converter isolation. Webhooks: signature + timestamp + ID + provider lookup; outgoing IDs only, SSRF-safe connect.
+- Secrets in managed store only; never in code, docs, logs, or chat. Sensitive data never in logs/analytics/AI prompts beyond minimised fields.
+- Self-grant/waiver/exception paths are break-glass: reason, notice, expiry, register. Expired = defect.
