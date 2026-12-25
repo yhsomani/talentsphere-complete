@@ -4,6 +4,7 @@ import { buildApp } from '../../apps/api/src/server.js';
 import { MemoryCoreStore } from '../../apps/api/src/storage/core-store.js';
 import { MemoryPasswordResetStore } from '../../apps/api/src/storage/password-reset-store.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 /**
  * Two requests about one account at the same moment, and the limits that must
@@ -133,10 +134,14 @@ describe('one account, two requests at once', () => {
   ])('leaves one of two admins who take away each other’s %s (GAP-332)', async (what, change) => {
     const admins = [await register(`one-${what}`), await register(`two-${what}`)];
     for (const admin of admins) {
-      const made = await call('PATCH', `/admin/users/${admin.id}/roles`, staff, {
-        roles: ['platform_admin'],
-      });
-      expect(made.status).toBe(200);
+      await grantPlatformAdmin(
+        async (token) =>
+          (
+            await call('PATCH', `/admin/users/${admin.id}/roles`, token, {
+              roles: ['platform_admin'],
+            })
+          ).status
+      );
     }
     vi.spyOn(MemoryCoreStore.prototype, 'commit').mockImplementation(roundTrip);
     const results = await Promise.all([

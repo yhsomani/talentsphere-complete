@@ -15,10 +15,10 @@
  * here: the browser-test API runs without PostgreSQL, so it labels everything.
  */
 import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
-import { createSessionToken } from '../../packages/domain/src/index.js';
 import { DURABLE_ROUTES, STATELESS_ROUTES } from '../../apps/api/src/durability.js';
 import { API_BASE, publishJob, registerAccount, useSession, type TestAccount } from './fixtures.js';
 import { ensureCourse } from './content.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 const SCREENS = [
   '/',
@@ -98,16 +98,13 @@ async function sweep(page: Page, paths: string[]): Promise<string[]> {
 
 async function makeAdmin(request: APIRequestContext): Promise<TestAccount> {
   const account = await registerAccount(request, 'sweep.admin', 'candidate', 'Sweep Admin');
-  const bootstrap = createSessionToken(
-    '00000000-0000-4000-a000-00000000b0a7',
-    'ops.sweep@talentsphere.internal',
-    ['platform_admin']
-  );
-  const grant = await request.patch(`${API_BASE}/admin/users/${account.user.id}/roles`, {
-    headers: { authorization: `Bearer ${bootstrap}` },
-    data: { roles: ['platform_admin'] },
+  await grantPlatformAdmin(async (token) => {
+    const res = await request.patch(`${API_BASE}/admin/users/${account.user.id}/roles`, {
+      headers: { authorization: `Bearer ${token}` },
+      data: { roles: ['platform_admin'] },
+    });
+    return res.status();
   });
-  expect(grant.status()).toBe(200);
   return account;
 }
 

@@ -518,7 +518,7 @@ What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-202
 | AC-F17-2 | An admin can list users and suspend one with a reason, but not their own account |
 | AC-F17-3 | The change and its audit row are stored together or not at all (BR-067) |
 | AC-F17-4 | Maintenance mode refuses writes, keeps reads and admin routes, and can be lifted |
-| AC-F17-6 | An admin can search for a user and reactivate them. Lifting a ban from the admin console needs two different platform admins (BR-068). One platform admin who did not decide the case can lift it by accepting an appeal. An account that its owner deleted cannot be reactivated |
+| AC-F17-6 | An admin can search for a user and reactivate them. Lifting a ban from the admin console, or making somebody a platform admin, needs two different platform admins (BR-068). One platform admin who did not decide the case can lift it by accepting an appeal. An account that its owner deleted cannot be reactivated |
 
 | ID | F-24 Trust and safety |
 | --- | --- |

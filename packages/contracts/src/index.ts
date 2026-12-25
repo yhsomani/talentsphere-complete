@@ -416,7 +416,7 @@ export type UpdateJobStatusInput = z.infer<typeof UpdateJobStatusInputSchema>;
  * Job Application & ATS Pipeline Contracts (F-06, BR-02, BR-15..BR-041)
  */
 export const SubmitApplicationInputSchema = z.object({
-  coverLetter: z.string().max(3000).optional(),
+  coverLetter: z.string().max(5000).optional(),
   attachedEvidenceIds: uniqueIdList(z.guid()).optional(),
 });
 

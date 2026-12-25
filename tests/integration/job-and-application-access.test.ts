@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 /**
  * What a candidate, a reporter and our own staff may see and do around a job
@@ -16,6 +17,12 @@ describe('jobs and applications: who may know and do what', () => {
   const staff = createSessionToken(
     '00000000-0000-4000-a000-0000000000d2',
     'staff@staff.invalid',
+    ['platform_admin'],
+    3600
+  );
+  const secondStaff = createSessionToken(
+    '00000000-0000-4000-a000-0000000000d3',
+    'staff2@staff.invalid',
     ['platform_admin'],
     3600
   );
@@ -72,7 +79,12 @@ describe('jobs and applications: who may know and do what', () => {
     });
 
   beforeAll(async () => {
-    app = await buildApp({ NODE_ENV: 'test', LOG_LEVEL: 'fatal' });
+    app = await buildApp({
+      NODE_ENV: 'test',
+      LOG_LEVEL: 'fatal',
+      RATE_LIMIT_MAX_REQUESTS: '100000',
+      AUTH_RATE_LIMIT_MAX_REQUESTS: '100000',
+    } as never);
   });
   afterAll(async () => {
     await app.close();
@@ -180,16 +192,125 @@ describe('jobs and applications: who may know and do what', () => {
       role: 'admin',
     });
     expect(added.status).toBe(201);
-    const promoted = await call('PATCH', `/admin/users/${helper.id}/roles`, staff, {
-      roles: ['platform_admin'],
-    });
-    expect(promoted.status).toBe(200);
+    await grantPlatformAdmin(
+      async (token) =>
+        (
+          await call('PATCH', `/admin/users/${helper.id}/roles`, token, {
+            roles: ['platform_admin'],
+          })
+        ).status
+    );
     const jobId = await job(orgId, owner.token);
     const erased = await call('POST', '/settings/erasure/execute', owner.token, {
       currentPassword: PASSWORD,
     });
     expect(erased.status).toBe(200);
     expect((await call('GET', `/jobs/${jobId}`, staff)).body.job.status).toBe('closed');
+  });
+
+  it('pauses the jobs when nobody runs the company any more (GAP-376)', async () => {
+    const addMember = async (orgId: string, by: string, userId: string, role: string) => {
+      const res = await call('POST', `/organizations/${orgId}/members`, by, { userId, role });
+      expect(res.status).toBe(201);
+    };
+    const stateOf = async (jobId: string) =>
+      (await call('GET', `/jobs/${jobId}`, staff)).body.job.status as string;
+    const suspend = (userId: string, to = 'suspended') =>
+      call('PATCH', `/admin/users/${userId}/status`, staff, { status: to, reason: 'A test case' });
+    const member = (orgId: string, userId: string) => `/organizations/${orgId}/members/${userId}`;
+
+    // The owner is suspended in each case, which leaves one admin; that admin then goes.
+    const ways: [string, (orgId: string, admin: { id: string; token: string }) => Promise<Json>][] =
+      [
+        ['leaves', (orgId, admin) => call('DELETE', member(orgId, admin.id), admin.token)],
+        ['is removed', (orgId, admin) => call('DELETE', member(orgId, admin.id), staff)],
+        [
+          'is demoted',
+          (orgId, admin) => call('PATCH', member(orgId, admin.id), staff, { role: 'recruiter' }),
+        ],
+        ['is suspended', (_orgId, admin) => suspend(admin.id)],
+        [
+          'is banned after a report',
+          async (_orgId, admin) => {
+            const reporter = await register();
+            const filed = await call('POST', '/moderation/reports', reporter.token, {
+              targetType: 'user',
+              targetId: admin.id,
+              reason: 'harassment',
+            });
+            const url = `/moderation/reports/${filed.body.report.id}/resolve`;
+            const ban = { action: 'user_banned', resolutionNotes: 'Decided in a test.' };
+            expect((await call('POST', url, staff, ban)).status).toBe(202);
+            return call('POST', url, secondStaff, ban);
+          },
+        ],
+        [
+          'joins our own staff',
+          async (_orgId, admin) => {
+            await grantPlatformAdmin(async (token) => {
+              const url = `/admin/users/${admin.id}/roles`;
+              return (await call('PATCH', url, token, { roles: ['platform_admin'] })).status;
+            });
+            return { status: 200 };
+          },
+        ],
+        [
+          'is suspended after a report',
+          async (_orgId, admin) => {
+            const reporter = await register();
+            const filed = await call('POST', '/moderation/reports', reporter.token, {
+              targetType: 'user',
+              targetId: admin.id,
+              reason: 'harassment',
+            });
+            return call('POST', `/moderation/reports/${filed.body.report.id}/resolve`, staff, {
+              action: 'user_suspended',
+              resolutionNotes: 'Decided in a test.',
+            });
+          },
+        ],
+      ];
+    for (const [way, go] of ways) {
+      const { owner, orgId } = await company();
+      const admin = await register('recruiter');
+      const recruiter = await register('recruiter');
+      await addMember(orgId, owner.token, admin.id, 'admin');
+      await addMember(orgId, owner.token, recruiter.id, 'recruiter');
+      const open = await job(orgId, owner.token);
+      const draft = await job(orgId, owner.token, false);
+
+      expect((await suspend(owner.id)).status).toBe(200);
+      expect(await stateOf(open), way).toBe('published');
+      const gone = await go(orgId, admin);
+      expect(gone.status, `${way}: ${JSON.stringify(gone.body)}`).toBe(200);
+      expect(await stateOf(open), way).toBe('paused');
+      expect(await stateOf(draft), way).toBe('draft');
+      const late = await register();
+      expect((await call('POST', `/jobs/${open}/apply`, late.token, {})).status, way).toBe(422);
+
+      // Somebody who runs the company again can open it again.
+      expect((await suspend(owner.id, 'active')).status).toBe(200);
+      expect((await status(open, owner.token, 'published')).status, way).toBe(200);
+      // A recruiter who leaves takes nothing with them.
+      expect((await call('DELETE', member(orgId, recruiter.id), owner.token)).status).toBe(200);
+      expect(await stateOf(open), way).toBe('published');
+    }
+  });
+
+  it('takes a cover letter of 5,000 characters, as the draft does (GAP-382)', async () => {
+    const { owner, orgId } = await company();
+    const jobId = await job(orgId, owner.token);
+    const person = await register();
+    const letter = (length: number) => ({ coverLetter: 'x'.repeat(length) });
+    expect((await call('PUT', `/jobs/${jobId}/draft`, person.token, letter(5000))).status).toBe(
+      200
+    );
+    expect((await call('POST', `/jobs/${jobId}/apply`, person.token, letter(5001))).status).toBe(
+      400
+    );
+    expect((await call('POST', `/jobs/${jobId}/apply`, person.token, letter(5000))).status).toBe(
+      201
+    );
   });
 
   it('does not tell a reporter which moderator decided, or the note on the decision (GAP-327)', async () => {

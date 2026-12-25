@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 /**
  * What a moderator sees of a reported message and can do about its sender
@@ -200,12 +201,12 @@ describe('Message reports and appeal reversal (F-24)', () => {
     it('is not decided by its sender, nor used by a moderator against an admin (SEC-06)', async () => {
       const { sender, receiver, messageId } = await conversation();
       const id = await report(receiver, 'message', messageId);
-      const role = (roles: string[]) =>
-        call('PATCH', `/admin/users/${sender.userId}/roles`, admin, { roles });
+      const role = (roles: string[], by = admin) =>
+        call('PATCH', `/admin/users/${sender.userId}/roles`, by, { roles });
 
       expect((await role(['moderator'])).status).toBe(200);
       expect((await resolve(id, 'dismissed', sender.token)).status).toBe(403);
-      expect((await role(['platform_admin'])).status).toBe(200);
+      await grantPlatformAdmin(async (token) => (await role(['platform_admin'], token)).status);
       expect((await resolve(id, 'user_suspended')).status).toBe(403);
       expect(await statusOf(sender)).toBe('active');
       expect((await resolve(id, 'user_suspended', admin)).status).toBe(200);

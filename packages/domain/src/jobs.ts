@@ -141,6 +141,17 @@ export function closeOpenJobs(jobs: readonly Job[], nowIso: string): { from: Job
     .map((from) => ({ from, to: { ...from, status: 'closed', updatedAt: nowIso } }));
 }
 
+/**
+ * The company's published jobs, paused because its last active owner or admin
+ * left, was demoted or was suspended (GAP-376). Whoever takes over can publish
+ * them again, so the applicants are not told that the job ended.
+ */
+export function pauseOpenJobs(jobs: readonly Job[], nowIso: string): { from: Job; to: Job }[] {
+  return jobs
+    .filter((job) => job.status === 'published')
+    .map((from) => ({ from, to: { ...from, status: 'paused', updatedAt: nowIso } }));
+}
+
 /** Whether this change ends a job that people could apply to, so that applicants are told (GAP-306). */
 export function endsOpenJob(from: JobStatus, to: JobStatus): boolean {
   const open = (status: JobStatus) => status === 'published' || status === 'paused';

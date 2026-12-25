@@ -157,7 +157,7 @@ In a deployed system only a platform admin can create a company, and only part o
 
 **Limits.** The platform admin who creates the company stays its owner: ownership cannot be passed on.
 
-**When someone leaves the company,** remove them the same day: `GET /api/v1/organizations/:id/members` lists the members with their IDs, and `DELETE /api/v1/organizations/:id/members/:userId` ends the access at once. `PATCH` on the same address with a `role` changes what they may do. An owner or admin of the company can do this too, but no page offers it yet. If this was the company's last admin, first pause or close its jobs or give the role to somebody else: the jobs stay open and take applications that nobody reads (GAP-376). The person keeps their own account, and the conversations they took part in.
+**When someone leaves the company,** remove them the same day: `GET /api/v1/organizations/:id/members` lists the members with their IDs, and `DELETE /api/v1/organizations/:id/members/:userId` ends the access at once. `PATCH` on the same address with a `role` changes what they may do. An owner or admin of the company can do this too, but no page offers it yet. If this was the company's last active admin, its published jobs are paused by themselves, also after a suspension or a ban (GAP-376); give the role to somebody else before they are published again, because a recruiter of the company can publish them too. An API that stops between the two steps leaves the jobs open, so look at them once. If the API log says `jobs of a company without an admin could not be paused`, pause them by hand. The person keeps their own account, and the conversations they took part in.
 
 **When the last owner or admin of a company deletes their account,** its published and paused jobs close by themselves. The platform admin who created the company stays its owner but does not count (GAP-333), so anyone else who runs it must have an account without the platform admin role. The company and its other members stay. A platform admin can add a new admin with `POST /api/v1/organizations/:id/members`.
 
@@ -326,7 +326,8 @@ effect; in particular `AI_ENABLED=false` does not disable AI routes (GAP-071).
 - Bootstrapping the first platform admin: no API route can create one (sign-up offers
   candidate and recruiter only; role changes need an existing admin). Add the role in SQL
   — `UPDATE public.users SET roles = array_append(roles, 'platform_admin') WHERE lower(email) = lower($1);`
-  — then restart the API.
+  — then restart the API. Do the same for the second one: the API gives the role only when
+  two platform admins agree (BR-068, GAP-375), so one admin alone cannot add another.
 - Background-job retention: terminal jobs older than 7 days are purged opportunistically;
   one-time codes and reference tokens are stripped from a job's payload when it finishes.
 

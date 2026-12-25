@@ -7,10 +7,10 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import { test, expect } from '@playwright/test';
-import { createSessionToken } from '../../packages/domain/src/index.js';
 import { routeFindings } from './a11y-helpers.js';
 import { ensureCourse } from './content.js';
 import { API_BASE, outbox, registerAccount, useSession } from './fixtures.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 test('verification, reference and admin pages pass the per-route checks', async ({
   page,
@@ -58,18 +58,15 @@ test('verification, reference and admin pages pass the per-route checks', async 
   expect(invite, 'the reference request queues an email to the referee').toBeDefined();
 
   // A real administrator account. Roles come from the account on every
-  // request; an ops identity bootstraps the grant, as for the first admin.
+  // request; two ops identities propose and confirm the grant.
   const admin = await registerAccount(request, 'a11y-admin');
-  const bootstrap = createSessionToken(
-    '00000000-0000-4000-a000-00000000b007',
-    'ops.bootstrap@talentsphere.internal',
-    ['platform_admin']
-  );
-  const grant = await request.patch(`${API_BASE}/admin/users/${admin.user.id}/roles`, {
-    headers: { authorization: `Bearer ${bootstrap}` },
-    data: { roles: ['platform_admin'] },
+  await grantPlatformAdmin(async (token) => {
+    const res = await request.patch(`${API_BASE}/admin/users/${admin.user.id}/roles`, {
+      headers: { authorization: `Bearer ${token}` },
+      data: { roles: ['platform_admin'] },
+    });
+    return res.status();
   });
-  expect(grant.status()).toBe(200);
 
   const findings: string[] = [];
   // Signed out: anyone holding the link opens these two.

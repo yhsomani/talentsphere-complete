@@ -26,6 +26,7 @@ import {
   ORG_ROLE_POLICY,
   type OrgAction,
 } from '../../packages/domain/src/index.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 type Json = Record<string, any>;
 
@@ -522,13 +523,17 @@ describe('SEC: the declared access rule of every route (GAP-261)', () => {
       const { user, profile } = registered.json();
       ids[who] = user.id;
       ids[`${who}Profile`] = profile.id;
-      const changed = await app.inject({
-        method: 'PATCH',
-        url: `/api/v1/admin/users/${user.id}/roles`,
-        headers: { authorization: `Bearer ${root}` },
-        payload: { roles },
-      });
-      expect(changed.statusCode, changed.body).toBe(200);
+      const giveRoles = async (token: string) => {
+        const changed = await app.inject({
+          method: 'PATCH',
+          url: `/api/v1/admin/users/${user.id}/roles`,
+          headers: { authorization: `Bearer ${token}` },
+          payload: { roles },
+        });
+        return changed.statusCode;
+      };
+      if (roles.includes('platform_admin')) await grantPlatformAdmin(giveRoles);
+      else expect(await giveRoles(root)).toBe(200);
       await signIn(who);
     }
 

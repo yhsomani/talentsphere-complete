@@ -40,6 +40,8 @@ export interface MessageRouteDeps {
     referenceType?: string;
     referenceId?: string;
   }): Notification | null;
+  /** Whether the person deleted this account; its anonymous profile stays. */
+  isErased: (userId: string) => boolean;
   mayStartConversation(a: Profile, b: Profile): boolean;
   /** Throws when the recipient's message preference refuses this sender. */
   assertAcceptsMessagesFrom(sender: Profile, recipient: Profile): Promise<void>;
@@ -79,6 +81,7 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
     threadParticipantsByThreadId,
     messagesByThreadId,
     messagesByClientMessageId,
+    isErased,
   } = deps;
 
   const directThreadBetween = (a: string, b: string): MessageThread | undefined => {
@@ -174,6 +177,12 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
     return { threads: userThreads };
   });
 
+  const nobodyLeft = () =>
+    new DomainError(
+      'POLICY_VIOLATION',
+      'The other person deleted their account, so this message cannot be sent.'
+    );
+
   app.post('/api/v1/threads', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
     const profile = profilesByUserId.get(session.userId);
@@ -212,7 +221,11 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
     };
     // Opening an existing conversation without writing sends nothing.
     const sends = !!input.initialMessage || !directThreadBetween(profile.id, recipientProfile.id);
-    if (sends && !replayed()) await assertAcceptsMessagesFrom(profile, recipientProfile);
+    if (sends && !replayed()) {
+      await assertAcceptsMessagesFrom(profile, recipientProfile);
+      // Read after the await: the account can be erased meanwhile.
+      if (isErased(recipientProfile.userId)) throw nobodyLeft();
+    }
 
     // Looked up after the await, so two concurrent starts share one thread.
     const existing = directThreadBetween(profile.id, recipientProfile.id);
@@ -363,6 +376,10 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
             deduplicated: true,
           });
         }
+      }
+      // Erasure takes a person out of the conversation; nobody would read this (GAP-382).
+      if (!(threadParticipantsByThreadId.get(id) || []).some((p) => p.userId !== profile.id)) {
+        throw nobodyLeft();
       }
 
       const message = createMessageEntity(

@@ -55,6 +55,7 @@ export interface ModerationRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
   /** Account changes by admins, one at a time (GAP-332). */
   adminTurn: ReturnType<typeof createTurns>;
+  pauseJobsLeftBy: (before: StoredUser) => Promise<void>;
   accountBudget(group: string, max: number): RateLimitOptions;
   persist(...ops: CoreOp[]): Promise<void>;
   dispatchJob(event: {
@@ -89,6 +90,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
   const {
     extractUser,
     adminTurn,
+    pauseJobsLeftBy,
     accountBudget,
     persist,
     dispatchJob,
@@ -384,6 +386,7 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
     adminTurn('accounts', async () => {
       if (isPlatformAdmin(user.roles)) assertPlatformAdmin(extractUser(req).roles);
       await persist({ kind: 'user', base: user, value: { ...user, status } }, ...decision);
+      await pauseJobsLeftBy(user);
     });
 
   // 6. Transition report status (BR-34)

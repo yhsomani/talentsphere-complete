@@ -8,9 +8,10 @@
  * account removes what that person wrote. Durability across a restart is
  * checked against Postgres in tests/pg/messaging.test.ts.
  */
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { MemoryAccountMetadataStore } from '../../apps/api/src/storage/account-store.js';
 
 type Json = Record<string, any>;
 
@@ -212,5 +213,42 @@ describe('Messaging: who may start a conversation, and what one is', () => {
       'See you then.',
     ]);
     expect(view.body.participants.map((p: Json) => p.fullName)).toEqual(['Rita Recruiter']);
+    // Nobody would read another one (GAP-382).
+    const unread = await call(app, 'POST', `/api/v1/threads/${thread.id}/messages`, rita.token, {
+      content: 'Are you still there?',
+    });
+    expect(unread.status).toBe(422);
+    expect(unread.body.error.message).toContain('deleted their account');
+    // Nor in a new conversation, although the old application is still there.
+    const started = await call(app, 'POST', '/api/v1/threads', rita.token, {
+      recipientId: casey.profile.id,
+      initialMessage: 'Hello again?',
+    });
+    expect(started.status).toBe(422);
+    expect((await call(app, 'GET', '/api/v1/threads', rita.token)).body.threads).toHaveLength(1);
+  });
+
+  it('opens no conversation with somebody whose account is erased meanwhile (GAP-382)', async () => {
+    const leaving = await register(app, 'leaving@example.org', 'Lee Leaving');
+    await call(app, 'POST', `/api/v1/jobs/${jobId}/apply`, leaving.token, {});
+    // The erasure reads settings in the same turn, so it is run from inside the held read.
+    const read = MemoryAccountMetadataStore.prototype.getSettings;
+    let erased: Promise<{ status: number }> | undefined;
+    const spy = vi
+      .spyOn(MemoryAccountMetadataStore.prototype, 'getSettings')
+      .mockImplementationOnce(async function (this: MemoryAccountMetadataStore, userId: string) {
+        erased = call(app, 'POST', '/api/v1/settings/erasure/execute', leaving.token, {
+          currentPassword: 'a-long-enough-passphrase',
+        });
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        return read.call(this, userId);
+      });
+    const started = await call(app, 'POST', '/api/v1/threads', rita.token, {
+      recipientId: leaving.profile.id,
+      initialMessage: 'Hello?',
+    });
+    spy.mockRestore();
+    expect((await erased!).status).toBe(200);
+    expect(started.status).toBe(422);
   });
 });

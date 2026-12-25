@@ -74,6 +74,17 @@ export function validateAdminRoleChange(
 }
 
 /**
+ * BR-068: whether this change makes somebody a platform admin. It takes two
+ * admins, because the new one could confirm a ban with the first (GAP-375).
+ */
+export function grantsPlatformAdmin(
+  currentRoles: readonly string[],
+  newRoles: readonly string[]
+): boolean {
+  return isPlatformAdmin(newRoles) && !isPlatformAdmin(currentRoles);
+}
+
+/**
  * BR-28: Computes system health status distinguishing live, degraded, and maintenance states.
  */
 export function computeSystemHealth(params: {
