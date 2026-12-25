@@ -2,7 +2,7 @@
 
 Start here. This page says what TalentSphere is, which decisions are fixed and which document owns each subject. When two documents disagree, the owner named here is right and the other is corrected.
 
-**Status.** This is the approved target blueprint for a product planned from zero. It states what should be built. It is not a description of any software and says nothing about progress.
+**Status.** This is the target blueprint for a product planned from zero. It states what should be built. It takes effect when the owner accepts it, and it does not by itself approve any work. It is not a description of any software and says nothing about progress.
 
 ## The product in one paragraph
 

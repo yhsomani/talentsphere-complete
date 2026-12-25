@@ -1,59 +1,18 @@
 # TalentSphere
 
-Career identity, evidence, learning and hiring in a React application backed by a
-Fastify API and PostgreSQL worker. **In development; production readiness is not
-established.**
+One connected platform for learning, proving, showing and using skills.
 
 ## Start here
 
-- [Documentation index](docs/INDEX.md): topic ownership and reading order.
-- [Architecture](docs/ARCHITECTURE.md): implementation, boundaries and failure modes.
-- [Feature status](docs/registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22):
-  what is built, partly built and not built, for all 173 features.
-- [Implementation tracker](docs/governance/IMPLEMENTATION_TRACKER.md) and
-  [gap register](docs/governance/GAP_REGISTER.md): unfinished work and known defects.
-- [SSOT](docs/SSOT.md): preserved canonical product intent; requirements are not proof
-  of implementation.
-- [API contracts](docs/engineering/API_CONTRACTS.md),
-  [database](docs/engineering/DATABASE.md),
-  [operations](docs/quality/OPERATIONS.md), and
-  [testing](docs/quality/TESTING.md): developer references.
+- [SSOT.md](SSOT.md): what the product is, which decisions are fixed and which document owns each subject.
+- [Documentation index](docs/INDEX.md): all documents, and what to read for each kind of task.
+- [AGENTS.md](AGENTS.md): rules for agents, risk classes and merging.
+- [ONBOARDING.md](ONBOARDING.md): first steps for a new contributor.
 
-## What exists
+The documents describe the target product. They are not evidence that something is
+built, tested or in production.
 
-The API persists accounts, profiles, organizations, jobs, applications, evidence,
-work history, messaging and notifications through a boot-hydrated read model.
-Dedicated SQL stores hold the rest; [DATABASE.md](docs/engineering/DATABASE.md) lists
-them. Run **one API process per database**;
-an advisory lock refuses a second writer.
-
-Stripe Checkout, Customer Portal, signed webhooks and subscription reconciliation
-exist in source. Billing defaults to disabled. Brevo email delivery is opt-in. Neither
-adapter's presence proves a successful live payment or mailbox delivery. AI uses
-local heuristics; no external model provider is connected.
-
-Durability is classified per API route, not by feature name: 184 of the 301 routes
-store their state in PostgreSQL, 12 keep none, and 105 keep it in memory, where a
-restart loses it. Of those 105, 103 are parked and answer 404 when deployed. An
-in-memory route is marked with `x-talentsphere-durability: ephemeral`. Check the
-[durability map](apps/api/src/durability.ts) before assuming that a feature survives a
-restart.
-
-Challenge submissions are stored but **not executed or scored**. The current
-domain path returns `submitted`, score 0, zero passed cases, zero XP and
-evidence with `executed: false`. Real execution and scoring remain disabled
-until an isolated Judge0 runner is provisioned and verified ([issue #49](https://github.com/yhsomani/talentsphere-complete/issues/49)).
-
-The PostgreSQL worker implements lease-based claims, handler timeouts, bounded
-retries and dead-letter handling. Those code paths do not prove staging
-monitoring, live Brevo delivery or database-and-file restore acceptance
-([issue #44](https://github.com/yhsomani/talentsphere-complete/issues/44),
-[issue #47](https://github.com/yhsomani/talentsphere-complete/issues/47)).
-The hourly privacy sweep is built and tested, but legal approval, working
-privacy and security inboxes and an erasure on staging are still missing
-([issue #45](https://github.com/yhsomani/talentsphere-complete/issues/45)).
-See the [open gaps and conflicts](docs/governance/GAP_REGISTER.md) and
-[route list with access rules](docs/engineering/API_CONTRACTS.md#complete-static-endpoint-index).
+Run **one API process per database**.
 
 ## Local development
 
@@ -69,8 +28,8 @@ retain R3/R4 controls.**
    `TOKEN_SECRET`. API and worker load `.env` from the root or two directories
    above their working directory. Existing environment values take precedence.
 3. For **local PostgreSQL**, run `pnpm db:migrate`. This changes the database and
-   may create it. Do not use this runner on hosted Supabase; follow the
-   [hosted migration gate](docs/engineering/HOSTED_SUPABASE.md#hosted-supabase-migration-gate-and-dependency-audit).
+   may create it. Never use this runner on hosted Supabase. A change to a
+   hosted database needs the approval that AGENTS.md sets for R3 and R4.
 4. Run `pnpm build` before `pnpm dev`. API and worker `dev` scripts execute
    `dist/index.js`; they do not compile or watch TypeScript. Rebuild and restart
    those processes after source changes. The web `dev` script runs Vite.
@@ -91,9 +50,8 @@ Root scripts: `pnpm test` (Vitest unit/integration/security; `pnpm test:coverage
 coverage report), `pnpm test:pg`
 (isolated PostgreSQL via `TEST_DATABASE_URL`), `pnpm test:e2e` (Playwright),
 `pnpm lint` (Prettier and architecture-boundary checks), and `pnpm typecheck` (emitting project-reference
-build). Prerequisites, read-only alternatives and evidence limits are in
-[TESTING.md](docs/quality/TESTING.md). Dated test counts in reports describe their
-recorded source revisions, not this checkout.
+build). What must be tested, and how, is in the
+[test strategy](docs/04-engineering/TEST_STRATEGY.md).
 
 Keep domain rules in `packages/domain`, request validation in `packages/contracts`,
 and persistence/provider code behind the API or worker boundaries. Update the
