@@ -825,11 +825,12 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
     }
     case 'messageThread': {
       const t = op.value;
+      // The subject is set once: a message that was on its way while a participant
+      // was erased must not write the cleared one back (GAP-381).
       await db.query(
         `INSERT INTO public.message_threads (id, subject, last_message_at, created_at, updated_at)
          VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (id) DO UPDATE SET
-           subject = EXCLUDED.subject,
            last_message_at = GREATEST(message_threads.last_message_at, EXCLUDED.last_message_at),
            updated_at = GREATEST(message_threads.updated_at, EXCLUDED.updated_at)`,
         [t.id, t.subject ?? null, t.lastMessageAt, t.createdAt, t.updatedAt]

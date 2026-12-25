@@ -229,6 +229,14 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
             async (url) => (await call('GET', url, recruiter.token)).status
           )
         );
+      const pool = await call('POST', '/api/v1/recruiter/talent-pools', recruiter.token, {
+        orgId,
+        name: 'Reliability engineers',
+      });
+      expect(pool.status, JSON.stringify(pool.body)).toBe(201);
+      const members = `/api/v1/recruiter/talent-pools/${pool.body.pool?.id ?? pool.body.talentPool?.id}/members`;
+      const addToPool = async () =>
+        (await call('POST', members, recruiter.token, { candidateId: candidate.userId })).status;
       const withdraw = async (applicationId: string) =>
         call('POST', `/api/v1/applications/${applicationId}/transition`, candidate.token, {
           applicationId,
@@ -237,12 +245,14 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
       expect(await readable()).toEqual([200, 200, 200]);
       expect((await withdraw(applicant.id)).status).toBe(200);
       expect(await readable()).toEqual([403, 403, 403]);
+      expect(await addToPool()).toBe(403);
 
       const again = await call('POST', `/api/v1/jobs/${jobId}/apply`, candidate.token, sent);
       expect(again.status).toBe(201);
       const secondId = again.body.application.id as string;
       // Another application to the same team still stands: the team may read.
       expect(await readable()).toEqual([200, 200, 200]);
+      expect(await addToPool()).toBe(201);
       const headline = 'Changed after the withdrawal';
       expect((await withdraw(secondId)).status).toBe(200);
       await call('PATCH', '/api/v1/profile/me', candidate.token, { headline });
@@ -263,6 +273,19 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
       // The candidate keeps what they wrote.
       const own = await call('GET', `/api/v1/applications/${secondId}`, candidate.token);
       expect(own.body.application.coverLetter).toBe('Private words.');
+
+      // A rejection takes nothing away from the team.
+      const third = await call('POST', `/api/v1/jobs/${jobId}/apply`, candidate.token, sent);
+      expect(third.status).toBe(201);
+      const thirdId = third.body.application.id as string;
+      const rejected = await call(
+        'POST',
+        `/api/v1/applications/${thirdId}/transition`,
+        recruiter.token,
+        { applicationId: thirdId, targetState: 'rejected', reason: 'Another person was chosen.' }
+      );
+      expect(rejected.status, JSON.stringify(rejected.body)).toBe(200);
+      expect(await readable()).toEqual([200, 200, 200]);
     });
   });
 

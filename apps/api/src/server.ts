@@ -4119,11 +4119,19 @@ export async function buildApp(
       }
       case 'messageThread': {
         const previous = threadsById.get(op.value.id);
-        // Last activity never moves back (two replies committing out of order).
+        // Last activity never moves back (two replies committing out of order), and
+        // the subject is set once: erasure can have cleared it meanwhile (GAP-381).
         threadsById.set(
           op.value.id,
-          previous && previous.lastMessageAt > op.value.lastMessageAt
-            ? { ...op.value, lastMessageAt: previous.lastMessageAt }
+          previous
+            ? {
+                ...op.value,
+                subject: previous.subject,
+                lastMessageAt:
+                  previous.lastMessageAt > op.value.lastMessageAt
+                    ? previous.lastMessageAt
+                    : op.value.lastMessageAt,
+              }
             : op.value
         );
         if (op.participants) {

@@ -1187,6 +1187,76 @@ describe('Verified Work History Network & References Integration (F-162, F-94, F
   });
 });
 
+describe('A referee who did not confirm the role (GAP-374)', () => {
+  it('leaves no trace for others, and the person sees it', async () => {
+    const app = await buildApp({ NODE_ENV: 'test', LOG_LEVEL: 'error' } as never);
+    try {
+      const call = async (
+        method: 'GET' | 'POST',
+        url: string,
+        token?: string,
+        payload?: object
+      ) => {
+        const res = await app.inject({
+          method,
+          url: `/api/v1${url}`,
+          headers: token ? { authorization: `Bearer ${token}` } : {},
+          payload,
+        });
+        expect(res.statusCode, res.body).toBeLessThan(300);
+        return JSON.parse(res.body);
+      };
+      const person = (email: string, role: string) =>
+        call('POST', '/auth/register', undefined, {
+          email,
+          password: 'Password123!Secure',
+          dateOfBirth: '1990-05-17',
+          fullName: 'Quiet Person',
+          role,
+        });
+      const owner = await person('quiet.owner@example.test', 'candidate');
+      const reader = await person('quiet.reader@example.test', 'recruiter');
+      // A member of a hiring team sees the roles that are not verified too.
+      await call('POST', '/organizations', reader.token, { name: 'Reader Co', slug: 'reader-co' });
+      const { workHistory } = await call('POST', '/candidates/work-history', owner.token, {
+        companyName: 'Quiet Company',
+        title: 'Engineer',
+        startDate: '2021-01-01',
+        isCurrent: true,
+      });
+      const { reference } = await call(
+        'POST',
+        `/candidates/work-history/${workHistory.id}/references/request`,
+        owner.token,
+        { refereeName: 'Rae', refereeEmail: 'rae@example.test', relationship: 'manager' }
+      );
+      const base = `/candidates/${owner.user.id}`;
+      const seenBy = async (token: string) => {
+        const graph = await call('GET', `${base}/work-history-graph?includeUnverified=true`, token);
+        const list = await call('GET', `${base}/work-history?includeUnverified=true`, token);
+        // The time of the last change is not part of what is compared.
+        return JSON.stringify([graph, list]).replace(/"(generatedAt|updatedAt)":"[^"]*"/g, '');
+      };
+      const before = await seenBy(reader.token);
+      expect(before).toContain('Quiet Company');
+      const ownBefore = await seenBy(owner.token);
+      const [link] = await outbox(app, 'reference.requested');
+      await call('POST', `/candidates/work-history/references/${reference.id}/submit`, undefined, {
+        token: link.token,
+        confirmDates: true,
+        confirmTitle: false,
+        technicalProficiency: 3,
+        collaborationRating: 3,
+        deliveryReliability: 3,
+      });
+      expect(await seenBy(reader.token)).toBe(before);
+      expect(await seenBy(owner.token)).not.toBe(ownBefore);
+    } finally {
+      await app.close();
+    }
+  });
+});
+
 describe('Work-history graph includeUnverified is parsed strictly (C-15, A08-013)', () => {
   let app: FastifyInstance;
   let ownerToken: string;

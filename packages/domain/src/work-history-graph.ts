@@ -841,6 +841,14 @@ export interface BuildWorkHistoryGraphParams {
 /** Fewest ratings whose average is shown when referees are redacted. */
 export const REDACTED_RATING_MIN_REFERENCES = 3;
 
+/**
+ * The status of a role for anybody but the person and platform admins. A role
+ * becomes `pending_verification` when an answer came that was not enough, so the
+ * word can tell that a referee said no (GAP-374).
+ */
+export const statusForOthers = (status: VerificationStatus): VerificationStatus =>
+  status === 'pending_verification' ? 'unverified' : status;
+
 const isShownRole = (wh: VerifiedWorkHistory) =>
   wh.verificationStatus === 'verified' || wh.badgeTier !== 'none';
 
@@ -917,7 +925,9 @@ export function buildWorkHistoryGraph(params: BuildWorkHistoryGraphParams): Work
         title: wh.title,
         tenureMonths,
         badgeTier: wh.badgeTier,
-        verificationStatus: wh.verificationStatus,
+        verificationStatus: redactReferees
+          ? statusForOthers(wh.verificationStatus)
+          : wh.verificationStatus,
       },
     });
 

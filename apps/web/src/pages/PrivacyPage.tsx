@@ -146,7 +146,8 @@ export const PrivacyPage: React.FC = () => {
             <li>
               <strong>Employers you apply to:</strong> the hiring team for a job you apply to can
               see your profile, your work history and the evidence you attach, whatever your profile
-              setting is.
+              setting is. After you withdraw, that application shows them only your name, its status
+              and its dates.
             </li>
             <li>
               <strong>Verification links:</strong> anyone who has the link to a certificate or an

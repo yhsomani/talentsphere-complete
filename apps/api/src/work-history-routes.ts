@@ -19,6 +19,7 @@ import {
   canViewProfile,
   createWorkHistory,
   isPlatformAdmin,
+  statusForOthers,
   isVerifiedHiringViewer,
   referenceLinkExpired,
   requestEmploymentReference,
@@ -757,7 +758,10 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
           };
         }
         const { corporateEmail: _mailbox, ...withoutMailbox } = view;
-        return withoutMailbox;
+        return {
+          ...withoutMailbox,
+          verificationStatus: statusForOthers(h.verificationStatus),
+        };
       });
 
       return reply.status(200).send({

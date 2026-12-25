@@ -260,7 +260,8 @@ export const ReferencePage: React.FC = () => {
           </p>
           <p className="gap-below" data-testid="reference-readers">
             {request.candidateName} can read your answers and your note, and cannot change them.
-            Companies do not see them: they see only how well the role is confirmed.
+            Companies do not see them. They see how well the role is confirmed and, from three
+            references on, their average rating.
           </p>
           <form onSubmit={review} data-testid="reference-form">
             <fieldset className="question">

@@ -22,6 +22,7 @@ import {
   type TalentPool,
   type TalentPoolMember,
   isPlatformAdmin,
+  sharesCandidateWithTeam,
 } from '@talentsphere/domain';
 import {
   AddPoolMemberInputSchema,
@@ -215,7 +216,9 @@ export function registerTalentPoolRoutes(app: FastifyInstance, deps: TalentPoolR
       const candApplications = candidateProfile
         ? applicationsByCandidateId.get(candidateProfile.id) || []
         : [];
-      const hasAppliedToOrg = candApplications.some((a) => orgJobIds.has(a.jobId));
+      const hasAppliedToOrg = candApplications.some(
+        (a) => sharesCandidateWithTeam(a) && orgJobIds.has(a.jobId)
+      );
 
       // Construct candidate skill profile
       const userEvidence = candidateProfile

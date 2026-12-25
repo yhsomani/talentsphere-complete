@@ -12,6 +12,7 @@ import crypto from 'node:crypto';
 import pg from 'pg';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
+import { PgCoreStore } from '../../apps/api/src/storage/core-store.js';
 import { dropTestDatabase } from './test-db.js';
 
 const baseUrl = process.env.TEST_DATABASE_URL;
@@ -280,13 +281,41 @@ describe('Messaging on PostgreSQL', () => {
 
   it('erasure deletes what the person wrote and their place in the conversation', async () => {
     const cand = await login(app, 'cand@example.org');
-    expect(
-      (
-        await call(app, 'POST', '/api/v1/settings/erasure/execute', cand, {
-          currentPassword: PASSWORD,
-        })
-      ).status
-    ).toBe(200);
+    const rec = await login(app, 'rec@acme.example');
+    // A message of the recruiter is on its way while the account is erased: it
+    // has read the conversation, and its write is held until the erasure is done.
+    const write = PgCoreStore.prototype.commit;
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let held!: () => void;
+    const isHeld = new Promise<void>((resolve) => (held = resolve));
+    const spy = vi.spyOn(PgCoreStore.prototype, 'commit').mockImplementation(async function (
+      this: PgCoreStore,
+      ops
+    ) {
+      if (ops.some((op) => op.kind === 'message' && op.value.content === 'Sent late')) {
+        held();
+        await released;
+      }
+      return write.call(this, ops);
+    });
+    const late = call(app, 'POST', `/api/v1/threads/${ids.thread}/messages`, rec, {
+      content: 'Sent late',
+    });
+    await isHeld;
+    try {
+      expect(
+        (
+          await call(app, 'POST', '/api/v1/settings/erasure/execute', cand, {
+            currentPassword: PASSWORD,
+          })
+        ).status
+      ).toBe(200);
+    } finally {
+      release();
+    }
+    expect((await late).status).toBe(201);
+    spy.mockRestore();
     expect(
       await sql('SELECT 1 FROM messages WHERE sender_id = $1', [ids.candProfile])
     ).toHaveLength(0);
@@ -330,6 +359,7 @@ describe('Messaging on PostgreSQL', () => {
       'See you then.',
       'Written first',
       'Written second',
+      'Sent late',
     ]);
   });
 });
