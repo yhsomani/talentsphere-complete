@@ -216,5 +216,10 @@ Found by review on 2026-12-26. None is decided here: each side stays as written 
 | CF-21 | A particle celebration is asked for; the design system avoids confetti. MI-09 stays proposed | Design system §1 and §2.9 | Owner |
 | CF-22 | Product choice remains open: offer password reset by one-time link, or retain code-based recovery. Security §8.1 and CTL-73 now specify the conditional token lifecycle if links are approved; this is not approval to enable the link flow | IDN-F04; Security §8.1; CTL-05/CTL-73 | Owner with security lead |
 | CF-23 | Idempotency keys last 24 hours, the same as the longest offline wait, leaving no margin | API specification §3; NFR-COMP-05 | Architect |
-| CF-24 | Item 10 of the launch checklist video has a title that cannot be read, so its requirement is unknown | Source material | Owner |
 | CF-25 | Scripts run by nonce, while public pages are cached at the edge, where one nonce would be reused | CTL-13; system architecture §11 | Security lead with architect |
+| CF-26 | A file that fails conversion stays available to its owner, while a file that does not parse is refused | PLT-F06 alternative flows; CTL-67 | Security lead |
+| CF-27 | Time until a file is ready: 10 MB in 30 s and a 1-hour video in 60 minutes, or 25 MB in 30 s and a first rendition of a 10-minute video in 10 minutes | NFR-PERF-14; PLT-F06.R2 | Product owner |
+| CF-28 | No values yet for the limits on pixels, frames, pages, unpacked size, entries, nesting, uploads per day and open uploads; no types for recordings, exports and evidence | CTL-67, CTL-69; PLT-F06 | Security lead |
+| CF-29 | Learning packages run active content on an isolated content domain that no architecture or control defines, while the file domain runs no script | PLT-F06; CTL-64 | Architect |
+| CF-30 | An unsubscribe link stops working after 90 days, while every marketing message needs a working unsubscribe | PLT-P05; launch list | Owner with counsel |
+| CF-31 | Consent is required by channel for marketing and separately for model training, but the record holds one marketing purpose and only external training | Security §8.15; GEN-B57; IDN-E10 | Product owner with counsel |

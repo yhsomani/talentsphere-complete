@@ -431,12 +431,15 @@ A lettered release opens only when each line has a named person and a link to pr
 
 One list for trust and law. Each line needs an owner and proof; the binding rule is in the owning document.
 
-- [ ] A qualified lawyer reviewed the points listed in [security §12](../02-architecture/SECURITY_SPECIFICATION.md#12-legal-documents-that-the-platform-needs)
+- [ ] A qualified lawyer reviewed the points listed in [security §12](../02-architecture/SECURITY_SPECIFICATION.md#12-legal-documents-that-the-platform-needs); country, reviewer, date, versions and outcome are recorded
 - [ ] Counsel documented whether TalentSphere (or a specific component) is an e-commerce entity and/or marketplace e-commerce entity for G.S.R. 789(E). Where applicable, the 1 January 2027 commencement duties are evidenced before the relevant activity opens, including annual dark-pattern self-audit/certificate, sponsored-listing disclosure, prior-price display, grievance handling and marketplace-specific consumer-data/bundling rules.
 - [ ] Privacy notice and terms are published and linked from public page footers, sign-up, account settings, apps and e-mail footers; acceptance is recorded
 - [ ] Marketing consent is separate and unticked; every marketing message has a working one-step unsubscribe
 - [ ] Each data class has a retention period, with a rule for inactive accounts
-- [ ] No non-essential tracker runs before consent
+- [ ] No non-essential tracker runs before consent; a visitor can refuse as easily as accept, and change the choice later
+- [ ] A person can get a copy of their data and ask for erasure, and both were tried end to end
+- [ ] The copyright complaint procedure is published and answered, and any required agent registration is done
+- [ ] A review of sign-up, purchase, cancellation and consent found no dark pattern
 - [ ] Refund, renewal and cancellation terms show before payment; cancelling is as easy as buying; there are no hidden fees
 - [ ] No false countdown, scarcity, review, customer logo, metric or certification claim
 - [ ] A reviewer independent of the journey delivery owner completed the [ethical-design review](../03-experience/UX_SPECIFICATION.md#101-review-record-for-commercial-and-consent-journeys) for every applicable pricing, trial/renewal, cancellation/refund, consent/withdrawal, sharing, upgrade and marketing surface; the dated record links findings, owners and closure evidence, with no unresolved high-impact finding
@@ -447,6 +450,7 @@ One list for trust and law. Each line needs an owner and proof; the binding rule
 - [ ] Legal name, registered address, support and grievance contacts are published and answered
 - [ ] Published service commitments match measurement
 - [ ] The core journeys work with a keyboard alone
+- [ ] Contrast and alternative text pass the [accessibility specification](../03-experience/ACCESSIBILITY.md)
 
 ### R0 Foundation
 

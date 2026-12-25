@@ -192,7 +192,7 @@ The design stays; the quality of the interaction changes. Easing is that of the 
 - **Animation:** Grows from real values only; a percentage is never invented
 - **Duration and easing:** Follows the measure
 - **Reversal:** Cancel where the task allows
-- **Errors:** Stalled: say it takes longer and keep the task
+- **Errors:** Stalled: say it takes longer and keep the task; after 10 seconds it can move to the background with a notification (PAT-25)
 - **Touch:** Full width
 - **Pointer:** Inline
 - **Keyboard:** Cancel is a button
@@ -281,8 +281,8 @@ The design stays; the quality of the interaction changes. Easing is that of the 
 - **Touch:** Touch hold
 - **Pointer:** Pointer hold
 - **Keyboard:** Enter or Space on the button confirms, without a hold
-- **Reduced motion:** Words such as "Keep holding" and "Release to delete" instead of the fill
-- **Accessibility:** The instruction is in the label
+- **Reduced motion:** Words such as "Keep holding" and "Release to" followed by the action, instead of the fill
+- **Accessibility:** The instruction is in the label. Activation by a screen reader, switch or voice control confirms like the keyboard, without a hold
 - **Performance:** Negligible
 
 ##### MI-08 Floating toolbar
@@ -345,10 +345,10 @@ The design stays; the quality of the interaction changes. Easing is that of the 
 - **Animation:** Fade
 - **Duration and easing:** `motion.base`
 - **Reversal:** Undo brings the item back
-- **Errors:** Removal fails: item returns
+- **Errors:** Removal fails: item returns, with a message and retry
 - **Touch:** Same
 - **Pointer:** Same
-- **Keyboard:** Focus moves to the empty-state action
+- **Keyboard:** Focus goes to the list heading (AX-05); the empty-state action is next
 - **Reduced motion:** Instant
 - **Accessibility:** The change is announced
 - **Performance:** Negligible

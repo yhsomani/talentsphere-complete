@@ -660,11 +660,11 @@ One row for each person.
 | Unique | `storage_key` |
 | Relationships | Has renditions |
 | Indexes | (`owner_domain`, `owner_type`, `owner_id`); (`uploader_id`, `status`); (`status`, `delete_after`) |
-| Life cycle | awaiting_upload → scanning → ready ⇄ quarantined; scanning → rejected; ready or quarantined → deleted; awaiting_upload → expired |
+| Life cycle | awaiting_upload → scanning → ready ⇄ quarantined; scanning → rejected → deleted; ready or quarantined → deleted; awaiting_upload → expired |
 | Privacy class | As the purpose; `verification_document` P4 |
 | Retention | With the owner record; unreferenced 30 days; verification document 30 days after the decision |
 | On erasure | By the owner record; bytes removed within 24 hours |
-| Audit | `platform.file.quarantine`, `platform.file.release`; reads of P3 and P4 files |
+| Audit | As CTL-69: upload request, refusal with reason, scan result, `platform.file.quarantine`, `platform.file.release`, reads of P3 and P4 files, removal |
 
 ### PLT-E08 MediaRendition
 
