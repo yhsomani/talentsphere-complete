@@ -39,6 +39,8 @@ This file owns the rules that every API operation and event follows, and the ind
 | `X-Request-Id` | Both | Created if absent, returned always, written to logs and audit |
 | `RateLimit`, `RateLimit-Policy`, `Retry-After` | Response | On limited operations; `Retry-After` on 429 and 503 |
 
+Responses carry `Cache-Control` by class: `private, no-store` for anything that depends on the caller, and the lifetimes of [system architecture §11](SYSTEM_ARCHITECTURE.md#11-caching) for public reads. A read with an `ETag` answers a matching `If-None-Match` with 304. Text responses are compressed as in NFR-PERF-20. When the caller disconnects, the service stops work that only that caller needs.
+
 ## 4. Authentication and authorization notation
 
 | Code | Meaning |
@@ -121,6 +123,8 @@ Limits are configuration. The values are starting assumptions to be tuned with r
 - Updates use optimistic concurrency. The client shows the newer version and lets the person decide.
 - Work longer than 2 seconds returns 202 with an operation: `{ "operation_id", "status": "queued|running|succeeded|failed|cancelled", "progress", "result_ref", "error" }`, read at `GET /v1/operations/{id}` and announced by a server-sent event.
 - Live updates use server-sent events at `GET /v1/me/stream`. They are hints: the client re-reads the resource. Messaging and live rooms use WebSocket.
+
+A client creates the idempotency key when the person acts, not when the request is sent, and sends the same key on every retry of that act. It does not start a second identical request while one is in flight.
 
 ## 9. Versioning
 

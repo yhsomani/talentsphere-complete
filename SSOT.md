@@ -109,6 +109,7 @@ TalentSphere is one connected platform for learning, proving, showing and using 
 | `BO-1`, `SR-01`, `UJ-01` | Business objective, stakeholder requirement, journey | BRD, BRD, user journeys |
 | `FR-01`, `NFR-SEC-01` | Shared functional requirement, quality requirement | FRD, NFR |
 | `DEC-01`, `OD-01`, `RSK-01`, `AS-01` | Decision, open decision, risk, assumption (a letter may follow `AS-`) | System architecture; risks; the document that uses it |
+| `CF-01`, `MI-01` | Recorded conflict, interaction record | Risks and open decisions; design system |
 
 An identifier is never reused or renumbered.
 

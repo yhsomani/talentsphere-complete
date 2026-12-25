@@ -30,6 +30,8 @@ This file owns how the platform is watched: signals, log fields, service indicat
 
 Field measurements of speed are needed to run the service and carry no person key. Behaviour analysis is separate and needs consent (PLT-F09).
 
+Latency is shown at p50, p95 and p99 by route. Error reports are grouped by cause, carry the release and a pseudonymous account ID, have an owner for triage, and a new group after a release raises an alert. Browser errors are mapped to source with maps that are not public. An identifier sent by a client is checked for form and length before it is logged.
+
 ### Log fields
 
 Logs are structured. A field that is not registered is dropped by the logging library before it leaves the process.

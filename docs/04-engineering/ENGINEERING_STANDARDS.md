@@ -57,6 +57,8 @@ Checks that fail the build: a domain imports another domain's internals; a query
 | Job | Can run twice, can be stopped, reports progress, has a time limit and a dead-letter rule |
 | Schedule | Says what happens when a run is missed or overlaps |
 | Shutdown | Stops taking work, finishes or returns what it holds within 30 seconds |
+| Client limits | Browser and apps give every request a time limit, retry only safe or keyed requests with growing, randomly spread waits, and honour `Retry-After` |
+| Dead letters | A job or provider message that fails for good is kept and alerted; replay follows RC-1 of the [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md) |
 
 ## 5. Data changes
 
@@ -119,6 +121,21 @@ A feature is not complete until its operation, business outcome and failures can
 ## 13. Decision records
 
 A decision that is costly to change is written in the [system architecture](../02-architecture/SYSTEM_ARCHITECTURE.md) with an ID (`DEC-nn`): context, options with doing nothing, decision, consequences, and what would make us reconsider. When a decision changes, its text is replaced and the ID kept if the question is the same. The previous text is in Git.
+
+A new record uses these parts:
+
+```markdown
+### DEC-nn Title
+
+- Status: proposed, accepted or replaced; date; who decides
+- Context and problem:
+- Constraints:
+- Options, including doing nothing:
+- Decision:
+- Consequences and risks:
+- How we will check it:
+- What would make us reconsider:
+```
 
 ## 14. Documents
 

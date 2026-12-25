@@ -393,3 +393,33 @@ Every later release also passes all earlier journeys.
 2. An automated check reports: a feature without a row; an ID in a row that no document defines; a journey, screen, entity, operation, integration or task that no row names; a criterion without a test.
 3. A feature that loses its last objective is removed from the catalogue, or its objective is written down.
 4. Results of tests are never recorded here. They belong to the release record of the build that was tested.
+
+## 7. Production-readiness sources
+
+Where each item of the owner's brief of 2026-12-25 is specified. "CF" means a part waits for a decision. Specified is not built.
+
+| Source items | Specified in |
+| --- | --- |
+| Caching, browser caching, CDN | System architecture §11; API specification §3 |
+| Search debounce, virtual scrolling, duplicate requests, parallel requests | NFR-PERF-17, NFR-PERF-18, NFR-PERF-22; API specification §8 |
+| Lazy images, WebP, Brotli, code splitting | NFR-PERF-19, NFR-PERF-20, NFR-PERF-12; system architecture §6, §12 |
+| Pagination, N+1, indexes, pooling | API specification §5; data architecture §6 to §8; NFR-PERF-21 |
+| Skeletons, optimistic UI, layout shift, transitions, scroll position | PAT-30, PAT-29, PAT-31; NFR-PERF-05 |
+| Responsive, empty states, dark mode, toasts, form errors, undo, retry, button feedback | UX specification §11; PAT-09; design system §2.2, §3, §5 (CMP-22); screen specifications §3, §4 |
+| Design tokens, contrast, keyboard, reduced motion | Design system §2; accessibility specification |
+| Password hashing, secrets, roles, injection, rate limits, cookies | CTL-01, CTL-66, CTL-63, CTL-28, CTL-11, CTL-17, CTL-06; access control |
+| Two-factor, row-level security, webhooks, dependencies | CTL-02, CTL-21, CTL-22, CTL-19, CTL-72, CTL-51, CTL-70 |
+| CSRF, content security policy, validation, refresh tokens, reset, HTTPS | CTL-10, CTL-64, CTL-11, CTL-12, CTL-18, CTL-65; IDN-F04; security §8.2; CF-22, CF-25 |
+| Secure file upload | Security §8.5; CTL-15, CTL-16, CTL-67, CTL-68, CTL-69; THR-11, THR-49 to THR-54; PLT-F06 |
+| Scaling, stateless servers, load balancing, autoscaling, replicas, partitioning, object storage | System architecture §12, §22, §23; data architecture §4, §7; NFR-SCAL-02, NFR-SCAL-07 |
+| Job queues, circuit breakers, idempotency, backoff, backpressure, dead letters | System architecture §10, §23; engineering standards §4; NFR-REL-02 |
+| Backups, restore, recovery targets | Deployment and operations §10, §11; NFR-REC-01 to NFR-REC-06; CTL-60 |
+| Logging, tracing, latency percentiles, error tracking, health, uptime alerts | Observability and reliability §2 to §9 |
+| Time limits, graceful stop, error boundaries | System architecture §6, §23; engineering standards §4 |
+| Integration and load tests | Test strategy §2; observability and reliability §8 |
+| Feature flags, staging first, rollback, versioned migrations | Deployment and operations §4 to §8 |
+| Interactions 1 to 11 | Design system §2.9, MI-01 to MI-11 |
+| Launch items 1 to 5 (privacy, terms, unsubscribe, retention) | Security §8.15, §8.16, §12; PLT-F01; CF-18, CF-20 |
+| Launch items 6 to 15 (countdowns, keyboard, logos, licences, dark patterns, AI label, acceptance, links) | GEN-B53, GEN-B55; UX specification §10; information architecture §2; accessibility specification; CF-24 |
+| Launch items 16 to 27 (refunds, cancellation, minimisation, reviews, claims, parents, consent, SOC 2, data use) | PAY-B02, PAY-B15, PAY-B25; GEN-B06, GEN-B07, GEN-B56, GEN-B57; security §8.14, §8.15 |
+| Launch items 28 to 35 (renewals, SDKs, agreements, trackers, suppliers, uptime, fees, contact) | GEN-B40, GEN-B58; CTL-71; security §9.3, §12; deployment and operations §17 |

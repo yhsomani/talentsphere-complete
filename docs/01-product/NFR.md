@@ -33,6 +33,12 @@ These are targets. None has been measured, because nothing is built.
 | NFR-PERF-14 | Files become usable | Documents up to 10 MB checked and ready within 30 s, p95; a 1-hour video within 60 minutes, p95 | Assumption | R0; video R2 | Synthetic upload |
 | NFR-PERF-15 | AI help does not block | First text within 3 s and full draft within 30 s, p95; the task can always go on without it | Assumption | R2 | Gateway measurements |
 | NFR-PERF-16 | Credential check is quick | Result page LCP p75 at most 2.5 s; status answer p95 300 ms | Requirement | R2 | Synthetic check |
+| NFR-PERF-17 | Long lists stay usable | Above 100 rows loaded (config), only visible rows and a small margin are drawn; keyboard order, screen reader position and return still work | Assumption | R1 | Browser test with 1,000 rows, with keyboard and screen reader |
+| NFR-PERF-18 | Typing does not flood the service | A search or suggestion request waits for a 250 ms pause (config); a newer request cancels the older and an older answer is never shown | Assumption | R1 | Browser test that counts requests and reorders answers |
+| NFR-PERF-19 | Images arrive in a fitting size and format | Sizes for the layout widths, AVIF or WebP with a fallback; images below the first view load lazily, the main image does not; width and height are reserved | Assumption | R0 | Budget and layout checks in the pipeline |
+| NFR-PERF-20 | Text responses are compressed | Brotli, with gzip as fallback, for text above 1 KB (config); already compressed formats are not; a response that holds a secret beside reflected input is not compressed | Requirement | R0 | Header test per response type |
+| NFR-PERF-21 | Database work does not grow with the list | A request runs the same number of queries for 1 item and for the largest page | Requirement | R0 | Query-count test for list and detail requests |
+| NFR-PERF-22 | Independent data is fetched together | Requests that do not depend on each other start together; dependent ones run in order; leaving a view cancels its requests | Requirement | R1 | Browser test with a network trace |
 
 ## 3. Scalability
 
@@ -44,6 +50,7 @@ These are targets. None has been measured, because nothing is built.
 | NFR-SCAL-04 | One customer cannot starve others | One organization or person at its limit makes no other person's p95 worse than the target | Requirement | R1 | Load test with one heavy tenant |
 | NFR-SCAL-05 | Large organizations | Pipelines with 10,000 candidates in one job, member lists with 50,000 people and imports of 50,000 rows stay usable; an import of that size ends within 30 minutes | Assumption | R4; smaller sizes of 1,000, 500 and 5,000 from R1 | Volume test |
 | NFR-SCAL-06 | Stages are reached in time | Work on the next scaling stage starts when 60% of a measured limit is used over four weeks | Requirement | R1 | Monthly capacity review |
+| NFR-SCAL-07 | Automatic scaling has stated limits | Each role that scales has a lowest and highest count, a trigger, a wait before scaling down and a cost alarm, all (config) | Requirement | R1 | Load test that crosses the trigger in both directions |
 
 ## 4. Reliability
 
@@ -219,5 +226,6 @@ These are targets. None has been measured, because nothing is built.
 | AS-N12 | Video, message, AI and file times in this file feel fast enough | NFR-PERF-11, NFR-PERF-13, NFR-PERF-14, NFR-PERF-15 | Usability tests and field data | R1 and R2 pilots |
 | AS-N13 | The thresholds for alerts, tests and releases suit the team | NFR-REL-07, NFR-MNT-02, NFR-MNT-03, NFR-MNT-04, NFR-OBS-03, NFR-OBS-04 | Three months of data | R1 |
 | AS-N14 | An 8 of 10 result in comprehension tests is a fair limit in Hindi and English | NFR-L10N-06 | First two test rounds | Before R1 opens |
+| AS-N15 | The list threshold, typing pause and image formats and sizes feel fast and stay usable | NFR-PERF-17, NFR-PERF-18, NFR-PERF-19 | Field data and accessibility tests | R1 pilot |
 
 A checked assumption becomes a requirement, with its value kept or corrected, and the change is recorded in this file.

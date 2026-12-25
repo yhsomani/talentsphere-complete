@@ -164,6 +164,12 @@ flowchart TB
 | THR-46 | Live room is entered or recorded without consent | ACT-07 | AST-07, AST-09 | High | CTL-42, CTL-61 |
 | THR-47 | A lost device shows stored data | ACT-02 | AST-02, AST-03 | Medium | CTL-06, CTL-62 |
 | THR-48 | A late notice or wrong contact makes a breach worse | — | All personal data | High | CTL-59 |
+| THR-49 | A file of one type passes as another, or holds two types at once | ACT-11, ACT-01 | AST-02, AST-13 | High | CTL-15, CTL-67 |
+| THR-50 | A stored file runs script in a reader's browser | ACT-11 | AST-01, AST-02 | High | CTL-16, CTL-67, CTL-68 |
+| THR-51 | A small file unpacks or decodes into a very large one, or an archive writes outside its folder | ACT-11 | AST-13 | High | CTL-15, CTL-67 |
+| THR-52 | A file link leaks or stays valid after access is withdrawn | ACT-02, ACT-11 | AST-02 | Medium | CTL-16, CTL-68 |
+| THR-53 | A person attaches or reads another person's upload | ACT-01, ACT-11 | AST-02 | High | CTL-09, CTL-68 |
+| THR-54 | Uploads fill storage, spend scanning budget or host material for others | ACT-11 | AST-13 | Medium | CTL-17, CTL-69 |
 
 **Residual risks to accept knowingly.** Cheating with a second device cannot be excluded in an unsupervised test, so such a test is E3 at most. Lies in E0 and E1 claims are possible, and the label says so. A person who has seen data can photograph it. Age cannot be proved by a declared date of birth.
 
@@ -235,6 +241,16 @@ Verification names: **auto** (runs in the pipeline), **test** (scheduled or rele
 | CTL-60 | Backup safety | Separate credentials and account, encrypted, write-once period of 35 days, weekly automatic restore, erasure register applied after each restore | R0 | auto, drill |
 | CTL-61 | Live room access | Token for one person, room and role; lobby; host can remove; recording only with the consent of all, a constant sign and a stop on withdrawal; no recording of minors | R1 | auto |
 | CTL-62 | Data on devices | The list of kept and not kept data in the system architecture; local data removed at sign-out; notices on a locked screen without content | R1 | auto |
+| CTL-63 | Secret boundary | No secret is in browser or app code, bundles or build-time settings. Only values listed as public are built in. Calls that need a provider key are made by the service. Built bundles are scanned for secrets | R0 | auto, review |
+| CTL-64 | Content security policy | `default-src 'self'`; scripts by a fresh nonce on uncached pages and by hash on cached pages (CF-25); `object-src 'none'`; `base-uri 'none'`; `form-action 'self'` plus the listed identity and payment origins; `frame-ancestors 'none'` except named embeds; other sources list only needed origins. Violations are reported. The file domain has its own policy that runs no script | R0 | auto, monitor |
+| CTL-65 | Transport | HTTP redirects to HTTPS. TLS 1.2 or later, 1.3 preferred, current cipher suites. HSTS for 1 year (config) with subdomains; preload only after every subdomain is checked. Certificates renew automatically and expiry raises an alert | R0 | auto, monitor |
+| CTL-66 | Password hashing | Argon2id, starting at 19 MiB, 2 iterations, parallelism 1 (config), raised to what the service can bear and checked against current public guidance before release. Rehash at sign-in when parameters rise. One Unicode form before hashing; length limits as CTL-01. When the leaked-password check cannot answer, a local list is used and the full check runs at the next sign-in, where a hit forces a change (Assumption) | R0 | auto, review |
+| CTL-67 | File inspection | Type read from content and confirmed by a safe parser; files that do not parse or carry a second type are refused. Limits on bytes, pixels, frames, pages, unpacked size, entry count and nesting. Archive entries with absolute paths, `..` or links are refused. Images are decoded and encoded again, and other people are served only the new file; SVG is not accepted. Converters have processor, memory and time limits | R0 | auto, pen |
+| CTL-68 | File answers | The service sets `Content-Type` from the detected type, `Content-Disposition` from the purpose (the caller cannot widen it), a safely encoded name and `nosniff`. Storage names are random, never the given name. A link is issued only after an ownership and permission check. Issued links live until they expire; this remaining risk is accepted only because the lifetime is short | R0 | auto, pen |
+| CTL-69 | Upload abuse and record | Limits per account and organization on uploads per day, open uploads and stored bytes. The audit log records request, refusal with reason, scan result, download of P3 and P4 files and removal. When the scanner is unavailable or its signatures are old, files stay in quarantine | R0 | auto, monitor |
+| CTL-70 | Patch priority | Known-exploited and reachable weaknesses first, on the clocks of §9.2. Operating system, base image and file parsers follow the same clocks. A part without support has an end date | R0 | review |
+| CTL-71 | Third-party code and services | Every SDK and script, in browser, app and server, has a record of what data it sends, where, why, its owner and last review. Non-essential ones do not load before consent | R0 | auto, review |
+| CTL-72 | Delivery callbacks | Mail and message delivery callbacks are verified and stored once from R0, to the standard of CTL-19 | R0 | auto |
 
 ## 7. Data protection by class
 
@@ -283,6 +299,22 @@ The upload path is described in the [system architecture](SYSTEM_ARCHITECTURE.md
 - Until a file is clean, only its owner sees it, as "Being checked". An infected file is removed, the person is told, and the event reaches `staff_security`.
 - Document previews are images and text made by the converter. The original is opened by the receiver only on purpose, as a download.
 - Identity documents go straight to the identity provider. If the manual way is used, the document is P4, seen on screen with a watermark of the viewer's name, and removed 30 days after the decision (config).
+
+The upload threats are THR-11 and THR-49 to THR-54. A file name such as `photo.jpg` proves nothing: the name, the stated type and checks in the browser are never trusted.
+
+| Test | Expected result |
+| --- | --- |
+| A script file renamed to an image | Refused; nothing reaches the private bucket |
+| A file that is valid as two types | Refused |
+| A huge pixel count in a small file; a deeply nested or huge archive | Refused within the converter's limits; other jobs are not delayed |
+| An archive entry with `..`, an absolute path or a link | Refused |
+| A document with macros | Refused |
+| The standard antivirus test file | Kept from readers, removed, person told, event raised |
+| Scanner unavailable | The file stays "Being checked" |
+| Another account asks for a link to the file, or attaches its identifier | Refused and audited |
+| A link after its lifetime | Refused |
+| Headers of each served type | As CTL-68 |
+| Quota or daily limit reached | Refused with a clear message |
 
 ### 8.6 API, webhooks, secrets and keys
 
@@ -392,6 +424,13 @@ Signals never use protected characteristics, language, religion, caste, region o
 | Automated advice | The person can ask how it came about, correct the data, object and have a person look at it |
 
 Consent is not used where someone cannot freely refuse, such as an employee toward an employer. Such uses need another ground, chosen with counsel, or are left out.
+
+Also:
+
+- Each field collected has a stated purpose; what no purpose needs is not asked for.
+- Cookies and device storage are listed as essential or not. Non-essential ones start only after consent, which a visitor can give, refuse as easily, and change later. A visitor's choice is recorded without an account.
+- Acceptance of a legal document is added, never overwritten: document, version, language, time and place of acceptance. A material change is shown for acceptance again, and what a person can do meanwhile is stated.
+- Personal data is not used to train, fine-tune or evaluate a model except as GEN-B57 allows.
 
 ### 8.16 Retention
 
@@ -669,6 +708,8 @@ Drafted by counsel in plain words, in English and Hindi, versioned as `TRS-E11 P
 | Developer terms | Partners | R4 |
 | Service contract terms and dispute rules | Freelancers, clients | R5 |
 | Transparency report | Public | Yearly from R1; more often if law asks |
+
+A qualified lawyer checks the legal texts and these points for each country before public launch, and the result is recorded in the launch list of [deployment and operations](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md#17-launch-readiness): privacy notice, cookie consent, terms, refund and cancellation terms, business identity and contact details, supplier list, service commitments, security and marketing claims, support channels, licences, and rules for minors. Nothing in this blueprint states that the product complies with a law. Counsel sets the outline of the privacy notice and terms (required sections, liability, termination, disputes, acceptable use). The data processing agreement states subject, duration, data, purpose, further suppliers, security, breach notice, help with rights requests, audit, and return or deletion at the end.
 
 ## 13. Security conditions for each release
 

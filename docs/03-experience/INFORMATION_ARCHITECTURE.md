@@ -242,6 +242,8 @@ These live inside another page. They are listed so that every feature has a know
 | "Create or join an organization" | ORG-F01 at `/organizations/new` |
 | Everywhere, no page of their own | IDN-F06, PLT-F04, PLT-F06, PLT-F07, PLT-F08, PLT-F09 (consent in privacy settings), PLT-F14 |
 
+Every public page footer, the sign-up page, account settings and the apps' about screen link to the privacy notice, terms, cookie choices, accessibility statement and business contact.
+
 ## 3. Navigation
 
 | Part | Wide (over 1024 px) | Medium (640 to 1024 px) | Small (under 640 px) |

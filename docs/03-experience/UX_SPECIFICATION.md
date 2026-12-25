@@ -234,6 +234,42 @@ Every action that speaks for an organization shows the organization's name in th
 
 Before publishing, sending an application or changing visibility, the person can see exactly what a named audience will see: public, connections, recruiters, my employer, this employer. The preview uses the same rules as the real page, not a copy of them.
 
+### PAT-29 Optimistic update
+
+| Aspect | Rule |
+| --- | --- |
+| Allowed | Cheap, reversible actions on the person's own things: save, follow, react, mark read, reorder |
+| Never | Payment, application, submission, test answers, sharing, consent, permissions, deletion that cannot be undone |
+| While waiting | The new state shows with a quiet pending mark |
+| Failure | The old state returns; a message says what did not happen and offers retry |
+| Order | A later action on the same item replaces an earlier one still waiting; the service's answer is the truth |
+
+### PAT-30 Loading and change of view
+
+| Aspect | Rule |
+| --- | --- |
+| Placeholder | A skeleton of the final layout, with space reserved for images, banners and late parts |
+| Change of view | No page-wide animation; content replaces the placeholder with at most a `motion.base` fade |
+| Wait | As in [screen specifications](SCREEN_SPECIFICATIONS.md), Loading |
+| Buttons | Show a working state and accept one press |
+
+### PAT-31 Scroll and history
+
+| Aspect | Rule |
+| --- | --- |
+| Back and forward | As PAT-01 Return, plus loaded items, open tab and focus |
+| New view | Starts at the top with focus on its heading |
+| Reload | Restores filters and tab from the address |
+
+### PAT-32 Selection and quick actions
+
+| Aspect | Rule |
+| --- | --- |
+| Selection | As PAT-06; Shift with arrows or click selects a range |
+| Bar | As PAT-06; it never covers content or focus |
+| Swipe | Only as a second way; every swipe action is also a visible button or menu item and can be undone |
+| Hold to confirm | Only an extra step inside a PAT-10 confirmation, never instead of it or of PAT-08; the action runs on release after the hold; the keyboard way is the confirmation button |
+
 ## 3. Content and tone
 
 ### 3.1 Voice

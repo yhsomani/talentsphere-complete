@@ -210,6 +210,10 @@ A table that is not in the list is partitioned when it passes 100 million rows o
 - Money is an integer in minor units with a currency. Floating point is never used for money or scores.
 - The ledger and audit tables grant insert and select only. Nobody has update or delete rights, including the owner role of the application.
 
+- Each role states its pool size and how long it waits for a connection. When the wait ends the request fails with a retryable error; there is no endless queue. Waits, use and refusals are metrics.
+- Statements slower than 500 ms (config) are logged with a normalized statement and a plan without parameter values, and reviewed. Table bloat and unused or missing indexes are reviewed each month, and large indexes are rebuilt without blocking writes.
+- A page is filled by a fixed number of queries (NFR-PERF-21); related records are loaded in sets.
+
 ## 9. Search index
 
 The index is the set of `PLT-E04 SearchDocument` rows; section 13 of the [system architecture](SYSTEM_ARCHITECTURE.md#13-search) explains queries.

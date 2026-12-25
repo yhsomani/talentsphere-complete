@@ -184,3 +184,35 @@ An answered decision keeps its ID and moves here with the date, the person who d
 
 | ID | Decision | Date | Decided by | Files changed |
 | --- | --- | --- | --- | --- |
+
+## 7. Conflicts between documents and unresolved source items
+
+Found by review on 2026-12-25. None is decided here: each side stays as written until the named person chooses; the choice is then made in the owning document and the line removed. Where a value protects people, build to the stricter side meanwhile.
+
+| ID | Conflict or gap | Where | Decides |
+| --- | --- | --- | --- |
+| CF-01 | Shortest password: 10 or 12 characters | CTL-01; IDN-B06 | Owner with security lead |
+| CF-02 | A personal session ends after 90 or 180 days in total | CTL-06; IDN-B08 | Security lead |
+| CF-03 | Staff session: 15 minutes idle and 8 hours, 30 minutes and 10 hours, or 30 minutes and 8 hours | CTL-06; IDN-B08; TRS-F06.R8 | Security lead |
+| CF-04 | Organization session: 12 hours idle, or 12 hours of age | CTL-06; IDN-B08 | Security lead |
+| CF-05 | Which roles must use a second factor | CTL-02 and NFR-SEC-05; IDN-B10 | Owner with security lead |
+| CF-06 | The sign-in limit counts passkey attempts, or never blocks passkeys | Rate class RL-AUTH; IDN-F02.R3 | Security lead |
+| CF-07 | Private file link: 5 minutes, or 15 for exports | PLT-B21; IDN-P56 | Security lead |
+| CF-08 | Hidden data is removed from images only, or also from documents and video | System architecture §12; PLT-B22 | Security lead |
+| CF-09 | The converter has no network, or a route to two buckets | CTL-15; system architecture §12 | Architect |
+| CF-10 | An infected file is removed (no time stated), or erased after 24 hours | Security §8.5; PLT-F06 | Security lead |
+| CF-11 | Permissions may be 60 seconds old, or a change must apply sooner: at the next request, or within 5 seconds on cached decisions | System architecture §11 and §24; access control; NFR-SEC-04 | Architect |
+| CF-12 | Retries inside a request: once, or at most 3 | System architecture §23; engineering standards §4 | Architect |
+| CF-13 | A 15-second whole request against a 30-second AI answer and the rule that a limit is shorter than the caller's | System architecture §23; engineering standards §4 | Architect |
+| CF-14 | Search latency of 500 ms or 800 ms | NFR-PERF-07; PLT-F03.R1 | Product owner |
+| CF-15 | 300 KB is script only, or the whole first view without media | NFR-PERF-12; PLT-B45 | Architect |
+| CF-16 | Offline actions are disabled, or queued to send later | Screen specifications §3; PAT-24 | UX lead |
+| CF-17 | A filtered empty list offers "Clear filters", or names the filter to remove | Screen specifications §3; PAT-02 | UX lead |
+| CF-18 | A material change asks for acceptance again, but no record keeps the history: IDN-E01 holds one terms version and IDN-E10 has no terms purpose; TRS-E11 lacks several document kinds of security §12 | TRS-F07; IDN-E01; IDN-E10; TRS-E11 | Product owner with counsel |
+| CF-19 | Consent purposes for research and partner sharing are missing; a visitor's consent needs no account but the record requires one | Security §8.15; IDN-E10; PLT-P45 | Product owner with counsel |
+| CF-20 | Every class of data has an end, but accounts are kept without one | Security §8.16; retention class RT-ACC | Counsel |
+| CF-21 | A particle celebration is asked for; the design system avoids confetti. MI-09 stays proposed | Design system §1 and §2.9 | Owner |
+| CF-22 | Password reset by one-time link is asked for; the design uses one-time codes | IDN-F04 | Owner with security lead |
+| CF-23 | Idempotency keys last 24 hours, the same as the longest offline wait, leaving no margin | API specification §3; NFR-COMP-05 | Architect |
+| CF-24 | Item 10 of the launch checklist video has a title that cannot be read, so its requirement is unknown | Source material | Owner |
+| CF-25 | Scripts run by nonce, while public pages are cached at the edge, where one nonce would be reused | CTL-13; system architecture §11 | Security lead with architect |

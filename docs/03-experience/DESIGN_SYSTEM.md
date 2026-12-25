@@ -162,6 +162,197 @@ A solid 3 px ring in `focus.ring`, 2 px outside the control, with the gap in the
 
 Motion answers an action and shows where something came from or went. Nothing moves by itself, nothing loops except a progress sign, nothing flashes. With reduced motion, movement and scaling are replaced by an instant change or a fade of at most 100 ms; progress shows a changing text. No information exists only in motion.
 
+#### Interaction records
+
+The design stays; the quality of the interaction changes. Easing is that of the named token unless stated.
+
+##### MI-01 Theme switching
+
+- **Trigger:** Choosing light, dark or system
+- **Start:** Current theme
+- **Sequence:** Choice is stored; colours change
+- **End:** New theme, choice marked
+- **Animation:** Colour cross-fade; no full-screen wipe
+- **Duration and easing:** `motion.base`
+- **Reversal:** Choose again
+- **Errors:** Storing fails: theme applies for this visit
+- **Touch:** Setting in the menu
+- **Pointer:** Same
+- **Keyboard:** Radio group
+- **Reduced motion:** Instant change
+- **Accessibility:** First paint already has the chosen theme; contrast holds in both
+- **Performance:** No reload of layout or images
+
+##### MI-02 Progress
+
+- **Trigger:** Work over 2 seconds (PAT-25)
+- **Start:** Idle
+- **Sequence:** Bar or steps follow measured progress; without a measure, a moving sign and the current step in words
+- **End:** Result, or failure with retry
+- **Animation:** Grows from real values only; a percentage is never invented
+- **Duration and easing:** Follows the measure
+- **Reversal:** Cancel where the task allows
+- **Errors:** Stalled: say it takes longer and keep the task
+- **Touch:** Full width
+- **Pointer:** Inline
+- **Keyboard:** Cancel is a button
+- **Reduced motion:** Text updates
+- **Accessibility:** Announced at start, large steps and end
+- **Performance:** Updates at most 4 times a second
+
+##### MI-03 Skeleton to content
+
+- **Trigger:** Data arrives
+- **Start:** Skeleton in the final layout
+- **Sequence:** Placeholder is replaced in place
+- **End:** Content
+- **Animation:** Cross-fade, no movement
+- **Duration and easing:** `motion.base`
+- **Reversal:** None
+- **Errors:** Error block of the same size with retry
+- **Touch:** Same
+- **Pointer:** Same
+- **Keyboard:** Not needed
+- **Reduced motion:** Instant swap
+- **Accessibility:** Busy state announced once
+- **Performance:** No layout shift (NFR-PERF-05)
+
+##### MI-04 Input feedback
+
+- **Trigger:** Typing and leaving a field
+- **Start:** Plain field
+- **Sequence:** Format hints while typing; errors after leaving or submitting; fixed errors clear at once
+- **End:** Valid, or error under the field
+- **Animation:** Colour and icon change
+- **Duration and easing:** `motion.quick`
+- **Reversal:** Edit again
+- **Errors:** The service cannot check: say so, do not block typing
+- **Touch:** Keyboard type fits the field
+- **Pointer:** Same
+- **Keyboard:** Native
+- **Reduced motion:** Instant
+- **Accessibility:** Error is linked to the field and announced; never colour alone
+- **Performance:** Service checks follow NFR-PERF-18
+
+##### MI-05 Elastic overscroll
+
+- **Trigger:** Pulling past an edge
+- **Start:** List at rest
+- **Sequence:** Content follows with resistance and returns
+- **End:** At rest
+- **Animation:** The platform's own effect only
+- **Duration and easing:** Platform
+- **Reversal:** Release
+- **Errors:** None
+- **Touch:** Platform default
+- **Pointer:** None added
+- **Keyboard:** Not needed
+- **Reduced motion:** Platform setting
+- **Accessibility:** No information is in the effect
+- **Performance:** No custom scroll handling
+
+##### MI-06 Swipe actions
+
+- **Trigger:** Horizontal swipe on a row
+- **Start:** Row at rest
+- **Sequence:** Row moves, action shows, release past half commits
+- **End:** Action done with undo, or row returns
+- **Animation:** Follows the finger
+- **Duration and easing:** Return in `motion.base`
+- **Reversal:** Swipe back, or Undo
+- **Errors:** Action fails: row returns with a message
+- **Touch:** Yes
+- **Pointer:** Visible buttons instead
+- **Keyboard:** Menu on the row
+- **Reduced motion:** Row does not slide; actions open as a menu
+- **Accessibility:** Screen readers get the same actions
+- **Performance:** Moves only that row
+
+##### MI-07 Hold to confirm
+
+- **Trigger:** Press and hold the confirm button of a confirmation (PAT-32)
+- **Start:** Button labelled with Hold and the action
+- **Sequence:** A fill grows while held
+- **End:** Action runs on release after the fill is full; earlier release cancels
+- **Animation:** Fill inside the button
+- **Duration and easing:** 1.5 s (config), linear
+- **Reversal:** Release before the fill is full, or move off the button
+- **Errors:** Button returns; message with retry
+- **Touch:** Touch hold
+- **Pointer:** Pointer hold
+- **Keyboard:** Enter or Space on the button confirms, without a hold
+- **Reduced motion:** Words such as "Keep holding" and "Release to delete" instead of the fill
+- **Accessibility:** The instruction is in the label
+- **Performance:** Negligible
+
+##### MI-08 Floating toolbar
+
+- **Trigger:** One or more items selected
+- **Start:** Hidden
+- **Sequence:** Bar appears with count and actions
+- **End:** Gone when the selection ends
+- **Animation:** Slides in
+- **Duration and easing:** `motion.base`
+- **Reversal:** Clear selection
+- **Errors:** Partial failure lists what did not change (PAT-06)
+- **Touch:** Bottom, above the system bar
+- **Pointer:** Top or bottom of the list
+- **Keyboard:** Reachable by Tab; Escape clears
+- **Reduced motion:** Appears without movement
+- **Accessibility:** Count announced; never hides the focused row
+- **Performance:** One layer
+
+##### MI-09 Particle feedback
+
+- **Trigger:** A rare, meaningful completion (proposed, CF-21)
+- **Start:** Page at rest
+- **Sequence:** Short burst near the result
+- **End:** Page at rest
+- **Animation:** Small, inside the card
+- **Duration and easing:** At most 1 s, ease-out
+- **Reversal:** None
+- **Errors:** Never before the service confirms or on failure
+- **Touch:** Fewer particles
+- **Pointer:** Same
+- **Keyboard:** Not needed
+- **Reduced motion:** No particles; the message alone
+- **Accessibility:** The message carries all meaning
+- **Performance:** Skipped on weak devices
+
+##### MI-10 Multi-selection stacking
+
+- **Trigger:** Dragging several selected items
+- **Start:** Items selected
+- **Sequence:** They gather into a stack with a count
+- **End:** Moved, or back in place
+- **Animation:** Items move to the pointer
+- **Duration and easing:** `motion.base`
+- **Reversal:** Escape or drop outside
+- **Errors:** Failed move returns items and names them
+- **Touch:** Menu action Move
+- **Pointer:** Drag or menu
+- **Keyboard:** Move command with a list of targets
+- **Reduced motion:** Count badge without movement
+- **Accessibility:** Result announced
+- **Performance:** Draws at most 3 layers
+
+##### MI-11 Empty-state transition
+
+- **Trigger:** The last item is removed
+- **Start:** List with one item
+- **Sequence:** Item leaves, then the [empty state](UX_SPECIFICATION.md#111-empty-states) appears
+- **End:** Empty state with its next step
+- **Animation:** Fade
+- **Duration and easing:** `motion.base`
+- **Reversal:** Undo brings the item back
+- **Errors:** Removal fails: item returns
+- **Touch:** Same
+- **Pointer:** Same
+- **Keyboard:** Focus moves to the empty-state action
+- **Reduced motion:** Instant
+- **Accessibility:** The change is announced
+- **Performance:** Negligible
+
 ### 2.10 Icons
 
 - One outline set, 24 px grid, 2 px line, round joins. 20 px with small text. The filled version shows "on" (saved) together with a changed label.
