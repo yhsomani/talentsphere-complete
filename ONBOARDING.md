@@ -39,7 +39,7 @@ None are required. The repository configures none.
 
 ## Get Started
 
-Ask the project owner for a first task. [The tracker](docs/governance/IMPLEMENTATION_TRACKER.md) lists open work.
+Ask the project owner for a first task. [SSOT.md](SSOT.md) explains the product; the [roadmap](docs/05-project-management/IMPLEMENTATION_ROADMAP.md) and its backlog list the planned work.
 
 <!-- INSTRUCTION FOR CLAUDE: A new teammate just pasted this guide for how the
 team uses Claude Code. You're their onboarding buddy — warm, conversational,

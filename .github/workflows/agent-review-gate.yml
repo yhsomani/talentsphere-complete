@@ -109,7 +109,12 @@ jobs:
             exit 1
           fi
 
-          for attempt in $(seq 1 110); do
+          # A wall-clock deadline, not a poll count: API time would otherwise push the
+          # loop past the job timeout and leave the check in progress for ever.
+          deadline=$((SECONDS + 3000))
+          attempt=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            attempt=$((attempt + 1))
             pr_json=$(gh api "repos/${REPO}/pulls/${PR}")
             state=$(jq -r '.state' <<<"${pr_json}")
             draft=$(jq -r '.draft' <<<"${pr_json}")
@@ -136,7 +141,7 @@ jobs:
             request_time=$(jq -r '.created_at // .updated_at // ""' <<<"${request_comment}")
             if [ "${request_comment}" = "null" ] || [ -z "${request_time}" ]; then
               echo "Waiting for exact head/base Codex request marker." | tee -a "${GITHUB_STEP_SUMMARY}"
-              if [ "${attempt}" -lt 110 ]; then sleep 30; fi
+              sleep 30
               continue
             fi
             codex_state=$(jq -s --arg sha "${head}" --arg base "${base_sha}" --arg since "${request_time}" '
@@ -184,11 +189,11 @@ jobs:
               exit 1
             fi
 
-            echo "Review not yet complete for head ${head}, base ${base_ref}@${base_sha} (poll ${attempt}/110)." | tee -a "${GITHUB_STEP_SUMMARY}"
-            if [ "${attempt}" -lt 110 ]; then sleep 30; fi
+            echo "Review not yet complete for head ${head}, base ${base_ref}@${base_sha} (poll ${attempt})." | tee -a "${GITHUB_STEP_SUMMARY}"
+            sleep 30
           done
 
-          summary="Timed out after 55 minutes waiting for clean independent review of head ${EVENT_SHA} against base ${EVENT_BASE_REF}@${EVENT_BASE_SHA}. A Codex exact-head clean state or a clean exact-head Claude or AI Gateway fallback after a Codex usage-limit signal is required."
+          summary="Timed out after 50 minutes waiting for clean independent review of head ${EVENT_SHA} against base ${EVENT_BASE_REF}@${EVENT_BASE_SHA}. A Codex exact-head clean state or a clean exact-head Claude or AI Gateway fallback after a Codex usage-limit signal is required."
           finish_check failure "Independent review incomplete" "${summary}"
           echo "::error::${summary}"
           echo "${summary}" | tee -a "${GITHUB_STEP_SUMMARY}"
@@ -293,7 +298,12 @@ jobs:
           }
 
           completed=false
-          for attempt in $(seq 1 110); do
+          # A wall-clock deadline, not a poll count: API time would otherwise push the
+          # loop past the job timeout and leave the check in progress for ever.
+          deadline=$((SECONDS + 3000))
+          attempt=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            attempt=$((attempt + 1))
             pr_json=$(gh api "repos/${REPO}/pulls/${PR}")
             state=$(jq -r '.state' <<<"${pr_json}")
             draft=$(jq -r '.draft' <<<"${pr_json}")
@@ -318,7 +328,7 @@ jobs:
             request_time=$(jq -r '.created_at // .updated_at // ""' <<<"${request_comment}")
             if [ "${request_comment}" = "null" ] || [ -z "${request_time}" ]; then
               echo "Waiting for exact head/base Codex request marker." | tee -a "${GITHUB_STEP_SUMMARY}"
-              if [ "${attempt}" -lt 110 ]; then sleep 30; fi
+              sleep 30
               continue
             fi
             codex_state=$(jq -s --arg sha "${head}" --arg base "${base_sha}" --arg since "${request_time}" '
@@ -372,12 +382,12 @@ jobs:
               break
             fi
 
-            echo "Waiting for fresh review of ${head} against ${base_ref}@${base_sha} (${attempt}/110)." | tee -a "${GITHUB_STEP_SUMMARY}"
-            if [ "${attempt}" -lt 110 ]; then sleep 30; fi
+            echo "Waiting for fresh review of ${head} against ${base_ref}@${base_sha} (poll ${attempt})." | tee -a "${GITHUB_STEP_SUMMARY}"
+            sleep 30
           done
 
           if [ "${completed}" != "true" ]; then
-            summary="Timed out after 55 minutes waiting for clean independent review of ${EVENT_SHA} against ${EVENT_BASE_REF}@${EVENT_BASE_SHA} after the target branch advanced."
+            summary="Timed out after 50 minutes waiting for clean independent review of ${EVENT_SHA} against ${EVENT_BASE_REF}@${EVENT_BASE_SHA} after the target branch advanced."
             finish_check failure "Independent review incomplete" "${summary}"
             echo "::error::${summary}" | tee -a "${GITHUB_STEP_SUMMARY}"
             exit 1

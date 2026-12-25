@@ -1,5 +1,7 @@
 # TalentSphere business rules
 
+> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text.
+
 ## Authority
 
 This file owns the number and the text of every business rule: BR-01 to BR-248, BR-269 to BR-281, and the migration rules MIG-01 to MIG-08. BR-249 to BR-268 are not rules: older text cites them by mistake, so they stay unused. No other document may restate a rule; it cites the number. A BR number outside this range, in older text, has no meaning.
@@ -148,7 +150,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-132 | Written recommendations display only after recipient acceptance |
 | BR-133 | Profile-view logging honours the viewer's privacy mode |
 | BR-134 | Identity-verification badges only via approved partners; failure never blocks core use |
-| BR-135 | Salary aggregates displayed only with reports from ≥10 different people for a role/location cell ([ADR-028](../engineering/DECISIONS.md#adr-028--one-small-cell-threshold-min_cohort_k--10-distinct-people-conflict-c-8)) |
+| BR-135 | Salary aggregates displayed only with reports from ≥10 different people for a role/location cell (ADR-028) |
 | BR-136 | Anonymous reviews hide identity from employer and public, never from Platform Admin/legal |
 | BR-137 | Company responses are appended, never edit the original review |
 | BR-138 | Interview questions require moderation before public display |
@@ -171,7 +173,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-155 | Privacy-preserving proofs allow skill verification without revealing full profile |
 | BR-156 | Credential issue requires underlying achievement verified by platform activity |
 | BR-157 | Career outcome tracking requires explicit user opt-in |
-| BR-158 | Aggregated career data requires `min_cohort_k` for display: k ≥ 10 different people by default; stricter feature values stay (career benchmarks 20, BR-160) ([ADR-028](../engineering/DECISIONS.md#adr-028--one-small-cell-threshold-min_cohort_k--10-distinct-people-conflict-c-8)) |
+| BR-158 | Aggregated career data requires `min_cohort_k` for display: k ≥ 10 different people by default; stricter feature values stay (career benchmarks 20, BR-160) (ADR-028) |
 | BR-159 | Individual career transitions visible only to the user |
 | BR-160 | Progression benchmarks by role require ≥20 data points to publish (stricter than the ADR-028 default) |
 | BR-161 | Salary progression tracked separately from base salary |
@@ -191,7 +193,7 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-175 | Live coding environment reuses the challenge sandbox |
 | BR-176 | Comparison across candidates uses structured rubrics, never free-form scores |
 | BR-177 | Salary reports require verification: self-reported (0.5) or verified via employment (1.0). Employment is not checked yet, so every report counts as self-reported (GAP-343) |
-| BR-178 | Aggregated salary data requires verified reports from k ≥ 10 different people per cell; a caller can raise the threshold, never lower it ([ADR-028](../engineering/DECISIONS.md#adr-028--one-small-cell-threshold-min_cohort_k--10-distinct-people-conflict-c-8)) |
+| BR-178 | Aggregated salary data requires verified reports from k ≥ 10 different people per cell; a caller can raise the threshold, never lower it (ADR-028) |
 | BR-179 | Salary data displayed in minor units + ISO-4217 currency |
 | BR-180 | Company-specific salary data shown only if at least 10 different people at the company have reported (raised from 3 on 2026-12-22 by owner decision, ADR-028). The earlier "OR opted in" exception is not built and may not lower the minimum without an owner and counsel decision |
 | BR-181 | Users may withdraw their salary submission at any time |
@@ -265,12 +267,12 @@ Rules are not duplicated inside feature prose. A feature references the relevant
 | BR-269 | A moderation decision that warns, suspends, bans or removes something can be appealed for 14 days (owner decision 2026-12-24, GAP-271) |
 | BR-270 | In a career record, an end date is not before the start date (owner decision 2026-12-24, GAP-237) |
 | BR-271 | A disposable email address is refused as a work email and as the address of a referee (owner decision 2026-12-24, GAP-237) |
-| BR-272 | A person must be 16 or older to make an account. Sign-up asks for the date of birth, and the date is not kept (owner decision 2026-12-24, [ADR-054](../engineering/DECISIONS.md#adr-054--owner-decisions-before-launch-age-kept-records-database-and-alerts)) |
+| BR-272 | A person must be 16 or older to make an account. Sign-up asks for the date of birth, and the date is not kept (owner decision 2026-12-24, ADR-054) |
 | BR-273 | When an account is erased, what its owner wrote in a report or an appeal is cleared as soon as the case is decided and can no longer be appealed (owner decision 2026-12-24, ADR-054; appeals ADR-056) |
 | BR-274 | Erasing an account keeps its invoices (owner decision 2026-12-24, ADR-054) |
 | BR-275 | A role in a person's work history earns points, at most 100. A confirmed work email gives 40. The best confirmed reference gives 30 from a manager, 20 from a peer or 15 from anybody else. A second referee gives 15, an average rating of 4 or more gives 10, and two or more skills that referees endorse give 5. From 25 points the role is bronze and counts as verified, from 50 silver, from 80 gold. A reference counts only if the referee does not dispute the dates or the title, and a reference from the person's own mailbox counts for nothing. Referees state their own relationship; the product does not check it (owner decision 2026-12-24, SSOT §27.8 item 7) |
 | BR-276 | A conversation can start only between connected people, or between a candidate and the hiring team of a company they applied to. The recipient's setting on who may message them applies to each new conversation and message, except while an application between the two is not rejected, withdrawn or expired (owner decision 2026-12-24, SSOT §27.8 item 10) |
-| BR-277 | Each sign-in attempt whose email was checked is recorded with its outcome for 90 days. The email and the network address are stored only as keyed hashes (owner decision 2026-12-24, [ADR-056](../engineering/DECISIONS.md#adr-056--sign-in-history-how-long-records-are-kept-and-what-an-erasure-removes)) |
+| BR-277 | Each sign-in attempt whose email was checked is recorded with its outcome for 90 days. The email and the network address are stored only as keyed hashes (owner decision 2026-12-24, ADR-056) |
 | BR-278 | Entries of the audit log are deleted after two years. The last status that an administrator set directly on an account stays, because an accepted appeal goes back to it (owner decision 2026-12-24, ADR-056) |
 | BR-279 | What a confirmed or undone import held is deleted after 30 days. A role that it added still shows its source (owner decision 2026-12-24, ADR-056) |
 | BR-280 | The words of a report and of an appeal are deleted one year after the case ended; the decision and its reason stay (owner decision 2026-12-24, ADR-056) |
@@ -374,8 +376,8 @@ Business-rule changes must:
 
 | Topic | Place |
 | --- | --- |
-| Journeys J-01 to J-28 | [JOURNEY_REGISTRY](../experience/JOURNEY_REGISTRY.md) |
-| Workflows WF-01 to WF-66, integrity traces WIT-001 to WIT-025, the credential states, and rules for every state machine | [SSOT §10](../SSOT.md#10-journeys-workflows-state-machines--business-rules) |
-| Which rules a feature uses | The feature contracts in [SSOT §9](../SSOT.md) and the [acceptance criteria](FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features). Where a contract gives a number another meaning, the text in this file decides |
+| Journeys J-01 to J-28 | JOURNEY_REGISTRY |
+| Workflows WF-01 to WF-66, integrity traces WIT-001 to WIT-025, the credential states, and rules for every state machine | SSOT §10 |
+| Which rules a feature uses | The feature contracts in SSOT §9 and the [acceptance criteria](FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features). Where a contract gives a number another meaning, the text in this file decides |
 
-Numbers have two digits from BR-01 to BR-35 and three after that ([GOVERNANCE §9](../governance/GOVERNANCE.md#9-decisions-about-documentation)).
+Numbers have two digits from BR-01 to BR-35 and three after that (GOVERNANCE §9).

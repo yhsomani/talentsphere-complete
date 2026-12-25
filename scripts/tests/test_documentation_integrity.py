@@ -25,12 +25,11 @@ class DocumentationIntegrityTests(unittest.TestCase):
 
     def test_ssot_reality_statement_is_evidence_scoped(self):
         repository = Path(__file__).resolve().parents[2]
-        ssot = (repository / "docs/SSOT.md").read_text(encoding="utf-8")
+        ssot = (repository / "SSOT.md").read_text(encoding="utf-8")
         self.assertNotIn("no application code exists on this branch", ssot)
-        self.assertNotIn("Every node is **Planned** on this branch", ssot)
-        self.assertIn("apps/web/src/App.tsx", ssot)
-        self.assertIn("apps/api/src/server.ts", ssot)
-        self.assertIn("Per-feature implementation status is not recorded in this file", ssot)
+        self.assertNotIn("approved target blueprint", ssot)
+        self.assertIn("It is not a description of any software and says nothing about progress", ssot)
+        self.assertIn("It takes effect when the owner accepts it", ssot)
 
     def test_indexed_repository_has_no_structural_errors(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -1,5 +1,7 @@
 # TalentSphere — Plans, pricing and entitlements
 
+> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text.
+
 > **Status.** Living document: plans, limits and how the code enforces them. Prices are not approved.
 
 Single authoritative description of what is sold and how it is enforced. The

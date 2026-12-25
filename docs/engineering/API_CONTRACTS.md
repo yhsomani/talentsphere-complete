@@ -1,10 +1,12 @@
 # API contracts and endpoint reference
 
+> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text.
+
 Source cross-check: `431c425a`, 2026-10-23; error table, status codes, billing
 retry rules and the endpoint index re-checked against `50d9861` plus the pass-2
 fixes K-01…K-12, 2026-11-22; route ownership, the import rows, the 429 table and
 the index table syntax re-checked against `466ba74`, 2026-11-30 (documentation
-audit, [gap register](../governance/GAP_REGISTER.md) GAP-201). This document describes the checked-in HTTP
+audit, gap register GAP-201). This document describes the checked-in HTTP
 implementation; it is not a live API or production acceptance result.
 
 ## Contract ownership
@@ -19,13 +21,13 @@ implementation; it is not a live API or production acceptance result.
   environments unless their flag is on.
 - Request fields, defaults and bounds: [contracts](../../packages/contracts/src/index.ts).
 - Business transitions: [domain modules](../../packages/domain/src/index.ts).
-- Who may call a route: the Access column of the [index](#complete-static-endpoint-index). The rules behind it are in [org-roles.ts](../../packages/domain/src/org-roles.ts) and [SECURITY](../quality/SECURITY.md).
-- Persistence: [database reference](DATABASE.md). A route header is not a whole-feature durability guarantee.
+- Who may call a route: the Access column of the [index](#complete-static-endpoint-index). The rules behind it are in [org-roles.ts](../../packages/domain/src/org-roles.ts) and SECURITY.
+- Persistence: database reference. A route header is not a whole-feature durability guarantee.
 
 Some early targets are not built, or only in places: an OpenAPI 3.1 document, cursor
 pagination everywhere, an idempotency key on every write, circuit breakers and
 realtime. The old lists of planned service contracts are explained in
-[SSOT section 13](../SSOT.md#13-api-event-integration-queue-realtime--media-contracts).
+SSOT section 13.
 A user's own AI key cannot be saved: `PATCH /settings` answers 400 to `byoAiKey` (ADR-056).
 
 ## Transport, validation and errors
@@ -66,7 +68,7 @@ The global handler in `server.ts` returns:
 
 A `DomainError` code missing from the handler's status map is answered with 400.
 
-Every response gets `x-request-id`. A path that the router itself refuses (malformed encoding, 400; an over-long parameter, 414) is answered before any hook, so it has the envelope with `REQUEST_FAILED`, `x-request-id` and `nosniff`, and no other header of the API. `HEAD` is answered like `GET`, also on a parked route. A route whose data is lost on restart also sends `x-talentsphere-durability: ephemeral`. In maintenance mode most writes answer 503 `SERVICE_UNAVAILABLE` with `Retry-After: 300`; [ARCHITECTURE](../ARCHITECTURE.md) §21 lists what keeps working.
+Every response gets `x-request-id`. A path that the router itself refuses (malformed encoding, 400; an over-long parameter, 414) is answered before any hook, so it has the envelope with `REQUEST_FAILED`, `x-request-id` and `nosniff`, and no other header of the API. `HEAD` is answered like `GET`, also on a parked route. A route whose data is lost on restart also sends `x-talentsphere-durability: ephemeral`. In maintenance mode most writes answer 503 `SERVICE_UNAVAILABLE` with `Retry-After: 300`; ARCHITECTURE §21 lists what keeps working.
 
 The global limiter defaults to 300 requests
 per minute per verified account, otherwise per client address. In every limit an IPv6 address counts by its /64 (`loginAddressKey`). `/health`,
@@ -74,7 +76,7 @@ per minute per verified account, otherwise per client address. In every limit an
 (`AUTH_RATE_LIMIT_MAX_REQUESTS`, default 10 per 15 min per address and email for
 sign-in, twice that per address for sign-up).
 `TRUST_PROXY` controls address interpretation. Stripe webhooks still share global
-throttling. See [operations](../quality/OPERATIONS.md).
+throttling. See operations.
 
 Limits that answer 429, besides the global limiter. "Window" is `RATE_LIMIT_WINDOW_MS`, one minute by default:
 

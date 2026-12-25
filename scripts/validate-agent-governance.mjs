@@ -195,7 +195,7 @@ if (Buffer.byteLength(agents, "utf8") > 8192) {
 for (const command of ["pnpm install --frozen-lockfile", "pnpm typecheck", "pnpm lint", "pnpm test:unit", "pnpm test:integration", "pnpm test:security", "pnpm test:e2e", "pnpm test:pg"]) {
   if (!agents.includes(command)) fail(`AGENTS.md is missing the shared command: ${command}`);
 }
-if (!agents.includes("Definition of done") || !agents.includes("docs/quality/OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR") || !agents.includes("Ask one focused question") || !agents.includes("reversible assumption") || !agents.includes("generated output, caches")) {
+if (!agents.includes("Definition of done") || !agents.includes("docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md") || !agents.includes("Use a topic branch; never push directly to main") || !agents.includes("one coherent outcome per PR") || !agents.includes("Ask one focused question") || !agents.includes("reversible assumption") || !agents.includes("generated output, caches")) {
   fail("AGENTS.md must define completion criteria and link the operational runbook.");
 }
 if (!agents.includes("During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs")) {
@@ -226,9 +226,9 @@ const trustedReviewSpecText = readFileSync("docs/engineering/CODE_REVIEW_SPEC.md
 if (!trustedReviewSpecText.includes("result artifact bound to the exact PR, head and base") || !trustedReviewSpecText.includes("A comment alone is not evidence.")) {
   fail("CODE_REVIEW_SPEC.md must require exact-head/base trusted fallback artifact evidence.");
 }
-const gapRegister = readFileSync("docs/governance/GAP_REGISTER.md", "utf8");
-if (!gapRegister.includes("trusted default-branch workflow") || !gapRegister.includes("workflow_run")) {
-  fail("GAP_REGISTER.md must record current trusted fallback and review-gate limitations.");
+if (!trustedReviewSpecText.includes("trusted default-branch workflow") || !trustedReviewSpecText.includes("workflow_run") ||
+    !trustedReviewSpecText.includes("**Enforcement status observed")) {
+  fail("CODE_REVIEW_SPEC.md must record the trusted fallback, the review gate and what the repository rules enforce.");
 }
 if (/RETICLE\.md/.test(agents)) {
   fail("AGENTS.md references the absent RETICLE.md file; use the tracked Claude command instead.");
@@ -313,9 +313,9 @@ if (!agentIndex.includes("## Agent instructions and governance") || !agentIndex.
 if (agentIndex.includes("requires the `pull_request_target` event policy")) {
   fail("docs/INDEX.md must describe the trusted workflow_run event, not pull_request_target.");
 }
-const operations = readFileSync("docs/quality/OPERATIONS.md", "utf8");
+const operations = readFileSync("docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md", "utf8");
 if (/agents cannot run these operations without\\s+explicit authorization for protected build-file changes/i.test(operations)) {
-  fail("OPERATIONS.md contains a stale blanket build-file prohibition that conflicts with R0-R4 policy.");
+  fail("DEPLOYMENT_AND_OPERATIONS.md contains a stale blanket build-file prohibition that conflicts with R0-R4 policy.");
 }
 const governanceWorkflow = readFileSync(".github/workflows/agent-governance.yml", "utf8");
 if (!governanceWorkflow.includes("pull_request:") || governanceWorkflow.includes("paths:")) {
@@ -538,26 +538,26 @@ if (!readme.includes("Reticle is optional") || /RETICLE\.md/.test(readme)) {
 }
 
 const governance = readFileSync("docs/governance/GOVERNANCE.md", "utf8");
-if (!governance.includes("SSOT §24.8.2") || !governance.includes("R0–R4")) {
-  fail("GOVERNANCE.md must map legacy change classes to the R0-R4 policy.");
+const classesStart = governance.indexOf("## 3. Change classes");
+const classesEnd = governance.indexOf("\n## ", classesStart + 5);
+const classesSection = classesStart >= 0 && classesEnd > classesStart ? governance.slice(classesStart, classesEnd) : "";
+if (!classesSection.includes("R0 to R4") || !classesSection.includes("Every SQL migration is R3") ||
+    /Auto-merge on CI green|Two approvals/.test(classesSection)) {
+  fail("GOVERNANCE.md section 3 must defer to the R0-R4 policy without agent auto-merge or invented approval counts.");
 }
 // The limits of agent automation, kept in GOVERNANCE.md since the separate
 // design document was merged into it on 2026-12-23.
 const limitsStart = governance.indexOf("## 8. What agent automation can and cannot do");
-const limitsEnd = governance.indexOf("\n## ", limitsStart + 5);
-const limits = limitsStart >= 0 && limitsEnd > limitsStart ? governance.slice(limitsStart, limitsEnd) : "";
+const limitsNext = governance.indexOf("\n## ", limitsStart + 5);
+const limitsEnd = limitsNext > limitsStart ? limitsNext : governance.length;
+const limits = limitsStart >= 0 ? governance.slice(limitsStart, limitsEnd) : "";
 if (limits.length > 7000 || !limits.includes("it grants no authority") ||
     !limits.includes("stay with the owner")) {
   fail("GOVERNANCE.md section 8 must state the limits of agent automation and stay short, not duplicate the execution skill.");
 }
-const ssot = readFileSync("docs/SSOT.md", "utf8");
-const classesStart = ssot.indexOf("#### 24.8.2 Change Classes");
-const classesEnd = ssot.indexOf("#### 24.8.3 Register-Integrity Invariant", classesStart);
-const classesSection = classesStart >= 0 && classesEnd > classesStart ? ssot.slice(classesStart, classesEnd) : "";
-if (!classesSection.includes("R0") || !classesSection.includes("R4") ||
-    !classesSection.includes("does not define a numeric count") ||
-    /Auto-merge on CI green|Two approvals/.test(classesSection)) {
-  fail("SSOT §24.8.2 must map C1-C7 to R0-R4 without agent auto-merge or invented approval counts.");
+const ssot = readFileSync("SSOT.md", "utf8");
+if (!ssot.includes("It is not a description of any software") || !ssot.includes("does not by itself approve any work")) {
+  fail("SSOT.md must state that the blueprint neither describes software nor approves work.");
 }
 
 const index = readFileSync("docs/INDEX.md", "utf8");

@@ -2,7 +2,7 @@
 
 ## Mission and authority
 
-Agents implement authorized work under docs/SSOT.md; they do not invent policy, certify their work, approve PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status. See its [agent instruction index](docs/INDEX.md#agent-instructions-and-governance) for scoped rules, adapters, skills, reviewers and workflows.
+Agents implement authorized work under SSOT.md; they do not invent policy, certify their work, approve PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status. See its [agent instruction index](docs/INDEX.md#agent-instructions-and-governance) for scoped rules, adapters, skills, reviewers and workflows.
 
 ## Risk and approval
 
@@ -24,13 +24,13 @@ Ask one focused question only when authorization or missing facts change correct
 - packages/contracts: shared Zod request/response contracts.
 - packages/domain: business rules; auth.ts narrowly reads TOKEN_SECRET and the password work factor from process.env.
 - packages/ui: design tokens; do not assume shared UI components exist.
-- packages/{config,observability,testing}: see ARCHITECTURE.md.
+- packages/{config,observability,testing}: shared support code.
 - supabase/migrations: immutable, checksummed SQL; every new migration is R3.
 - tests: unit, integration, security, browser E2E and PostgreSQL suites.
 
 ## Before coding
 
-Read relevant sections through docs/INDEX.md: SSOT/feature contract, architecture/decisions, security, testing, style, operations, gaps and tracker. Verify code; dated reports are snapshots.
+Read relevant sections through docs/INDEX.md: SSOT/feature specification, architecture/decisions, security, testing, standards, operations, risks and roadmap. The blueprint is the target, not evidence of code; verify code.
 
 Reproduce bugs and root causes before fixing; add a failing regression test when feasible. Do not create duplicate systems.
 
@@ -46,7 +46,7 @@ Reproduce bugs and root causes before fixing; add a failing regression test when
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
 - Write docs by hand from verified code, never via scripts or templates (GOVERNANCE.md §2); cite file+symbol, never line numbers; prefer existing canonical documentation. Create new documents only when justified; index them. PRD §8 owns scope. During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs; prioritize defects/release evidence. Trace tests; docs do not prove implementation.
 - One implementation owner per area; others may review but must not edit the same paths.
-- Follow docs/quality/OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
+- Follow docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 
 ## Commands and side effects
 

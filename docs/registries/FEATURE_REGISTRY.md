@@ -1,8 +1,10 @@
 # TalentSphere — FEATURE_REGISTRY.md v6.0
 
+> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text.
+
 ## Authority
 
-This file owns the canonical 173-feature identities, names and dependency references, and since 2026-12-22 the current [implementation status](#implementation-status-2026-12-22) of each feature. It also owns the [acceptance criteria](#first-release-acceptance-criteria-21-features) of the first release. It does not own release scope or record acceptance: [PRD §8](../product/PRD.md#8-ga-scope) owns release scope and [OPERATIONS §8](../quality/OPERATIONS.md#8-release) owns release evidence. When the status here and the code disagree, the code and tests at the commit under review win; correct the row. The [2026-12-20 product audit](../reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md) is dated evidence only. Do not present a route, a screen or a priority as proof that a feature is complete.
+This file owns the canonical 173-feature identities, names and dependency references, and since 2026-12-22 the current [implementation status](#implementation-status-2026-12-22) of each feature. It also owns the [acceptance criteria](#first-release-acceptance-criteria-21-features) of the first release. It does not own release scope or record acceptance: PRD §8 owns release scope and OPERATIONS §8 owns release evidence. When the status here and the code disagree, the code and tests at the commit under review win; correct the row. The 2026-12-20 product audit is dated evidence only. Do not present a route, a screen or a priority as proof that a feature is complete.
 
 ## Portfolio rule
 
@@ -200,14 +202,14 @@ This file owns the canonical 173-feature identities, names and dependency refere
 
 ### 6.4 Notes on the register
 
-- **Phase** is an old planning label, not a release order. [PRD §8](../product/PRD.md#8-ga-scope) sets the order of work, and the phases are left as they are, also where a feature stands before one it depends on (owner decision 2026-12-24, GAP-273); [SSOT §23.1](../SSOT.md#231-phases-010) lists the titles.
+- **Phase** is an old planning label, not a release order. PRD §8 sets the order of work, and the phases are left as they are, also where a feature stands before one it depends on (owner decision 2026-12-24, GAP-273); SSOT §23.1 lists the titles.
 - F-144 to F-173 were once numbered F-121 to F-150. Very old text may use those numbers.
 - F-115 needs F-45 only if proctoring is wanted. The two depend on each other.
 - F-154 and F-168 predict interviews and hires. SSOT Amendment E keeps such predictions out of the product until a governance, fairness and legal review, and SSOT §15.10.2 forbids predicting performance. The owner has not said whether the two are limited to describing past results.
 
 ## Implementation status (2026-12-22)
 
-This section is the current per-feature status. It was read from the source at `58ab2c7d`: the web pages and the API calls they make, `apps/api/src/durability.ts`, `apps/api/src/parked.ts`, the route modules, `packages/domain/src` and the test files. Application code there is the same as at `dd1a8cb` apart from dependency versions; the latest full test run is in [TESTING](../quality/TESTING.md#latest-full-run).
+This section is the current per-feature status. It was read from the source at `58ab2c7d`: the web pages and the API calls they make, `apps/api/src/durability.ts`, `apps/api/src/parked.ts`, the route modules, `packages/domain/src` and the test files. Application code there is the same as at `dd1a8cb` apart from dependency versions; the latest full test run is in TESTING.
 
 **How to read it.** A status describes the capability the feature's name promises, not its whole SSOT §9 contract, which is larger. *Parked* means the routes answer 404 in staging and production unless an admin turns the feature flag on (`parked.ts`). *Memory* means the data is lost when the API restarts.
 
@@ -222,7 +224,7 @@ This section is the current per-feature status. It was read from the source at `
 | Deprecated or rejected | Retired, or marked not recommended in the register | 4 |
 | Unknown | Could not be classified from the source | 0 |
 
-No feature is "implemented and verified" because no acceptance against a full feature contract is recorded anywhere in the repository. No whole feature is "planned": [PRD §8](../product/PRD.md#approved-first-release-2026-12-22) lists what is in the first release (approved 2026-12-22), and every feature on its GA and NEXT lists already has some working code. The phases in the register above are intent, not commitments. The tracker does commit to two missing parts: running submitted code (T-013, part of F-08) and importing PDF, DOCX and LinkedIn exports (T-030, part of F-112 and F-64).
+No feature is "implemented and verified" because no acceptance against a full feature contract is recorded anywhere in the repository. No whole feature is "planned": PRD §8 lists what is in the first release (approved 2026-12-22), and every feature on its GA and NEXT lists already has some working code. The phases in the register above are intent, not commitments. The tracker does commit to two missing parts: running submitted code (T-013, part of F-08) and importing PDF, DOCX and LinkedIn exports (T-030, part of F-112 and F-64).
 
 ### Implemented, not fully verified (8)
 
@@ -332,11 +334,11 @@ Update a feature's row in the same pull request that changes its screen, route, 
 
 ## First-release acceptance criteria (21 features)
 
-What each `GA` feature of [PRD §8](../product/PRD.md#approved-first-release-2026-12-22) must do. Approved on 2026-12-23 by the delegate the owner named for this documentation work; the owner can change any line. They replace the wider lists in [SSOT §9](../SSOT.md) where the two differ: sign-in with other accounts, a completeness score, a photo and speed targets are not part of this release.
+What each `GA` feature of PRD §8 must do. Approved on 2026-12-23 by the delegate the owner named for this documentation work; the owner can change any line. They replace the wider lists in SSOT §9 where the two differ: sign-in with other accounts, a completeness score, a photo and speed targets are not part of this release.
 
-- A criterion says what must be true. It does not say that it is true. The test files for each feature are in [TESTING §5](../quality/TESTING.md#tests-for-each-feature-of-the-first-release), with the criteria that have no test. Known faults are in the [gap register](../governance/GAP_REGISTER.md); where a criterion fails today, the gap is named beside it.
+- A criterion says what must be true. It does not say that it is true. The test files for each feature are in TESTING §5, with the criteria that have no test. Known faults are in the gap register; where a criterion fails today, the gap is named beside it.
 - "Hiring team" means the members of a company whose role allows `review_candidates` in `ORG_ROLE_POLICY`: owner, admin, recruiter and hiring manager.
-- Every feature on the J-02 path must also pass the [journey checks](../quality/TESTING.md#when-a-journey-is-accepted).
+- Every feature on the J-02 path must also pass the journey checks.
 - IDs are `AC-<feature>-<n>`. A number is never used again, so a removed line leaves a gap.
 
 ### Account and shell
@@ -585,7 +587,7 @@ Read each provider's current terms before building. This table is from November 
 
 ## Detailed feature contracts (moved)
 
-The detailed records for the highest-leverage features (F-01, F-12, F-84 and others) are in [SSOT §9](../SSOT.md#9-detailed-feature-specifications). The copy that was here was out of date in one place: it described the privacy-preserving proof as a zero-knowledge-style proof, which SSOT corrects (a hash commitment is not zero-knowledge). Only the inventory and the contract template below remain in this file.
+The detailed records for the highest-leverage features (F-01, F-12, F-84 and others) are in SSOT §9. The copy that was here was out of date in one place: it described the privacy-preserving proof as a zero-knowledge-style proof, which SSOT corrects (a hash commitment is not zero-knowledge). Only the inventory and the contract template below remain in this file.
 
 ## Required contract for every feature
 

@@ -1,104 +1,52 @@
-# TalentSphere documentation
+# Documentation index
 
-Start here. Every document is listed once, with the question it answers. Links are relative to this file.
+The entry point for the product is [SSOT.md](../SSOT.md). It says what each blueprint document owns and in which order to read. This page exists because agent instructions and checks read this path. It lists the documents and the files that guide agents.
 
-## Start here
+## Blueprint
 
-| I want to… | Read |
+| Area | Documents |
 | --- | --- |
-| set up and run the project | [README](../README.md) |
-| help a teammate start with Claude Code here | [ONBOARDING](../ONBOARDING.md) |
-| know what the product is, what is in the first release and what comes next | [PRD](product/PRD.md) |
-| know what is built and which rules the code must follow | [ARCHITECTURE](ARCHITECTURE.md) |
-| know if a feature is built, and when it is good enough | [Feature status](registries/FEATURE_REGISTRY.md#implementation-status-2026-12-22) and [acceptance criteria](registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features) |
-| pick up work | [Implementation tracker](governance/IMPLEMENTATION_TRACKER.md) |
-| know what is wrong or missing | [Gap register](governance/GAP_REGISTER.md#status-summary) |
-| know what must be true before launch | [Launch list](quality/OPERATIONS.md#launch-list) |
-| work here as a coding agent | [AGENTS.md](../AGENTS.md), then [Task context paths](#task-context-paths) |
+| Product | [BRD](01-product/BRD.md); [competitive strategy](01-product/COMPETITIVE_STRATEGY.md); [business model](01-product/BUSINESS_MODEL.md); [PRD](01-product/PRD.md); [feature catalogue](01-product/FEATURE_CATALOG.md); [FRD](01-product/FRD.md); [NFR](01-product/NFR.md); [user journeys](01-product/USER_JOURNEYS.md); [business rules](01-product/BUSINESS_RULES.md) |
+| Architecture | [System](02-architecture/SYSTEM_ARCHITECTURE.md); [domains](02-architecture/DOMAIN_ARCHITECTURE.md); [data](02-architecture/DATA_ARCHITECTURE.md); [data dictionary](02-architecture/DATA_DICTIONARY.md); [API](02-architecture/API_SPECIFICATION.md); [integrations](02-architecture/INTEGRATION_SPECIFICATION.md); [access control](02-architecture/ACCESS_CONTROL.md); [security](02-architecture/SECURITY_SPECIFICATION.md) |
+| Experience | [Information architecture](03-experience/INFORMATION_ARCHITECTURE.md); [UX](03-experience/UX_SPECIFICATION.md); [screens](03-experience/SCREEN_SPECIFICATIONS.md); [design system](03-experience/DESIGN_SYSTEM.md); [accessibility](03-experience/ACCESSIBILITY.md) |
+| Engineering | [Standards](04-engineering/ENGINEERING_STANDARDS.md); [test strategy](04-engineering/TEST_STRATEGY.md); [deployment and operations](04-engineering/DEPLOYMENT_AND_OPERATIONS.md); [observability and reliability](04-engineering/OBSERVABILITY_AND_RELIABILITY.md) |
+| Project management | [Roadmap](05-project-management/IMPLEMENTATION_ROADMAP.md); [traceability](05-project-management/REQUIREMENTS_TRACEABILITY.md); [risks and open decisions](05-project-management/RISKS_AND_OPEN_DECISIONS.md) |
+| Shared | [Glossary](GLOSSARY.md) |
 
-## Subjects and owners
+Five subjects are split into the same nine domain groups. The conventions are in the parent document.
 
-One document owns each subject. The others link to it.
-
-### Product and experience
-
-| Document | Owns |
-| --- | --- |
-| [product/PRD.md](product/PRD.md) | Product summary, the approved first release, the roadmap, parked features |
-| [SSOT.md](SSOT.md) | The long-term intent: purpose, users, modules, feature contracts, target design. Search for the ID or heading |
-| [registries/FEATURE_REGISTRY.md](registries/FEATURE_REGISTRY.md) | Features F-01 to F-173: identity, dependencies, status, acceptance criteria |
-| [registries/BUSINESS_RULE_REGISTRY.md](registries/BUSINESS_RULE_REGISTRY.md) | Rules BR-01 to BR-248 and BR-269 to BR-281, which of them the first release leaves out, and the state tables read from the code |
-| [experience/JOURNEY_REGISTRY.md](experience/JOURNEY_REGISTRY.md) | User journeys J-01 to J-28 and the steps that are built |
-| [experience/UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md) | Routes, navigation, screen states, design tokens, components, accessibility, wording |
-| [PRICING.md](PRICING.md) | Plans, prices, and which limits the code enforces |
-
-### Engineering
-
-| Document | Owns |
-| --- | --- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | The architecture as built: boundaries, invariants, limits |
-| [engineering/DECISIONS.md](engineering/DECISIONS.md) | Decisions: ADR-015 to ADR-057, the two early ADR series, and TPD-01 to TPD-11 |
-| [engineering/API_CONTRACTS.md](engineering/API_CONTRACTS.md) | All 301 routes, who may call each one, errors and retries |
-| [engineering/DATABASE.md](engineering/DATABASE.md) | Tables, migrations, data lifecycle |
-| [engineering/HOSTED_SUPABASE.md](engineering/HOSTED_SUPABASE.md) | The hosted Supabase adapter and how far it is behind |
-| [engineering/CODE_STYLE.md](engineering/CODE_STYLE.md) | Code conventions |
-| [engineering/CODE_REVIEW_SPEC.md](engineering/CODE_REVIEW_SPEC.md) | How a change is reviewed and when it may merge |
-
-### Quality and operations
-
-| Document | Owns |
-| --- | --- |
-| [quality/SECURITY.md](quality/SECURITY.md) | Security controls, risks, sessions, privacy record |
-| [quality/TESTING.md](quality/TESTING.md) | Test strategy, latest full run, tests for each release feature, CI |
-| [quality/OPERATIONS.md](quality/OPERATIONS.md) | Launch list, incidents, runbooks, backups, alerts, configuration |
-| [deploy/oracle/README.md](../deploy/oracle/README.md), [RECOVERY.md](../deploy/oracle/RECOVERY.md) | Staging on Oracle, backup and restore checks. Kept beside the files they operate |
-
-### Governance
-
-| Document | Owns |
-| --- | --- |
-| [governance/GOVERNANCE.md](governance/GOVERNANCE.md) | Rules for documents, identifiers and status words |
-| [governance/GAP_REGISTER.md](governance/GAP_REGISTER.md) | Open gaps, unfinished engineering steps, open conflicts |
-| [governance/IMPLEMENTATION_TRACKER.md](governance/IMPLEMENTATION_TRACKER.md) | Unfinished work items |
-| [governance/IDENTIFIER_CROSSWALK.md](governance/IDENTIFIER_CROSSWALK.md) | Which document owns each ID series, and numbers used twice |
-
-## Which roadmap to use
-
-[PRD §8](product/PRD.md#8-ga-scope) is the only product roadmap. It sets no dates. The tracker says what to work on now, [GAP_REGISTER §3](governance/GAP_REGISTER.md#3-roadmap) lists engineering steps (R-01 to R-83), and [OPERATIONS §8](quality/OPERATIONS.md#launch-list) lists what a launch needs. Phase numbers in SSOT §23 and the feature registry (Ph0 to Ph10) are history.
-
-## Authority order
-
-When two documents disagree:
-
-1. **What exists:** the code, then [ARCHITECTURE](ARCHITECTURE.md).
-2. **What is intended:** [SSOT](SSOT.md), through the owner of the subject in the tables above. A later accepted decision in [DECISIONS](engineering/DECISIONS.md) replaces what it names.
-3. **History:** everything under "Reports" and "History" below. It shows what happened, never the current state.
-
-[GOVERNANCE §1](governance/GOVERNANCE.md#1-authority) has the full rule. Unsettled conflicts are in [GAP_REGISTER §4](governance/GAP_REGISTER.md#4-open-conflicts). Do not settle one by assumption.
+| Domain group | Features | Data | API and events | Screens | Backlog |
+| --- | --- | --- | --- | --- | --- |
+| Identity and profile | [features](01-product/features/identity-profile.md) | [data](02-architecture/data/identity-profile.md) | [API](02-architecture/api/identity-profile.md) | [screens](03-experience/screens/identity-profile.md) | [backlog](05-project-management/backlog/identity-profile.md) |
+| Skills, assessment, credentials | [features](01-product/features/skills-assessment-credentials.md) | [data](02-architecture/data/skills-assessment-credentials.md) | [API](02-architecture/api/skills-assessment-credentials.md) | [screens](03-experience/screens/skills-assessment-credentials.md) | [backlog](05-project-management/backlog/skills-assessment-credentials.md) |
+| Learning | [features](01-product/features/learning.md) | [data](02-architecture/data/learning.md) | [API](02-architecture/api/learning.md) | [screens](03-experience/screens/learning.md) | [backlog](05-project-management/backlog/learning.md) |
+| Network, messaging, communities, events | [features](01-product/features/social-community-events.md) | [data](02-architecture/data/social-community-events.md) | [API](02-architecture/api/social-community-events.md) | [screens](03-experience/screens/social-community-events.md) | [backlog](05-project-management/backlog/social-community-events.md) |
+| Jobs and recruitment | [features](01-product/features/jobs-recruitment.md) | [data](02-architecture/data/jobs-recruitment.md) | [API](02-architecture/api/jobs-recruitment.md) | [screens](03-experience/screens/jobs-recruitment.md) | [backlog](05-project-management/backlog/jobs-recruitment.md) |
+| Campus, freelance, ventures | [features](01-product/features/campus-freelance-ventures.md) | [data](02-architecture/data/campus-freelance-ventures.md) | [API](02-architecture/api/campus-freelance-ventures.md) | [screens](03-experience/screens/campus-freelance-ventures.md) | [backlog](05-project-management/backlog/campus-freelance-ventures.md) |
+| Portfolio, career, mentorship | [features](01-product/features/portfolio-career-mentorship.md) | [data](02-architecture/data/portfolio-career-mentorship.md) | [API](02-architecture/api/portfolio-career-mentorship.md) | [screens](03-experience/screens/portfolio-career-mentorship.md) | [backlog](05-project-management/backlog/portfolio-career-mentorship.md) |
+| Organizations and commerce | [features](01-product/features/organizations-commerce.md) | [data](02-architecture/data/organizations-commerce.md) | [API](02-architecture/api/organizations-commerce.md) | [screens](03-experience/screens/organizations-commerce.md) | [backlog](05-project-management/backlog/organizations-commerce.md) |
+| Trust and platform | [features](01-product/features/trust-platform.md) | [data](02-architecture/data/trust-platform.md) | [API](02-architecture/api/trust-platform.md) | [screens](03-experience/screens/trust-platform.md) | [backlog](05-project-management/backlog/trust-platform.md) |
 
 ## Task context paths
 
-Load the row that matches the task, then search the [gap register](governance/GAP_REGISTER.md) and the [tracker](governance/IMPLEMENTATION_TRACKER.md) for the area. Read the tests before saying that a behaviour exists. [AGENTS.md](../AGENTS.md) defines R0 to R4; a row without a tag is not lower risk, and personal data is always R3.
+| Task | Read |
+| --- | --- |
+| Change a feature | Its specification, then the data, API, screen and backlog parts of its group, then its row in the traceability matrix |
+| Change access, consent, money or anything about minors | The above, with access control, security and business rules |
+| Connect two domains | Domain architecture, then the integration specification |
+| Change a screen | Its specification, the UX patterns, the design system and accessibility |
+| Release or handle an incident | Deployment and operations; observability and reliability |
+| Review a change | [Review method](engineering/CODE_REVIEW_SPEC.md) and [governance](governance/GOVERNANCE.md) |
 
-| Task | Rules and intent | Code | Tests |
-| --- | --- | --- | --- |
-| Sign-in and permissions (R3) | [SECURITY](quality/SECURITY.md); [who may call a route](engineering/API_CONTRACTS.md#who-may-call-a-route); [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md) | `packages/domain/src/auth.ts`; `apps/api/src/session-cookie.ts` | `tests/security`; `tests/integration/auth-profile.test.ts`; `tests/unit/web-session-cookie.test.ts` |
-| Profiles | [FEATURE_REGISTRY](registries/FEATURE_REGISTRY.md); [JOURNEY_REGISTRY](experience/JOURNEY_REGISTRY.md) | `packages/domain/src/profile.ts`; `apps/web/src/pages/ProfilePage.tsx` | `tests/e2e` |
-| Jobs | [FEATURE_REGISTRY](registries/FEATURE_REGISTRY.md); [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md) | `packages/domain/src/jobs.ts`; `apps/api/src/job-template-routes.ts`; `apps/api/src/saved-job-routes.ts`; `apps/web/src/pages/JobsPage.tsx` | `tests/integration`; `tests/e2e` |
-| Applications and hiring | [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md); [JOURNEY_REGISTRY](experience/JOURNEY_REGISTRY.md) | `packages/domain/src/applications.ts`; `apps/api/src/application-draft-routes.ts`; `apps/api/src/interview-routes.ts`; `apps/web/src/pages/HiringJobPage.tsx` | `tests/e2e` |
-| Learning and assessments | [FEATURE_REGISTRY](registries/FEATURE_REGISTRY.md); [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md) | `packages/domain/src/lms.ts`; `packages/domain/src/assessment.ts`; `apps/api/src/challenge-routes.ts` | `tests/integration` |
-| Messages and notifications | [BUSINESS_RULE_REGISTRY](registries/BUSINESS_RULE_REGISTRY.md); [OPERATIONS](quality/OPERATIONS.md) | `packages/domain/src/messaging.ts`; `packages/domain/src/notifications.ts`; `apps/api/src/notification-routes.ts`; `apps/worker/src/email` | `tests/integration` |
-| Billing (R3) | [PRICING](PRICING.md); [SECURITY](quality/SECURITY.md) | `packages/domain/src/billing.ts`; `packages/domain/src/stripe-billing.ts`; `apps/api/src/billing-stripe.ts`; `apps/api/src/stripe-gateway.ts` | `tests/integration/billing.test.ts`; `tests/integration/stripe-billing.test.ts`; `tests/pg/billing.test.ts`; `tests/e2e/checkout-idempotency.spec.ts` |
-| Search | [FEATURE_REGISTRY](registries/FEATURE_REGISTRY.md) | `apps/api/src/search-routes.ts`; `packages/domain/src/search.ts` | `tests/integration/search.test.ts` |
-| AI | [SECURITY](quality/SECURITY.md); [API_CONTRACTS](engineering/API_CONTRACTS.md) | `packages/domain/src/ai-gateway.ts`; `apps/api/src/ai-routes.ts` | `tests/integration/ai-gateway.test.ts`; `tests/e2e/messaging-notifications-ai.spec.ts`; `tests/security/injection-defenses.test.ts` |
-| Security and privacy (R3) | [SECURITY](quality/SECURITY.md); [DECISIONS](engineering/DECISIONS.md) | `packages/domain/src/input-security.ts`; `packages/domain/src/log-redaction.ts`; `apps/api/src/log-safety.ts` | `tests/security` |
-| Database and migrations (R3) | [DATABASE](engineering/DATABASE.md); [HOSTED_SUPABASE](engineering/HOSTED_SUPABASE.md) | `supabase/migrations`; `scripts/migrate.mjs` | `tests/pg`; `scripts/tests/migration-integrity.test.mjs` |
-| Background jobs | [OPERATIONS](quality/OPERATIONS.md); [DATABASE](engineering/DATABASE.md) | `apps/worker/src/claim.ts`; `apps/worker/src/loop.ts`; `apps/worker/src/queue.ts`; `packages/domain/src/background-jobs.ts` | `tests/integration`; `tests/pg` |
-| Screens | [UI_UX_DESIGN_SYSTEM](experience/UI_UX_DESIGN_SYSTEM.md); [JOURNEY_REGISTRY](experience/JOURNEY_REGISTRY.md) | `apps/web/src`; `packages/ui/src` | `tests/e2e` |
-| API | [API_CONTRACTS](engineering/API_CONTRACTS.md); [CODE_STYLE](engineering/CODE_STYLE.md) | `packages/contracts`; `apps/api/src/server.ts`; `apps/api/src/durability.ts` | `tests/integration` |
-| Deployment (R3/R4) | [OPERATIONS](quality/OPERATIONS.md); [HOSTED_SUPABASE](engineering/HOSTED_SUPABASE.md) | `deploy`; `scripts/release-preflight.mjs` | `tests/security/deploy-uploads.test.ts`; `.github/workflows/ci.yml` |
-| Documentation | [GOVERNANCE](governance/GOVERNANCE.md); [IDENTIFIER_CROSSWALK](governance/IDENTIFIER_CROSSWALK.md) | `scripts/docs_governance.py`; `scripts/documentation_integrity.py` | `scripts/tests/test_docs_governance.py`; `scripts/tests/test_documentation_integrity.py` |
-| Code review | [CODE_REVIEW_SPEC](engineering/CODE_REVIEW_SPEC.md); [AGENTS.md](../AGENTS.md) | `.github/workflows/agent-review-gate.yml`; `.github/workflows/claude-fallback-review.yml`; `scripts/verify-claude-fallback-artifact.sh` | `scripts/tests/verify-claude-fallback-artifact.test.mjs` |
+## Files that tests read
+
+These four files come from before the blueprint. They stay only because automated tests open them by path, three of them security tests. They are not part of the documentation and have no authority. They go when the tests change.
+
+| File | Read by |
+| --- | --- |
+| [API_CONTRACTS.md](engineering/API_CONTRACTS.md) | Route access, ownership and sign-in tests |
+| [PRICING.md](PRICING.md) | Pricing consistency test |
+| [FEATURE_REGISTRY.md](registries/FEATURE_REGISTRY.md), [BUSINESS_RULE_REGISTRY.md](registries/BUSINESS_RULE_REGISTRY.md) | Test of old identifiers |
 
 ## Agent instructions and governance
 
@@ -115,37 +63,4 @@ Load the row that matches the task, then search the [gap register](governance/GA
 | Workflows | [agent governance](../.github/workflows/agent-governance.yml); [review gate](../.github/workflows/agent-review-gate.yml), which runs from the default branch on `workflow_run`; [Codex review](../.github/workflows/codex-review.yml); [Claude fallback](../.github/workflows/claude-fallback-review.yml); [Gateway fallback](../.github/workflows/gateway-fallback-review.yml); [ready after CI](../.github/workflows/ready-after-ci.yml) |
 | Checks | [agent governance validator](../scripts/validate-agent-governance.mjs); [fallback artifact check](../scripts/verify-claude-fallback-artifact.sh) |
 
-## Reports
-
-Each report describes the repository on its date. A finding is current only if the gap register, the code or a test confirms it. Rules for the folder: [reports/README.md](reports/README.md).
-
-| Report | Contents |
-| --- | --- |
-| [Consolidation of the documents, 2026-12-23](reports/DOCUMENTATION_CONSOLIDATION_2026-12-23.md) | What was kept, merged and removed, who checked it, what waits for the owner |
-| [Documentation audit, 2026-12-22](reports/DOCUMENTATION_AUDIT_2026-12-22.md) | Contradictions, merges, code against documents |
-| [Repository and product audit, 2026-12-20](reports/REPOSITORY_PRODUCT_AUDIT_2026-12-20.md) | Product, journeys, architecture, security, release blockers |
-| [Journey audit by hand, 2026-12-15](reports/MANUAL_JOURNEY_AUDIT_2026-12-15.md) | Sign-in, hiring and permission journeys in a browser |
-| [Engineering audit, 2026-12-02](reports/ENGINEERING_AUDIT_2026-12-02.md) | Route permissions and privacy findings (GAP-217 to GAP-224) |
-| [Specialist council, 2026-12-02](reports/SPECIALIST_COUNCIL_2026-12-02.md) | Erasure acceptance criteria, owner decisions D1 to D7 |
-
-The other 18 reports, up to 2026-12-19, were removed: [REMOVED_FILES](archive/REMOVED_FILES.md#14-consolidation-of-2026-12-23) says how to read them.
-
-## History
-
-None of this is current. Open one only when something points to it.
-
-| Where | What |
-| --- | --- |
-| [history/CLOSED_WORK.md](history/CLOSED_WORK.md) | Closed gaps, finished tasks, settled conflicts, word for word |
-| [history/PROJECT_HISTORY.md](history/PROJECT_HISTORY.md) | How the project got here, up to October 2026 |
-| [history/consolidated-2026-12/](history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md) | Text moved out of the living documents in December 2026 |
-| [archive/REMOVED_FILES.md](archive/REMOVED_FILES.md) | Every removed path, where its content went, and how to read it from Git |
-
-## Layout
-
-Project documents live under `docs/`. These stay outside because a tool reads them from a fixed path: `README.md`, `ONBOARDING.md` (where `/team-onboarding` writes it), `AGENTS.md` and its nested copies, `CLAUDE.md`, `GEMINI.md`, the files in `.github/`, `.cursor/`, `.claude/` and `.agents/`, and the runbooks in `deploy/oracle/`.
-
-- Documents keep their names and paths. Applied migrations, tests and the review workflows cite them.
-- Add to an existing document first. A new one needs its own purpose and a line in this index in the same change; `scripts/documentation_integrity.py` checks that.
-- Files are Markdown, tables have no alignment padding, and diagrams are Mermaid blocks.
-- A file with a date in its name is a record. A file without one is kept current.
+| Rules for documents and reviews | [governance](governance/GOVERNANCE.md); [review method](engineering/CODE_REVIEW_SPEC.md) |
