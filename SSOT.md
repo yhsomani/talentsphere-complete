@@ -71,6 +71,7 @@ TalentSphere is one connected platform for learning, proving, showing and using 
 | --- | --- |
 | [Engineering standards](docs/04-engineering/ENGINEERING_STANDARDS.md) | How software and documents are changed |
 | [Test strategy](docs/04-engineering/TEST_STRATEGY.md) | How requirements are verified |
+| [Production-readiness crosswalk](docs/04-engineering/PRODUCTION_READINESS_CROSSWALK.md) | Maps supplied engineering, interaction and launch requirements to their canonical owners; does not duplicate them |
 | [Deployment and operations](docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md) | Environments, release, recovery, incidents |
 | [Observability and reliability](docs/04-engineering/OBSERVABILITY_AND_RELIABILITY.md) | Signals, service objectives, alerts |
 
