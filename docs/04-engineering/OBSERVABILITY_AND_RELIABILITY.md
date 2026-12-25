@@ -1,6 +1,6 @@
 # Observability and reliability
 
-This file owns how the platform is watched: signals, log fields, service indicators and objectives per journey, error budgets, alerts, dashboards and reliability tests. The base targets come from the [non-functional requirements](../01-product/NFR.md); if a number differs, that file is right. Reactions are in the [runbooks](DEPLOYMENT_AND_OPERATIONS.md#13-runbooks). Everything here is a plan. No figure has been measured.
+This file owns how the platform is watched: signals, log fields, proposed service indicators and objectives per journey, error budgets, alerts, dashboards and reliability tests. The base targets come from the [non-functional requirements](../01-product/NFR.md); if a number differs, that file is right. Reactions are in the [runbooks](DEPLOYMENT_AND_OPERATIONS.md#13-runbooks). Everything here is a plan. No figure has been measured, and no service objective or SLA is ratified. The objectives are candidate operating targets only; approve them under [OD-44](../05-project-management/RISKS_AND_OPEN_DECISIONS.md#4-open-decisions) before using them as release commitments or customer-facing promises.
 
 | ID | Assumption | Test |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Each request role, job pool, consumer and provider adapter reports rate, errors,
 
 ## 3. Service indicators and objectives
 
-An indicator is the share of good events among valid events. Client mistakes (4xx) are not counted as bad, except 429 given to an ordinary user. Planned maintenance counts as unavailable. The window is 28 rolling days. All objectives are assumptions (AS-A14) until they have been measured.
+An indicator is the share of good events among valid events. Client mistakes (4xx) are not counted as bad, except 429 given to an ordinary user. Planned maintenance counts as unavailable. The window is 28 rolling days. All objectives are assumptions (AS-A14) until measured; measurement alone does not ratify an SLO or SLA. The owner and CTO must approve the relevant journey objective and measurement window under OD-44 before it becomes a release commitment.
 
 ### Base objectives
 
