@@ -4,7 +4,7 @@ This file owns the security controls, the accepted and open risks, and the priva
 
 **What this is not.** It is not a security audit or a release approval. The first table was read from the code on 2026-11-30 and single rows were updated later, with the date where it matters. No outside penetration test has been done. Run the security, PostgreSQL and browser suites on the exact release candidate.
 
-**Open decision that matters for launch:** GAP-263 (nothing on GitHub enforces checks or review), in the [gap register](../governance/GAP_REGISTER.md). The questions for counsel are in [§14](#questions-for-counsel-t-002).
+**Open decision that matters for launch:** GAP-263 (GitHub enforces the checks since 2026-12-25, but no approval by a second person), in the [gap register](../governance/GAP_REGISTER.md). The questions for counsel are in [§14](#questions-for-counsel-t-002).
 
 ## Controls as built
 

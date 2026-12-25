@@ -177,7 +177,7 @@ One list for everything that must be true before real people use the product. It
 | --- | --- | --- | --- |
 | 1 | The features, the journey and the acceptance criteria of the first release are approved | Owner; the owner's delegate for the criteria | PRD §8, ADR-051 |
 | 2 | The launch database is confirmed: PostgreSQL on the Oracle host | Done 2026-12-24 | ADR-054 |
-| 3 | The Main ruleset is active with the four required checks and an approval rule that can be met ("Main ruleset" below) | Owner | T-085, GAP-263 |
+| 3 | The Main ruleset is active with the four required checks and an approval rule that can be met ("Main ruleset" below) | Partly done 2026-12-25; the rest: Owner | T-085, GAP-263 |
 | 4 | CI is green and an independent review is clean on the exact release commit, with no open critical or high security finding | Team | [CODE_REVIEW_SPEC](../engineering/CODE_REVIEW_SPEC.md) |
 | 5 | Host, DNS and secrets exist, staging runs, and the smoke check passes | Owner | T-004 |
 | 6 | The virus scanner runs on the real host and a real PDF uploads | Owner | GAP-216 |
@@ -207,20 +207,21 @@ The early go-live gates (former SSOT §22.6 and §23.3, now in the [history copy
 
 ### Main ruleset
 
-Settings for launch item 3. An administrator applies them to the existing ruleset "Main" (25351558).
+Settings for launch item 3. The owner switched on the ruleset "Protect main" (30487480) on 2026-12-25. The older ruleset "Main" (25351558) is off and has no effect.
 
-| Setting | Value |
-| --- | --- |
-| Enforcement | Active |
-| Applies to | `refs/heads/main` only |
-| Changes | Through a pull request; force pushes and deletion blocked |
-| Approval | At least one from someone other than the author, dismissed by a new push. Agents never approve, and CODEOWNERS names one account, so nobody can approve that account's own pull requests. The owner names a second person or writes down another procedure first |
-| Conversations | All resolved |
-| Branch | Up to date with `main` before merging |
-| Required checks | `Verify (lint, types, tests, build, E2E)`, `Dependency audit`, `Agent review gate`, and the check of `agent-governance.yml` (`validate`). These are check-run names, not workflow names; pick them from GitHub's list on a current pull request |
-| Bypass | Nobody for ordinary changes |
+| Setting | Value for launch | Read on 2026-12-25 |
+| --- | --- | --- |
+| Enforcement | Active | Done |
+| Applies to | The default branch, `main` | Done |
+| Changes | Through a pull request; force pushes and deletion blocked | Done |
+| Required checks | `Verify (lint, types, tests, build, E2E)`, `Dependency audit`, `Agent review gate`, and the check of `agent-governance.yml` (`validate`). These are check-run names, not workflow names; pick them from GitHub's list | Done |
+| Bypass | Nobody for ordinary changes | Done |
+| Conversations | All resolved | **Open** |
+| Branch | Up to date with `main` before merging | **Open** |
+| Deployments | "Require deployments to succeed" off, because no environment is chosen | **Open**: on, with an empty list |
+| Approval | At least one from someone other than the author, dismissed by a new push. Agents never approve, and CODEOWNERS names one account, so nobody can approve that account's own pull requests. The owner names a second person or writes down another procedure first | **Open**: none asked for |
 
-Then prove it with a throwaway pull request: a failing or missing check blocks, no approval blocks, a new push makes the old review stale, and a force push is refused. Read the ruleset back, keep the output with T-085, and close the pull request without merging. `Agent review gate` on a push to `main` is not a review of a pull request.
+Tested on 2026-12-25 with PR #508: `Verify` failed on purpose, GitHub reported the pull request as blocked, and it was closed without merging. Not tested: a refused direct or force push. When approvals are switched on, test that no approval blocks and that a new push makes the old review stale. After a change to the ruleset, read it back and update this table. `Agent review gate` on a push to `main` is not a review of a pull request.
 
 ### Rehearsing migration 00043
 
