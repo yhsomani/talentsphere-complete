@@ -2,7 +2,7 @@
 
 **Status:** proposed documentation index and traceability aid  
 **Scope:** supplied production-readiness requirements, interaction catalogue and launch checklist  
-**As-of date for external legal-source check:** 2026-12-25
+**As-of date for external legal-source check:** 2026-12-26
 
 ## 1. Purpose and authority
 
@@ -113,7 +113,7 @@ The source set contains 78 production-engineering prompts, 11 premium interactio
 | 62 | Security | Server-side input validation | Security CTL-11; API Specification §§2 and 6 | Covered |
 | 63 | Security | Refresh-token rotation | Security §8.2 and CTL-18 | Covered |
 | 64 | Security | Secure file uploads | Security CTL-15/16 and §8.5; System Architecture §12; design uploader CMP-14 | Covered; includes quarantine, content-based type checks, malware scanning, random keys, private storage, permission checks, safe conversion and access expiry. |
-| 65 | Security | One-time password-reset links | Security §8.1 specifies one-time sign-in codes and CTL-05 specifies account recovery safeguards | **Open**; I could not confirm a complete password-reset-link contract covering token entropy, expiry, single use, session revocation, notification, anti-enumeration and abuse limits. Specify and test this in the Security Specification. |
+| 65 | Security | One-time password-reset links | Security §8.1 (conditional reset-link contract) and CTL-73; CF-22 in Risks and Open Decisions | **Decision / conditional**; the token lifecycle is specified if the owner approves link-based reset. CF-22 remains open, so the specification does not authorize enabling the flow. Until approved, CTL-05 and the existing code-based recovery path remain authoritative. |
 | 66 | Security | Force HTTPS | Security CTL-65 (redirect to HTTPS, TLS and one-year HSTS with conditional preload) | Covered |
 | 67 | Scalability | Autoscaling | NFR-SCAL-07; System Architecture §23 | Covered |
 | 68 | Scalability | Database read replicas | `docs/02-architecture/DATA_ARCHITECTURE.md` §1; System Architecture scale stages and failure modes | Covered; replica lag and stale-read consequences remain part of the design. |
@@ -163,8 +163,8 @@ The canonical launch gate is `docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md` 
 | 9 | Do not display third-party customer logos without authorisation | Deployment and Operations §17 (no unsupported customer-logo claims); licensing governance | Covered as a prohibition; evidence of logo permission remains a launch artefact. |
 | 10 | Verify applicable legal and content requirements; source-video title unreadable | Security Specification §§11–13; Risks and Open Decisions §7 | **Open source item**; the video does not identify the exact legal/content label. Do not guess it. Resolve from the original source before claiming closure. |
 | 11 | Verify image, font and code licences | Deployment and Operations §17; Security Specification §9.3/§12 | Covered |
-| 12 | Remove dark patterns | UX Specification §10 (ED-01 to ED-16 and reviewer checklist); Deployment and Operations §17 (independent review record required before public launch) | Covered as a documented gate; the review still has to be performed and evidenced for each applicable journey before launch. |
-| 13 | Label AI-generated content where appropriate | Security Specification §8.11, CTL-36/37; Business Rules AI provisions; IT Rules 2026 applicability review below | Covered as a product principle; legal scope and exact label/metadata duties require counsel review. |
+| 12 | Remove dark patterns | UX Specification §10 (ED-01 to ED-16 and reviewer checklist); Deployment and Operations §17 (independent review record required before public launch); G.S.R. 789(E) where e-commerce rules apply | Covered as an internal design gate; the review must be performed and evidenced for each applicable journey. Where counsel classifies TalentSphere as an e-commerce entity, the annual self-audit and prominently displayed certificate effective 1 January 2027 must also be assessed and completed. |
+| 13 | Label AI-generated content where appropriate | Security Specification §8.11, CTL-36/37; Business Rules AI provisions; G.S.R. 120(E) applicability review below | Covered as a product principle; the legal definition, exceptions, intermediary scope and exact label/provenance duties require counsel review. |
 | 14 | Obtain explicit acknowledgement of applicable terms | Deployment and Operations §17; Business Rules consent rules; Data Dictionary consent record | Covered |
 | 15 | Provide accessible links to privacy policy and terms | Deployment and Operations §17; Accessibility; Design System link rules | Covered |
 | 16 | Establish a refund policy | Business Model; domain feature specifications for commerce/payments; Deployment and Operations §17 | Covered as policy scope; commercial values require owner approval. |
@@ -206,7 +206,16 @@ This is a planning note, not legal advice or a compliance conclusion. The platfo
 
 ### Digital Personal Data Protection Act and Rules
 
-The Government of India commencement notification G.S.R. 843(E), dated 13 November 2025, phases commencement of the Digital Personal Data Protection Act, 2023. It brings specified provisions into force on publication, another specified group one year later, and the remaining listed group eighteen months later. The official Digital Personal Data Protection Rules, 2025, G.S.R. 846(E), dated 13 November 2025, similarly phases commencement: Rules 1, 2 and 17–21 on publication; Rule 4 after one year; and Rules 3, 5–16, 22 and 23 after eighteen months.
+The Government of India commencement notification G.S.R. 843(E) stages commencement of the Digital Personal Data Protection Act, 2023: a specified subset on publication, another specified subset one year after publication, and the remaining listed provisions eighteen months after publication. The official Digital Personal Data Protection Rules, 2025, G.S.R. 846(E), separately provide that Rules 1, 2 and 17–21 commence on publication; Rule 4 after one year; and Rules 3, 5–16, 22 and 23 after eighteen months.
+
+**Publication-date caution:** the official Gazette PDFs bear an issue/notification date of **13 November 2025**, while their e-Gazette identifiers contain **14112025**. The MeitY listings identify the Rules and enforcement timeline as published on 14 November 2025. The commencement clauses use the date of publication. This document does not resolve whether the legally operative publication date is 13 or 14 November 2025; counsel must verify the authoritative publication record before relying on an exact anniversary date.
+
+| Date basis to be confirmed by counsel | One-year anniversary | Eighteen-month anniversary |
+|---|---|---|
+| Publication on 13 November 2025 | 13 November 2026 | 13 May 2027 |
+| Publication on 14 November 2025 | 14 November 2026 | 14 May 2027 |
+
+As of **26 December 2026**, the one-year tranche has passed under either date interpretation, while the eighteen-month tranche remains in the future under either interpretation. This does not mean that all Act provisions or Rules are in force. In particular, the Rule 6 security safeguards and Rule 7 breach-notification requirements are in the eighteen-month Rules tranche; Rule 4 is in the one-year tranche. Rule 8 and Schedule III contain purpose/class-specific retention provisions and must not be generalized into a universal three-year deletion rule. The Rules were also subject to a corrigendum, G.S.R. 892(E), dated 10 December 2025. Counsel must check the current consolidated legislation, corrigenda, later commencement notices, exact publication date and TalentSphere's actual role.
 
 Using the Gazette date of 13 November 2025:
 
@@ -222,11 +231,25 @@ Official primary sources:
 
 ### IT Rules amendment on synthetically generated information
 
-The Ministry of Electronics and Information Technology notified G.S.R. 120(E) on 10 February 2026. The Gazette states that the amendment comes into force on **20 February 2026** and introduces definitions and intermediary due-diligence provisions concerning synthetically generated information (SGI). The amendment includes specific exclusions for ordinary or good-faith editing and certain routine content creation; the legal definition is not equivalent to “any AI-assisted content”.
+The Ministry of Electronics and Information Technology notified G.S.R. 120(E) on 10 February 2026; the Gazette states that the amendment came into force on **20 February 2026**. It defines synthetically generated information (SGI) and sets due-diligence requirements for intermediaries that offer computer resources enabling creation, generation, modification, alteration, publication, transmission, sharing or dissemination of SGI. The amendment requires measures against unlawful SGI and prominent labels plus permanent metadata or other provenance mechanisms, to the extent technically feasible, for other covered SGI. It also contains exclusions for routine or good-faith editing, ordinary educational/training materials and accessibility or quality improvements that do not materially misrepresent or manipulate the underlying content. SGI is therefore not synonymous with every AI-assisted text, image or document.
 
-TalentSphere's user-generated content, community, messaging, media-upload and AI-assisted features warrant counsel's assessment of intermediary role, applicability, user declarations, technical verification, labels, metadata and takedown/complaint workflows. The existing security specification already contains AI labelling and moderation clocks; verify those requirements against the exact Gazette text and the platform's legal classification rather than assuming they are sufficient.
+The additional pre-publication user-declaration and verification provision in Rule 4(1A) is expressly directed to a **significant social media intermediary**. Do not apply that additional duty to every intermediary without classifying the service. TalentSphere's user-generated content, community, messaging, media-upload and AI-assisted features warrant counsel's assessment of intermediary role, feature scope, thresholds, user declarations, technical verification, labels, provenance, notices and takedown/complaint workflows. Verify each control against the Gazette text and the platform's actual legal classification.
 
 Official primary source: [G.S.R. 120(E), IT (Intermediary Guidelines and Digital Media Ethics Code) Amendment Rules, 2026](https://www.meity.gov.in/static/uploads/2026/02/f55fe52418b03f58b0669f6a8bc03b6d.pdf).
+
+### Consumer Protection (E-Commerce) (Amendment) Rules, 2026 and dark-pattern guidance
+
+The Department of Consumer Affairs notified G.S.R. 789(E) on 9 September 2026. The Gazette states that the Consumer Protection (E-Commerce) (Amendment) Rules, 2026 come into force on **1 January 2027**. Among other changes, the instrument adds requirements for clear sponsored-listing disclosures, prior-price display (the lowest price in the preceding 30 days), non-misleading search ranking, seller identification on invoices, grievance handling, and an annual dark-pattern self-audit with a prominently displayed certificate. Some additional provisions are specific to marketplace e-commerce entities, including rules on use of collected consumer information and bundled fees.
+
+The Central Consumer Protection Authority's Guidelines for Prevention and Regulation of Dark Patterns, 2023 are an official instrument. The CCPA's official guidelines/advisories page also lists a 5 June 2025 advisory concerning self-audits by e-commerce platforms. The 2026 E-Commerce Amendment's exact duties depend on whether TalentSphere is an “e-commerce entity” and/or “marketplace e-commerce entity” under the applicable definitions. Counsel must classify the business model and map each provision to the relevant TalentSphere journey before launch; do not assume every course, subscription or digital-service transaction automatically has the same marketplace obligations.
+
+Official primary sources:
+
+- [G.S.R. 789(E), Consumer Protection (E-Commerce) (Amendment) Rules, 2026](https://egazette.gov.in/WriteReadData/2026/276125.pdf) — effective 1 January 2027.
+- [CCPA Guidelines for Prevention and Regulation of Dark Patterns, 2023](https://ccpa.doca.gov.in/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns%2C%202023_1732707717.pdf).
+- [CCPA official Guidelines and Advisories](https://ccpa.doca.gov.in/guidelines) — includes the 5 June 2025 self-audit advisory for e-commerce platforms.
+
+Official DPDP corrigendum: [G.S.R. 892(E), dated 10 December 2025](https://egazette.gov.in/WriteReadData/2025/268455.pdf).
 
 ## 8. Documentation-consolidation decisions
 
