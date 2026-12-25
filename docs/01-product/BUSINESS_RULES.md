@@ -73,6 +73,10 @@ This file owns the rules that bind every domain. Rules for one domain (`LRN-B01`
 | GEN-B52 | An edited public item shows that it was edited. Replies keep their meaning because earlier text can be opened | Honesty |
 | GEN-B53 | Content that AI produced and that is published without substantial change is labelled. Realistic synthetic media is always labelled | Honesty |
 | GEN-B54 | Messages that are not essential respect consent, channel choice, quiet hours and frequency limits | Respect |
+| GEN-B55 | The name or logo of a customer, partner or other organization is shown only with its recorded permission, or where the law allows naming it | Honesty, rights of others |
+| GEN-B56 | Every public or in-product claim has a named owner and kept proof. A certification or audit result, including SOC 2 and ISO, is claimed only while a current report covers the claim | Honesty |
+| GEN-B57 | Personal or organization data trains or evaluates a model only with a lawful basis, the permission of any contract that covers it and, where required, the person's separate consent | Consent, trust |
+| GEN-B58 | A published service commitment names its measure, period, exclusions and remedy, and is not higher than what measurement has shown | Honesty |
 
 ## 7. Records
 

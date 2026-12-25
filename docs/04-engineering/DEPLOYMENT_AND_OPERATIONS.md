@@ -204,6 +204,8 @@ When in doubt choose the higher level. Anyone in the company may declare an inci
 - After a night call the person starts later the next day. More than two night calls a week on average over a month stops feature work in the area that caused them.
 - Trust and safety has its own duty rota because its legal time limits run at all hours.
 
+An alert that nobody acknowledges within the first-answer time of its level goes to the second person, then to the engineering lead, then to the owner.
+
 ## 13. Runbooks
 
 Each runbook lives here in short form. It names no person, only a role. The person on call may do every step unless a step names another role.
@@ -424,6 +426,25 @@ A lettered release opens only when each line has a named person and a link to pr
 - [ ] Support, trust and finance staff were trained on new cases and have texts
 - [ ] Budget line, unit cost estimate and spending limits are set
 - [ ] Status page, incident contacts and escalation were tested
+
+### Before any public launch
+
+One list for trust and law. Each line needs an owner and proof; the binding rule is in the owning document.
+
+- [ ] A qualified lawyer reviewed the points listed in [security §12](../02-architecture/SECURITY_SPECIFICATION.md#12-legal-documents-that-the-platform-needs)
+- [ ] Privacy notice and terms are published and linked from public page footers, sign-up, account settings, apps and e-mail footers; acceptance is recorded
+- [ ] Marketing consent is separate and unticked; every marketing message has a working one-step unsubscribe
+- [ ] Each data class has a retention period, with a rule for inactive accounts
+- [ ] No non-essential tracker runs before consent
+- [ ] Refund, renewal and cancellation terms show before payment; cancelling is as easy as buying; there are no hidden fees
+- [ ] No false countdown, scarcity, review, customer logo, metric or certification claim
+- [ ] AI output is labelled as GEN-B53 requires
+- [ ] Parental consent works before any account under 18 opens
+- [ ] Licences of code, images, icons, fonts and media are on record, and required notices are published
+- [ ] SDKs and suppliers are reviewed, processing agreements signed and the supplier list published
+- [ ] Legal name, registered address, support and grievance contacts are published and answered
+- [ ] Published service commitments match measurement
+- [ ] The core journeys work with a keyboard alone
 
 ### R0 Foundation
 

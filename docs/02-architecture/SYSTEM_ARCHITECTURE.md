@@ -184,6 +184,8 @@ All core roles start from the same built image. This keeps the version of every 
 
 ## 6. Front end
 
+Code is split by route; a route's code loads when it is opened, and shared parts load once. When a release removes a part that an open page asks for, the page offers a reload and keeps unsaved input. Each area of a page has an error boundary that shows a retry and reports the error, so that one failing part does not blank the page. Requests in flight for the same data are shared, not repeated. Search follows NFR-PERF-18, long lists NFR-PERF-17.
+
 ### Rendering
 
 | Surface | How it is rendered | Cache | Reason |
@@ -355,6 +357,15 @@ Times are stored in UTC and computed from the person's or organization's time zo
 
 The cache never holds the only copy of anything. If it is lost, reads go to the database under a concurrency limit and rate limits fall back to a stricter count in each process. P3 and P4 data are not cached outside the process. High-risk actions (offers, payouts, staff access, erasure) read permissions from the database each time.
 
+Cache rules:
+
+- A response that depends on who asks is `private, no-store` unless the table above names it. The edge never stores a response to a request that carries a session cookie or `Authorization`, and never stores a response that sets a cookie.
+- The cache key holds tenant, context, language and a version of the stored shape, so that a release never reads an old shape.
+- A write commits first and then removes the entry. Lifetimes get a random spread of up to 10% (config).
+- When a popular entry expires, one caller rebuilds it while others wait or get the old value briefly. A missing record may be cached for up to 30 seconds (config). Neither applies to permissions, restrictions or erasure.
+- The shared cache has a memory limit with eviction, and reports hit rate and evictions.
+- HTML is revalidated with an `ETag` on each use; only files with a content hash are cached for a year.
+
 ## 12. Files and media
 
 1. The client asks for an upload with purpose, name, type and size. PLT checks the purpose rule and quota and returns a signed address for a quarantine bucket. Large files use resumable parts.
@@ -364,6 +375,8 @@ The cache never holds the only copy of anything. If it is lost, reads go to the 
 5. Private files are read through signed addresses valid for 5 minutes (config) that the owning domain issues after its own permission check.
 
 The converter has no network route except to its two buckets, and each file is handled in a fresh process. User files are served from a separate domain so that they can never read the session of the app. A file that nobody refers to is removed after 30 days.
+
+Images are delivered in the layout widths of the design system, as AVIF or WebP with a fallback, at a starting quality of 80 (config, AS-N15), following NFR-PERF-19. Upload parts that are never completed and refused files in quarantine are removed by a storage lifecycle rule. No bucket is public except the public bucket, and each role has only the bucket rights it uses.
 
 ## 13. Search
 
@@ -762,6 +775,10 @@ Announced peaks (contests, drives, exams) are entered in a load calendar. The pl
 | Health | `live` says that the process works; `ready` says that it can reach the database. Provider failure does not make a process unready |
 | Read-only mode | A switch refuses writes with a clear message while reading continues; used in database failover and restore |
 | Degraded data | Screens show a missing section as failed; they never show zero or "none" for unknown |
+| Load balancing | Requests go to ready instances only. Failed health checks remove an instance after 3 tries (config). An instance that stops is taken out first, then drains requests, uploads and streams. Streams and live rooms reconnect to any instance |
+| Circuit states | Closed: calls pass and failures are counted. Open: calls fail at once. Half-open: one trial call every 30 seconds (integration specification RY-X); success closes it, a failure opens it again. State changes are a metric and an alert |
+| Autoscaling | Web roles scale on processor use and request latency, workers on queue age, within NFR-SCAL-07. Scaling down waits for work to drain and never stops a running test or live room |
+| Backpressure | Each queue has a highest depth and age. Above it, producers get 429 or 503 with `Retry-After`, or work is put off; nothing is dropped silently. Retries back off exponentially with random spread within a retry budget |
 
 ## 24. Failure modes
 
