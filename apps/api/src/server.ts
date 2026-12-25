@@ -2147,6 +2147,7 @@ export async function buildApp(
   // Messaging Endpoints (F-10)
   // Routes: apps/api/src/message-routes.ts (ADR-022, plan TS-12).
   registerMessageRoutes(app, {
+    isErased: (userId) => usersById.get(userId)?.passwordHash === ERASED_CREDENTIAL,
     extractUser,
     persist,
     dispatchJob,
@@ -3010,10 +3011,13 @@ export async function buildApp(
     }
   }
 
-  /** The same for every company that a person who was just restricted ran. */
-  async function pauseJobsLeftBy(userId: string): Promise<void> {
-    if (isPlatformAdmin(usersById.get(userId)?.roles)) return;
-    for (const orgId of orgIdsWhere(userId, 'manage_organization')) await pauseJobsOf(orgId);
+  /**
+   * The same for every company that this person ran until the change that was
+   * just stored: a suspension, a ban, or becoming one of our own staff.
+   */
+  async function pauseJobsLeftBy(before: StoredUser): Promise<void> {
+    if (isPlatformAdmin(before.roles)) return;
+    for (const orgId of orgIdsWhere(before.id, 'manage_organization')) await pauseJobsOf(orgId);
   }
 
   // The irreversible part of account erasure (§31.4), shared by the person's own

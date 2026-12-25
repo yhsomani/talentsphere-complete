@@ -218,5 +218,12 @@ describe('Messaging: who may start a conversation, and what one is', () => {
     });
     expect(unread.status).toBe(422);
     expect(unread.body.error.message).toContain('deleted their account');
+    // Nor in a new conversation, although the old application is still there.
+    const started = await call(app, 'POST', '/api/v1/threads', rita.token, {
+      recipientId: casey.profile.id,
+      initialMessage: 'Hello again?',
+    });
+    expect(started.status).toBe(422);
+    expect((await call(app, 'GET', '/api/v1/threads', rita.token)).body.threads).toHaveLength(1);
   });
 });

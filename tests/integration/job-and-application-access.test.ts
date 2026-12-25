@@ -20,6 +20,12 @@ describe('jobs and applications: who may know and do what', () => {
     ['platform_admin'],
     3600
   );
+  const secondStaff = createSessionToken(
+    '00000000-0000-4000-a000-0000000000d3',
+    'staff2@staff.invalid',
+    ['platform_admin'],
+    3600
+  );
   const call = async (method: string, url: string, token?: string, payload?: object) => {
     const res = await app.inject({
       method: method as never,
@@ -223,6 +229,31 @@ describe('jobs and applications: who may know and do what', () => {
           (orgId, admin) => call('PATCH', member(orgId, admin.id), staff, { role: 'recruiter' }),
         ],
         ['is suspended', (_orgId, admin) => suspend(admin.id)],
+        [
+          'is banned after a report',
+          async (_orgId, admin) => {
+            const reporter = await register();
+            const filed = await call('POST', '/moderation/reports', reporter.token, {
+              targetType: 'user',
+              targetId: admin.id,
+              reason: 'harassment',
+            });
+            const url = `/moderation/reports/${filed.body.report.id}/resolve`;
+            const ban = { action: 'user_banned', resolutionNotes: 'Decided in a test.' };
+            expect((await call('POST', url, staff, ban)).status).toBe(202);
+            return call('POST', url, secondStaff, ban);
+          },
+        ],
+        [
+          'joins our own staff',
+          async (_orgId, admin) => {
+            await grantPlatformAdmin(async (token) => {
+              const url = `/admin/users/${admin.id}/roles`;
+              return (await call('PATCH', url, token, { roles: ['platform_admin'] })).status;
+            });
+            return { status: 200 };
+          },
+        ],
         [
           'is suspended after a report',
           async (_orgId, admin) => {

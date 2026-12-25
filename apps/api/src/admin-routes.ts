@@ -49,7 +49,7 @@ export interface AdminRouteDeps {
   usersById: ReadonlyMap<string, StoredUser>;
   reactivationProposals: ReturnType<typeof createAdminProposals>;
   adminGrantProposals: ReturnType<typeof createAdminProposals>;
-  pauseJobsLeftBy: (userId: string) => Promise<void>;
+  pauseJobsLeftBy: (before: StoredUser) => Promise<void>;
   systemInMaintenance(): Promise<boolean>;
   /** Key of the feature flag that holds maintenance mode. */
   MAINTENANCE_FLAG: string;
@@ -195,7 +195,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
         ...(decision ? [{ kind: 'moderationReport' as const, value: decision }] : []),
         { kind: 'adminAudit', value: auditLog }
       );
-      if (savedUser.status === 'suspended') await pauseJobsLeftBy(savedUser.id);
+      if (savedUser.status === 'suspended') await pauseJobsLeftBy(targetUser);
 
       await dispatchJob({
         type: 'admin.user.status_updated',
@@ -282,6 +282,8 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
         { kind: 'user', value: savedUser, base: targetUser },
         { kind: 'adminAudit', value: auditLog }
       );
+
+      if (grantsAdmin) await pauseJobsLeftBy(targetUser);
 
       return reply.status(200).send({
         message: 'User roles updated successfully.',
