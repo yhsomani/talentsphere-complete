@@ -789,12 +789,12 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Business objective | The freelancer knows the money is there, and the client knows it moves only for accepted work |
 | Data owner | FRL owns the contract, milestone and acceptance; PAY owns the held fund |
 | Data contract | FRL-V01: `contract_id` uuid · `client_account_id` uuid · `client_org_id`? uuid · `freelancer_account_id` uuid · `currency` char(3) · `milestone_ids` uuid[]. Secure call: `contract_id`, `milestone_id`, `amount` money. PAY-V05: `held_fund_id` uuid · `contract_id` · `milestone_id` · `secured_at`. FRL-V02: `contract_id`, `milestone_id`, `accepted_by` enum(client, automatic, dispute_decision), `accepted_at`. PAY-V06: `held_fund_id`, `contract_id`, `milestone_id`, `outcome` enum(released, returned, split), `at` timestamptz. FRL reads amounts from PAY by a call. FRL-V04: `dispute_id` uuid, `contract_id`, `milestone_id`, `opened_by` uuid, `opened_at` |
-| Permissions | Only the client can secure and accept. Only the dispute decision can split |
+| Permissions | Only the client can secure and accept. A split needs the signed agreement of both parties or a dispute decision (FRL-B15) |
 | Consent | Both parties sign the terms, including the automatic acceptance period |
 | Expected behaviour | See [section 8.7](#87-contract-milestone). In short: 1. Work on a milestone shows "Money secured" only after PAY-V05.<br>2. Acceptance releases; no answer within 14 days after delivery (config) counts as acceptance after two reminders.<br>3. A dispute blocks release until it is decided.<br>4. The licensed partner holds the money; TalentSphere holds a record only |
 | Timing | TM-2 on our side; the partner's transfer time is shown |
 | Failure scenarios | The partner's maximum holding period is reached; the freelancer's payout account is blocked |
-| Recovery | 7 days before the limit both parties are asked to release, renew or return. A blocked account keeps the money held and shows the freelancer what to do |
+| Recovery | 14 days before the limit both parties are asked to release, renew or return. A blocked account keeps the money held and shows the freelancer what to do |
 | Retry | RY-C with an idempotency key; RY-E. Natural key: `milestone_id` and step |
 | Audit | `payments.held_fund.secure`, `payments.held_fund.release`, `freelance.milestone.accept` |
 | INT-31.T1 | Given acceptance is sent twice, then one release is made |
@@ -872,7 +872,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | Call to TRS, "create report", from any surface; SOC-V02, MSG-V01, ASM-V04, FRL-V04, IDN-V07 as signals; then TRS-V01 and TRS-V02 |
 | Business objective | One decision is obeyed on every surface, with a reason and a way to appeal |
 | Data owner | TRS owns report, case and action; the content domain owns the content and its restricted state |
-| Data contract | Report: `subject_type` enum · `subject_id` uuid · `subject_version` int · `category` enum · `note`? text(1000) · `context_ref`? uuid. TRS-V01: `action_id` uuid · `case_id` uuid · `subject_type` · `subject_id` · `subject_owner_id` uuid · `action` enum(label, limit_reach, hide, remove, suspend_feature, restrict_account, restrict_organization) · `reason_code` enum · `starts_at` · `ends_at`? · `appeal_until` timestamptz. TRS-V02: `action_id`, `case_id`, `subject_type`, `subject_id`, `cause` enum(appeal, expiry, correction), `reversed_at` |
+| Data contract | Report: `subject_type` enum · `subject_id` uuid · `subject_version` int · `category` enum · `note`? text(1000) · `context_ref`? uuid. TRS-V01: `action_id` uuid · `case_id` uuid · `subject_type` · `subject_id` · `subject_owner_id` uuid · `action` enum(label, limit_reach, hide, remove, suspend_feature, restrict_account, restrict_organization, withdraw_verification, hold_payout) · `reason_code` enum · `starts_at` · `ends_at`? · `appeal_until` timestamptz. TRS-V02: `action_id`, `case_id`, `subject_type`, `subject_id`, `cause` enum(appeal, expiry, correction), `reversed_at` |
 | Permissions | Only TRS creates actions. A community moderator acts inside the community and can pass a case on |
 | Consent | The reporter's identity is never shown to the reported person |
 | Expected behaviour | 1. TRS asks the content domain for a frozen copy of the subject as evidence, at the reported version.<br>2. The domain carries out the action and confirms with a call, "action applied".<br>3. PLT removes the subject from search and suggestions.<br>4. The owner gets the reason, the rule, the duration and the appeal link; the reporter gets the result in general words.<br>5. TRS-V02 restores the earlier state, not merely "visible".<br>6. For the highest risk categories the domain hides content first and TRS reviews it afterwards |
@@ -1090,7 +1090,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data contract | VEN-V01: `venture_id` uuid · `account_id` uuid · `role_title` text(80) · `is_founder` bool · `joined_at`. Posting: `venture_id`, `org_id` uuid, `title`, `skill_ids`, `compensation_kind` enum(paid, equity_and_paid, unpaid_cofounder). Mentor request: `venture_id`, `programme_id`?, `topic_skill_ids`, `hours` int |
 | Permissions | Jobs need a verified organization. A venture without one can search for co-founders only, inside VEN |
 | Consent | A member decides whether the venture appears on their profile |
-| Expected behaviour | 1. PRO offers a draft experience entry, "Founder at" or the role, as a claim at E0.<br>2. The posting is a normal posting with the same checks for pay and fairness.<br>3. Equity is described in words and never calculated or promised by the platform.<br>4. Programme mentors book through MNT; hours are paid by the programme |
+| Expected behaviour | 1. PRO offers a draft experience entry, "Founder at" or the role, as a claim at E0.<br>2. The posting is a normal posting with the same checks for pay and fairness.<br>3. Equity is described in words and never calculated or promised by the platform.<br>4. Programme mentors book through MNT; hours are paid by the programme.<br>5. Programme sessions are normal events in EVT with the programme as audience |
 | Timing | TM-3 |
 | Failure scenarios | The venture is closed while roles are open |
 | Recovery | VEN asks JOB to close the postings, and applicants are told |
@@ -1444,6 +1444,46 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 
 The full sequence of a restriction is in [section 8.6](#86-organization-restriction).
 
+### INT-60 Legal hold
+
+| Aspect | Contract |
+| --- | --- |
+| Source → destination | TRS → all domains |
+| Initiating event or call | TRS-V05. Every retention job also asks TRS before it deletes |
+| Business objective | Records that the law requires are kept, and nothing more |
+| Data owner | TRS owns the hold; each domain keeps its own records |
+| Data contract | `hold_id` · `state` enum(active, released) · `scope` list of entity types and IDs, never a whole domain |
+| Permissions | Two holders of the legal-hold permission. The event carries no reason |
+| Consent | None is asked. The person is told where the law allows |
+| Expected behaviour | 1. Each domain stops deletion for the scope and confirms the count.<br>2. Held records are removed from ordinary use when the person asked for erasure.<br>3. After release, deletion continues from where it stopped, at the latest within 24 hours |
+| Timing | TM-2 |
+| Failure scenarios | A domain does not confirm; a record was deleted before the hold |
+| Recovery | The question before deletion protects against a late event. A missing record is reported to the hold's owner and not hidden |
+| Retry | RY-E, critical |
+| Audit | `trust.legal_hold.start`, `trust.legal_hold.release` |
+| INT-60.T1 | Given a hold whose event is delayed, when the retention job runs, then the held record is not deleted |
+| INT-60.T2 | Given a hold on an account whose erasure is due, then the held records are out of ordinary use and the rest is erased |
+
+### INT-61 Joining two accounts of one person
+
+| Aspect | Contract |
+| --- | --- |
+| Source → destination | TRS → all domains |
+| Initiating event or call | IDN-P60 by the person or TRS-P37 with staff; after approval TRS-V04 |
+| Business objective | One person has one career record |
+| Data owner | TRS owns the case; IDN owns the accounts; each domain moves its own records |
+| Data contract | `merge_id` · `kept_account_id` · `merged_account_id` · `direction` enum(merge, undo) |
+| Permissions | Proof of control of both accounts. The staff route needs a second approver |
+| Consent | The person confirms a list of what will move and what cannot |
+| Expected behaviour | 1. Each domain moves its records under its own duplicate rule and confirms.<br>2. Two applications to one post, two reviews of one course and similar pairs keep the first and mark the second.<br>3. Consent takes the stricter of the two answers.<br>4. Undo is possible for the time stated in IDN and only after all confirmations |
+| Timing | TM-3 |
+| Failure scenarios | One domain fails in the middle |
+| Recovery | The merged account stays signed out and readable until every domain has confirmed. A missing confirmation raises an alert |
+| Retry | RY-E |
+| Audit | `trust.account.merged` with every confirmation |
+| INT-61.T1 | Given consent to discovery in one account and refusal in the other, then the joined account is not discoverable |
+| INT-61.T2 | Given a domain that is down, then no record is lost and the merge ends once it is back |
+
 ## 8. Flows across several domains
 
 Each flow uses the integrations above. No flow has a transaction across domains apart from calls inside one database, where the entry says so. If a step fails, the compensation table states what is undone, by whom, and what people see. A step already seen by a person is corrected openly, not silently removed.
@@ -1780,11 +1820,11 @@ These consumers are in the event register, and their effect is smaller than an i
 | SOC-V04, COM-V03, EVT-V06, JOB-V05, PRJ-V04 | PLT, TRS | The index and calendars follow the change; edited public text is checked again |
 | JOB-V05 | REC, CAM | The hiring team and drive views show the new version of the post |
 | CAM-V05 | ORG, PLT | The institution's view shows an early end, without the reason |
+| REC-V04, internship or apprenticeship | CAM | An accepted offer creates the placement from the terms that were shown with the post |
+| JOB, internship post | CAM | A post of this type cannot be published until CAM confirms complete terms (duration, pay, mentor, tasks) |
 | VEN-V02 | MSG, PRO | Access to the group conversation ends; an end date is offered for the profile entry |
 | PRJ-V03 | SKL, PRO | The E2 evidence stops and the confirmation line disappears |
 | MNT-V04 | IDN, PLT, PAY | A paused or suspended mentor leaves search and takes no new bookings |
-| TRS-V04 | All | Each domain moves the records of the merged account and confirms |
-| TRS-V05 | All | Deletion stops or resumes for the records named in the hold, and each domain confirms |
 
 ## 10. Order of delivery
 
@@ -1793,7 +1833,7 @@ An integration is delivered with the later of its two sides.
 | Release | Integrations |
 | --- | --- |
 | R0 | INT-36, INT-37, INT-38, INT-40 |
-| R1 | INT-01, INT-02, INT-03, INT-19, INT-20, INT-21, INT-22, INT-35, INT-41, INT-43, INT-59 |
+| R1 | INT-01, INT-02, INT-03, INT-19, INT-20, INT-21, INT-22, INT-35, INT-41, INT-43, INT-59, INT-60, INT-61 |
 | R2 | INT-04, INT-05, INT-06, INT-07, INT-08, INT-09, INT-10, INT-12 (profile), INT-13, INT-14, INT-15, INT-16, INT-17, INT-23, INT-28, INT-39, INT-42, INT-47, INT-49, INT-55, INT-56 |
 | R3 | INT-11, INT-12 (network), INT-18, INT-24, INT-25, INT-26, INT-29, INT-30, INT-33, INT-34, INT-44 |
 | R4 | INT-27, INT-46, INT-48, INT-50, INT-51, INT-52, INT-53, INT-54, INT-58 |

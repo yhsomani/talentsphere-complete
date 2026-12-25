@@ -264,7 +264,7 @@ Assign training (ORG-P54):
 | PAY-P48 | `POST /v1/staff/payouts/{id}/hold` | Hold | STF:payments.payout.hold | `reason`, `tell_seller` bool | 200 payout | 409 sent | RL-WRITE; version; `payments.payout.hold` |
 | PAY-P49 | `POST /v1/staff/payouts/{id}/release` | Release | STF:payments.payout.release | `reason` | 200 payout; `waiting_for_second` above the limit | 403 PAY-B34 | RL-WRITE; IK; `payments.payout.release` |
 | PAY-P50 | `GET /v1/held-funds/{id}` | State for both parties | USR+PTY or ORG:payments.billing.read | — | 200 `state`, amount, client fee (client only), `timeline[]` | — | RL-READ |
-| PAY-P51 | `POST X/held-funds` | Secure a milestone; returns an order for PAY-P10 | client of the contract; ORG:payments.order.create | `contract_id`, `milestone_id` | 201 `held_fund_id`, `order_id` with amount, fee on top, tax | 409 contract not active; 422 partner not in the country | RL-WRITE; IK |
+| PAY-P51 | `POST X/held-funds` | Secure a milestone; returns an order for PAY-P10. Called by FRL-P33, which is the entry point for clients | client of the contract; ORG:payments.order.create | `contract_id`, `milestone_id` | 201 `held_fund_id`, `order_id` with amount, fee on top, tax | 409 contract not active; 422 partner not in the country | RL-WRITE; IK |
 | PAY-P52 | `POST /v1/staff/held-funds/{id}/instruct` | Carry out a dispute decision | STF:payments.held_fund.release | `decision_ref`, `to_seller`, `to_client`, `reason` | 202 instruction, `waiting_for_second` | 422 sum differs; 409 not `frozen` | RL-WRITE; IK; `payments.held_fund.release` |
 
 ### Refunds, documents and books

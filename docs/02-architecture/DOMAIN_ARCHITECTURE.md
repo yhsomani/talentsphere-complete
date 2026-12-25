@@ -309,6 +309,8 @@ Full contracts are in the [integration specification](INTEGRATION_SPECIFICATION.
 | INT-57 | COM → PAY → COM | A paid community membership opens and closes access |
 | INT-58 | REC → JOB → REC (agencies) | An agency proposes a person only after the person agrees |
 | INT-59 | ORG → JOB, REC, CRD, LRN and PAY | Verification opens an organization's rights, and a restriction limits them everywhere |
+| INT-60 | TRS → all (legal hold) | Records under a hold are not deleted |
+| INT-61 | TRS → all (account merge) | Two accounts of one person become one |
 
 ## 7. Evidence strength
 

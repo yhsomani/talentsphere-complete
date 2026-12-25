@@ -1057,7 +1057,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Preconditions | Active contract; the client passed FRL-B02; the freelancer's seller account is usable |
 | Trigger | The client chooses "Secure milestone" |
 | Main flow | 1. The client sees amount, fee, tax lines, who holds the money and when it is released.<br>2. PAY takes the payment through the licensed partner.<br>3. PAY-V05 arrives; the milestone is `funded` and the freelancer is told to start.<br>4. Acceptance publishes FRL-V02.<br>5. PAY releases and splits; PAY-V06 arrives; the milestone is `released`.<br>6. PAY issues the invoices and tax documents |
-| Alternative flows | **Several milestones:** the client may secure up to three at once.<br>**Payment fails:** the milestone returns to `planned`, with the reason and another method.<br>**Holding limit near:** 7 days before the partner's limit both choose to release, renew or return.<br>**Split or return:** by agreement or decision, carried out by PAY.<br>**Payout blocked:** the money stays held and the freelancer sees the exact step |
+| Alternative flows | **Several milestones:** the client may secure up to three at once.<br>**Payment fails:** the milestone returns to `planned`, with the reason and another method.<br>**Holding limit near:** 14 days before the partner's limit both choose to release, renew or return.<br>**Split or return:** by agreement or decision, carried out by PAY.<br>**Payout blocked:** the money stays held and the freelancer sees the exact step |
 | Result | Money secured, released, returned or split, always with a visible state |
 | Rules | FRL-B02, FRL-B07, FRL-B08, FRL-B15, FRL-B20, FRL-B23 |
 | Input | Payment method in PAY's checkout; no card or bank data reaches FRL |

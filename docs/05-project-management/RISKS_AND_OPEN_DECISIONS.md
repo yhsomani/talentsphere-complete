@@ -148,10 +148,10 @@ Each decision has a working assumption, so that the blueprint is complete withou
 | R0 build | OD-02, OD-05, OD-06, OD-38, OD-39 |
 | R1 build | OD-03, OD-08, OD-37 |
 | R1 opens, or any public use | OD-04, OD-07, OD-09, OD-10, OD-11, OD-16, OD-25, OD-27, OD-31, OD-32, OD-33, OD-35 |
-| R2 build or opening | OD-13, OD-14, OD-15, OD-17, OD-18, OD-28, OD-29, OD-30 |
-| R3 design or opening | OD-12, OD-19, OD-21 (mentoring), OD-26, OD-34 |
+| R2 build or opening | OD-13, OD-14, OD-15, OD-17, OD-18, OD-28, OD-29, OD-30, OD-40, OD-43 |
+| R3 design or opening | OD-12, OD-19, OD-21 (mentoring), OD-26, OD-34, OD-41 |
 | R4 | OD-20, OD-23 |
-| R5 | OD-21 (freelance), OD-22, OD-24, OD-36 |
+| R5 | OD-21 (freelance), OD-22, OD-24, OD-36, OD-42 |
 
 ## 5. Open decisions of single domains
 
@@ -173,6 +173,10 @@ These follow the same rules as section 4 but touch fewer files. A question that 
 | OD-37 | Which load and data volume must each release carry? | Size of tests and hosting cost | By pilot results; by partner lists | The assumptions in the [NFR](../01-product/NFR.md) (AS-N01) | Owner with the Chief Technology Officer | R1 build |
 | OD-38 | Is the brand direction accepted, and is there money for paid research participants, a Hindi editor and an outside accessibility audit? | Quality claims need outside eyes | Accept; other direction; later audit | Accepted, with the audit before R1 opens | Owner | R0 build |
 | OD-39 | Is a second factor required for recruiters, owners and sellers from the first day? | Safety against friction | Required; offered; required after a limit | Required | Owner | R0 build |
+| OD-40 | Are the limits for unpaid internships and the terms for apprenticeships right? | Unpaid work can be unlawful; apprenticeship contracts have their own law and approvals | Refuse unpaid internships; allow with limits; leave to the employer | Unpaid internships at most 8 weeks and 20 hours a week, clearly marked; apprentices are 18 or older | Counsel | R2 opens for internships, R4 for apprenticeships |
+| OD-41 | May a placement drive be limited to women or another group where the law supports it? | Lawful positive action against the rule that protected traits never filter | Refuse all; allow with a reviewed legal basis | Refused (CAM-B14) | Owner and counsel | R3 design |
+| OD-42 | Do silent acceptance after 14 days and the standard rights clause hold for freelance work, in each country? | Payment to freelancers and ownership of work | Silent acceptance; reminder only; escrow agent decides | Silent acceptance after two reminders | Counsel | R5 design |
+| OD-43 | Which money limits need a second approver, and how are fee and tax shared when a milestone is split? | Fraud control and correct books | Fixed limit; limit by risk | Second approver above INR 50,000; the fee follows the split in proportion | Finance | R2 build for refunds, R5 for splits |
 
 ## 6. Decisions taken
 

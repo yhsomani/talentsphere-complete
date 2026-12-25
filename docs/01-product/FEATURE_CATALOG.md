@@ -148,7 +148,7 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 
 | ID | Feature | Purpose | Primary users | Release | Priority | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| SOC-F01 | Connections and follows | Mutual connections, one-way follows, block and mute | All individuals | R3 | M | PRO-F06 |
+| SOC-F01 | Connections and follows | Mutual connections, one-way follows, block and mute. Block and mute ship in R1, with messaging | All individuals | R3 | M | PRO-F06 |
 | SOC-F02 | Feed | Relevant posts with a reason for each and a chronological choice | All individuals | R3 | M | SOC-F01, SOC-F03 |
 | SOC-F03 | Post composer | Text, image, video, document, link, poll and audience | All individuals | R3 | M | PLT-F06, TRS-F02 |
 | SOC-F04 | Reactions, comments and reposts | Respond, reply, quote and share | All individuals | R3 | M | SOC-F03 |

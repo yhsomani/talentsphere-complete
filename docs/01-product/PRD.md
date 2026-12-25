@@ -150,7 +150,7 @@ Product measurement needs consent where law or our principles require it, never 
 
 ## 7. How the domains work as one
 
-The [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md) holds 59 contracts. Four loops carry the product:
+The [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md) holds 61 contracts. Four loops carry the product:
 
 | Loop | Path | What the person notices |
 | --- | --- | --- |
