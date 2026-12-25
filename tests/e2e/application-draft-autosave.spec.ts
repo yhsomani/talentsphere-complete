@@ -236,3 +236,48 @@ test('a skill comparison that failed is not reported for a job that closed since
   await error.getByRole('button', { name: 'Try again' }).click();
   await expect(error).toHaveCount(0);
 });
+
+test('an older read of the evidence that fails late does not report a problem', async ({
+  page,
+  request,
+}) => {
+  const job = await publishJob(request);
+  const candidate = await registerAccount(request, 'draft-late');
+  const headers = { authorization: `Bearer ${candidate.token}` };
+  const made = await request.post(`${API_BASE}/evidence`, {
+    headers,
+    data: {
+      type: 'self_declaration',
+      title: 'Kept',
+      description: 'Still there.',
+      source: 'Self',
+      provenance: 'Self-declared',
+      recencyDate: '2026-01-15',
+    },
+  });
+  expect(made.status()).toBe(201);
+  const evidenceId = (await made.json()).evidence.id;
+  await request.put(`${API_BASE}/jobs/${job.jobId}/draft`, {
+    headers,
+    data: { coverLetter: 'With proof.', attachedEvidenceIds: [evidenceId] },
+  });
+  await useSession(page, candidate);
+  let reads = 0;
+  let failFirst = () => {};
+  const second = new Promise<void>((resolve) => (failFirst = resolve));
+  await page.route('**/api/v1/evidence/mine', async (route) => {
+    reads += 1;
+    if (reads > 1) return route.continue();
+    await second;
+    await route.fulfill({ status: 503, json: {} });
+  });
+  await page.goto(`/jobs/${job.jobId}`);
+  await expect(page.getByTestId('apply-cover-letter')).toHaveValue('With proof.');
+  const failed = page.waitForResponse(
+    (r) => r.url().endsWith('/evidence/mine') && r.status() === 503
+  );
+  failFirst();
+  await failed;
+  await expect(page.getByRole('checkbox', { name: /Kept/ })).toBeChecked();
+  await expect(page.getByTestId('job-panels-error')).toHaveCount(0);
+});

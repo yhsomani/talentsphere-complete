@@ -186,16 +186,18 @@ export const JobDetailPage: React.FC = () => {
   // Each load ignores an answer for a job the page no longer shows.
   const loadPanel = useCallback(async (panel: Panel) => {
     const forJob = currentJobId.current;
-    const stillHere = () => currentJobId.current === forJob;
+    const asked = panel === 'your evidence' ? ++evidenceAsked.current : 0;
+    // Only the newest read of the evidence counts, also when it is an older one that fails.
+    const stillHere = () =>
+      currentJobId.current === forJob && (!asked || asked === evidenceAsked.current);
     try {
       if (panel === 'whether you have applied') {
         const res = await apiJson<{ applications: Application[] }>('/api/v1/applications/my');
         if (!stillHere()) return;
         setMyApplication(currentApplication(res.applications, forJob));
       } else if (panel === 'your evidence') {
-        const asked = ++evidenceAsked.current;
         const res = await apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine');
-        if (!stillHere() || asked !== evidenceAsked.current) return;
+        if (!stillHere()) return;
         setEvidence(res.evidence);
         setEvidenceRead(asked);
       } else {
@@ -242,10 +244,12 @@ export const JobDetailPage: React.FC = () => {
         return;
       }
     }
+    // Another tab can have added the evidence that this draft names, and some can be
+    // gone: read it before the application can be sent.
+    if (saved?.attachedEvidenceIds?.length && currentJobId.current === forJob)
+      await loadPanel('your evidence');
     if (currentJobId.current !== forJob) return;
     draftReadFor.current = forJob;
-    // Another tab can have added the evidence that this draft names.
-    if (saved?.attachedEvidenceIds?.length) void loadPanel('your evidence');
     if (saved && draftEdited.current) {
       setDraftLoad({ jobId: forJob, status: 'conflict', saved });
       return;

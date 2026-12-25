@@ -66,7 +66,7 @@ The global handler in `server.ts` returns:
 
 A `DomainError` code missing from the handler's status map is answered with 400.
 
-Every response gets `x-request-id`. A path that the router itself refuses (malformed encoding, 400; an over-long parameter, 414) is answered before any hook, so it has the envelope with `REQUEST_FAILED` and `x-request-id`, and no other header of the API. `HEAD` is answered like `GET`, also on a parked route. A route whose data is lost on restart also sends `x-talentsphere-durability: ephemeral`. In maintenance mode most writes answer 503 `SERVICE_UNAVAILABLE` with `Retry-After: 300`; [ARCHITECTURE](../ARCHITECTURE.md) §21 lists what keeps working.
+Every response gets `x-request-id`. A path that the router itself refuses (malformed encoding, 400; an over-long parameter, 414) is answered before any hook, so it has the envelope with `REQUEST_FAILED`, `x-request-id` and `nosniff`, and no other header of the API. `HEAD` is answered like `GET`, also on a parked route. A route whose data is lost on restart also sends `x-talentsphere-durability: ephemeral`. In maintenance mode most writes answer 503 `SERVICE_UNAVAILABLE` with `Retry-After: 300`; [ARCHITECTURE](../ARCHITECTURE.md) §21 lists what keeps working.
 
 The global limiter defaults to 300 requests
 per minute per verified account, otherwise per client address. In every limit an IPv6 address counts by its /64 (`loginAddressKey`). `/health`,
