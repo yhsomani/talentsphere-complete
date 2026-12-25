@@ -5,7 +5,7 @@
  * "Refresh to try again" — and every refresh spent more of the budget.
  */
 import { test, expect } from '@playwright/test';
-import { registerAccount, useSession } from './fixtures.js';
+import { publishJob, registerAccount, useSession } from './fixtures.js';
 
 test('a throttled session check explains itself and recovers with Try again', async ({
   page,
@@ -66,4 +66,35 @@ test('a failed work-history load offers Try again and never shows the empty stat
   await failure.getByTestId('load-error-retry').click();
   await expect(failure).toHaveCount(0);
   await expect(page.getByTestId('evidence-empty')).toBeVisible();
+});
+
+// The check also runs when the connection comes back. Its failure used to take
+// the page away, with a job description that had been typed for ten minutes.
+test('a failed check on reconnect leaves an open form and its text alone', async ({
+  page,
+  request,
+}) => {
+  const { recruiter } = await publishJob(request);
+  await useSession(page, recruiter);
+  await page.goto('/hiring');
+  await page.getByTestId('post-job-btn').click();
+  await page.getByTestId('job-title').fill('Night shift lead');
+  await page.getByTestId('job-description').fill('A long text about the role.');
+
+  let checks = 0;
+  await page.route('**/api/v1/auth/session', async (route) => {
+    checks += 1;
+    await route.fulfill({
+      status: 503,
+      json: { error: { code: 'SERVICE_UNAVAILABLE', message: 'Busy', request_id: 'req_test' } },
+    });
+  });
+  const answered = page.waitForResponse('**/api/v1/auth/session');
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await answered;
+  expect(checks).toBeGreaterThan(0);
+
+  await expect(page.getByTestId('session-error')).toHaveCount(0);
+  await expect(page.getByTestId('job-title')).toHaveValue('Night shift lead');
+  await expect(page.getByTestId('job-description')).toHaveValue('A long text about the role.');
 });

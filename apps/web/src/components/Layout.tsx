@@ -386,7 +386,7 @@ export const Layout: React.FC = () => {
       </main>
 
       <footer className="foot">
-        <span>© 2026 TalentSphere</span>
+        <span>© {new Date().getFullYear()} TalentSphere</span>
         <nav aria-label="Footer">
           {!signedIn && <Link to="/jobs">Jobs</Link>}
           <Link to="/checkout">Pricing</Link>

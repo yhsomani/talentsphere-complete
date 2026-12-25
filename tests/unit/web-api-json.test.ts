@@ -53,6 +53,29 @@ describe('apiJson error messages (audit findings G01, G03, E19b, E23b, N06)', ()
     expect(err.code).toBe('VALIDATION_FAILED');
   });
 
+  it('says the connection failed when a success answer is cut off in the middle', async () => {
+    const cut = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode('{"applications":['));
+        controller.error(new TypeError('terminated'));
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(cut, { headers: { 'content-type': 'application/json' } }))
+    );
+    const err = await failure();
+    expect(err.status).toBe(0);
+    expect(err.message).toContain('Could not reach TalentSphere');
+  });
+
+  it('refuses a success answer that is not JSON, and takes an empty one', async () => {
+    respond(200, '{"applications":[');
+    expect((await failure()).message).toContain('unexpected response');
+    respond(200, '');
+    expect(await apiJson('/api/v1/x')).toBeNull();
+  });
+
   it('falls back to the server message when there are no field details', async () => {
     respond(400, { error: { code: 'VALIDATION_FAILED', message: 'Bad input.', details: [] } });
     expect((await failure()).message).toBe('Bad input.');

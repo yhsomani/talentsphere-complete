@@ -116,6 +116,24 @@ describe('Parked features (TPD-04)', () => {
     expect(restored.statusCode).toBe(200);
   });
 
+  it('answers HEAD like GET on every parked route that is off', async () => {
+    for (const key of Object.keys(PARKED_FEATURES)) {
+      expect((await setFlag(key, false)).statusCode).toBe(200);
+    }
+    const reads = [...PARKED_ROUTES.keys()].filter((key) => key.startsWith('GET '));
+    expect(reads.length).toBeGreaterThan(50);
+    for (const key of reads) {
+      const url = key.slice(4).replace(/:[A-Za-z]+/g, crypto.randomUUID());
+      const res = await app.inject({
+        method: 'HEAD',
+        url,
+        headers: { authorization: `Bearer ${candidateToken}` },
+      });
+      expect(res.statusCode, key).toBe(404);
+    }
+    for (const key of Object.keys(PARKED_FEATURES)) await setFlag(key, true);
+  });
+
   it('parks candidate-level behavioral scoring for recruiters too', async () => {
     expect((await setFlag('FEATURE_BEHAVIORAL_SCORING', false)).statusCode).toBe(200);
     const recruiterToken = createSessionToken(

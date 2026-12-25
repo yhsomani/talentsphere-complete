@@ -35,6 +35,7 @@ describe('API route durability and parked classification (GAP-040, T-010)', () =
   it('classifies intentionally ephemeral API routes and ignores non-API paths', () => {
     expect(routeKey('post', '/api/v1/settings/export')).toBe('POST /api/v1/settings/export');
     expect(isEphemeralRoute('POST', '/api/v1/settings/export')).toBe(true);
+    expect(routeKey('HEAD', '/api/v1/jobs')).toBe('GET /api/v1/jobs');
     expect(isEphemeralRoute('GET', '/api/v1/ai/usage')).toBe(true);
     expect(isEphemeralRoute('GET', '/health')).toBe(false);
     expect(isEphemeralRoute('GET', undefined)).toBe(false);

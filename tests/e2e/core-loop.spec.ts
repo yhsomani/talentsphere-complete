@@ -140,6 +140,12 @@ test('the candidate finds the job and applies with a note', async () => {
   await candidate.getByRole('link', { name: jobTitle, exact: true }).click();
   await expect(candidate.locator('h1')).toHaveText(jobTitle);
   await expect(candidate.getByText(company)).toBeVisible();
+  // What the recruiter typed is what the candidate reads (AC-F25-1).
+  const facts = candidate.locator('main article dl').first();
+  await expect(facts).toContainText('Lisbon');
+  await expect(facts).toContainText('Remote');
+  await expect(facts).toContainText('Full-time');
+  await expect(facts).toContainText(/90,000.*120,000/);
   await candidate.getByTestId('apply-cover-letter').fill('I ran SRE at Contoso for three years.');
   await candidate.locator('[data-testid^="apply-btn-"]').click();
   await expect(candidate.getByTestId('apply-done')).toBeVisible();

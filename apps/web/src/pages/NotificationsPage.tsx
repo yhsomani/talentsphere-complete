@@ -1,6 +1,6 @@
 // Registry: F-14.
-import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
@@ -31,19 +31,29 @@ export const NotificationsPage: React.FC = () => {
   const [markError, setMarkError] = useState<{ what: string; why: string } | null>(null);
   const [allMarked, setAllMarked] = useState(false);
 
+  // An answer from before a newer check, or before something was marked as read, is old news.
+  const newest = useRef(0);
   const load = useCallback(async () => {
+    const check = ++newest.current;
     try {
       const res = await apiJson<{ notifications: AppNotification[] }>('/api/v1/notifications');
+      if (check !== newest.current) return;
       setItems(res.notifications);
       setError(null);
     } catch (err) {
-      setError(errorMessage(err));
+      if (check === newest.current) setError(errorMessage(err));
     }
   }, []);
 
+  // The bell counts again on focus, so the list has to as well. Pressing the
+  // bell on this page changes only the key of the location.
+  const { key } = useLocation();
   useEffect(() => {
     void load();
-  }, [load]);
+    const onFocus = () => void load();
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [load, key]);
 
   const markRead = async (body: { all: true } | { notificationIds: string[] }) => {
     await apiJson('/api/v1/notifications/mark-read', {
@@ -73,6 +83,7 @@ export const NotificationsPage: React.FC = () => {
   // Opening a notification reads it; navigation does not wait for the server.
   const open = (n: AppNotification) => {
     if (n.isRead) return;
+    newest.current += 1;
     const show = (isRead: boolean) =>
       setItems((current) => current?.map((x) => (x.id === n.id ? { ...x, isRead } : x)) ?? null);
     show(true);

@@ -114,3 +114,51 @@ test('a date the file did not make clear is asked for, not dropped', async ({ pa
   await page.getByTestId('import-confirm').click();
   await expect(page.getByTestId('import-done')).toContainText('Added 2 entries');
 });
+
+test.describe('a confirm that does not come back as planned', () => {
+  test.beforeEach(async ({ page, request }) => {
+    await useSession(page, await registerAccount(request, 'import-refused'));
+    await page.goto('/import');
+    await page.getByTestId('import-source').selectOption('csv_education');
+    await page.getByTestId('import-file').setInputFiles({
+      name: 'education.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(
+        'institution,degree,start_date,end_date\nCity,BSc,Autumn 2016,June 2015\nTown,MSc,Sep 2019,June 2021\n'
+      ),
+    });
+    await page.getByTestId('import-start').click();
+    await page.getByLabel('Start month').fill('2016-09');
+  });
+
+  test('a refused entry says why, and what was typed and unticked stays', async ({ page }) => {
+    const [refused, unticked] = [0, 1].map((i) => page.getByTestId('import-item').nth(i));
+    await unticked.getByTestId('import-item-check').uncheck();
+    await page.getByTestId('import-confirm').click();
+    await expect(page.getByTestId('import-error')).toBeVisible();
+    await expect(refused.getByTestId('import-item-refused')).toContainText(/end date/i);
+    await expect(page.getByLabel('Start month')).toHaveValue('2016-09');
+    await expect(unticked.getByTestId('import-item-check')).not.toBeChecked();
+
+    await page.getByLabel('Start month').fill('2014-09');
+    await expect(refused.getByTestId('import-item-refused')).toHaveCount(0);
+    await page.getByTestId('import-confirm').click();
+    await expect(page.getByTestId('import-done')).toContainText('Added 1 entry');
+
+    // The file box is empty again, so there is nothing to read twice.
+    await page.getByTestId('import-start').click();
+    await expect(page.getByTestId('import-error')).toHaveText('Choose a file first.');
+  });
+
+  test('a saved import whose answer was lost is shown as saved', async ({ page }) => {
+    await page.getByLabel('Start month').fill('2014-09');
+    await page.route('**/api/v1/imports/*/commit', async (route) => {
+      await route.fetch();
+      await route.abort('connectionreset');
+    });
+    await page.getByTestId('import-confirm').click();
+    await expect(page.getByTestId('import-done')).toContainText('were added to your profile');
+    await expect(page.getByTestId('import-error')).toHaveCount(0);
+    await expect(page.getByTestId('import-history-row')).toContainText('2 added');
+  });
+});

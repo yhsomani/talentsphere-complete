@@ -782,7 +782,7 @@ export type UpdateUserSettingsInput = z.infer<typeof UpdateUserSettingsInputSche
 export const RequestErasureInputSchema = z.object({
   reason: z.string().max(1000).optional(),
   confirm: z.literal(true, {
-    error: 'You must explicitly confirm account deletion to initiate the 30-day grace period.',
+    error: 'Confirm that you want to delete your account. You can cancel for 14 days.',
   }),
 });
 

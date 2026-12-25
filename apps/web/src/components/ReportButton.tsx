@@ -75,10 +75,16 @@ export const ReportButton: React.FC<ReportButtonProps> = ({
       <Button variant="quiet" size="sm" onClick={show} {...button}>
         {children}
       </Button>
-      <Modal isOpen={open} onClose={() => setOpen(false)} busy={busy} title={`Report ${what}`}>
+      <Modal
+        isOpen={open}
+        onClose={() => setOpen(false)}
+        busy={busy}
+        dirty={!sent && note.trim() !== ''}
+        title={`Report ${what}`}
+      >
         {sent ? (
           <div className="stack">
-            <Notice tone="success" data-testid="report-sent">
+            <Notice tone="success" takeFocus data-testid="report-sent">
               Report sent. A moderator will look at it.
             </Notice>
             <p>

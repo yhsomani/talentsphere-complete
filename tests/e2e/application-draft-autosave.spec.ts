@@ -142,3 +142,39 @@ test('keeps the last edit when an older save arrives after it', async ({ page, r
   held!.deliver(0);
   expect(await stored()).toBe('The older text, and the last words.');
 });
+
+test('evidence that went away with an undone import does not block the application', async ({
+  page,
+  request,
+}) => {
+  const job = await publishJob(request);
+  const candidate = await registerAccount(request, 'draft-undone');
+  const call = async (method: string, path: string, data?: unknown) => {
+    const res = await request.fetch(`${API_BASE}${path}`, {
+      method,
+      headers: { authorization: `Bearer ${candidate.token}` },
+      data,
+    });
+    expect(res.ok(), `${method} ${path}`).toBe(true);
+    return res.json();
+  };
+  const made = (
+    await call('POST', '/imports', {
+      source: 'csv_certifications',
+      content: 'name,issuer,issued_date\nCloud Architect,Contoso,2024-01-01\n',
+    })
+  ).import;
+  await call('POST', `/imports/${made.id}/commit`, { accept: [{ itemId: made.items[0].id }] });
+  const [item] = (await call('GET', '/evidence/mine')).evidence;
+  await call('PUT', `/jobs/${job.jobId}/draft`, {
+    coverLetter: 'Please see my certificate.',
+    attachedEvidenceIds: [item.id],
+  });
+  await call('POST', `/imports/${made.id}/undo`);
+
+  await useSession(page, candidate);
+  await page.goto(`/jobs/${job.jobId}`);
+  await expect(page.getByTestId('apply-cover-letter')).toHaveValue('Please see my certificate.');
+  await page.getByTestId(`apply-btn-${job.jobId}`).click();
+  await expect(page.getByTestId('apply-success')).toBeVisible();
+});

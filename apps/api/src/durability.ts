@@ -265,8 +265,10 @@ export const STATELESS_ROUTES: ReadonlySet<string> = new Set([
   'GET /api/v1/internal/worker-jobs',
 ]);
 
+/** Fastify answers HEAD with the handler of the GET route, so both are the same route here. */
 export function routeKey(method: string, url: string | undefined): string {
-  return `${method.toUpperCase()} ${url ?? ''}`;
+  const verb = method.toUpperCase();
+  return `${verb === 'HEAD' ? 'GET' : verb} ${url ?? ''}`;
 }
 
 export function isEphemeralRoute(method: string, url: string | undefined): boolean {

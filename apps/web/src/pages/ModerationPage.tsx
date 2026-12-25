@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime, sentence } from '../lib/format.js';
 import {
@@ -62,6 +63,7 @@ const DecideReport: React.FC<{
   const [action, setAction] = useState('');
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<{ action?: string; notes?: string }>({});
+  useUnsavedChanges(notes.trim() !== '');
   const { busy, error, run } = useDecision(async () => {
     const res = await apiJson<{ report: ModerationReport; pendingApproval?: boolean }>(
       `/api/v1/moderation/reports/${report.id}/resolve`,
@@ -139,7 +141,7 @@ const ReportRow: React.FC<{
   viewerId?: string;
   isPlatformAdmin: boolean;
   deciding: boolean;
-  onDecide: (id: string | null) => void;
+  onDecide: (open: boolean) => void;
   onDone: (message: string) => void;
 }> = ({ report, viewerId, isPlatformAdmin, deciding, onDecide, onDone }) => {
   const open = isOpenReport(report);
@@ -157,6 +159,13 @@ const ReportRow: React.FC<{
     });
     return 'Review started.';
   }, onDone);
+  // Cancel takes the form away: the button that opened it gets the focus back.
+  const decideId = `decide-${report.id}`;
+  const cancelled = useRef(false);
+  useEffect(() => {
+    if (!deciding && cancelled.current) document.getElementById(decideId)?.focus();
+    cancelled.current = false;
+  }, [deciding, decideId]);
 
   return (
     <Row
@@ -209,13 +218,21 @@ const ReportRow: React.FC<{
             report={report}
             isPlatformAdmin={isPlatformAdmin}
             onDone={onDone}
-            onCancel={() => onDecide(null)}
+            onCancel={() => {
+              cancelled.current = true;
+              onDecide(false);
+            }}
           />
         ) : (
           <>
             {start.error && <Notice tone="error">{start.error}</Notice>}
             <div className="row__actions">
-              <Button size="sm" onClick={() => onDecide(report.id)} data-testid="report-decide">
+              <Button
+                id={decideId}
+                size="sm"
+                onClick={() => onDecide(true)}
+                data-testid="report-decide"
+              >
                 Decide
               </Button>
               {report.status === 'pending' && (
@@ -256,11 +273,13 @@ const AppealRow: React.FC<{
   const [notes, setNotes] = useState('');
   const [decision, setDecision] = useState('');
   const [errors, setErrors] = useState<{ decision?: string; notes?: string }>({});
+  useUnsavedChanges(notes.trim() !== '');
   const { busy, error, run } = useDecision(async () => {
     await apiJson(`/api/v1/moderation/appeals/${appeal.id}/review`, {
       method: 'POST',
       body: JSON.stringify({ decision, decisionNotes: notes.trim() }),
     });
+    setNotes('');
     return decision === 'upheld'
       ? 'Appeal accepted. The decision is reversed.'
       : 'Appeal turned down. The decision stands.';
@@ -360,7 +379,16 @@ export const ModerationPage: React.FC = () => {
   const [appeals, setAppeals] = useState<ModerationAppeal[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [show, setShow] = useState<'open' | 'decided'>('open');
-  const [deciding, setDeciding] = useState<string | null>(null);
+  // Reports with an open form. One is closed by its own answer only: a form that
+  // is being written stays when something else on the page is decided.
+  const [deciding, setDeciding] = useState<ReadonlySet<string>>(new Set());
+  const setOpen = (id: string, open: boolean) =>
+    setDeciding((current) => {
+      const next = new Set(current);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -384,7 +412,6 @@ export const ModerationPage: React.FC = () => {
   const noticeRef = useRef<HTMLDivElement>(null);
   const done = (message: string) => {
     setNotice(message);
-    setDeciding(null);
     void load();
     noticeRef.current?.focus();
   };
@@ -419,10 +446,11 @@ export const ModerationPage: React.FC = () => {
           </Notice>
         )}
       </div>
-      {error ? (
+      {error && (
         <LoadError message={error} onRetry={() => void load()} data-testid="moderation-error" />
-      ) : !reports ? (
-        <Loading label="Loading reports…" rows={3} />
+      )}
+      {!reports ? (
+        !error && <Loading label="Loading reports…" rows={3} />
       ) : (
         <>
           <Section title="Reports" first>
@@ -438,7 +466,7 @@ export const ModerationPage: React.FC = () => {
                   ]}
                   onChange={(e) => {
                     setShow(e.target.value as 'open' | 'decided');
-                    setDeciding(null);
+                    setDeciding(new Set());
                   }}
                   data-testid="moderation-show"
                 />
@@ -460,12 +488,15 @@ export const ModerationPage: React.FC = () => {
                       report={r}
                       viewerId={session.user?.id}
                       isPlatformAdmin={isPlatformAdmin}
-                      deciding={deciding === r.id}
-                      onDecide={(id) => {
-                        setDeciding(id);
+                      deciding={deciding.has(r.id)}
+                      onDecide={(open) => {
+                        setOpen(r.id, open);
                         setNotice(null);
                       }}
-                      onDone={done}
+                      onDone={(message) => {
+                        setOpen(r.id, false);
+                        done(message);
+                      }}
                     />
                   )}
                 </LongList>

@@ -183,8 +183,21 @@ export async function apiJson<T = unknown>(input: string, init: RequestInit = {}
   } catch (err) {
     throw new ApiError(0, requestFailureMessage(err));
   }
-  const body = await res.json().catch(() => null);
-  if (res.ok && body === null && /text\/html/i.test(res.headers.get('content-type') ?? '')) {
+  let text = '';
+  try {
+    text = await res.text();
+  } catch (err) {
+    // The connection ended, or the time ran out, in the middle of the answer.
+    if (res.ok) throw new ApiError(0, requestFailureMessage(err));
+  }
+  let body: any = null;
+  let readable = true;
+  try {
+    if (text) body = JSON.parse(text);
+  } catch {
+    readable = false;
+  }
+  if (res.ok && !readable) {
     // A proxy or gateway error page served with 200: callers expect JSON and would
     // otherwise show "Cannot read properties of null" to the person using the app.
     throw new ApiError(

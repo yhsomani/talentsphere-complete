@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAction } from '../hooks/useAction.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { apiJson, errorMessage } from '../lib/api.js';
+import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { formatDate } from '../lib/format.js';
 import {
   Button,
@@ -122,6 +122,16 @@ const datesToFix = (problem: string | null | undefined) =>
     ({ name }) =>
       problem?.includes(`${name} date “`) || problem?.startsWith(`${name} date is missing`)
   );
+/** The entries that a refused confirm names, each with its reason. */
+const refusedEntries = (details: unknown): Record<string, string> => {
+  const items = (details as { items?: unknown } | null | undefined)?.items;
+  if (!Array.isArray(items)) return {};
+  return Object.fromEntries(
+    (items as Array<{ itemId?: unknown; problem?: unknown }>)
+      .filter((i) => typeof i.itemId === 'string' && typeof i.problem === 'string')
+      .map((i) => [i.itemId, i.problem])
+  );
+};
 const isMonth = (value: string | undefined) => /^\d{4}-\d{2}$/.test(value ?? '');
 
 /**
@@ -147,6 +157,8 @@ export const ImportPage: React.FC = () => {
   const [batch, setBatch] = useState<ImportView | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
   const [dates, setDates] = useState<Record<string, Partial<Record<DateField, string>>>>({});
+  // Why the API refused an entry, by entry.
+  const [refused, setRefused] = useState<Record<string, string>>({});
   const [done, setDone] = useState<string | null>(null);
   const [history, setHistory] = useState<ImportSummary[] | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -182,6 +194,9 @@ export const ImportPage: React.FC = () => {
     setBatch(view);
     setChosen(new Set(view.items.filter((i) => i.review?.suggested === 'accept').map((i) => i.id)));
     setDates({});
+    setRefused({});
+    // The file box is empty when it comes back, so the file is not kept either.
+    setFile(null);
   };
 
   const start = (e: React.FormEvent) => {
@@ -249,9 +264,23 @@ export const ImportPage: React.FC = () => {
         void loadHistory();
       } catch (err) {
         setError(errorMessage(err));
-        // The profile may have changed since the review: show the review as it is now.
+        const conflict = err instanceof ApiError && err.status === 409;
+        const problems = err instanceof ApiError ? refusedEntries(err.details) : {};
+        setRefused(problems);
+        // Refused for what is in it: what was ticked and typed stays, to be put right.
+        if (Object.keys(problems).length > 0) return;
         try {
-          showBatch((await apiJson<{ import: ImportView }>(`/api/v1/imports/${batch.id}`)).import);
+          const now = (await apiJson<{ import: ImportView }>(`/api/v1/imports/${batch.id}`)).import;
+          if (now.status === 'applied') {
+            // It was saved, and only the answer was lost.
+            setBatch(now);
+            setError(null);
+            setDone('Your entries were added to your profile as unverified claims.');
+            void loadHistory();
+          } else if (conflict) {
+            // The profile has changed since the review: show the review as it is now.
+            showBatch(now);
+          }
         } catch {
           // Keep the current review on screen; the error above already explains.
         }
@@ -425,6 +454,11 @@ export const ImportPage: React.FC = () => {
                             {problem}
                           </p>
                         )}
+                        {refused[item.id] && !duplicate && (
+                          <p className="field__error" data-testid="import-item-refused">
+                            {refused[item.id]}
+                          </p>
+                        )}
                         {toFix.length > 0 && !duplicate && (
                           <div className="formcol">
                             {toFix.map(({ field, name }) => (
@@ -437,6 +471,7 @@ export const ImportPage: React.FC = () => {
                                 onChange={(e) => {
                                   const mine = { ...dates[item.id], [field]: e.target.value };
                                   setDates((prev) => ({ ...prev, [item.id]: mine }));
+                                  setRefused(({ [item.id]: _answered, ...rest }) => rest);
                                   const ready = toFix.every((d) => isMonth(mine[d.field]));
                                   setChosen((prev) => {
                                     const next = new Set(prev);
