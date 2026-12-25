@@ -33,7 +33,7 @@ Five subjects are split into the same nine domain groups. The conventions are in
 | --- | --- |
 | Change a feature | Its specification, then the data, API, screen and backlog parts of its group, then its row in the traceability matrix |
 | Change access, consent, money or anything about minors | The above, with access control, security and business rules |
-| Connect two domains | Domain architecture, then the integration specification |
+| Connect two domains | Domain architecture, integration specification, [system architecture §26](02-architecture/SYSTEM_ARCHITECTURE.md#26-product-specific-integration-invariants), [cross-domain test scenarios](04-engineering/TEST_STRATEGY.md#product-specific-cross-domain-scenarios) |
 | Change a screen | Its specification, the UX patterns, the design system and accessibility |
 | Release or handle an incident | Deployment and operations; observability and reliability |
 | Review a change | [Review method](engineering/CODE_REVIEW_SPEC.md) and [governance](governance/GOVERNANCE.md) |

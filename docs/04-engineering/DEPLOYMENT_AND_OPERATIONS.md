@@ -438,6 +438,7 @@ One list for trust and law. Each line needs an owner and proof; the binding rule
 - [ ] No non-essential tracker runs before consent
 - [ ] Refund, renewal and cancellation terms show before payment; cancelling is as easy as buying; there are no hidden fees
 - [ ] No false countdown, scarcity, review, customer logo, metric or certification claim
+- [ ] A reviewer independent of the journey delivery owner completed the [ethical-design review](../03-experience/UX_SPECIFICATION.md#101-review-record-for-commercial-and-consent-journeys) for every applicable pricing, trial/renewal, cancellation/refund, consent/withdrawal, sharing, upgrade and marketing surface; the dated record links findings, owners and closure evidence, with no unresolved high-impact finding
 - [ ] AI output is labelled as GEN-B53 requires
 - [ ] Parental consent works before any account under 18 opens
 - [ ] Licences of code, images, icons, fonts and media are on record, and required notices are published

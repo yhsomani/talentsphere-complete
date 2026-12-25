@@ -933,3 +933,41 @@ sequenceDiagram
 ```
 
 The [data architecture](DATA_ARCHITECTURE.md#14-erasure) defines the steps, time limits and proof.
+
+## 26. Product-specific integration invariants
+
+The domain and integration specifications own individual records and contracts. This section makes their cross-cutting engineering consequences explicit for TalentSphere's actual product areas. It adds no new product feature or technology mandate.
+
+| Product flow | Domain owners | Required architecture behaviour | Verification reference |
+| --- | --- | --- | --- |
+| Published course catalogue and learner progress | LRN; PLT search and delivery; IDN/ORG context | Cache only published, audience-safe catalogue data under §11 rules. Learner progress, private enrolment state, assessment attempts and entitlements are account- and, where applicable, tenant-scoped. Never reuse a shared cache entry for another person. Catalogue filters and learner history use bounded, indexed, cursor-paged reads owned by the relevant domain; no cross-domain table joins. | NFR-PERF-07, NFR-PERF-21, CTL-21/22; TSP-01 |
+| Learning completion and assessed work | LRN, ASM, SKL, CRD | LRN owns learning progress, ASM owns attempt state and SKL owns evidence. A UI must not present a completion or credential as confirmed until the owning domain has committed the required state and the relevant integration has been accepted. Replayed or stale events cannot create duplicate progress, certificates or evidence. | INT-04/05/07/10; E2E-05/06; TSP-03 |
+| Paid enrolment and entitlement | PAY, LRN, PLT notifications | PAY owns payment and ledger state. LRN grants or removes course entitlement only from the verified, idempotently processed payment/refund outcome defined by INT-28. A pending, timed-out, duplicate, out-of-order or invalidly signed callback cannot grant duplicate access or duplicate money movement. | INT-28/49; CTL-19; NFR-REL-02; E2E-05; TSP-02 |
+| Course content and learner submissions | PLT, LRN, ASM | Course images, lesson media, learning materials and assignment files use the common purpose-specific upload pipeline in §12. Files stay quarantined until clean; each download is authorized by the owning domain and audience. Scanner or converter failure never makes a file usable. | CTL-15/16/67/68/69; E2E-05/06; TSP-04 |
+| Hiring and candidate evidence | JOB, REC, SKL, PRO, ORG | Candidate discovery respects consent and visibility at query and read time. A hiring decision uses a dated snapshot with source references; evidence revocation and permission changes propagate under the established freshness targets. Organization access is scoped by org, unit, role and purpose. | INT-03/13/19/20; CTL-08/09/21/22/24; NFR-INT-02/03; E2E-03; TSP-05 |
+| Organization, campus and instructor access | ORG, CAM, LRN, ASM, REC | Every organization-owned record has its tenant key and is protected by forced RLS plus server-side permission and scope checks. An organization administrator does not gain learner, candidate, assessment or scorecard access merely by being an administrator; grants are explicit and audited. | Access Control §§5–11; CTL-08/09/21/24; E2E-02/09/12; TSP-05 |
+| Notifications, reports and asynchronous work | PLT, MSG and the initiating domain | Domains publish committed facts through the outbox and use registered handlers. Workers are idempotent, leased, bounded by timeout/retry policy and observable by request/event ID. Notification delivery failure does not roll back a committed enrolment, assessment or application; the user sees a truthful pending/failure state where delivery is relevant. | API Specification §§8/11; System Architecture §§9/10/15/23; NFR-REL-02/03; TSP-02/03 |
+| Analytics and aggregate reporting | PLT analytics; owning source domains | Read models are derived from source-owned events or approved views. Reports apply the privacy floor, suppression and anti-differencing rules in NFR-PRIV-06. Analytics do not become an alternate authority for access, progress, payment or hiring decisions, and sensitive payloads are not copied into logs or metric labels. | Data Architecture §10; Security §§7/8.17; NFR-PRIV-06; NFR-OBS-05; TSP-07 |
+
+### 26.1 Product workload profiles
+
+Capacity is not defined by invented user counts. Before each release, the owner records the expected peak and burst profile, the test data volume, the concurrency mix and the cost ceiling. The load profile must include, when those capabilities are in the release:
+
+1. Simultaneous course-catalogue browsing and course-page reads.
+2. Concurrent lesson starts and media delivery, including weak-network clients.
+3. A synchronized assessment start, autosave and submission burst, with reconnect and retry traffic.
+4. Job search, candidate search, application submission and recruiter pipeline changes.
+5. Organization/campus imports and report generation.
+6. Payment callbacks, notification fan-out and recovery after a provider interruption.
+
+Every profile is tested at the NFR's three-times stated peak. Preserve priority for in-progress assessments, payment correctness, sign-in and application submission during overload; shed lower-priority suggestions, analytics and optional AI first as §23 specifies. No profile is passed merely because average throughput is high: p95/p99 latency, error rates, queue age, data correctness, tenant isolation and recovery must all meet their owning requirements.
+
+### 26.2 Cross-domain data and failure rules
+
+- Keep one writer per entity. A read model is explicitly stale-able, carries source version and event identity, and is never treated as the authority for a consequential decision.
+- Use set-based reads, fixed query counts and measured indexes for catalogues, enrolments, progress, assessment attempts, candidate pipelines and analytics. Add an index only for an identified query and validate its write/storage cost.
+- All state-changing payment, enrolment, assessment-submit, application and bulk-import operations define idempotency and concurrency behaviour before implementation.
+- A lost acknowledgement is not proof of failure. The client checks the authoritative operation state before offering a repeat action, and repeats with the same key where the API contract requires it.
+- A provider outage must not turn a missing value into zero, a pending operation into success, or a failed delivery into a failed business transaction.
+- Every cross-domain flow has an owner, contract, permission and consent check, audit expectation, timeout, retry class, reconciliation path and failure-state test in the integration specification.
+

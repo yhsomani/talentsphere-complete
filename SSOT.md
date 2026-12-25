@@ -46,7 +46,7 @@ TalentSphere is one connected platform for learning, proving, showing and using 
 
 | Document | Owns |
 | --- | --- |
-| [System architecture](docs/02-architecture/SYSTEM_ARCHITECTURE.md) | Structure of the system, technology decisions |
+| [System architecture](docs/02-architecture/SYSTEM_ARCHITECTURE.md) | Structure, technology decisions, product-specific cross-domain invariants and workload profiles |
 | [Domain architecture](docs/02-architecture/DOMAIN_ARCHITECTURE.md) | Boundaries; registers of entities, events and integrations |
 | [Data architecture](docs/02-architecture/DATA_ARCHITECTURE.md) | Storage, consistency, tenancy, protection of data |
 | [Data dictionary](docs/02-architecture/DATA_DICTIONARY.md) | Data conventions, and each entity in nine parts |
@@ -109,6 +109,7 @@ TalentSphere is one connected platform for learning, proving, showing and using 
 | `LRN-K01`, `LRN-W01` | Epic, engineering task | Backlog parts |
 | `BO-1`, `SR-01`, `UJ-01` | Business objective, stakeholder requirement, journey | BRD, BRD, user journeys |
 | `FR-01`, `NFR-SEC-01` | Shared functional requirement, quality requirement | FRD, NFR |
+| `CTL-01`…`CTL-73`, `TSP-01`…`TSP-07` | Security controls, TalentSphere-specific cross-domain test scenarios | Security specification, test strategy |
 | `DEC-01`, `OD-01`, `RSK-01`, `AS-01` | Decision, open decision, risk, assumption (a letter may follow `AS-`) | System architecture; risks; the document that uses it |
 | `CF-01`, `MI-01` | Recorded conflict, interaction record | Risks and open decisions; design system |
 

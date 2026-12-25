@@ -493,6 +493,21 @@ A designer and a person outside the team answer each question. One "no" stops th
 11. Does the success measure of this feature reward a good result for the person?
 12. If the person is 13 to 17: is it needed, safe and free of pressure?
 
+### 10.1 Review record for commercial and consent journeys
+
+Before public release, the checklist above is completed for each relevant journey and surface, not just once for the product. The review covers pricing, paid enrolment or promotion, trial and renewal terms where offered, cancellation and refund, consent and withdrawal, sharing controls, optional upgrades, and marketing preferences. It covers desktop and mobile layouts and every supported launch language.
+
+The reviewer must not be the sole designer or delivery owner of the journey. The record contains:
+
+- journey and surface inventory, actor and jurisdiction;
+- the default selection/state and the visible price, renewal, cancellation, refund and data-use terms;
+- the path to decline, withdraw, cancel, export or request human help, including its steps and required effort;
+- screenshots or reproducible steps for the relevant states, including error and empty states;
+- answers to all twelve questions above, findings with severity, accountable owner, due date and closure evidence;
+- reviewer identity/role, decision, review date and the version of the journey reviewed.
+
+A journey does not pass with an unanswered checklist item or unresolved high-impact finding. Re-review after a material change to price, consent purpose, default, cancellation path, audience, interaction or localization. Store the record with the release evidence; do not claim the review is complete before it has actually occurred.
+
 ## 11. Empty states and responsive behaviour
 
 ### 11.1 Empty states

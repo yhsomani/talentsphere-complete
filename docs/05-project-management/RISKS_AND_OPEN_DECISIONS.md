@@ -2,7 +2,7 @@
 
 This file owns the risk register, the dependency register and the decisions that only the owner, counsel or finance can take. Assumptions of the business are in the [BRD](../01-product/BRD.md#17-assumptions-and-how-they-are-tested), and technical assumptions and decisions in the [system architecture](../02-architecture/SYSTEM_ARCHITECTURE.md).
 
-Legal statements are reported from search summaries of 2026-12-25. No primary text was read. They are planning inputs, not advice.
+Legal entries here are planning notes, not legal advice or compliance findings. A limited primary-source check of the DPDP Act commencement notification, the DPDP Rules 2025 commencement schedule and the 2026 IT Rules amendment is recorded in [the production-readiness crosswalk §7](../04-engineering/PRODUCTION_READINESS_CROSSWALK.md#7-india-legal-source-verification-note), as checked on 2026-12-25. This is not a complete review of applicable law; counsel must verify current consolidated instruments, later notices, applicability and TalentSphere's actual role before launch. They are planning inputs, not advice.
 
 ## 1. How the registers work
 
@@ -212,7 +212,7 @@ Found by review on 2026-12-25. None is decided here: each side stays as written 
 | CF-19 | Consent purposes for research and partner sharing are missing; a visitor's consent needs no account but the record requires one | Security §8.15; IDN-E10; PLT-P45 | Product owner with counsel |
 | CF-20 | Every class of data has an end, but accounts are kept without one | Security §8.16; retention class RT-ACC | Counsel |
 | CF-21 | A particle celebration is asked for; the design system avoids confetti. MI-09 stays proposed | Design system §1 and §2.9 | Owner |
-| CF-22 | Password reset by one-time link is asked for; the design uses one-time codes | IDN-F04 | Owner with security lead |
+| CF-22 | Product choice remains open: offer password reset by one-time link, or retain code-based recovery. Security §8.1 and CTL-73 now specify the conditional token lifecycle if links are approved; this is not approval to enable the link flow | IDN-F04; Security §8.1; CTL-05/CTL-73 | Owner with security lead |
 | CF-23 | Idempotency keys last 24 hours, the same as the longest offline wait, leaving no margin | API specification §3; NFR-COMP-05 | Architect |
 | CF-24 | Item 10 of the launch checklist video has a title that cannot be read, so its requirement is unknown | Source material | Owner |
 | CF-25 | Scripts run by nonce, while public pages are cached at the edge, where one nonce would be reused | CTL-13; system architecture §11 | Security lead with architect |
