@@ -71,7 +71,8 @@ const fetchers: { [K in DataKey]: (userId: string) => Promise<CandidateData[K]> 
     ).then((r) => r.workHistories),
   evidence: () =>
     apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine').then((r) => r.evidence),
-  jobs: () => apiJson<{ jobs: Job[] }>('/api/v1/jobs').then((r) => r.jobs),
+  // Three are shown, without those already applied to: the newest 50 leave room for that.
+  jobs: () => apiJson<{ jobs: Job[] }>('/api/v1/jobs?limit=50').then((r) => r.jobs),
 };
 
 /** The retry button is about to go: keep focus in the page. */

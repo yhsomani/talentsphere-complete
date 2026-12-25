@@ -1,7 +1,9 @@
 // Registry: F-04.
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { usePagedList } from '../hooks/usePagedList.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useSettled } from '../hooks/useSettled.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { useSession } from '../lib/SessionContext.js';
 import {
@@ -44,12 +46,22 @@ const EXPERIENCE_FILTERS = [{ value: '', label: 'Any experience' }, ...EXPERIENC
 
 type Filter = 'q' | 'mode' | 'type' | 'experience';
 
+interface JobsAnswer {
+  jobs: Job[];
+  /** How many match the search and filters, and how many are open in all. */
+  total: number;
+  totalOpen: number;
+}
+/** The longest search the server takes. */
+const SEARCH_LENGTH = 200;
+/** An address can hold anything: a choice that does not exist is no filter. */
+const known = (options: ReadonlyArray<{ value: string }>, value: string) =>
+  options.some((option) => option.value === value) ? value : '';
+
 /** Published jobs from the API, nothing else. The filters live in the address, so Back and shared links keep them. */
 export const JobsPage: React.FC = () => {
   usePageMeta('Jobs', 'Open roles posted by companies hiring on TalentSphere.');
   const session = useSession();
-  const [jobs, setJobs] = useState<Job[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [applied, setApplied] = useState<Record<string, string>>({});
   const [params, setParams] = useSearchParams();
   const filter = (name: Filter) => params.get(name) ?? '';
@@ -64,22 +76,24 @@ export const JobsPage: React.FC = () => {
       { replace: true }
     );
   const query = filter('q');
-  const workMode = filter('mode');
-  const jobType = filter('type');
-  const experience = filter('experience');
+  const workMode = known(WORK_MODE_FILTERS, filter('mode'));
+  const jobType = known(JOB_TYPE_FILTERS, filter('type'));
+  const experience = known(EXPERIENCE_FILTERS, filter('experience'));
 
-  const load = useCallback(async () => {
-    try {
-      const data = await apiJson<{ jobs: Job[] }>('/api/v1/jobs');
-      setJobs(data.jobs);
-      setError(null);
-    } catch (err) {
-      setError(errorMessage(err));
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const words = useSettled(query.trim().slice(0, SEARCH_LENGTH));
+  const asked = new URLSearchParams();
+  if (words) asked.set('search', words);
+  if (workMode) asked.set('workMode', workMode);
+  if (jobType) asked.set('jobType', jobType);
+  if (experience) asked.set('experienceLevel', experience);
+  const {
+    items: jobs,
+    answer,
+    error,
+    load,
+    more,
+  } = usePagedList<Job, JobsAnswer>('jobs', `/api/v1/jobs?${asked}`, (sent) => sent.jobs);
+  const { total, totalOpen } = answer ?? { total: 0, totalOpen: 0 };
 
   // Applied state comes from the server so a refresh never re-offers Apply.
   const [appliedError, setAppliedError] = useState<string | null>(null);
@@ -102,21 +116,6 @@ export const JobsPage: React.FC = () => {
     if (candidate) void loadApplied();
   }, [candidate, loadApplied]);
 
-  const visible = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (jobs ?? []).filter(
-      (job) =>
-        (!workMode || job.workMode === workMode) &&
-        (!jobType || job.jobType === jobType) &&
-        (!experience || job.experienceLevel === experience) &&
-        (!q ||
-          [job.title, job.location, job.organization?.name ?? '', job.description]
-            .join(' ')
-            .toLowerCase()
-            .includes(q))
-    );
-  }, [jobs, query, workMode, jobType, experience]);
-
   return (
     <Page
       title="Jobs"
@@ -136,6 +135,7 @@ export const JobsPage: React.FC = () => {
             type="search"
             placeholder="Title, company or location"
             value={query}
+            maxLength={SEARCH_LENGTH}
             onChange={(e) => setFilter('q', e.target.value)}
             data-testid="jobs-search"
           />
@@ -181,7 +181,7 @@ export const JobsPage: React.FC = () => {
           )}
           {!error && jobs === null && <Loading label="Loading jobs…" data-testid="jobs-loading" />}
 
-          {jobs?.length === 0 && (
+          {jobs && totalOpen === 0 && (
             <Empty
               title="No open roles yet"
               action={
@@ -200,13 +200,13 @@ export const JobsPage: React.FC = () => {
             </Empty>
           )}
 
-          {jobs !== null && jobs.length > 0 && (
+          {jobs && totalOpen > 0 && (
             <>
               <div className="spread filters__result">
                 <p aria-live="polite">
-                  {visible.length === jobs.length
-                    ? `${jobs.length} open ${jobs.length === 1 ? 'role' : 'roles'}`
-                    : `${visible.length} of ${jobs.length} roles match`}
+                  {total === totalOpen
+                    ? `${totalOpen} open ${totalOpen === 1 ? 'role' : 'roles'}`
+                    : `${total} of ${totalOpen} roles match`}
                 </p>
                 {(query || workMode || jobType || experience) && (
                   <Button
@@ -223,7 +223,13 @@ export const JobsPage: React.FC = () => {
                   </Button>
                 )}
               </div>
-              <LongList name="jobs" items={visible} className="rows" data-testid="jobs-list">
+              <LongList
+                name="jobs"
+                items={jobs}
+                more={more}
+                className="rows"
+                data-testid="jobs-list"
+              >
                 {(job) => {
                   const mode = workModeLabel(job.workMode);
                   const sayMode =
@@ -267,7 +273,7 @@ export const JobsPage: React.FC = () => {
                   );
                 }}
               </LongList>
-              {visible.length === 0 && (
+              {jobs.length === 0 && (
                 <Empty title="No roles match these filters">
                   Try a shorter search, or clear the filters to see every open role.
                 </Empty>

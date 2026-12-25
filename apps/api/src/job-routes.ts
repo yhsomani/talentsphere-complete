@@ -17,9 +17,14 @@ import {
   type OrgAction,
   type Skill,
 } from '@talentsphere/domain';
-import { CreateJobInputSchema, UpdateJobStatusInputSchema } from '@talentsphere/contracts';
+import {
+  CreateJobInputSchema,
+  ListJobsQuerySchema,
+  UpdateJobStatusInputSchema,
+} from '@talentsphere/contracts';
 import { runFollowUp } from './follow-up.js';
 import { createTurns } from './in-turn.js';
+import { pageOf } from './list-page.js';
 import type { CoreOp, Storage, StoredOrganization } from './storage/index.js';
 
 export interface JobRouteDeps {
@@ -165,18 +170,33 @@ export function registerJobRoutes(app: FastifyInstance, deps: JobRouteDeps): voi
     });
   });
 
-  app.get('/api/v1/jobs', async () => {
+  app.get('/api/v1/jobs', async (req: FastifyRequest) => {
+    const asked = ListJobsQuerySchema.parse(req.query);
     const published = Array.from(jobsById.values())
       .filter((j) => j.status === 'published')
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      .map((job) => ({
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+    const words = asked.search?.toLowerCase();
+    const matching = published.filter(
+      (job) =>
+        (!asked.workMode || job.workMode === asked.workMode) &&
+        (!asked.jobType || job.jobType === asked.jobType) &&
+        (!asked.experienceLevel || job.experienceLevel === asked.experienceLevel) &&
+        (!words ||
+          [job.title, job.location, organizationsById.get(job.orgId)?.name ?? '', job.description]
+            .join(' ')
+            .toLowerCase()
+            .includes(words))
+    );
+    const jobs = pageOf(matching, asked).map((job) => {
+      const org = organizationsById.get(job.orgId);
+      return {
         ...job,
-        organization: (() => {
-          const org = organizationsById.get(job.orgId);
-          return org ? { id: org.id, name: org.name, slug: org.slug } : undefined;
-        })(),
-      }));
-    return { jobs: published };
+        organization: org ? { id: org.id, name: org.name, slug: org.slug } : undefined,
+      };
+    });
+    // A caller that asks for nothing gets the answer it always got.
+    const plain = Object.values(asked).every((option) => option === undefined);
+    return plain ? { jobs } : { jobs, total: matching.length, totalOpen: published.length };
   });
 
   app.get(

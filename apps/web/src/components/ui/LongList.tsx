@@ -1,12 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import React, { useEffect, useRef } from 'react';
+import { ROWS_AT_A_TIME, useShownRows } from '../../hooks/useShownRows.js';
 import { Button } from './Button.js';
-
-/** Rows drawn at first, and added by each "Show more". */
-export const ROWS_AT_A_TIME = 50;
-
-type ShownRows = Record<string, number>;
-const savedRows = (): ShownRows => window.history.state?.shownRows ?? {};
+import { Notice } from './Feedback.js';
 
 interface LongListProps<T> extends Omit<React.ComponentPropsWithoutRef<'ul'>, 'children'> {
   /** Names this list among the lists of its page. */
@@ -14,6 +9,14 @@ interface LongListProps<T> extends Omit<React.ComponentPropsWithoutRef<'ul'>, 'c
   items: readonly T[];
   /** A row that must be drawn wherever it stands, such as the one just changed. */
   keep?: (item: T) => boolean;
+  /** When the server holds the rest of the list (`usePagedList`). */
+  more?: {
+    rows: number;
+    total: number;
+    busy: boolean;
+    error: string | null;
+    showMore: () => Promise<void>;
+  };
   children: (item: T) => React.ReactElement;
 }
 
@@ -22,16 +25,11 @@ interface LongListProps<T> extends Omit<React.ComponentPropsWithoutRef<'ul'>, 'c
  * more on request: thousands at once freeze a phone. How far the person went is
  * kept with the page in the browser's history, so Back returns to the same row.
  */
-export function LongList<T>({ name, items, keep, children, ...props }: LongListProps<T>) {
-  const { key } = useLocation();
-  const [asked, setAsked] = useState({ key, rows: 0 });
-  // Another address, such as a changed filter, starts at the top again.
-  const rows = Math.max(
-    ROWS_AT_A_TIME,
-    (asked.key === key && asked.rows) || (savedRows()[name] ?? 0),
-    keep ? items.findIndex(keep) + 1 : 0
-  );
-  const left = items.length - rows;
+export function LongList<T>({ name, items, keep, more, children, ...props }: LongListProps<T>) {
+  const own = useShownRows(name);
+  const rows = more ? more.rows : Math.max(own.rows, keep ? items.findIndex(keep) + 1 : 0);
+  const total = more ? more.total : items.length;
+  const left = total - rows;
 
   const list = useRef<HTMLUListElement>(null);
   const firstNew = useRef<number | null>(null);
@@ -46,12 +44,8 @@ export function LongList<T>({ name, items, keep, children, ...props }: LongListP
 
   const showMore = () => {
     firstNew.current = rows;
-    const next = rows + ROWS_AT_A_TIME;
-    window.history.replaceState(
-      { ...window.history.state, shownRows: { ...savedRows(), [name]: next } },
-      ''
-    );
-    setAsked({ key, rows: next });
+    if (more) void more.showMore();
+    else own.show(rows + ROWS_AT_A_TIME);
   };
 
   return (
@@ -62,9 +56,10 @@ export function LongList<T>({ name, items, keep, children, ...props }: LongListP
       {left > 0 && (
         <div className="more">
           <p className="row__meta">
-            Showing {rows.toLocaleString()} of {items.length.toLocaleString()}
+            Showing {rows.toLocaleString()} of {total.toLocaleString()}
           </p>
-          <Button onClick={showMore} data-testid={`${name}-more`}>
+          {more?.error && <Notice tone="error">Could not load more: {more.error}</Notice>}
+          <Button onClick={showMore} loading={more?.busy} data-testid={`${name}-more`}>
             Show {Math.min(left, ROWS_AT_A_TIME)} more
           </Button>
         </div>

@@ -18,15 +18,8 @@ import { useAction } from '../hooks/useAction.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { ConversationList } from '../components/ConversationList.js';
 import { ReportButton } from '../components/ReportButton.js';
-import {
-  Button,
-  LoadError,
-  Loading,
-  Notice,
-  Page,
-  ROWS_AT_A_TIME,
-  TextArea,
-} from '../components/ui/index.js';
+import { Button, LoadError, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
+import { ROWS_AT_A_TIME } from '../hooks/useShownRows.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface Conversation {

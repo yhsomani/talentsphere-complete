@@ -204,6 +204,8 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `PATCH /resumes/:id`, `DELETE /resumes/:id`, `DELETE /resumes/exports/:exportId`, `PATCH` and `DELETE /portfolio/projects/:id`, `POST /skills/freshness`, `POST /skills/:skillId/reverify` | 409 `CONFLICT` (`reason: concurrent_modification`) | Another write to the same record is in flight; reload and retry (GAP-212, `RecordWriteGuard`) |
 | `POST /skills/freshness/refresh-all` | 200 `{ message, skipped, failed }` | `skipped` counts records left alone because a write to them was in flight, `failed` those that could not be saved; run it again to include them (GAP-212) |
 | `POST /jobs/:id/apply` | 422 `INVALID_STATE_TRANSITION` | An attached evidence record is revoked or expired (AMD-19) |
+| `GET /jobs` | 200 `{ jobs }` or `{ jobs, total, totalOpen }`; 400 `VALIDATION_FAILED` | Every option may be left out: `page`, `limit` (1 to 100; 20 when only `page` is given), `search` (title, place, company, description; 200 characters), `workMode`, `jobType`, `experienceLevel`. With an option the answer also counts the matching and the open jobs; without one it is the whole list, as before 2026-12-25 (GAP-357) |
+| `GET /admin/users` | 200 `{ users, total }`; 400 `VALIDATION_FAILED` | `page` and `limit` as for `GET /jobs`, beside `search` and `status`. `total` counts every match, not the page (GAP-357) |
 | `POST /jobs` | 200 `{ job, deduplicated: true }`; 400 `VALIDATION_FAILED` | 200: a retry with the `clientRequestId` of an earlier submission of the same account for the same company; without one every call creates a job (GAP-337). 400: only one end of the salary range (GAP-336) |
 | `POST /jobs/:id/apply`, `PUT /jobs/:jobId/draft` | 404 `NOT_FOUND` | The job was never announced, or is archived and the person has no draft or application there (GAP-331). A paused or closed job answers 422 to an application |
 | `PUT /jobs/:jobId/draft` | 409 `CONFLICT` | The body has a `revision` (`writer`, one open page; `number`, counting its edits) and a newer edit of the same writer is stored already. Without `revision` no order is checked (GAP-267) |
@@ -341,7 +343,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `PATCH /api/v1/organizations/:id/members/:userId` | company: `manage_organization`; never the owner's own membership | `UpdateOrganizationMemberInputSchema` | P |
 | `DELETE /api/v1/organizations/:id/members/:userId` | company: `manage_organization`; own, to leave; never the owner's own membership | handler | P |
 | `POST /api/v1/jobs` | company: `manage_jobs`, recruiter account | `CreateJobInputSchema` | P |
-| `GET /api/v1/jobs` | public (published jobs only) | handler | P |
+| `GET /api/v1/jobs` | public (published jobs only) | `ListJobsQuerySchema` | P |
 | `GET /api/v1/jobs/:id` | public when published; otherwise company: `view_jobs` | handler | P |
 | `GET /api/v1/jobs/:id/match` | own; the job must be published, or company: `view_jobs` | handler | P |
 | `GET /api/v1/goals/mine` | own | handler | P |
@@ -549,7 +551,7 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `POST /api/v1/billing/cancel` | own | `CancelSubscriptionInputSchema` | P |
 | `GET /api/v1/billing/invoices` | own | handler | P |
 | `POST /api/v1/billing/webhook` | signed webhook | `ProcessPaymentWebhookInputSchema` | P |
-| `GET /api/v1/admin/users` | platform admin | handler | P |
+| `GET /api/v1/admin/users` | platform admin | `AdminListUsersQuerySchema` | P |
 | `PATCH /api/v1/admin/users/:id/status` | platform admin; not to suspend their own account; `active` or `suspended` only, and a suspension only of an active account. Lifting a ban needs two platform admins | `AdminUpdateUserStatusInputSchema` | P |
 | `PATCH /api/v1/admin/users/:id/roles` | platform admin; cannot remove their own admin role | `AdminUpdateUserRolesInputSchema` | P |
 | `GET /api/v1/admin/feature-flags` | platform admin | handler | P |
