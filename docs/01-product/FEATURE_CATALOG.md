@@ -274,7 +274,7 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 | --- | --- | --- | --- | --- | --- | --- |
 | PRJ-F01 | Projects | Describe work, role, skills, media, links and outcome | All individuals | R1 | M | PRO-F02, PLT-F06 |
 | PRJ-F02 | Portfolio site | Arrange selected work on a shareable page | Designers, developers, creators | R2 | M | PRJ-F01, PRO-F06 |
-| PRJ-F03 | Source and deployment links | Connect a repository or live site and show what can be checked | Developers | R2 | S | PRJ-F01, PLT-F10 |
+| PRJ-F03 | Source and deployment links | Connect a repository or live site and show what can be checked | Developers | R2 | S | PRJ-F01, IDN-F07 |
 | PRJ-F04 | Contribution confirmation | Collaborators confirm who did what | Teams | R2 | M | PRJ-F01, SKL-F03 |
 | PRJ-F05 | Team projects and milestones | Plan shared work, roles and milestones | Teams, cohorts | R3 | S | PRJ-F01, MSG-F04 |
 | PRJ-F06 | Project review and feedback | Structured critique from peers or experts | All individuals | R3 | S | PRJ-F01 |

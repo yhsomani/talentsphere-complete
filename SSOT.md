@@ -1,0 +1,122 @@
+# TalentSphere: single source of truth
+
+Start here. This page says what TalentSphere is, which decisions are fixed and which document owns each subject. When two documents disagree, the owner named here is right and the other is corrected.
+
+**Status.** This is the approved target blueprint for a product planned from zero. It states what should be built. It is not a description of any software and says nothing about progress.
+
+## The product in one paragraph
+
+TalentSphere is one connected platform for learning, proving, showing and using skills. A person has one identity and one body of evidence. Courses, assessments, projects, internships, communities and work add to it. Employers, institutions and clients see what the person chooses to share, with its source and strength, and act on it. People who teach, mentor, organize or work independently earn through the same platform.
+
+**Mission:** give everyone a fair way to prove what they can do, and give organizations a reliable reason to believe it.
+
+## Fixed decisions
+
+| Subject | Decision | Owner document |
+| --- | --- | --- |
+| Core asset | Evidence with a source, a date and a strength from E0 to E4 | [Domain architecture §7](docs/02-architecture/DOMAIN_ARCHITECTURE.md#7-evidence-strength) |
+| Who decides about people | A named person. Software advises and explains | [Business rules](docs/01-product/BUSINESS_RULES.md) |
+| Scores | No single score for a person | [PRD §3](docs/01-product/PRD.md#3-principles) |
+| Entry market | Indian final-year students, graduates and early-career people, with startups and small businesses | [Competitive strategy](docs/01-product/COMPETITIVE_STRATEGY.md) |
+| Accounts | One account, many capabilities, one active context | [Access control](docs/02-architecture/ACCESS_CONTROL.md) |
+| Age | 18 and over until R3; then 13 to 17 with verified guardian consent and strong limits | [Security](docs/02-architecture/SECURITY_SPECIFICATION.md) |
+| Architecture | One modular application; code execution, media, workers and live rooms run apart | [System architecture](docs/02-architecture/SYSTEM_ARCHITECTURE.md) |
+| Money | Licensed partners hold and split funds; the platform keeps a double-entry ledger | [Business model](docs/01-product/BUSINESS_MODEL.md) |
+| AI | One governed gateway; labelled, optional, confirmed by a person | [Trust and platform features](docs/01-product/features/trust-platform.md) |
+| Never sold | Verification results, credibility, fit, reviews, personal data | [Business model](docs/01-product/BUSINESS_MODEL.md) |
+
+## Documents and what each one owns
+
+### Product
+
+| Document | Owns |
+| --- | --- |
+| [BRD](docs/01-product/BRD.md) | Business objectives, customers, stakeholders, processes, success measures |
+| [Competitive strategy](docs/01-product/COMPETITIVE_STRATEGY.md) | Market evidence with sources, positioning, entry sequence |
+| [Business model](docs/01-product/BUSINESS_MODEL.md) | Revenue streams, plans, commercial policy |
+| [PRD](docs/01-product/PRD.md) | Vision, principles, scope, product behaviour, release promises |
+| [Feature catalogue](docs/01-product/FEATURE_CATALOG.md) | Every feature's ID, release, priority and dependencies |
+| [Feature specifications](docs/01-product/features/) | The full behaviour, rules, criteria and tests of each feature, in nine files |
+| [Functional requirements](docs/01-product/FRD.md) | Behaviour shared by many features |
+| [Non-functional requirements](docs/01-product/NFR.md) | Quality targets |
+| [User journeys](docs/01-product/USER_JOURNEYS.md) | How people and organizations reach a goal across features |
+| [Business rules](docs/01-product/BUSINESS_RULES.md) | Rules that bind every domain |
+
+### Architecture
+
+| Document | Owns |
+| --- | --- |
+| [System architecture](docs/02-architecture/SYSTEM_ARCHITECTURE.md) | Structure of the system, technology decisions |
+| [Domain architecture](docs/02-architecture/DOMAIN_ARCHITECTURE.md) | Boundaries; registers of entities, events and integrations |
+| [Data architecture](docs/02-architecture/DATA_ARCHITECTURE.md) | Storage, consistency, tenancy, protection of data |
+| [Data dictionary](docs/02-architecture/DATA_DICTIONARY.md) | Data conventions, and each entity in nine parts |
+| [API specification](docs/02-architecture/API_SPECIFICATION.md) | API and event conventions, and each contract in nine parts |
+| [Integration specification](docs/02-architecture/INTEGRATION_SPECIFICATION.md) | Contracts between domains and with outside systems |
+| [Access control](docs/02-architecture/ACCESS_CONTROL.md) | Capabilities, roles, permissions, delegation |
+| [Security specification](docs/02-architecture/SECURITY_SPECIFICATION.md) | Threats, controls, privacy, legal design inputs |
+
+### Experience
+
+| Document | Owns |
+| --- | --- |
+| [Information architecture](docs/03-experience/INFORMATION_ARCHITECTURE.md) | Navigation, homes, addresses |
+| [UX specification](docs/03-experience/UX_SPECIFICATION.md) | Interaction patterns, wording |
+| [Screen specifications](docs/03-experience/SCREEN_SPECIFICATIONS.md) | Screen conventions, and each screen and field in nine parts |
+| [Design system](docs/03-experience/DESIGN_SYSTEM.md) | Tokens and components |
+| [Accessibility](docs/03-experience/ACCESSIBILITY.md) | Accessibility rules and checks |
+
+### Engineering
+
+| Document | Owns |
+| --- | --- |
+| [Engineering standards](docs/04-engineering/ENGINEERING_STANDARDS.md) | How software and documents are changed |
+| [Test strategy](docs/04-engineering/TEST_STRATEGY.md) | How requirements are verified |
+| [Deployment and operations](docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md) | Environments, release, recovery, incidents |
+| [Observability and reliability](docs/04-engineering/OBSERVABILITY_AND_RELIABILITY.md) | Signals, service objectives, alerts |
+
+### Planning
+
+| Document | Owns |
+| --- | --- |
+| [Roadmap](docs/05-project-management/IMPLEMENTATION_ROADMAP.md) | Initiatives, order, exit conditions; tasks in nine [backlog](docs/05-project-management/backlog/) files |
+| [Traceability](docs/05-project-management/REQUIREMENTS_TRACEABILITY.md) | Links from objective to task for every feature |
+| [Risks and open decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md) | Risks, assumptions to test, questions only the owner, counsel or finance can answer |
+| [Glossary](docs/GLOSSARY.md) | The meaning of terms |
+
+## How to read it
+
+| You are | Read in this order |
+| --- | --- |
+| New to the project | This page, PRD, user journeys, glossary |
+| Building a feature | Its catalogue row, its feature specification, then the data, API, screen and backlog parts with the same file name, then the FRD |
+| Changing how two domains work together | Domain architecture, integration specification |
+| Deciding a price, policy or legal question | Business model, risks and open decisions |
+| Preparing a release | Roadmap, NFR, test strategy, deployment and operations |
+
+## Identifiers
+
+| Form | Meaning | Defined in |
+| --- | --- | --- |
+| `LRN-F03` | Feature | Feature catalogue |
+| `LRN-F03.U1`, `.R1`, `.A1`, `.T1` | User story, requirement, acceptance criterion, test | Feature specification |
+| `LRN-B01`, `GEN-B01` | Domain rule, general rule | Feature specification, business rules |
+| `LRN-S01`, `LRN-S01.title` | Screen, field | Screen parts |
+| `LRN-E01` | Entity | Domain architecture; attributes in data parts |
+| `LRN-P01` | API operation | API parts |
+| `LRN-V01` | Event | Domain architecture; payload in API parts |
+| `INT-01` | Integration | Domain architecture; contract in integration specification |
+| `LRN-K01`, `LRN-W01` | Epic, engineering task | Backlog parts |
+| `BO-1`, `SR-01`, `UJ-01` | Business objective, stakeholder requirement, journey | BRD, BRD, user journeys |
+| `FR-01`, `NFR-SEC-01` | Shared functional requirement, quality requirement | FRD, NFR |
+| `DEC-01`, `OD-01`, `RSK-01`, `AS-01` | Decision, open decision, risk, assumption (a letter may follow `AS-`) | System architecture; risks; the document that uses it |
+
+An identifier is never reused or renumbered.
+
+## Rules for these documents
+
+1. One subject has one owner. Other documents link to it.
+2. Only the current blueprint is kept. No archives, dated reports or superseded versions; Git holds the past.
+3. A change to a feature updates its specification, data, API, screen, backlog and traceability rows in one change.
+4. "Requirement" is agreed. "Assumption" and "(config)" are not facts and carry a way to test them.
+5. No document claims that something is built, tested, compliant or in use. Progress is tracked outside the blueprint.
+6. Market and legal statements name their source and date, and are checked again before use.
