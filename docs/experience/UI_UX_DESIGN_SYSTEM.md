@@ -96,6 +96,7 @@ A component stays with its page until a second real use.
 | `Proof.tsx` | `Claim`, `ProofMark` and the words for each level |
 | `Status.tsx` | One word per application or job status, the same on both sides. An offer is flagged in yellow because it waits on the candidate |
 | `Stages.tsx` | `StageTrack`, one application's journey, and `StageCounts`, how many applicants stand at each stage, with a line for each (in proportion when a stage holds more than 30) |
+| `LongList.tsx` | A list with no upper limit: 50 rows, then 50 more on request. Focus goes to the first new row, and Back finds the list as long as it was left. Use it for every list that grows with the product |
 | `Meta.tsx` | Small facts under a record, each after its icon |
 | `Avatar.tsx` | Initials in a circle for a person, a rounded square for a company; always beside the name and hidden from screen readers |
 | `Icons.tsx` | The icons used by navigation, controls and small facts; none is decorative |
@@ -109,7 +110,7 @@ A component stays with its page until a second real use.
 | `SkillsSection.tsx`, `CredentialsSection.tsx`, `ChangePasswordForm.tsx`, `SignOutOtherDevices.tsx` | Parts of the profile page |
 | `ResumeFiles.tsx`, `PaidPlans.tsx`, `AuthFrame.tsx` | Résumé uploads; paid plans when checkout is enabled; the frame of the sign-in pages |
 
-Four hooks are shared (`apps/web/src/hooks`). `useAction` tracks busy state for each action, so a second click on one in flight is ignored and other rows stay usable. `useUnsavedChanges` asks before typed input is lost (§7). `useMediaQuery` loads content only where it is shown. `usePageMeta` sets the page title and description.
+Five hooks are shared (`apps/web/src/hooks`). `useScrollMemory` returns Back and Forward to the same place once the content has loaded. `useAction` tracks busy state for each action, so a second click on one in flight is ignored and other rows stay usable. `useUnsavedChanges` asks before typed input is lost (§7). `useMediaQuery` loads content only where it is shown. `usePageMeta` sets the page title and description.
 
 Styles are plain CSS in `apps/web/src/styles`: `tokens.css` (values), `base.css` (elements), `shell.css` (the frame and navigation), `ui.css` (shared components) and `pages.css` (what only one page needs).
 

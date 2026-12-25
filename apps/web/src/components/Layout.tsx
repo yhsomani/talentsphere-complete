@@ -10,6 +10,7 @@ import { RouteErrorBoundary } from './RouteErrorBoundary.js';
 import { destinationsFor, isCurrent, type NavItem } from './navigation.js';
 import { BellIcon, BrandMark, CloseIcon, MenuIcon, MessagesIcon, SearchIcon } from './ui/Icons.js';
 import { initials } from '../lib/format.js';
+import { useScrollMemory } from '../hooks/useScrollMemory.js';
 
 /**
  * Configuration, not copy: an address nobody reads is worse than none, so
@@ -118,13 +119,15 @@ export const Layout: React.FC = () => {
     setAccountOpen(false);
   }, [pathname]);
 
+  useScrollMemory(location.key, navigationType === 'POP');
+
   // After a route change: start at the top, say where we are, keep focus in the page.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
-    // Back and Forward keep the scroll position the browser restores.
+    // Back and Forward return to where the person was: useScrollMemory above.
     if (navigationType !== 'POP') window.scrollTo(0, 0);
     // Pages set document.title in their own effects, which run before this one.
     setAnnouncement(document.title);

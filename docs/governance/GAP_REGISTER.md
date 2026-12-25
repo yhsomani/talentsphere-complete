@@ -7,15 +7,15 @@ What is wrong or missing today, found by comparing the code, the database and th
 | State | Gaps | Where |
 | --- | ---: | --- |
 | Open or waiting for the owner | 3 | Below |
-| Partly fixed | 10 | Below; the row says what is left |
+| Partly fixed | 11 | Below; the row says what is left |
 | Accepted risk or by design | 12 | Below |
 | Fixed, with one step or decision left (GAP-026, GAP-054, GAP-209, GAP-216, GAP-221, GAP-225, GAP-280) | 7 | Below |
-| Closed | 191 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
+| Closed | 195 | [CLOSED_WORK](../history/CLOSED_WORK.md#1-closed-gaps), rows unchanged |
 
-That is 223 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
+That is 228 gaps. `scripts/docs_governance.py` checks that every one is in exactly one of the two files.
 
 - **High and open:** GAP-263 (repository ruleset, T-085). GAP-040, GAP-080 and GAP-101 are High and partly fixed.
-- **Waiting for the owner (1):** GAP-263. The rest of GAP-104 also waits.
+- **Waiting for the owner (1):** GAP-263. The rest of GAP-104 and of GAP-357 also waits.
 - **Open, outside the first release (2):** GAP-051 and GAP-055.
 
 ## 1. How to read a gap
@@ -78,6 +78,7 @@ These are gaps against the wedge (TPD-02: early-career tech talent and their emp
 | --- | --- | --- | --- | --- | --- | --- |
 | GAP-090 | Start-up reads 48 whole tables (including all messages and notifications) into the single writer's memory; this row said 23 until 2026-12-23. Known and accepted by ADR-015, but with no size trigger. | `apps/api/src/storage/core-store.ts` | Memory and start-up time grow without bound | Low | ACCEPTED (ADR-015); the size trigger of R-70 is still unwritten | DB-GAP-18 |
 | GAP-091 | Rate-limit counters and login-failure counts are per process and reset on restart; there is no metrics endpoint. | `apps/api/src/server.ts` | Brute-force counters reset on deploy; no data for capacity planning | Low | ACCEPTED (pilot risk, [SECURITY.md](../quality/SECURITY.md#accepted-risks-pilot)); no metrics endpoint exists | OPS-GAP-09 |
+| GAP-357 | Lists without an upper limit were sent and drawn whole. Measured on 2026-12-24 with 2,000 jobs and 5,000 accounts: the Jobs page had 34,000 elements and typing four letters in its search took 2 s with the processor slowed four times; the user list of the admin console was 655,000 px tall; `GET /api/v1/jobs` answered 2.7 MB, with every description, on each visit to Jobs and to the dashboard. | `GET /api/v1/jobs` in `apps/api/src/job-routes.ts` and `GET /api/v1/admin/users` in `apps/api/src/admin-routes.ts` read no limit; the pages mapped over every row | Slow on a phone and costly on mobile data once there are hundreds of jobs. No effect at the size of a closed beta | Medium | PARTLY FIXED 2026-12-24: jobs, users, applicants, notifications, reports and messages draw 50 rows at a time (`LongList`; `tests/e2e/long-lists.spec.ts`). Left, OWNER: paging and filters on the two routes, which add to a public contract (R3) | Volume audit 2026-12-24 |
 
 ### 2.9 Deployment and operations
 

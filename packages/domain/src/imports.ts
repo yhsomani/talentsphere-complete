@@ -77,7 +77,11 @@ export type ImportPayload =
   | { kind: 'skill'; payload: SkillPayload }
   | { kind: 'certification'; payload: CertificationPayload };
 
-export type ImportItem = ImportPayload & {
+/** What the file said where a date was expected, when it could not be read. */
+export type UnreadDates = Partial<Record<'startDate' | 'endDate' | 'issuedDate', string>>;
+type ParsedItem = ImportPayload & { unreadDates?: UnreadDates };
+
+export type ImportItem = ParsedItem & {
   id: string;
   /** Set on commit: the record the item became. */
   createdRef?: { type: 'workHistory' | 'evidence'; id: string };
@@ -111,9 +115,19 @@ const CONTROL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 function text(value: unknown, max: number): string | null {
   if (typeof value !== 'string' && typeof value !== 'number') return null;
-  const cleaned = String(value).replace(CONTROL, '').replace(/\r\n?/g, '\n').trim();
+  const cleaned = String(value)
+    .replace(CONTROL, '')
+    // Half of a broken character is refused by the database (GAP-340).
+    .replace(/\p{Surrogate}/gu, '\uFFFD')
+    .replace(/\r\n?/g, '\n')
+    .trim();
   if (!cleaned) return null;
-  return cleaned.length > max ? cleaned.slice(0, max).trimEnd() : cleaned;
+  if (cleaned.length <= max) return cleaned;
+  // The cut may fall inside an emoji: leave the whole of it out.
+  return cleaned
+    .slice(0, max)
+    .replace(/\p{Surrogate}$/u, '')
+    .trimEnd();
 }
 
 function line(value: unknown, max: number): string | null {
@@ -121,23 +135,85 @@ function line(value: unknown, max: number): string | null {
   return t === null ? null : t.replace(/\s+/g, ' ');
 }
 
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const MONTH_WORD =
+  /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)$/;
+
+/** The year, month and day a date names, in the forms people and spreadsheets write. */
+function dateParts(t: string): [string, string | number, string | number] | null {
+  // 2021, 2021-04, 2021/4/12, 2021-04-12T00:00:00Z
+  let m =
+    /^(\d{4})(?:[-/.](\d{1,2})(?:[-/.](\d{1,2})(?:T[\d:.]+(?:Z|[+-]\d{2}:?\d{2})?)?)?)?$/i.exec(t);
+  if (m) return [m[1], m[2] ?? 1, m[3] ?? 1];
+  // 04/2021
+  m = /^(\d{1,2})[-/.](\d{4})$/.exec(t);
+  if (m) return [m[2], m[1], 1];
+  // 25/04/2021 or 04/25/2021. With both up to 12 nobody can tell which is the month.
+  m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(t);
+  if (m) {
+    if (Number(m[1]) > 12 || m[1] === m[2]) return [m[3], m[2], m[1]];
+    return Number(m[2]) > 12 ? [m[3], m[1], m[2]] : null;
+  }
+  // April 2021, 12 Apr 2021, April 12, 2021, and Apr-21: what Excel makes of 2021-04.
+  const words = t
+    .toLowerCase()
+    .split(/[\s,./-]+/)
+    .filter(Boolean);
+  const at = words.findIndex((word) => MONTH_WORD.test(word));
+  if (at < 0 || at > 1 || words.length > 3) return null;
+  const month = MONTHS.indexOf(words[at].slice(0, 3)) + 1;
+  const [first, second] = words.filter((_, i) => i !== at);
+  if (second !== undefined) {
+    return /^\d{1,2}(st|nd|rd|th)?$/.test(first) && /^\d{4}$/.test(second)
+      ? [second, month, parseInt(first, 10)]
+      : null;
+  }
+  if (/^\d{4}$/.test(first ?? '')) return [first, month, 1];
+  if (at === 0 && /^\d{2}$/.test(first ?? '')) {
+    // Excel's own rule for a year of two digits.
+    return [`${Number(first) < 30 ? '20' : '19'}${first}`, month, 1];
+  }
+  return null;
+}
+
 /**
- * JSON Resume dates are ISO 8601 with optional month and day ("2021",
- * "2021-04", "2021-04-12"). A missing month or day becomes the first, so the
- * date is never later than what the person wrote. Anything else is null and
- * shows as a problem in review rather than a guessed date.
+ * JSON Resume dates are ISO 8601 with optional month and day; people and
+ * spreadsheets also write "June 2021", "06/2021" and "Jun-21". A missing month
+ * or day becomes the first, so the date is never later than what the person
+ * wrote. Anything else is null and shows as a problem in review rather than a
+ * guessed date.
  */
 export function normalizeImportDate(value: unknown): string | null {
   const t = line(value, 32);
-  if (!t) return null;
-  const m = /^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/.exec(t);
-  if (!m) return null;
-  const date = `${m[1]}-${m[2] ?? '01'}-${m[3] ?? '01'}`;
+  const parts = t && dateParts(t);
+  if (!parts) return null;
+  const [year, month, day] = parts;
+  const date = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   const parsed = new Date(`${date}T00:00:00Z`);
   if (isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return null;
   // The range the API's date columns accept.
-  if (Number(m[1]) < 1900 || Number(m[1]) > 2100) return null;
+  if (Number(year) < 1900 || Number(year) > 2100) return null;
   return date;
+}
+
+/** An end date that says the job or course goes on. */
+const isOngoing = (value: unknown): boolean =>
+  /^(present|current|currently|now|today|ongoing|till date|to date|until now|[-\u2013\u2014])$/i.test(
+    line(value, 32) ?? ''
+  );
+
+/** The dates of an entry, and what the file said where one could not be read. */
+function readDates<K extends keyof UnreadDates>(
+  raw: Record<K, unknown>
+): { dates: Record<K, string | null>; unread: { unreadDates?: UnreadDates } } {
+  const dates = {} as Record<K, string | null>;
+  const unreadDates: UnreadDates = {};
+  for (const field of Object.keys(raw) as K[]) {
+    dates[field] = normalizeImportDate(raw[field]);
+    const said = line(raw[field], 40);
+    if (dates[field] === null && said) unreadDates[field] = said;
+  }
+  return { dates, unread: Object.keys(unreadDates).length > 0 ? { unreadDates } : {} };
 }
 
 function employmentType(value: unknown): EmploymentType {
@@ -157,7 +233,7 @@ function bool(value: unknown): boolean {
 // ---------------------------------------------------------------------------
 
 export interface ParsedImport {
-  items: ImportPayload[];
+  items: ParsedItem[];
   ignored: Record<string, number>;
 }
 
@@ -168,6 +244,9 @@ const NOTHING_FOUND = 'We could not find profile data in this file.';
  * commas, quotes or line breaks, a doubled quote inside a quoted field.
  */
 export function parseCsv(content: string): string[][] {
+  // Excel separates by semicolon where the comma is the decimal sign.
+  const heading = /^[^\r\n]*/.exec(content)![0];
+  const separator = heading.includes(';') && !heading.includes(',') ? ';' : ',';
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -183,7 +262,7 @@ export function parseCsv(content: string): string[][] {
         } else quoted = false;
       } else field += c;
     } else if (c === '"' && field === '') quoted = true;
-    else if (c === ',') {
+    else if (c === separator) {
       row.push(field);
       field = '';
     } else if (c === '\n' || c === '\r') {
@@ -253,18 +332,21 @@ function parseCsvSource(source: Exclude<ImportSource, 'json_resume'>, content: s
   const records = rows.map((cells) =>
     Object.fromEntries(header.map((column, i) => [column, cells[i] ?? '']))
   );
-  const items: ImportPayload[] = [];
-  for (const r of records) {
-    const item = csvRecordToItem(source, r);
-    if (item) items.push(item);
-  }
-  return items;
+  const items = records.map((r) => csvRecordToItem(source, r));
+  return withoutUnnamed(items);
+}
+
+/** Entries that name nothing cannot be imported; the review says how many there were. */
+function withoutUnnamed(entries: ReadonlyArray<ParsedItem | null>): ParsedImport {
+  const items = entries.filter((item) => item !== null);
+  const unnamed = entries.length - items.length;
+  return { items, ignored: unnamed > 0 ? { 'entries without a name': unnamed } : {} };
 }
 
 function csvRecordToItem(
   source: Exclude<ImportSource, 'json_resume'>,
   r: Record<string, string>
-): ImportPayload | null {
+): ParsedItem | null {
   switch (source) {
     case 'csv_positions':
       return position({
@@ -273,7 +355,10 @@ function csvRecordToItem(
         employmentType: r.employment_type,
         startDate: r.start_date,
         endDate: r.end_date,
-        isCurrent: r.is_current !== undefined ? bool(r.is_current) : !line(r.end_date, 32),
+        isCurrent:
+          r.is_current !== undefined
+            ? bool(r.is_current)
+            : !line(r.end_date, 32) || isOngoing(r.end_date),
         description: r.description,
       });
     case 'csv_education':
@@ -305,19 +390,22 @@ function position(r: {
   endDate: unknown;
   isCurrent: boolean;
   description: unknown;
-}): ImportPayload | null {
+}): ParsedItem | null {
   const company = line(r.company, 150);
   const title = line(r.title, 150);
   if (!company && !title) return null;
-  const endDate = normalizeImportDate(r.endDate);
+  const { dates, unread } = readDates({
+    startDate: r.startDate,
+    endDate: r.isCurrent ? null : r.endDate,
+  });
   return {
+    ...unread,
     kind: 'position',
     payload: {
       company: company ?? '',
       title: title ?? '',
       employmentType: employmentType(r.employmentType),
-      startDate: normalizeImportDate(r.startDate),
-      endDate: r.isCurrent ? null : endDate,
+      ...dates,
       isCurrent: r.isCurrent,
       description: text(r.description, 3000),
     },
@@ -330,22 +418,26 @@ function education(r: {
   field: unknown;
   startDate: unknown;
   endDate: unknown;
-}): ImportPayload | null {
+}): ParsedItem | null {
   const institution = line(r.institution, 200);
   if (!institution) return null;
+  const { dates, unread } = readDates({
+    startDate: r.startDate,
+    endDate: isOngoing(r.endDate) ? null : r.endDate,
+  });
   return {
+    ...unread,
     kind: 'education',
     payload: {
       institution,
       degree: line(r.degree, 150),
       field: line(r.field, 150),
-      startDate: normalizeImportDate(r.startDate),
-      endDate: normalizeImportDate(r.endDate),
+      ...dates,
     },
   };
 }
 
-function skill(name: unknown): ImportPayload | null {
+function skill(name: unknown): ParsedItem | null {
   const n = line(name, 100);
   return n ? { kind: 'skill', payload: { name: n } } : null;
 }
@@ -356,16 +448,18 @@ function certification(r: {
   issuedDate: unknown;
   credentialId: unknown;
   url: unknown;
-}): ImportPayload | null {
+}): ParsedItem | null {
   const name = line(r.name, 200);
   if (!name) return null;
+  const { dates, unread } = readDates({ issuedDate: r.issuedDate });
   const url = line(r.url, 500);
   return {
+    ...unread,
     kind: 'certification',
     payload: {
       name,
       issuer: line(r.issuer, 200),
-      issuedDate: normalizeImportDate(r.issuedDate),
+      ...dates,
       credentialId: line(r.credentialId, 100),
       // Only a web address is kept; it is shown as "link provided", never as verified.
       url: url && /^https?:\/\/\S+$/i.test(url) ? url : null,
@@ -394,27 +488,29 @@ function parseJsonResume(content: string): ParsedImport {
         )
       : [];
 
-  const items: ImportPayload[] = [];
+  const items: Array<ParsedItem | null> = [];
   for (const w of list('work')) {
-    const item = position({
-      company: w.name ?? w.company,
-      title: w.position,
-      startDate: w.startDate,
-      endDate: w.endDate,
-      isCurrent: !line(w.endDate, 32),
-      description: w.summary ?? w.description,
-    });
-    if (item) items.push(item);
+    items.push(
+      position({
+        company: w.name ?? w.company,
+        title: w.position,
+        startDate: w.startDate,
+        endDate: w.endDate,
+        isCurrent: !line(w.endDate, 32) || isOngoing(w.endDate),
+        description: w.summary ?? w.description,
+      })
+    );
   }
   for (const e of list('education')) {
-    const item = education({
-      institution: e.institution,
-      degree: e.studyType,
-      field: e.area,
-      startDate: e.startDate,
-      endDate: e.endDate,
-    });
-    if (item) items.push(item);
+    items.push(
+      education({
+        institution: e.institution,
+        degree: e.studyType,
+        field: e.area,
+        startDate: e.startDate,
+        endDate: e.endDate,
+      })
+    );
   }
   for (const s of list('skills')) {
     const names = [s.name, ...(Array.isArray(s.keywords) ? s.keywords : [])];
@@ -424,26 +520,27 @@ function parseJsonResume(content: string): ParsedImport {
     }
   }
   for (const c of list('certificates')) {
-    const item = certification({
-      name: c.name,
-      issuer: c.issuer,
-      issuedDate: c.date,
-      credentialId: c.id ?? c.credentialId,
-      url: c.url,
-    });
-    if (item) items.push(item);
+    items.push(
+      certification({
+        name: c.name,
+        issuer: c.issuer,
+        issuedDate: c.date,
+        credentialId: c.id ?? c.credentialId,
+        url: c.url,
+      })
+    );
   }
 
   // Contacts and references hold other people's data (§10.1 rule 6); basics,
   // projects, languages and the rest are not imported by v1. Each is counted
   // so the review screen can say what was left out.
-  const ignored: Record<string, number> = {};
+  const { items: named, ignored } = withoutUnnamed(items);
   for (const [key, value] of Object.entries(resume)) {
     if (JSON_RESUME_READ.has(key) || key === '$schema' || key === 'meta') continue;
     const count = Array.isArray(value) ? value.length : value && typeof value === 'object' ? 1 : 0;
     if (count > 0) ignored[key] = count;
   }
-  return { items, ignored };
+  return { items: named, ignored };
 }
 
 /** Parses a file's text into the intermediate model. Writes nothing. */
@@ -455,9 +552,7 @@ export function parseImport(source: ImportSource, content: string): ParsedImport
     );
   }
   const parsed =
-    source === 'json_resume'
-      ? parseJsonResume(content)
-      : { items: parseCsvSource(source, content), ignored: {} };
+    source === 'json_resume' ? parseJsonResume(content) : parseCsvSource(source, content);
   if (parsed.items.length === 0) {
     throw new DomainError('VALIDATION_FAILED', NOTHING_FOUND);
   }
@@ -521,12 +616,23 @@ export function importDedupeKey(item: ImportPayload, skillId?: string | null): s
   }
 }
 
+const DATE_NAMES: Record<keyof UnreadDates, string> = {
+  startDate: 'Start date',
+  endDate: 'End date',
+  issuedDate: 'Issue date',
+};
+
 /** What stops an item being committed as it stands, or null. */
 export function importItemProblem(
-  item: ImportPayload,
+  item: ParsedItem,
   skillId: string | null,
   nowIso: string
 ): string | null {
+  if (item.unreadDates) {
+    return Object.entries(item.unreadDates)
+      .map(([field, said]) => `${DATE_NAMES[field as keyof UnreadDates]} “${said}” is not clear.`)
+      .join(' ');
+  }
   switch (item.kind) {
     case 'position': {
       const p = item.payload;
@@ -576,7 +682,7 @@ export interface ImportItemReview {
  * item is a duplicate too.
  */
 export function reviewImportItems(
-  items: ReadonlyArray<ImportPayload & { id?: string }>,
+  items: ReadonlyArray<ParsedItem & { id?: string }>,
   ctx: {
     existingKeys: ReadonlySet<string>;
     skills: Iterable<{ id: string; name: string; slug: string }>;
@@ -663,7 +769,8 @@ export function isImportMarker(batch: ImportBatch): boolean {
 
 /** Replaces an item's payload with the user's edit, cleaned like a parsed value. */
 export function editImportItem(item: ImportItem, edit: Record<string, unknown>): ImportItem {
-  const merged = { ...item.payload, ...edit } as Record<string, unknown>;
+  // A date that was not read stays a problem until the edit replaces it.
+  const merged = { ...item.payload, ...item.unreadDates, ...edit } as Record<string, unknown>;
   const cleaned =
     item.kind === 'position'
       ? position({

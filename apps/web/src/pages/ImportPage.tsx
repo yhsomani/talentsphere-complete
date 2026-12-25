@@ -83,19 +83,46 @@ function describe(item: ImportItemView): { main: string; detail: string } {
     case 'education':
       return {
         main: [text(p.degree), text(p.field)].filter(Boolean).join(', ') || text(p.institution),
-        detail: text(p.institution),
+        detail: [
+          text(p.institution),
+          [p.startDate, p.endDate]
+            .filter(Boolean)
+            .map((d) => formatDate(text(d)))
+            .join(' to '),
+        ]
+          .filter(Boolean)
+          .join(', '),
       };
     case 'skill':
       return { main: item.review?.skill?.name ?? text(p.name), detail: '' };
     case 'certification':
       return {
         main: text(p.name),
-        detail: [text(p.issuer), p.url ? 'link provided, not checked' : '']
+        detail: [
+          text(p.issuer),
+          p.issuedDate ? `issued ${formatDate(text(p.issuedDate))}` : '',
+          p.url ? 'link provided, not checked' : '',
+        ]
           .filter(Boolean)
           .join(', '),
       };
   }
 }
+
+type DateField = 'startDate' | 'endDate' | 'issuedDate';
+const DATE_FIELDS: Array<{ field: DateField; name: string }> = [
+  { field: 'startDate', name: 'Start' },
+  { field: 'endDate', name: 'End' },
+  { field: 'issuedDate', name: 'Issue' },
+];
+
+/** The dates a person can put right here: the ones the problem says are missing or not clear. */
+const datesToFix = (problem: string | null | undefined) =>
+  DATE_FIELDS.filter(
+    ({ name }) =>
+      problem?.includes(`${name} date “`) || problem?.startsWith(`${name} date is missing`)
+  );
+const isMonth = (value: string | undefined) => /^\d{4}-\d{2}$/.test(value ?? '');
 
 /**
  * Import your history from a file you made or exported yourself (plan TS-08,
@@ -119,7 +146,7 @@ export const ImportPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [batch, setBatch] = useState<ImportView | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
-  const [startDates, setStartDates] = useState<Record<string, string>>({});
+  const [dates, setDates] = useState<Record<string, Partial<Record<DateField, string>>>>({});
   const [done, setDone] = useState<string | null>(null);
   const [history, setHistory] = useState<ImportSummary[] | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -154,7 +181,7 @@ export const ImportPage: React.FC = () => {
   const showBatch = (view: ImportView) => {
     setBatch(view);
     setChosen(new Set(view.items.filter((i) => i.review?.suggested === 'accept').map((i) => i.id)));
-    setStartDates({});
+    setDates({});
   };
 
   const start = (e: React.FormEvent) => {
@@ -209,7 +236,7 @@ export const ImportPage: React.FC = () => {
       setDone(null);
       try {
         const accept = [...chosen].map((itemId) =>
-          startDates[itemId] ? { itemId, edit: { startDate: startDates[itemId] } } : { itemId }
+          dates[itemId] ? { itemId, edit: dates[itemId] } : { itemId }
         );
         const res = await apiJson<{ import: ImportView; added: number }>(
           `/api/v1/imports/${batch.id}/commit`,
@@ -372,9 +399,10 @@ export const ImportPage: React.FC = () => {
                     const d = describe(item);
                     const duplicate = item.review?.duplicate;
                     const problem = item.review?.problem;
-                    const fixable =
-                      item.kind === 'position' && problem?.startsWith('Start date is missing');
-                    const fixed = fixable && /^\d{4}-\d{2}$/.test(startDates[item.id] ?? '');
+                    const toFix = datesToFix(problem);
+                    const fixed =
+                      toFix.length > 0 &&
+                      toFix.every(({ field }) => isMonth(dates[item.id]?.[field]));
                     const blocked = duplicate || (problem && !fixed);
                     return (
                       <li key={item.id} className="row" data-testid="import-item">
@@ -397,21 +425,28 @@ export const ImportPage: React.FC = () => {
                             {problem}
                           </p>
                         )}
-                        {fixable && !duplicate && (
+                        {toFix.length > 0 && !duplicate && (
                           <div className="formcol">
-                            <Input
-                              id={`import-start-${item.id}`}
-                              label="Start month"
-                              type="month"
-                              value={startDates[item.id] ?? ''}
-                              onChange={(e) => {
-                                const value = e.target.value;
-                                setStartDates((prev) => ({ ...prev, [item.id]: value }));
-                                if (/^\d{4}-\d{2}$/.test(value)) {
-                                  setChosen((prev) => new Set(prev).add(item.id));
-                                }
-                              }}
-                            />
+                            {toFix.map(({ field, name }) => (
+                              <Input
+                                key={field}
+                                id={`import-${field}-${item.id}`}
+                                label={`${name} month`}
+                                type="month"
+                                value={dates[item.id]?.[field] ?? ''}
+                                onChange={(e) => {
+                                  const mine = { ...dates[item.id], [field]: e.target.value };
+                                  setDates((prev) => ({ ...prev, [item.id]: mine }));
+                                  const ready = toFix.every((d) => isMonth(mine[d.field]));
+                                  setChosen((prev) => {
+                                    const next = new Set(prev);
+                                    if (ready) next.add(item.id);
+                                    else next.delete(item.id);
+                                    return next;
+                                  });
+                                }}
+                              />
+                            ))}
                           </div>
                         )}
                       </li>

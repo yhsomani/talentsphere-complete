@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   evidenceStatusLabel,
+  formatDateTime,
   formatMoney,
   formatSalaryRange,
   sayCode,
@@ -57,5 +58,14 @@ describe('web format: sayCode', () => {
     expect(sayCode('platform_admin')).toBe('Platform admin');
     expect(sayCode('application.status_changed')).toBe('Application status changed');
     expect(sayCode('')).toBe('');
+  });
+});
+
+describe('web format: formatDateTime', () => {
+  it('names the year of a time that is not from this year', () => {
+    const now = new Date('2026-12-24T12:00:00Z');
+    expect(formatDateTime('2025-10-11T12:00:00Z', now)).toContain('2025');
+    expect(formatDateTime('2026-10-11T12:00:00Z', now)).not.toContain('2026');
+    expect(formatDateTime('not a time', now)).toBe('not a time');
   });
 });

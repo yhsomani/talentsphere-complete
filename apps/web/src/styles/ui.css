@@ -219,6 +219,13 @@ form:has(> .sec:last-child) + .sec {
 .sec .rows > .row:first-child {
   padding-top: 4px;
 }
+/* Under a list that goes on: how much of it is shown, and the rest on request. */
+.more {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-md) 0;
+}
 .row__main,
 .row__side {
   min-width: 0;

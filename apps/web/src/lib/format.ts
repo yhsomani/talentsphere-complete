@@ -28,18 +28,22 @@ export function formatRolePeriod(role: {
   return role.endDate ? `${from} to ${formatDate(role.endDate)}` : `${from}, no end date`;
 }
 
-const dateTimeFormatter = new Intl.DateTimeFormat(undefined, {
+const dayAndTime = {
   month: 'short',
   day: 'numeric',
   hour: 'numeric',
   minute: '2-digit',
-});
+} as const;
+const dateTimeFormatter = new Intl.DateTimeFormat(undefined, dayAndTime);
+const otherYearFormatter = new Intl.DateTimeFormat(undefined, { year: 'numeric', ...dayAndTime });
 
-/** ISO timestamp → "Oct 11, 1:45 PM" (when a message was sent). */
-export function formatDateTime(value: string | undefined | null): string {
+/** ISO timestamp → "Oct 11, 1:45 PM" (when a message was sent), with the year unless it is this one. */
+export function formatDateTime(value: string | undefined | null, now = new Date()): string {
   if (!value) return '—';
   const parsed = new Date(value);
-  return Number.isNaN(parsed.getTime()) ? value : dateTimeFormatter.format(parsed);
+  if (Number.isNaN(parsed.getTime())) return value;
+  const sameYear = parsed.getFullYear() === now.getFullYear();
+  return (sameYear ? dateTimeFormatter : otherYearFormatter).format(parsed);
 }
 
 /**

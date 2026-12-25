@@ -18,7 +18,15 @@ import { useAction } from '../hooks/useAction.js';
 import { useMediaQuery } from '../hooks/useMediaQuery.js';
 import { ConversationList } from '../components/ConversationList.js';
 import { ReportButton } from '../components/ReportButton.js';
-import { Button, LoadError, Loading, Notice, Page, TextArea } from '../components/ui/index.js';
+import {
+  Button,
+  LoadError,
+  Loading,
+  Notice,
+  Page,
+  ROWS_AT_A_TIME,
+  TextArea,
+} from '../components/ui/index.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 
 interface Conversation {
@@ -80,6 +88,9 @@ const OpenConversation: React.FC<{
   const [loadError, setLoadError] = useState<string | null>(null);
   // A missing or foreign conversation will not appear on a second try.
   const [loadErrorFinal, setLoadErrorFinal] = useState(false);
+  // Messages before this one stay folded; new ones arrive at the end, so it holds.
+  const [folded, setFolded] = useState<number | null>(null);
+  const unfolded = useRef<string | null>(null);
   const [draft, setDraft] = useState('');
   const { run, isPending } = useAction();
   const sending = isPending('send');
@@ -115,6 +126,7 @@ const OpenConversation: React.FC<{
       knownIds.current = new Set(res.messages.map((m) => m.id));
       if (fresh.length > 0) setArrived(fresh);
       setConversation(res);
+      setFolded((now) => now ?? Math.max(0, res.messages.length - ROWS_AT_A_TIME));
       setLoadError(null);
       setLoadErrorFinal(false);
       // Opening it read it: let the header's notification count catch up.
@@ -147,11 +159,23 @@ const OpenConversation: React.FC<{
 
   // Land on the latest message the first time the conversation renders.
   useEffect(() => {
-    if (conversation && !scrolledOnce.current && conversation.messages.length > 0) {
+    // The messages wait for the session too: only a row that is drawn counts.
+    if (!scrolledOnce.current && lastMessageRef.current) {
       scrolledOnce.current = true;
-      lastMessageRef.current?.scrollIntoView({ block: 'nearest' });
+      lastMessageRef.current.scrollIntoView({ block: 'nearest' });
     }
-  }, [conversation]);
+  }, [conversation, sessionPending]);
+
+  const earlier = folded ?? 0;
+  const showEarlier = () => {
+    unfolded.current = conversation?.messages[earlier - 1]?.id ?? null;
+    setFolded(Math.max(0, earlier - ROWS_AT_A_TIME));
+  };
+  // The next message up takes the focus, so reading back goes on from there.
+  useEffect(() => {
+    if (unfolded.current) document.getElementById(`message-${unfolded.current}`)?.focus();
+    unfolded.current = null;
+  }, [folded]);
 
   const [missing, setMissing] = useState(false);
   const send = (e: React.FormEvent) => {
@@ -233,36 +257,47 @@ const OpenConversation: React.FC<{
               {conversation.messages.length === 0 ? (
                 <p>No messages yet.</p>
               ) : (
-                <ol className="talk" data-testid="conversation-messages" aria-label="Messages">
-                  {conversation.messages.map((m, index) => (
-                    <li
-                      key={m.id}
-                      ref={index === conversation.messages.length - 1 ? lastMessageRef : undefined}
-                      data-testid={`message-${m.id}`}
-                      data-mine={me !== undefined && m.senderId === me}
-                    >
-                      <div className="talk__who">
-                        <strong>{nameOf(m.senderId)}</strong>
-                        <span className="row__meta">{formatDateTime(m.createdAt)}</span>
-                        {m.senderId !== me && (
-                          <div className="cluster">
-                            <ReportButton
-                              targetType="message"
-                              targetId={m.id}
-                              what="this message"
-                              note="A moderator sees this message and who sent it, not the rest of the conversation. The sender is not told who reported it."
-                              aria-label={`Report message from ${nameOf(m.senderId)}, ${formatDateTime(m.createdAt)}`}
-                              data-testid={`report-message-${m.id}`}
-                            >
-                              Report
-                            </ReportButton>
-                          </div>
-                        )}
-                      </div>
-                      <p className="prose prewrap">{m.content}</p>
-                    </li>
-                  ))}
-                </ol>
+                <>
+                  {earlier > 0 && (
+                    <div className="more">
+                      <Button onClick={showEarlier} data-testid="conversation-earlier">
+                        Show {Math.min(earlier, ROWS_AT_A_TIME)} earlier messages
+                      </Button>
+                    </div>
+                  )}
+                  <ol className="talk" data-testid="conversation-messages" aria-label="Messages">
+                    {conversation.messages.slice(earlier).map((m, index, open) => (
+                      <li
+                        key={m.id}
+                        id={`message-${m.id}`}
+                        tabIndex={-1}
+                        ref={index === open.length - 1 ? lastMessageRef : undefined}
+                        data-testid={`message-${m.id}`}
+                        data-mine={me !== undefined && m.senderId === me}
+                      >
+                        <div className="talk__who">
+                          <strong>{nameOf(m.senderId)}</strong>
+                          <span className="row__meta">{formatDateTime(m.createdAt)}</span>
+                          {m.senderId !== me && (
+                            <div className="cluster">
+                              <ReportButton
+                                targetType="message"
+                                targetId={m.id}
+                                what="this message"
+                                note="A moderator sees this message and who sent it, not the rest of the conversation. The sender is not told who reported it."
+                                aria-label={`Report message from ${nameOf(m.senderId)}, ${formatDateTime(m.createdAt)}`}
+                                data-testid={`report-message-${m.id}`}
+                              >
+                                Report
+                              </ReportButton>
+                            </div>
+                          )}
+                        </div>
+                        <p className="prose prewrap">{m.content}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </>
               )}
 
               <p role="status" className="sr-only" data-testid="conversation-announce">

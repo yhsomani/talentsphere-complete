@@ -9,7 +9,15 @@ import {
   notificationTarget,
   type AppNotification,
 } from '../lib/notifications.js';
-import { Button, Empty, LoadError, Loading, Notice, Page } from '../components/ui/index.js';
+import {
+  Button,
+  Empty,
+  LoadError,
+  Loading,
+  LongList,
+  Notice,
+  Page,
+} from '../components/ui/index.js';
 
 /**
  * What happened to you, newest first: application moves, new applicants for
@@ -123,8 +131,13 @@ export const NotificationsPage: React.FC = () => {
       )}
 
       {items !== null && items.length > 0 && (
-        <ul className="rows" data-testid="notifications-list">
-          {items.map((n) => {
+        <LongList
+          name="notifications"
+          items={items}
+          className="rows"
+          data-testid="notifications-list"
+        >
+          {(n) => {
             const target = notificationTarget(n);
             return (
               <li
@@ -149,8 +162,8 @@ export const NotificationsPage: React.FC = () => {
                 <p className="row__meta">{formatDate(n.createdAt)}</p>
               </li>
             );
-          })}
-        </ul>
+          }}
+        </LongList>
       )}
     </Page>
   );

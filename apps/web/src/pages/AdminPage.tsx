@@ -12,6 +12,7 @@ import {
   Input,
   LoadError,
   Loading,
+  LongList,
   Notice,
   Page,
   Section,
@@ -320,8 +321,8 @@ export const AdminPage: React.FC = () => {
                 </Empty>
               )
             ) : (
-              <ul className="rows">
-                {users.map((user) => (
+              <LongList name="users" items={users} className="rows">
+                {(user) => (
                   <li key={user.id} className="row userrow" data-testid="admin-user-row">
                     <div>
                       <strong>{user.email}</strong>
@@ -347,8 +348,8 @@ export const AdminPage: React.FC = () => {
                       ))}
                     </div>
                   </li>
-                ))}
-              </ul>
+                )}
+              </LongList>
             )}
           </div>
         </Section>
