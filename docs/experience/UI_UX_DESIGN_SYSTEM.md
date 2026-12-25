@@ -249,7 +249,7 @@ Every one of these screens has a loading state.
 ### Keeping what someone typed
 
 - Only the application form is saved while typing: 800 ms after an edit, and once more when the person leaves. The order rules are in JOURNEY_REGISTRY, J-02.
-- `useUnsavedChanges` asks before a reload, a closed tab or a followed link on: conversation reply, settings, profile, challenge, reference, add role and reference request, and an application whose draft could not be saved. Dialogs with `dirty` ask before closing. The browser's Back button is not covered.
+- `useUnsavedChanges` asks before a reload, a closed tab or a followed link on: conversation reply, settings, profile, challenge, reference, add role and reference request, post a job, appeal, a moderation decision, and an application whose draft could not be saved. Dialogs with `dirty` ask before closing. The browser's Back button is not covered.
 - A question comes before an action with lasting effect: offer, hire, rejection and closing a job; accepting, declining and withdrawing; removing a role; submitting a reference; suspending or reactivating a user; turning maintenance on; clearing a goal; cancelling or undoing an import; declining or withdrawing a connection request; deleting a résumé, a résumé file or the account.
 - **Deleting an account on the profile page is immediate** and cannot be undone. The 14-day cancellation window (ADR-024) exists in the API only; no page offers it.
 

@@ -202,6 +202,8 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
         },
       ]);
       expect(JSON.stringify(applicant)).not.toContain('newer-works.example');
+      // The privacy setting does not hide the person from the team they applied to (AC-F60-4).
+      expect(applicant.candidate.fullName).toEqual(expect.stringMatching(/\S/));
       const outsider = await register('recruiter');
       await orgFor(outsider);
       const refused = await call('GET', `/api/v1/jobs/${jobId}/applications`, outsider.token);

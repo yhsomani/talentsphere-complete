@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDate, sentence } from '../lib/format.js';
 import {
@@ -40,6 +41,7 @@ const Decision: React.FC<{ report: ModerationReport }> = ({ report }) => {
   const [sent, setSent] = useState(false);
   const until = report.appealEligibleUntil;
   const canAppeal = Boolean(until && new Date(until).getTime() > Date.now());
+  useUnsavedChanges(open && !sent && reason.trim() !== '');
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +74,7 @@ const Decision: React.FC<{ report: ModerationReport }> = ({ report }) => {
       </p>
       {report.resolutionNotes && <p className="prose prewrap">{report.resolutionNotes}</p>}
       {sent ? (
-        <Notice tone="success" className="gap-above" data-testid="appeal-sent">
+        <Notice tone="success" takeFocus className="gap-above" data-testid="appeal-sent">
           Appeal sent. If it is accepted, this decision disappears from this page.
           {report.actionTaken === 'content_removed' &&
             ' The job then comes back paused, and you can publish it again.'}

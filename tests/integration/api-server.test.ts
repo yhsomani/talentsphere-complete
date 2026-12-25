@@ -192,6 +192,48 @@ describe('Fastify Modular API Server Integration (E-09, E-10)', () => {
       expect(Array.isArray(body.error.details)).toBe(true);
     });
 
+    // Each payload breaks one rule only, so that each rule is needed (AC-F01-7).
+    it.each([
+      ['password', 'a'.repeat(7), 400],
+      ['password', 'k7#mQ2zp', 201],
+      ['password', 'k7#mQ2zp'.repeat(32), 201],
+      ['password', `${'k7#mQ2zp'.repeat(32)}x`, 400],
+      ['fullName', 'A', 400],
+      ['email', 'no-at-sign.example', 400],
+    ])('checks %s on its own (%#)', async (field, value, expected) => {
+      const response = await app.inject({
+        method: 'POST',
+        url: '/api/v1/auth/register',
+        payload: {
+          email: `one-rule.${crypto.randomUUID()}@talentsphere.test`,
+          password: 'StrongPassword123!',
+          dateOfBirth: '1990-05-17',
+          fullName: 'Alice Test',
+          [field]: value,
+        },
+      });
+      expect(response.statusCode).toBe(expected);
+      if (expected === 400) {
+        const { details } = JSON.parse(response.body).error;
+        expect(details.map((d: { path: string }) => d.path)).toEqual([field]);
+      }
+    });
+
+    it.each([
+      ['/api/v1/jobs/%zz', 400],
+      [`/api/v1/jobs/${'a'.repeat(5000)}`, 414],
+    ])('answers an address the router refuses in the same envelope (%#)', async (url, status) => {
+      const response = await app.inject({ method: 'GET', url });
+      expect(response.statusCode).toBe(status);
+      const { error } = JSON.parse(response.body);
+      expect(error).toEqual({
+        code: 'REQUEST_FAILED',
+        message: expect.any(String),
+        request_id: response.headers['x-request-id'],
+      });
+      expect(error.request_id).toBeTruthy();
+    });
+
     it('accepts valid login input', async () => {
       const response = await app.inject({
         method: 'POST',

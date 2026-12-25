@@ -103,6 +103,20 @@ describe('jobs and applications: who may know and do what', () => {
     expect((await save(stranger.token)).status).toBe(404);
   });
 
+  it('shows a job that is not published to its team only (AC-F04-6)', async () => {
+    const { owner, orgId } = await company();
+    const stranger = await register();
+    for (const state of ['paused', 'closed', 'archived']) {
+      const id = await job(orgId, owner.token);
+      const read = (token?: string) => call('GET', `/jobs/${id}`, token);
+      expect((await read()).status, state).toBe(200);
+      expect((await status(id, owner.token, state)).status, state).toBe(200);
+      expect((await read()).status, state).toBe(404);
+      expect((await read(stranger.token)).status, state).toBe(404);
+      expect((await read(owner.token)).status, state).toBe(200);
+    }
+  });
+
   it('lets only the candidate withdraw an application (GAP-334)', async () => {
     const { owner, orgId } = await company();
     const candidate = await register();

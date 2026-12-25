@@ -122,7 +122,12 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       // keeps the reason (offline, throttled, server fault) to show the user.
       if (sessionMark() !== mark) return;
       setError(errorMessage(err));
-      setStatus(hasSession() ? 'error' : 'anonymous');
+      // An account that was confirmed before stays confirmed: the check also runs
+      // on reconnect, and 'error' would take away an open form with what was
+      // typed in it. The API checks every request, whatever is shown here.
+      setStatus((current) =>
+        !hasSession() ? 'anonymous' : current === 'ready' ? 'ready' : 'error'
+      );
     }
   }, []);
 

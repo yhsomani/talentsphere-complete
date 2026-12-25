@@ -10,7 +10,7 @@ This file owns the test strategy, what each suite proves, which tests cover the 
 
 It describes that commit only. It says nothing about staging, real email, a restore, or a person using a screen reader.
 
-**Files today (2026-12-24):** 110 unit, 104 integration, 11 security, 44 PostgreSQL and 93 browser spec files. 32 of the 93 browser specs open no page: they call the API only.
+**Files today (2026-12-25):** 110 unit, 106 integration, 11 security, 44 PostgreSQL and 95 browser spec files. 32 of the 95 browser specs open no page: they call the API only.
 
 **What each suite runs on.** Unit, integration and security tests use in-memory storage. `tests/pg` uses real PostgreSQL. The browser suite runs the API with in-memory storage, parked features switched on, rate limits raised to 100,000 and simulated billing (`scripts/start-e2e-api.mjs`). So a green browser run does **not** prove that data survives a restart, that parked features are hidden, or that production limits work. No test drives a browser against PostgreSQL; [launch item 13](OPERATIONS.md#launch-list) is that check, by hand, on staging.
 
@@ -203,7 +203,7 @@ Names are files in `tests/unit`, `tests/integration`, `tests/security`, `tests/p
 | F-94 Work history and references | work-history-graph-domain | work-history-graph, work-history-removal, email-budget-race, email-delivery-gate, security-fixes | core-authz (wrong codes are counted) | work-history-removal, core-persistence, concurrency | core-loop, reference-failures, work-history-removal, record-chart; work-history-graph (API) |
 | F-96 Evidence | evidence-skills-domain | evidence-skills, evidence-visibility | **sweeps only** | core-persistence | credentials; evidence-skills (API) |
 
-**Criteria with no test of their own** (found on 2026-12-22 by reading the code and the test bodies). The behaviour is in the code; a test should assert it: AC-F01-7, AC-F02-4, AC-F03-2, AC-F03-5, AC-F04-6, AC-F04-7, AC-F12-3, AC-F25-1, AC-F56-2, AC-F60-4, and `/messages` and `/messages/:id` in AC-F21-2. The criteria are in [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features).
+**Criteria with no test of their own** (found on 2026-12-22 by reading the code and the test bodies, checked again on 2026-12-25). The behaviour is in the code; a test should assert it: AC-F02-4, AC-F03-5 (only the figure for applications has a test), AC-F12-3 and AC-F56-2. The criteria are in [FEATURE_REGISTRY](../registries/FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features).
 
 ## 6. Assessment Security Tests
 

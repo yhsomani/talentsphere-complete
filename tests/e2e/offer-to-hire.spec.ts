@@ -5,7 +5,7 @@
  * declines) it on their applications page. The hiring team sees the answer.
  */
 import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
-import { publishJob, registerAccount, useSession } from './fixtures.js';
+import { API_BASE, publishJob, registerAccount, useSession } from './fixtures.js';
 
 async function applyAndOffer(
   request: APIRequestContext,
@@ -91,4 +91,50 @@ test('the candidate declines an offer and the hiring team is told', async ({
 
   await recruiterPage.goto('/notifications');
   await expect(recruiterPage.getByText(`Offer declined: ${job.title}`)).toBeVisible();
+});
+
+test('an offer is announced on the dashboard, and its job can still be read once it is paused', async ({
+  page,
+  request,
+}) => {
+  const job = await publishJob(request);
+  const candidate = await registerAccount(request, 'offer-paused');
+  const stranger = await registerAccount(request, 'offer-stranger');
+  const as = (token: string) => ({ authorization: `Bearer ${token}` });
+  const applied = await request.post(`${API_BASE}/jobs/${job.jobId}/apply`, {
+    headers: as(candidate.token),
+    data: {},
+  });
+  const applicationId = (await applied.json()).application.id;
+  for (const targetState of ['in_review', 'shortlisted', 'interviewing', 'offered']) {
+    const moved = await request.post(`${API_BASE}/applications/${applicationId}/transition`, {
+      headers: as(job.recruiter.token),
+      data: { applicationId, targetState },
+    });
+    expect(moved.status()).toBe(200);
+  }
+  const paused = await request.patch(`${API_BASE}/jobs/${job.jobId}/status`, {
+    headers: as(job.recruiter.token),
+    data: { status: 'paused' },
+  });
+  expect(paused.status()).toBe(200);
+
+  await useSession(page, candidate);
+  await page.goto('/dashboard');
+  await expect(page.getByTestId('offer-waiting')).toContainText(
+    `You have an offer for ${job.title}`
+  );
+  await expect(page.getByTestId('figure-active-applications')).toHaveText('1');
+  await page.getByTestId('offer-waiting').getByRole('link').click();
+  await expect(page).toHaveURL(/\/applications$/);
+  await page.getByRole('link', { name: job.title }).click();
+  await expect(page.locator('h1')).toHaveText(job.title);
+  await expect(page.locator('main')).toContainText('Own the deployment platform end to end.');
+  await expect(page.locator('main')).toContainText('not accepting applications');
+  await expect(page.getByTestId('apply-done')).toBeVisible();
+  await expect(page.getByTestId('job-panels-error')).toHaveCount(0);
+
+  await useSession(page, stranger);
+  await page.goto(`/jobs/${job.jobId}`);
+  await expect(page.getByTestId('job-error')).toBeVisible();
 });

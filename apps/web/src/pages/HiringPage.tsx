@@ -2,6 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { ApiError, apiJson, errorMessage } from '../lib/api.js';
 import { createStableKeyer } from '../lib/idempotency.js';
 import { useSession } from '../lib/SessionContext.js';
@@ -241,6 +242,7 @@ const JobForm: React.FC<{
       jobType !== 'full_time' ||
       currency !== 'USD' ||
       !publishNow);
+  useUnsavedChanges(dirty);
   const errorFor = (id: string) => (fieldError?.id === id ? fieldError.message : undefined);
   const invalid = (id: string, message: string) => {
     setFieldError({ id, message });

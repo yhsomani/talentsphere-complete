@@ -418,3 +418,81 @@ test.describe('E2E: report and moderation screens (F-24, F-17)', () => {
     expect(asked).toEqual([]);
   });
 });
+
+test('other work on the moderation page leaves a decision being written alone', async ({
+  page,
+  request,
+}) => {
+  const reporter = await registerAccount(request, 'mod-keeps');
+  const first = await reportAccount(request, reporter, await registerAccount(request, 'mod-a'));
+  const second = await reportAccount(request, reporter, await registerAccount(request, 'mod-b'));
+  await useSession(page, await staff(request, 'moderator'));
+  await page.goto('/moderation');
+
+  const written = page.getByTestId(`report-${first}`);
+  const other = page.getByTestId(`report-${second}`);
+  await written.getByTestId('report-decide').click();
+  await written.getByTestId('decide-notes').fill('A reason that took a while to write.');
+  await other.getByTestId('report-start').click();
+  await expect(other).toContainText('In review');
+  await expect(written.getByTestId('decide-notes')).toHaveValue(
+    'A reason that took a while to write.'
+  );
+
+  // The filter would take the form away too: it asks first.
+  let asked = 0;
+  page.on('dialog', (d) => {
+    asked += 1;
+    void d.dismiss();
+  });
+  await page.getByTestId('moderation-show').selectOption('decided');
+  await expect(page.getByTestId('moderation-show')).toHaveValue('open');
+  expect(asked).toBe(1);
+
+  // Deciding the other one, with a list that then fails to load, keeps it too.
+  await other.getByTestId('report-decide').click();
+  await other.getByTestId('decide-action').selectOption('dismissed');
+  await other.getByTestId('decide-notes').fill('Nothing wrong here.');
+  // Two forms with text still ask once.
+  await page.getByRole('link', { name: 'Privacy' }).click();
+  await expect(page).toHaveURL(/\/moderation$/);
+  expect(asked).toBe(2);
+  await page.route('**/api/v1/moderation/appeals', (route) => route.abort());
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/moderation/reports/*/resolve', async (route) => {
+    await held;
+    await route.continue();
+  });
+  await other.getByTestId('decide-submit').click();
+  // Back in the first form before the answer comes: the focus stays there.
+  await written.getByTestId('decide-notes').focus();
+  answer();
+  await expect(page.getByTestId('moderation-error')).toBeVisible();
+  await expect(written.getByTestId('decide-notes')).toBeFocused();
+  await expect(written.getByTestId('decide-notes')).toHaveValue(
+    'A reason that took a while to write.'
+  );
+
+  // Cancel takes the form away and gives the focus back to the button that opened it.
+  await written.getByRole('button', { name: 'Cancel' }).click();
+  await expect(written.getByTestId('report-decide')).toBeFocused();
+});
+
+test('a report asks before typed text is lost, and says when it is sent', async ({
+  page,
+  request,
+}) => {
+  const job = await publishJob(request);
+  await useSession(page, await registerAccount(request, 'report-text'));
+  await page.goto(`/jobs/${job.jobId}`);
+  await page.getByTestId('report-job').click();
+  await page.getByTestId('report-reason').selectOption('fraud');
+  await page.getByTestId('report-note').fill('They ask for money first.');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: /keep/i }).click();
+  await expect(page.getByTestId('report-note')).toHaveValue('They ask for money first.');
+  await page.getByTestId('report-submit').click();
+  await expect(page.getByTestId('report-sent')).toBeFocused();
+});

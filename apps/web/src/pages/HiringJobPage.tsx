@@ -457,6 +457,7 @@ export const HiringJobPage: React.FC = () => {
             onClick={() => {
               setFirstMessage('');
               setMessageError(null);
+              setFirstMessageMissing(false);
               setMessaging(applicant);
             }}
             aria-label={`Message ${applicant.candidate?.fullName ?? 'this applicant'}`}

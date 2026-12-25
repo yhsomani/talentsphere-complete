@@ -336,6 +336,23 @@ export async function buildApp(
     },
     // GAP-008: a client id is kept only when short and plain, so it cannot forge log lines.
     genReqId: (req) => requestIdFrom(req.headers['x-request-id']),
+    // The router refuses a malformed or over-long path before any hook or the error
+    // handler below runs, so its answer gets the same envelope here.
+    frameworkErrors: (error, req, reply) => {
+      const status = error.statusCode ?? 500;
+      const body: ErrorEnvelope = {
+        error: {
+          code: status < 500 ? 'REQUEST_FAILED' : 'INTERNAL_SERVER_ERROR',
+          message: 'The address of this request is not valid.',
+          request_id: req.id,
+        },
+      };
+      void (reply as FastifyReply)
+        .status(status)
+        .header('x-request-id', req.id)
+        .header('x-content-type-options', 'nosniff')
+        .send(body);
+    },
   });
 
   // Phase 1 (production audit): persistence goes through createStorage().

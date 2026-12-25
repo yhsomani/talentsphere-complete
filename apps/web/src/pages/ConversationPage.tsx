@@ -209,6 +209,9 @@ const OpenConversation: React.FC<{
   // next one runs in a few seconds.
   const stale = conversation !== null && loadError !== null && !loadErrorFinal;
   const lastArrived = arrived.at(-1);
+  // Nobody is left to read a message once the other person deleted their account.
+  const nobodyElse =
+    conversation?.participants.length === 1 && conversation.participants[0]?.userId === me;
 
   const nameOf = (profileId: string) =>
     profileId === me
@@ -310,39 +313,51 @@ const OpenConversation: React.FC<{
                 )}
               </div>
 
-              <form onSubmit={send} data-testid="message-form" className="talk__form" noValidate>
-                {sendError && (
-                  <Notice tone="error" className="gap-below" data-testid="message-send-error">
-                    {sendError} Your message is still here. Try again.
-                  </Notice>
-                )}
-                <TextArea
-                  id="message-input"
-                  label="Your message"
-                  value={draft}
-                  onChange={(e) => {
-                    setDraft(e.target.value);
-                    setMissing(false);
-                  }}
-                  error={missing ? 'Write a message first.' : undefined}
-                  maxLength={MAX_LENGTH}
-                  rows={2}
-                  data-testid="message-input"
-                  hint={
-                    draft.length > MAX_LENGTH - 500
-                      ? `${MAX_LENGTH - draft.length} characters left.`
-                      : undefined
-                  }
-                />
-                <Button
-                  type="submit"
-                  variant="primary"
-                  loading={sending}
-                  data-testid="message-send"
-                >
-                  {sending ? 'Sending…' : 'Send'}
-                </Button>
-              </form>
+              {nobodyElse && (
+                <p className="talk__form" data-testid="conversation-ended">
+                  The other person deleted their account, so nobody can read or answer a new message
+                  here.
+                </p>
+              )}
+              {/* A message that was being written stays, to be copied. */}
+              {(!nobodyElse || draft.trim() !== '') && (
+                <form onSubmit={send} data-testid="message-form" className="talk__form" noValidate>
+                  {sendError && (
+                    <Notice tone="error" className="gap-below" data-testid="message-send-error">
+                      {sendError} Your message is still here. Try again.
+                    </Notice>
+                  )}
+                  <TextArea
+                    id="message-input"
+                    label={nobodyElse ? 'Your message, not sent' : 'Your message'}
+                    readOnly={nobodyElse}
+                    value={draft}
+                    onChange={(e) => {
+                      setDraft(e.target.value);
+                      setMissing(false);
+                    }}
+                    error={missing ? 'Write a message first.' : undefined}
+                    maxLength={MAX_LENGTH}
+                    rows={2}
+                    data-testid="message-input"
+                    hint={
+                      draft.length > MAX_LENGTH - 500
+                        ? `${MAX_LENGTH - draft.length} characters left.`
+                        : undefined
+                    }
+                  />
+                  {!nobodyElse && (
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      loading={sending}
+                      data-testid="message-send"
+                    >
+                      {sending ? 'Sending…' : 'Send'}
+                    </Button>
+                  )}
+                </form>
+              )}
             </>
           )}
         </div>

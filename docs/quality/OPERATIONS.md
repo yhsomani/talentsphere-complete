@@ -157,7 +157,7 @@ In a deployed system only a platform admin can create a company, and only part o
 
 **Limits.** The platform admin who creates the company stays its owner: ownership cannot be passed on.
 
-**When someone leaves the company,** remove them the same day: `GET /api/v1/organizations/:id/members` lists the members with their IDs, and `DELETE /api/v1/organizations/:id/members/:userId` ends the access at once. `PATCH` on the same address with a `role` changes what they may do. An owner or admin of the company can do this too, but no page offers it yet. The person keeps their own account, and the conversations they took part in.
+**When someone leaves the company,** remove them the same day: `GET /api/v1/organizations/:id/members` lists the members with their IDs, and `DELETE /api/v1/organizations/:id/members/:userId` ends the access at once. `PATCH` on the same address with a `role` changes what they may do. An owner or admin of the company can do this too, but no page offers it yet. If this was the company's last admin, first pause or close its jobs or give the role to somebody else: the jobs stay open and take applications that nobody reads (GAP-376). The person keeps their own account, and the conversations they took part in.
 
 **When the last owner or admin of a company deletes their account,** its published and paused jobs close by themselves. The platform admin who created the company stays its owner but does not count (GAP-333), so anyone else who runs it must have an account without the platform admin role. The company and its other members stay. A platform admin can add a new admin with `POST /api/v1/organizations/:id/members`.
 

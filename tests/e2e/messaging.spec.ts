@@ -6,7 +6,7 @@
  * the reply. Both sides drive the real UI.
  */
 import { test, expect } from '@playwright/test';
-import { API_BASE, publishJob, registerAccount, useSession } from './fixtures.js';
+import { API_BASE, PASSWORD, publishJob, registerAccount, useSession } from './fixtures.js';
 
 test('a recruiter messages an applicant, the candidate replies, both see the conversation', async ({
   browser,
@@ -189,4 +189,62 @@ test('a missing conversation or hiring job says so and offers no retry', async (
   );
   await expect(page.getByTestId('load-error-retry')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Back to hiring' })).toBeVisible();
+});
+
+test('nobody can write to a person who deleted their account', async ({ page, request }) => {
+  const job = await publishJob(request);
+  const candidate = await registerAccount(request, 'gone');
+  const as = (token: string) => ({ authorization: `Bearer ${token}` });
+  const applied = await request.post(`${API_BASE}/jobs/${job.jobId}/apply`, {
+    headers: as(candidate.token),
+    data: {},
+  });
+  expect(applied.status()).toBe(201);
+  const started = await request.post(`${API_BASE}/threads`, {
+    headers: as(job.recruiter.token),
+    data: { recipientId: candidate.profile.id, initialMessage: 'Shall we talk?' },
+  });
+  expect(started.status()).toBe(201);
+  const threadId = (await started.json()).thread.id;
+  const erased = await request.post(`${API_BASE}/settings/erasure/execute`, {
+    headers: as(candidate.token),
+    data: { currentPassword: PASSWORD },
+  });
+  expect(erased.status()).toBe(200);
+
+  await useSession(page, job.recruiter);
+  await page.goto(`/messages/${threadId}`);
+  await expect(page.getByTestId('conversation-ended')).toBeVisible();
+  await expect(page.getByTestId('conversation-messages')).toContainText('Shall we talk?');
+  await expect(page.getByTestId('message-form')).toHaveCount(0);
+});
+
+test('a message being written stays readable when the other person deletes their account', async ({
+  page,
+  request,
+}) => {
+  const job = await publishJob(request);
+  const candidate = await registerAccount(request, 'going');
+  const as = (token: string) => ({ authorization: `Bearer ${token}` });
+  await request.post(`${API_BASE}/jobs/${job.jobId}/apply`, {
+    headers: as(candidate.token),
+    data: {},
+  });
+  const started = await request.post(`${API_BASE}/threads`, {
+    headers: as(job.recruiter.token),
+    data: { recipientId: candidate.profile.id, initialMessage: 'Shall we talk?' },
+  });
+  await useSession(page, job.recruiter);
+  await page.goto(`/messages/${(await started.json()).thread.id}`);
+  await page.getByTestId('message-input').fill('A long answer.');
+  const erased = await request.post(`${API_BASE}/settings/erasure/execute`, {
+    headers: as(candidate.token),
+    data: { currentPassword: PASSWORD },
+  });
+  expect(erased.status()).toBe(200);
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.getByTestId('conversation-ended')).toBeVisible();
+  await expect(page.getByTestId('message-input')).toHaveValue('A long answer.');
+  await expect(page.getByTestId('message-input')).toBeFocused();
+  await expect(page.getByTestId('message-send')).toHaveCount(0);
 });

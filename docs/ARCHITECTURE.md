@@ -274,7 +274,7 @@ development and tests. `GET /api/v1/feature-flags` reports their effective state
 
 `apps/web` is one React 19 single-page app built by Vite. `main.tsx` mounts it and `App.tsx` holds every route inside one `Layout`. Routes, screen states and design are in [UI_UX_DESIGN_SYSTEM.md](experience/UI_UX_DESIGN_SYSTEM.md).
 
-**Folders in `src`.** `pages/` has one component for each route. `components/ui/` has the shared controls, `components/` the layout, navigation and parts used by several pages. `hooks/` has the four shared hooks. `lib/` has the API client, the session, formatting and copies of domain rules. `styles/` has plain CSS; `tokens.css` repeats `packages/ui/src/tokens.ts`, and `tests/unit/design-token-colors.test.ts` fails when a token differs.
+**Folders in `src`.** `pages/` has one component for each route. `components/ui/` has the shared controls, `components/` the layout, navigation and parts used by several pages. `hooks/` has the shared hooks, which [UI_UX_DESIGN_SYSTEM](experience/UI_UX_DESIGN_SYSTEM.md) describes. `lib/` has the API client, the session, formatting and copies of domain rules. `styles/` has plain CSS; `tokens.css` repeats `packages/ui/src/tokens.ts`, and `tests/unit/design-token-colors.test.ts` fails when a token differs.
 
 **State.** `SessionContext` is the only shared state: status (`anonymous`, `loading`, `ready`, `error`), user, profile, memberships, `isRecruiter` and `isRestricted`, from `GET /api/v1/auth/session`. Each page loads its own data. There is no query cache, TanStack Query or Redux. Job filters and the chosen company are kept in the address.
 
@@ -478,7 +478,7 @@ No numeric threshold is approved. "Signal" says what to measure, not a target. R
 | Events are queued after the commit, except the three emails a person waits for | `dispatchJob`, `runFollowUp` | A crash or a failed enqueue after commit loses the event or the follow-up step. No event queued this way has a consumer today | `background job dispatch failed` or `its follow-up failed` in the API log | Before an event gets a consumer that a user depends on, queue it with the `queueJob` core operation |
 | Database pool uses the driver default size. One statement may take 30 seconds (`limitStatementTime`, API and worker) | `storage/index.ts`, `packages/domain/src/background-jobs.ts` | Ten slow queries can hold every connection for up to that time | Pool wait time, long queries | Set an explicit size (R2 change) |
 | Hourly sweep runs inside the API | `server.ts`, `runDueErasures` | No API, no erasures | Requests still open a day after their window | Move to the worker once reads are in SQL |
-| `server.ts` is 4,555 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
+| `server.ts` is about 4,570 lines with 26 of the 304 route registrations | `apps/api/src/server.ts` | Slower review; merge conflicts | None needed; ADR-022 already directs the split | Continue one route module per pull request |
 | No metrics or tracing backend | GAP-091 | The signals above must be read by hand from SQL, logs and the host | Before the first production users | OPERATIONS §2 owns the choice |
 
 ## 25. ARCHITECTURAL INVARIANTS

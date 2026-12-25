@@ -86,3 +86,29 @@ test('someone with no notifications sees what will appear there', async ({ page,
   await expect(page.getByTestId('empty-state')).toContainText('Nothing yet');
   await expect(page.getByTestId('notifications-badge')).toHaveCount(0);
 });
+
+test('the open list catches up with the bell', async ({ page, request }) => {
+  const job = await publishJob(request);
+  await useSession(page, job.recruiter);
+  await page.goto('/notifications');
+  await expect(page.getByText('You are all caught up.')).toBeVisible();
+
+  const apply = async () => {
+    const candidate = await registerAccount(request, 'notify-late');
+    const applied = await request.post(`${API_BASE}/jobs/${job.jobId}/apply`, {
+      headers: { authorization: `Bearer ${candidate.token}` },
+      data: {},
+    });
+    expect(applied.status()).toBe(201);
+  };
+  const items = page.getByTestId('notifications-list').locator('li');
+  await apply();
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.getByTestId('notifications-badge')).toHaveText('1');
+  await expect(items).toHaveCount(1);
+  await expect(page.getByText('1 unread.')).toBeVisible();
+
+  await apply();
+  await page.getByTestId('nav-notifications').click();
+  await expect(items).toHaveCount(2);
+});
