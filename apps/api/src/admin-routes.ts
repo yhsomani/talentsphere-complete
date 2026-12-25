@@ -21,6 +21,7 @@ import {
   type SystemDiagnostics,
 } from '@talentsphere/domain';
 import {
+  AdminListUsersQuerySchema,
   AdminQueryAuditLogsSchema,
   AdminSetMaintenanceModeInputSchema,
   AdminToggleFeatureFlagInputSchema,
@@ -28,6 +29,7 @@ import {
   AdminUpdateUserStatusInputSchema,
 } from '@talentsphere/contracts';
 import type { createTurns } from './in-turn.js';
+import { pageOf } from './list-page.js';
 import type { createAdminProposals } from './admin-proposals.js';
 import { DURABLE_ROUTES } from './durability.js';
 import type { CoreOp, Storage, StoredUser } from './storage/index.js';
@@ -79,40 +81,35 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
       adminTurn('accounts', () => handler(req, reply));
 
   // 1. List users (Admin)
-  app.get(
-    '/api/v1/admin/users',
-    async (
-      req: FastifyRequest<{ Querystring: { search?: string; status?: string } }>,
-      reply: FastifyReply
-    ) => {
-      const session = extractUser(req);
-      assertPlatformAdmin(session.roles);
+  app.get('/api/v1/admin/users', async (req: FastifyRequest, reply: FastifyReply) => {
+    const session = extractUser(req);
+    assertPlatformAdmin(session.roles);
 
-      const { search, status } = req.query;
-      let users = Array.from(usersById.values());
+    const asked = AdminListUsersQuerySchema.parse(req.query);
+    const { search, status } = asked;
+    let users = Array.from(usersById.values());
 
-      if (status) {
-        users = users.filter((u) => (u.status || 'active') === status);
-      }
-      if (search) {
-        const q = search.toLowerCase();
-        users = users.filter((u) => u.email.toLowerCase().includes(q));
-      }
-
-      const sanitizedUsers = users.map((u) => ({
-        id: u.id,
-        email: u.email,
-        roles: u.roles,
-        status: u.status || 'active',
-        createdAt: u.createdAt,
-      }));
-
-      return reply.status(200).send({
-        users: sanitizedUsers,
-        total: sanitizedUsers.length,
-      });
+    if (status) {
+      users = users.filter((u) => (u.status || 'active') === status);
     }
-  );
+    if (search) {
+      const q = search.toLowerCase();
+      users = users.filter((u) => u.email.toLowerCase().includes(q));
+    }
+
+    const sanitizedUsers = pageOf(users, asked).map((u) => ({
+      id: u.id,
+      email: u.email,
+      roles: u.roles,
+      status: u.status || 'active',
+      createdAt: u.createdAt,
+    }));
+
+    return reply.status(200).send({
+      users: sanitizedUsers,
+      total: users.length,
+    });
+  });
 
   // 2. Update user status (Admin - with anti-lockout BR-29, BR-068)
   app.patch(

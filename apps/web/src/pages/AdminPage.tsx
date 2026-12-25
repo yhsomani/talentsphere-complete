@@ -1,5 +1,5 @@
 // Registry: F-17.
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime, sayCode } from '../lib/format.js';
@@ -21,6 +21,8 @@ import {
 } from '../components/ui/index.js';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 import { useAction } from '../hooks/useAction.js';
+import { usePagedList } from '../hooks/usePagedList.js';
+import { useSettled } from '../hooks/useSettled.js';
 
 type UserStatus = 'active' | 'suspended' | 'deactivated';
 
@@ -101,15 +103,23 @@ export const AdminPage: React.FC = () => {
     session.status === 'ready' && Boolean(session.user?.roles.includes('platform_admin'));
 
   const [search, setSearch] = useState('');
-  // What is asked of the server: the search box once typing pauses.
-  const [query, setQuery] = useState('');
+  const query = useSettled(search.trim());
   const [statusFilter, setStatusFilter] = useState('');
-  // null: not answered yet, which is not the same as an empty list.
-  const [users, setUsers] = useState<AdminUser[] | null>(null);
-  const [usersBusy, setUsersBusy] = useState(false);
-  const [usersError, setUsersError] = useState<string | null>(null);
-  // Only the latest search may answer: a slow older one must not overwrite it.
-  const usersRequest = useRef(0);
+  const asked = new URLSearchParams();
+  if (query) asked.set('search', query);
+  if (statusFilter) asked.set('status', statusFilter);
+  const {
+    // null: not answered yet, which is not the same as an empty list.
+    items: users,
+    error: usersError,
+    busy: usersBusy,
+    load: loadUsers,
+    more: moreUsers,
+  } = usePagedList<AdminUser, { users: AdminUser[]; total: number }>(
+    'users',
+    isAdmin ? `/api/v1/admin/users?${asked}` : null,
+    (sent) => sent.users
+  );
 
   const [change, setChange] = useState<{ user: AdminUser; to: UserStatus } | null>(null);
   const [reason, setReason] = useState('');
@@ -127,24 +137,6 @@ export const AdminPage: React.FC = () => {
   const [maintenanceError, setMaintenanceError] = useState<string | null>(null);
   const [maintenanceNotice, setMaintenanceNotice] = useState<string | null>(null);
   const [confirmingMaintenance, setConfirmingMaintenance] = useState(false);
-
-  const loadUsers = useCallback(async () => {
-    const params = new URLSearchParams();
-    if (query) params.set('search', query);
-    if (statusFilter) params.set('status', statusFilter);
-    const request = ++usersRequest.current;
-    setUsersBusy(true);
-    try {
-      const res = await apiJson<{ users: AdminUser[] }>(`/api/v1/admin/users?${params.toString()}`);
-      if (request !== usersRequest.current) return;
-      setUsers(res.users);
-      setUsersError(null);
-    } catch (err) {
-      if (request === usersRequest.current) setUsersError(errorMessage(err));
-    } finally {
-      if (request === usersRequest.current) setUsersBusy(false);
-    }
-  }, [query, statusFilter]);
 
   const loadLogs = useCallback(async () => {
     try {
@@ -164,15 +156,6 @@ export const AdminPage: React.FC = () => {
       setHealthError(errorMessage(err));
     }
   }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setQuery(search.trim()), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
-  useEffect(() => {
-    if (isAdmin) void loadUsers();
-  }, [isAdmin, loadUsers]);
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -285,6 +268,7 @@ export const AdminPage: React.FC = () => {
                 id="admin-user-search"
                 label="Search by email"
                 value={search}
+                maxLength={200}
                 onChange={(e) => setSearch(e.target.value)}
                 data-testid="admin-user-search"
               />
@@ -307,7 +291,7 @@ export const AdminPage: React.FC = () => {
               {usersBusy
                 ? 'Searching…'
                 : users && !usersError
-                  ? `${users.length} user${users.length === 1 ? '' : 's'} listed.`
+                  ? `${moreUsers.total} user${moreUsers.total === 1 ? '' : 's'} listed.`
                   : ''}
             </p>
 
@@ -321,7 +305,7 @@ export const AdminPage: React.FC = () => {
                 </Empty>
               )
             ) : (
-              <LongList name="users" items={users} className="rows">
+              <LongList name="users" items={users} more={moreUsers} className="rows">
                 {(user) => (
                   <li key={user.id} className="row userrow" data-testid="admin-user-row">
                     <div>

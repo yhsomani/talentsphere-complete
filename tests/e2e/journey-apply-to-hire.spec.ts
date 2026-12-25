@@ -229,7 +229,7 @@ test('each screen of the journey says when it cannot load, and recovers', async 
   const candidate = await registerAccount(request, 'cannot-load');
   await applyByApi(request, candidate, job.jobId);
   const screens = [
-    { who: candidate, path: '/jobs', api: '**/api/v1/jobs' },
+    { who: candidate, path: '/jobs', api: '**/api/v1/jobs?*' },
     { who: candidate, path: `/jobs/${job.jobId}`, api: `**/api/v1/jobs/${job.jobId}` },
     { who: candidate, path: '/applications', api: '**/api/v1/applications/my' },
     { who: candidate, path: '/notifications', api: '**/api/v1/notifications*' },

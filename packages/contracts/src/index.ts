@@ -118,6 +118,13 @@ export const PaginatedMetaSchema = z.object({
 
 export type PaginatedMeta = z.infer<typeof PaginatedMetaSchema>;
 
+/** One page of a list, only when asked for: without `page` or `limit` a list is sent whole. */
+const optionalPage = {
+  page: z.coerce.number().int().positive().max(1_000_000).optional(),
+  limit: z.coerce.number().int().positive().max(100).optional(),
+};
+const searchWords = z.string().trim().max(200).optional();
+
 /** A person's name, the same at sign-up and when the profile is saved. */
 const fullName = () =>
   z
@@ -379,6 +386,17 @@ export const CreateJobInputSchema = z
   });
 
 export type CreateJobInput = z.infer<typeof CreateJobInputSchema>;
+
+/** `GET /api/v1/jobs`: every option may be left out. */
+export const ListJobsQuerySchema = z.object({
+  search: searchWords,
+  workMode: CreateJobInputSchema.shape.workMode,
+  jobType: CreateJobInputSchema.shape.jobType,
+  experienceLevel: CreateJobInputSchema.shape.experienceLevel,
+  ...optionalPage,
+});
+
+export type ListJobsQuery = z.infer<typeof ListJobsQuerySchema>;
 
 export const UpdateJobStatusInputSchema = z.object({
   status: z.enum([
@@ -840,6 +858,13 @@ export type ProcessPaymentWebhookInput = z.infer<typeof ProcessPaymentWebhookInp
 /**
  * Platform Administration & Governance Contracts (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068)
  */
+/** `GET /api/v1/admin/users`: every option may be left out. */
+export const AdminListUsersQuerySchema = z.object({
+  search: searchWords,
+  status: z.string().max(50).optional(),
+  ...optionalPage,
+});
+
 /**
  * One admin may suspend or reactivate an account. A ban (`deactivated`) goes
  * through a report and takes two platform admins (BR-068, GAP-320).
