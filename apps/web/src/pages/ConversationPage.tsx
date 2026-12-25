@@ -211,7 +211,7 @@ const OpenConversation: React.FC<{
   const lastArrived = arrived.at(-1);
   // Nobody is left to read a message once the other person deleted their account.
   const nobodyElse =
-    me !== undefined && conversation?.participants.every((p) => p.userId === me) === true;
+    conversation?.participants.length === 1 && conversation.participants[0]?.userId === me;
 
   const nameOf = (profileId: string) =>
     profileId === me
