@@ -251,6 +251,7 @@ Verification names: **auto** (runs in the pipeline), **test** (scheduled or rele
 | CTL-70 | Patch priority | Known-exploited and reachable weaknesses first, on the clocks of §9.2. Operating system, base image and file parsers follow the same clocks. A part without support has an end date | R0 | review |
 | CTL-71 | Third-party code and services | Every SDK and script, in browser, app and server, has a record of what data it sends, where, why, its owner and last review. Non-essential ones do not load before consent | R0 | auto, review |
 | CTL-72 | Delivery callbacks | Mail and message delivery callbacks are verified and stored once from R0, to the standard of CTL-19 | R0 | auto |
+| CTL-73 | Password-reset links (conditional) | If CF-22 is approved, use a 256-bit one-time token, hashed storage, a bounded lifetime, atomic single use, generic request responses, abuse limits, session revocation, notification and audit. This control does not approve link-based recovery; if CF-22 is declined, CTL-05 and the existing code-based flow remain authoritative | Only if approved under CF-22 | auto, test, monitor |
 
 ## 7. Data protection by class
 
@@ -274,6 +275,31 @@ Verification names: **auto** (runs in the pipeline), **test** (scheduled or rele
 - A one-time code has 6 digits, lives 10 minutes, allows 5 tries and works once (config). Only its hash is stored. Codes sent by SMS name the service and warn never to share them.
 - An identity-provider account is joined to an existing one only after the person has signed in to the existing one. A matching e-mail address is not enough.
 - When an organization enforces enterprise sign-in, it controls entry to its own context only. The person keeps an own way into the personal context.
+
+#### Password-reset links (conditional on CF-22)
+
+The product decision to offer a one-time reset link instead of relying only on the existing one-time-code and recovery flow remains open in [CF-22](../05-project-management/RISKS_AND_OPEN_DECISIONS.md#7-conflicts-between-documents-and-unresolved-source-items). This section specifies the minimum technical contract **only if the owner approves link-based reset**. It does not authorize enabling the flow.
+
+- Generate 32 cryptographically random bytes (256 bits) for each token. Encode it as an opaque URL-safe value. Store only a one-way digest of the token, its account, creation and expiry times, purpose, and consumed/revoked state. Never store the usable token.
+- Default expiry is 30 minutes (config); configuration must not exceed 60 minutes without a security decision. A token is bound to one account and one password-reset purpose. It is single-use.
+- The request endpoint returns the same public status and response shape for known, unknown, unverified, restricted and ineligible accounts. Queue delivery asynchronously; apply limits by account, network and device without enabling an attacker to lock out the account.
+- The GET that opens a link must not consume the token or change account state. The reset page must not load third-party resources. Use a no-referrer policy; redact token-bearing URL fragments/parameters from telemetry and logs. Exchange the token for the reset action through a same-origin POST.
+- Consume the token atomically with the password change. A concurrent or repeated attempt can succeed at most once. Enforce CTL-01 and CTL-66; invalidate every other outstanding reset token for the account.
+- A successful password reset revokes all active browser sessions and native refresh-token families, sends a notice to previously verified contact channels, and writes a security audit event. The audit event records the account, time, result and request ID, never the token, password or full reset URL.
+- A reset link does not enrol, remove or bypass a passkey or other required second factor. It does not bypass organization or enterprise identity policy. Accounts that cannot reset a local password use the recovery path in CTL-05 or their identity provider.
+- Expired, consumed, malformed, revoked or wrong-account tokens fail with the same safe user-facing message and do not disclose account existence.
+
+| Verification case | Expected result |
+| --- | --- |
+| Known and unknown account request | Same public response; delivery only to an eligible verified destination |
+| Token storage inspected | Only a digest is present; usable token is absent |
+| Expiry boundary and clock skew | Expired token is refused; no grace period extends it |
+| Two concurrent submissions with one token | At most one password change succeeds |
+| Reuse after success or after a later reset | Refused; no second change |
+| Reset after a leaked/expired link | Refused; existing credentials and sessions remain unchanged |
+| Successful reset | All existing sessions and refresh-token families are revoked; verified contacts are notified; audit event contains no secret |
+| Account with MFA/passkey or enterprise sign-in | Reset does not remove or bypass the required factor or organization sign-in policy |
+| Rate and delivery abuse | Limits apply without revealing whether an account exists or allowing easy account lockout |
 
 ### 8.2 Sessions and tokens
 
