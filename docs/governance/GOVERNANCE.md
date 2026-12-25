@@ -63,7 +63,7 @@ Documents from before the blueprint were removed on 2026-12-25 on the owner's in
 
 ## 8. What agent automation can and cannot do
 
-The procedure is the autonomous-engineering skill. It grants no authority. By the owner's decision of 2026-12-24 it is a baseline and not a limit, and the order of priority is: product outcome, evidence and truth, user and business requirements, security and integrity, adaptive lifecycle, agent organization, tools and technology, documentation and governance. That decision removed no approval.
+The procedure is the autonomous-engineering skill; it grants no authority. By the owner's decision of 2026-12-24 it is a baseline and not a limit, and the order of priority is: product outcome, evidence and truth, user and business requirements, security and integrity, adaptive lifecycle, agent organization, tools and technology, documentation and governance. That decision removed no approval.
 
 - Nothing runs between sessions unless it was scheduled. Assigning an issue does not start an agent.
 - The review gate checks the exact head and base. The ruleset "Protect main" has required it since 2026-12-25, so a failed or missing gate blocks the merge.

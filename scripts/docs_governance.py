@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only, source-derived TalentSphere documentation governance audit."""
+"""Read-only audit of the TalentSphere blueprint: sources, IDs, coverage, feature graph."""
 from __future__ import annotations
 
 import argparse
@@ -12,34 +12,44 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = {
+    "ssot": "SSOT.md",
     "governance": "docs/governance/GOVERNANCE.md",
-    "crosswalk": "docs/governance/IDENTIFIER_CROSSWALK.md",
     "index": "docs/INDEX.md",
-    "ssot": "docs/SSOT.md",
-    "architecture": "docs/ARCHITECTURE.md",
-    "decisions": "docs/engineering/DECISIONS.md",
-    "features": "docs/registries/FEATURE_REGISTRY.md",
-    "business_rules": "docs/registries/BUSINESS_RULE_REGISTRY.md",
-    "journeys": "docs/experience/JOURNEY_REGISTRY.md",
-    "gaps": "docs/governance/GAP_REGISTER.md",
-    "closed_work": "docs/history/CLOSED_WORK.md",
-    "ssot_history": "docs/history/consolidated-2026-12/SSOT_MOVED_SECTIONS.md",
+    "catalogue": "docs/01-product/FEATURE_CATALOG.md",
+    "traceability": "docs/05-project-management/REQUIREMENTS_TRACEABILITY.md",
+    "risks": "docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md",
 }
+# Each family is defined once, in the files of its owner. The pattern matches a
+# definition (a heading or the first cell of a row), never a mention.
+FAMILIES = {
+    "features": ("docs/01-product/FEATURE_CATALOG.md", r"^\| ([A-Z]{3}-F\d{2}) \|"),
+    "specifications": ("docs/01-product/features/*.md", r"^### ([A-Z]{3}-F\d{2})\b"),
+    "domain_rules": ("docs/01-product/features/*.md", r"^\| ([A-Z]{3}-B\d{2}) \|"),
+    "entities": ("docs/02-architecture/data/*.md", r"^### ([A-Z]{3}-E\d{2})\b"),
+    "operations": ("docs/02-architecture/api/*.md", r"^\| ([A-Z]{3}-P\d{2}) \|"),
+    "screens": ("docs/03-experience/screens/*.md", r"^### ([A-Z]{3}-S\d{2})\b"),
+    "tasks": ("docs/05-project-management/backlog/*.md", r"^\| ([A-Z]{3}-W\d{2}) \|"),
+    "risks": (SOURCES["risks"], r"^\| (RSK-\d{2}) \|"),
+    "open_decisions": (SOURCES["risks"], r"^\| (OD-\d{2}) \|"),
+}
+# Removing the last IDs of a series leaves no hole in it, so the totals are
+# pinned. Change a number here in the same change that adds an ID.
 EXPECTED_COUNTS = {
-    "features": 173, "business_rules": 261, "journeys": 28,
-    "ssot_gaps": 38, "governance_gaps": 249,
+    "features": 214, "specifications": 214, "domain_rules": 620, "entities": 286,
+    "operations": 1298, "screens": 405, "tasks": 670, "risks": 34,
+    "open_decisions": 43,
 }
-KNOWN_CYCLE = [("F-45", "F-115", "F-45")]
-KNOWN_PHASE_INVERSIONS = {
-    ("F-36", "F-04"), ("F-86", "F-56"), ("F-87", "F-56"),
-    ("F-90", "F-55"), ("F-94", "F-58"), ("F-98", "F-56"),
-    ("F-100", "F-69"), ("F-106", "F-70"), ("F-107", "F-71"),
-    ("F-115", "F-45"), ("F-121", "F-56"), ("F-127", "F-56"),
-    ("F-127", "F-75"), ("F-128", "F-109"), ("F-137", "F-68"),
-    ("F-138", "F-55"), ("F-139", "F-55"), ("F-139", "F-57"),
-    ("F-140", "F-55"), ("F-144", "F-58"), ("F-144", "F-72"),
-    ("F-149", "F-75"), ("F-169", "F-55"), ("F-171", "F-75"),
-}
+POLICY_MARKERS = (
+    "A specification is not permission to build",
+    "The owner approves scope, R3 work and release",
+    "A number is never reused or renumbered",
+    "Specified, built, verified and released are four different states",
+    "Documentation is authored by hand (no generators)",
+)
+SSOT_MARKERS = (
+    "It is not a description of any software",
+    "does not by itself approve any work",
+)
 
 
 def section(source: str, start: str, end: str) -> str:
@@ -52,36 +62,8 @@ def section(source: str, start: str, end: str) -> str:
     return source[left:right]
 
 
-def id_key(value: str) -> tuple[str, int]:
-    match = re.fullmatch(r"([A-Z-]+?)-?(\d+)", value)
-    return (match.group(1), int(match.group(2))) if match else (value, 0)
-
-
-def table_ids(markdown: str, prefix: str) -> list[str]:
-    pattern = re.compile(rf"^\s*\|\s*({re.escape(prefix)}-\d{{1,3}})\s*\|", re.M)
-    return [match.group(1) for match in pattern.finditer(markdown)]
-
-
-def feature_rows(markdown: str) -> list[dict[str, Any]]:
-    rows = []
-    for line in markdown.splitlines():
-        if not line.lstrip().startswith("|"):
-            continue
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) < 6 or not re.fullmatch(r"F-\d{2,3}", cells[0]):
-            continue
-        phases = []
-        for match in re.finditer(r"Ph(\d+)(?:\s*[-–]\s*(\d+))?", cells[4], re.I):
-            phases.append(int(match.group(1)))
-            if match.group(2):
-                phases.append(int(match.group(2)))
-        rows.append({
-            "id": cells[0],
-            "phase": cells[4],
-            "phase_numbers": phases,
-            "dependencies": re.findall(r"F-\d{2,3}", cells[5]),
-        })
-    return rows
+def defined_ids(markdown: str, pattern: str) -> list[str]:
+    return re.findall(pattern, markdown, flags=re.M)
 
 
 def duplicates(values: list[str]) -> list[str]:
@@ -90,11 +72,38 @@ def duplicates(values: list[str]) -> list[str]:
         if value in seen:
             repeated.add(value)
         seen.add(value)
-    return sorted(repeated, key=id_key)
+    return sorted(repeated)
 
 
-def overlap(left: list[str], right: list[str]) -> list[str]:
-    return sorted(set(left) & set(right), key=id_key)
+def missing_numbers(values: list[str]) -> list[str]:
+    """IDs skipped in a series. Numbers are never reused, so a hole is a deletion."""
+    series: dict[str, set[int]] = {}
+    for value in values:
+        match = re.fullmatch(r"(.*?)(\d{2})", value)
+        if match:
+            series.setdefault(match.group(1), set()).add(int(match.group(2)))
+    return [
+        f"{prefix}{number:02d}"
+        for prefix, numbers in sorted(series.items())
+        for number in range(1, max(numbers) + 1) if number not in numbers
+    ]
+
+
+def feature_rows(markdown: str) -> list[dict[str, Any]]:
+    """Catalogue rows: ID, feature, purpose, users, release, priority, depends on."""
+    rows = []
+    for line in markdown.splitlines():
+        if not re.match(r"\| [A-Z]{3}-F\d{2} \|", line):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        release = cells[4] if len(cells) > 4 else ""
+        rows.append({
+            "id": cells[0],
+            "release": int(release[1]) if re.fullmatch(r"R[0-5]", release) else None,
+            "dropped": release == "Dropped",
+            "dependencies": re.findall(r"[A-Z]{3}-F\d{2}", cells[6]) if len(cells) > 6 else [],
+        })
+    return rows
 
 
 def unknown_dependencies(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
@@ -109,62 +118,38 @@ def dependency_cycles(rows: list[dict[str, Any]]) -> list[list[str]]:
     graph = {row["id"]: row["dependencies"] for row in rows}
     state: dict[str, int] = {}
     active: list[str] = []
-    found: dict[tuple[str, ...], list[str]] = {}
+    found: set[tuple[str, ...]] = set()
 
     def visit(node: str) -> None:
         state[node] = 1
         active.append(node)
-        for dep in graph.get(node, []):
+        for dep in graph[node]:
             if dep not in graph:
                 continue
-            mark = state.get(dep, 0)
-            if mark == 0:
+            if state.get(dep, 0) == 0:
                 visit(dep)
-            elif mark == 1:
+            elif state[dep] == 1:
                 body = active[active.index(dep):]
-                rotations = [body[i:] + body[:i] for i in range(len(body))]
-                best = min(rotations, key=lambda seq: id_key(seq[0]))
-                key = tuple(best + [best[0]])
-                found[key] = list(key)
+                first = body.index(min(body))
+                body = body[first:] + body[:first]
+                found.add((*body, body[0]))
         active.pop()
         state[node] = 2
 
-    for node in sorted(graph, key=id_key):
+    for node in sorted(graph):
         if state.get(node, 0) == 0:
             visit(node)
-    return [found[key] for key in sorted(found)]
+    return [list(cycle) for cycle in sorted(found)]
 
 
-def phase_inversions(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
-    by_id = {row["id"]: row for row in rows}
-    result = set()
-    for row in rows:
-        own = row["phase_numbers"]
-        if not own:
-            continue
-        for dep in row["dependencies"]:
-            prereq = by_id.get(dep)
-            if prereq and prereq["phase_numbers"]:
-                if min(prereq["phase_numbers"]) > max(own):
-                    result.add((row["id"], dep))
-    return sorted(result, key=lambda pair: (id_key(pair[0]), id_key(pair[1])))
-
-
-def local_links(markdown_path: Path, markdown: str, root: Path) -> list[str]:
-    errors = []
-    for match in re.finditer(r"\[[^\]]+\]\(([^)]+)\)", markdown):
-        target = match.group(1).strip().split("#", 1)[0]
-        if not target or target.startswith(("https://", "http://", "mailto:", "data:")):
-            continue
-        candidate = (markdown_path.parent / target).resolve()
-        try:
-            candidate.relative_to(root.resolve())
-        except ValueError:
-            errors.append(f"link escapes repository: {target}")
-            continue
-        if not candidate.exists():
-            errors.append(f"broken local link: {target}")
-    return errors
+def release_inversions(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """Features that ship before something they depend on."""
+    release = {row["id"]: row["release"] for row in rows}
+    return sorted({
+        (row["id"], dep) for row in rows for dep in row["dependencies"]
+        if row["release"] is not None and release.get(dep) is not None
+        and release[dep] > row["release"]
+    })
 
 
 def git_head(root: Path) -> str:
@@ -177,206 +162,112 @@ def git_head(root: Path) -> str:
         return "unknown"
 
 
-def audit(root: Path, strict_graph: bool = False) -> dict[str, Any]:
-    errors, warnings, docs = [], [], {}
+def read_family(root: Path, location: str) -> str:
+    return "\n".join(
+        path.read_text(encoding="utf-8") for path in sorted(root.glob(location))
+    )
+
+
+def audit(root: Path) -> dict[str, Any]:
+    errors: list[str] = []
+    docs: dict[str, str] = {}
     for key, relative in SOURCES.items():
-        path = root / relative
-        if not path.is_file():
-            errors.append(f"missing canonical source: {relative}")
-            continue
         try:
-            docs[key] = path.read_text(encoding="utf-8")
+            docs[key] = (root / relative).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            errors.append(f"missing canonical source: {relative}")
         except (OSError, UnicodeError) as exc:
             errors.append(f"cannot read {relative}: {exc}")
     if errors:
-        return {"schema_version": 1, "source_commit": git_head(root),
-                "errors": errors, "warnings": warnings}
+        return {"schema_version": 2, "source_commit": git_head(root), "errors": errors}
 
-    try:
-        features = feature_rows(section(
-            docs["features"], "## Canonical register",
-            "## Detailed feature contracts (moved)"
-        ))
-        br_ids = table_ids(section(
-            docs["business_rules"], "## Canonical rules", "## Migration rules"
-        ), "BR")
-        journeys = table_ids(section(
-            docs["journeys"], "### 16.1 Complete Journey Register", "### Built today:"
-        ), "J")
-        ssot_gaps = table_ids(section(
-            docs["ssot_history"], "### 24.1 Resolved Gaps", "### 24.3 Schema Gaps"
-        ), "GAP")
-        ssot_adrs = table_ids(section(
-            docs["decisions"], "## Early decisions, ADR-001 to ADR-013",
-            "## ADR-015"
-        ), "ADR")
-        architecture_adrs_all = table_ids(section(
-            docs["decisions"], "## Early decisions, ADR-001 to ADR-013",
-            "## ADR-015"
-        ), "ADR")
-        architecture_adrs = [
-            value for value in architecture_adrs_all
-            if 1 <= int(value.split("-")[1]) <= 11
-        ]
-        decisions = re.findall(
-            r"^#{2,3}\s+(ADR-\d{3})\b", docs["decisions"], flags=re.M
-        )
-        # A gap row lives in exactly one of the two files: the register while
-        # something in it is open, the history file once nothing is. The
-        # duplicate check below reports a row that is in both.
-        governance_gaps = [
-            *table_ids(docs["gaps"], "GAP"), *table_ids(docs["closed_work"], "GAP"),
-        ]
-    except ValueError as exc:
-        return {"schema_version": 1, "source_commit": git_head(root),
-                "errors": [str(exc)], "warnings": warnings}
-
-    features_ids = [row["id"] for row in features]
     inventories = {
-        "features": features_ids, "business_rules": br_ids,
-        "journeys": journeys, "ssot_gaps": ssot_gaps,
-        "governance_gaps": governance_gaps, "ssot_adrs": ssot_adrs,
-        "architecture_adrs": architecture_adrs, "detailed_decisions": decisions,
+        name: defined_ids(read_family(root, location), pattern)
+        for name, (location, pattern) in FAMILIES.items()
     }
+    counts = {name: len(values) for name, values in inventories.items()}
     for name, values in inventories.items():
-        repeated = duplicates(values)
-        if repeated:
+        if repeated := duplicates(values):
             errors.append(f"duplicate IDs in {name}: {repeated}")
+        if holes := missing_numbers(values):
+            errors.append(f"IDs missing from {name}: {holes}")
+        if counts[name] != EXPECTED_COUNTS[name]:
+            errors.append(
+                f"{name} count changed: expected {EXPECTED_COUNTS[name]}, got {counts[name]}"
+            )
 
-    expected = {
-        "features": [f"F-{n:02d}" if n < 100 else f"F-{n:03d}" for n in range(1, 174)],
-        "business_rules": [*(f"BR-{n:02d}" for n in range(1, 36)),
-                           *(f"BR-{n:03d}" for n in range(36, 249)),
-                           *(f"BR-{n:03d}" for n in range(269, 282))],
-        "journeys": [f"J-{n:02d}" for n in range(1, 29)],
-        "ssot_gaps": [f"GAP-{n:03d}" for n in range(1, 39)],
-        "governance_gaps": [f"GAP-{n:03d}" for n in (
-            *range(1, 15), *range(20, 31), *range(40, 47), *range(50, 56),
-            *range(60, 68), *range(70, 73), *range(80, 86), *range(90, 92),
-            *range(100, 105), *range(110, 114), *range(200, 383)
-        )],
-        "ssot_adrs": [f"ADR-{n:03d}" for n in range(1, 14)],
-        "architecture_adrs": [f"ADR-{n:03d}" for n in range(1, 12)],
-        "detailed_decisions": [f"ADR-{n:03d}" for n in range(15, 58)],
-    }
-    for name, target in expected.items():
-        if sorted(inventories[name], key=id_key) != target:
-            errors.append(f"{name} ID membership changed; reconcile its owner and crosswalk")
+    features = set(inventories["features"])
+    specified = set(inventories["specifications"])
+    if features != specified:
+        errors.append(
+            f"catalogue and specifications differ: {sorted(features ^ specified)}"
+        )
+    try:
+        matrix = section(docs["traceability"], "## 5. Matrix", "## 6. ")
+        traced = [
+            value for line in matrix.splitlines() if line.startswith("|")
+            for value in re.findall(r"[A-Z]{3}-F\d{2}", line.split("|")[1])
+        ]
+        if repeated := duplicates(traced):
+            errors.append(f"features traced twice: {repeated}")
+        if features != set(traced):
+            errors.append(
+                f"catalogue and traceability matrix differ: {sorted(features ^ set(traced))}"
+            )
+    except ValueError as exc:
+        errors.append(str(exc))
+    for name in ("screens", "tasks"):
+        text = read_family(root, FAMILIES[name][0])
+        if absent := sorted(value for value in features if value not in text):
+            errors.append(f"features without {name}: {absent}")
 
-    unknown = unknown_dependencies(features)
-    cycles = dependency_cycles(features)
-    inversions = phase_inversions(features)
+    rows = feature_rows(docs["catalogue"])
+    unknown = unknown_dependencies(rows)
+    cycles = dependency_cycles(rows)
+    inversions = release_inversions(rows)
+    unreleased = [row["id"] for row in rows if row["release"] is None and not row["dropped"]]
     if unknown:
         errors.append(f"unknown feature dependencies: {unknown}")
-    if cycles != [list(item) for item in KNOWN_CYCLE]:
-        errors.append(f"dependency cycle set changed; owner review required: {cycles}")
-    if set(inversions) != KNOWN_PHASE_INVERSIONS:
-        errors.append(f"phase inversion set changed; owner review required: {inversions}")
     if cycles:
-        warnings.append(f"known owner-gated cycle remains: {cycles}")
+        errors.append(f"feature dependency cycles: {cycles}")
     if inversions:
-        warnings.append(f"known owner-gated phase inversions remain: {len(inversions)}")
-    phase_missing = [row["id"] for row in features if not row["phase_numbers"]]
-    phase_compound = [row["id"] for row in features if len(row["phase_numbers"]) > 1]
-    if phase_missing:
-        warnings.append(f"features without a parseable phase: {phase_missing}")
-    if phase_compound:
-        warnings.append(f"features with compound phase labels: {phase_compound}")
+        errors.append(f"features released before a dependency: {inversions}")
+    if unreleased:
+        errors.append(f"features without a valid release: {unreleased}")
 
-    gap_overlap = overlap(ssot_gaps, governance_gaps)
-    adr_overlap = overlap(ssot_adrs, architecture_adrs)
-    expected_gap_overlap = [
-        *(f"GAP-{n:03d}" for n in range(1, 15)),
-        *(f"GAP-{n:03d}" for n in range(20, 31)),
-    ]
-    if gap_overlap != expected_gap_overlap:
-        errors.append("GAP collision membership changed; review C-23 and crosswalk")
-    expected_adr_overlap = [f"ADR-{n:03d}" for n in range(1, 12)]
-    if adr_overlap != expected_adr_overlap:
-        errors.append("ADR collision membership changed; review C-13 and crosswalk")
+    for name, key, markers in (
+        ("GOVERNANCE.md", "governance", POLICY_MARKERS), ("SSOT.md", "ssot", SSOT_MARKERS),
+    ):
+        for marker in markers:
+            if marker not in docs[key]:
+                errors.append(f"{name} missing policy marker: {marker}")
+    if "](../SSOT.md)" not in docs["index"]:
+        errors.append("docs/INDEX.md does not link SSOT.md")
 
-    crosswalk = docs["crosswalk"]
-    markers = [
-        "173 rows", "261 rows", "28 rows", "GAP-038", "GAP-014",
-        "GAP-030", "25 exact numeric overlaps", "F-45 → F-115 → F-45",
-        "24 dependency/phase inversions",
-    ]
-    for marker in markers:
-        if marker not in crosswalk:
-            errors.append(f"crosswalk missing verified inventory marker: {marker}")
-    if not any("SSOT GAP-*" in line and re.search(r"\|\s*38\s*\|$", line)
-               for line in crosswalk.splitlines()):
-        errors.append("crosswalk SSOT GAP row count is not 38")
-    if not any("GAP_REGISTER GAP-*" in line and re.search(r"\|\s*249\s*\|$", line)
-               for line in crosswalk.splitlines()):
-        errors.append("crosswalk governance GAP row count is not 249")
-    errors.extend(local_links(root / SOURCES["crosswalk"], crosswalk, root))
-
-    policy = docs["governance"].lower()
-    policy_markers = [
-        "approved_requirement", "as_built_evidence", "decision_record",
-        "execution_state", "gap_or_risk", "proposal", "generated", "historical",
-        "requirement maturity", "implementation", "verification",
-        "release readiness", "path_level", "exact-run evidence",
-    ]
-    for marker in policy_markers:
-        if marker.lower() not in policy:
-            errors.append(f"GOVERNANCE.md missing policy marker: {marker}")
-    if "IDENTIFIER_CROSSWALK.md" not in docs["index"]:
-        errors.append("docs/INDEX.md does not link the identifier crosswalk")
-
-    legacy_br = [value for value in br_ids if re.fullmatch(r"BR-\d{2}", value)]
-    modern_br = [value for value in br_ids if re.fullmatch(r"BR-\d{3}", value)]
-    if len(legacy_br) != 35 or len(modern_br) != 226:
-        errors.append("BR spelling inventory changed; resolve C-9 before normalizing")
-
-    counts = {
-        "features": len(features_ids), "business_rules": len(br_ids),
-        "journeys": len(journeys), "ssot_gaps": len(ssot_gaps),
-        "governance_gaps": len(governance_gaps),
-    }
-    for name, expected_count in EXPECTED_COUNTS.items():
-        if counts[name] != expected_count:
-            errors.append(f"{name} count changed: expected {expected_count}, got {counts[name]}")
-
-    report = {
-        "schema_version": 1, "source_commit": git_head(root),
-        "scope": "read-only source-derived inventory; no ID allocation or application verification",
-        "inventory": {
-            "counts": counts, "gap_overlap": gap_overlap, "adr_overlap": adr_overlap,
-            "business_rule_legacy_two_digit": legacy_br,
-            "business_rule_three_digit": modern_br,
-        },
+    return {
+        "schema_version": 2, "source_commit": git_head(root),
+        "scope": "read-only inventory of the blueprint; proves nothing about software",
+        "counts": counts,
         "feature_graph": {
-            "count": len(features), "unknown_dependencies": unknown,
-            "cycles": cycles, "phase_inversions": [list(pair) for pair in inversions],
-            "phase_missing": phase_missing, "phase_compound": phase_compound,
+            "unknown_dependencies": unknown, "cycles": cycles,
+            "release_inversions": inversions,
         },
-        "warnings": warnings, "errors": errors,
+        "errors": errors,
     }
-    if strict_graph and (cycles or inversions):
-        report["errors"].append("strict graph mode: owner-gated dependency findings remain")
-    return report
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--json", type=Path, help="write derived inventory JSON")
-    parser.add_argument("--strict-graph", action="store_true")
+    parser.add_argument("--json", type=Path, help="write the report as JSON")
     args = parser.parse_args()
-    report = audit(args.root.resolve(), args.strict_graph)
+    report = audit(args.root.resolve())
+    text = json.dumps(report, indent=2, sort_keys=True)
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({
-        "source_commit": report.get("source_commit"),
-        "counts": report.get("inventory", {}).get("counts", {}),
-        "cycles": report.get("feature_graph", {}).get("cycles", []),
-        "phase_inversion_count": len(report.get("feature_graph", {}).get("phase_inversions", [])),
-        "warnings": report.get("warnings", []), "errors": report.get("errors", []),
-    }, indent=2))
-    return 1 if report.get("errors") else 0
+        args.json.write_text(text + "\n", encoding="utf-8")
+    print(text)
+    return 1 if report["errors"] else 0
 
 
 if __name__ == "__main__":
