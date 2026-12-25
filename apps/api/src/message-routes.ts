@@ -364,6 +364,13 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
           });
         }
       }
+      // Erasure takes a person out of the conversation; nobody would read this (GAP-382).
+      if (!(threadParticipantsByThreadId.get(id) || []).some((p) => p.userId !== profile.id)) {
+        throw new DomainError(
+          'POLICY_VIOLATION',
+          'The other person deleted their account, so this message cannot be sent.'
+        );
+      }
 
       const message = createMessageEntity(
         thread.id,

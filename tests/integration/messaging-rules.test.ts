@@ -212,5 +212,11 @@ describe('Messaging: who may start a conversation, and what one is', () => {
       'See you then.',
     ]);
     expect(view.body.participants.map((p: Json) => p.fullName)).toEqual(['Rita Recruiter']);
+    // Nobody would read another one (GAP-382).
+    const unread = await call(app, 'POST', `/api/v1/threads/${thread.id}/messages`, rita.token, {
+      content: 'Are you still there?',
+    });
+    expect(unread.status).toBe(422);
+    expect(unread.body.error.message).toContain('deleted their account');
   });
 });

@@ -154,6 +154,7 @@ import {
   Job,
   JobApplication,
   closeOpenJobs,
+  pauseOpenJobs,
   applicationForCandidate,
   sharesCandidateWithTeam,
   assertRecipientAcceptsMessages,
@@ -863,6 +864,7 @@ export async function buildApp(
   };
   /** Pending proposals to lift a ban, by account id (BR-068). */
   const reactivationProposals = createAdminProposals({ usersById, accountAccess });
+  const adminGrantProposals = createAdminProposals({ usersById, accountAccess });
   // Signed-out sessions (POST /api/v1/auth/sign-out): session id -> the
   // token's expiry in ms. Refused on every request until then (ASVS V3.3.1);
   // durable in revoked_sessions (migration 00046).
@@ -1819,6 +1821,7 @@ export async function buildApp(
     usersById,
     profilesByUserId,
     persist,
+    pauseJobsOf,
   });
 
   // Jobs Endpoints (F-04, F-05, BR-01..BR-12)
@@ -2954,13 +2957,21 @@ export async function buildApp(
   // Closes a company's open jobs. Another request may be writing one of them at
   // this moment: a second admin leaving, or a recruiter pausing the job. That is
   // no reason to fail an erasure, so the jobs are read again and closed then.
-  async function closeJobsOf(orgId: string, nowIso: string): Promise<void> {
+  function closeJobsOf(orgId: string, nowIso: string): Promise<void> {
+    return changeJobsOf(orgId, (jobs) => closeOpenJobs(jobs, nowIso));
+  }
+
+  /** Changes the company's jobs together, again when another change came between. */
+  async function changeJobsOf(
+    orgId: string,
+    change: (jobs: readonly Job[]) => { from: Job; to: Job }[]
+  ): Promise<void> {
     for (let attempt = 1; ; attempt += 1) {
-      const closing = closeOpenJobs(jobsByOrgId.get(orgId) || [], nowIso);
-      if (closing.length === 0) return;
+      const changes = change(jobsByOrgId.get(orgId) || []);
+      if (changes.length === 0) return;
       try {
         return await persist(
-          ...closing.flatMap(({ from, to }) => [
+          ...changes.flatMap(({ from, to }) => [
             { kind: 'job' as const, value: to, base: from },
             ...jobClosingNotices(from, to),
           ])
@@ -2970,6 +2981,39 @@ export async function buildApp(
         await new Promise((resolve) => setTimeout(resolve, attempt * 50));
       }
     }
+  }
+
+  /** Whether the company has an active owner or admin, `exceptUserId` left out. */
+  function isRunBySomebody(orgId: string, exceptUserId?: string): boolean {
+    return (orgMembershipsByOrgId.get(orgId) || []).some(
+      (m) =>
+        m.userId !== exceptUserId &&
+        orgRoleAllows(m.role, 'manage_organization') &&
+        // Our own staff set the company up; they do not run its hiring (GAP-333).
+        !isPlatformAdmin(usersById.get(m.userId)?.roles) &&
+        (usersById.get(m.userId)?.status || 'active') === 'active'
+    );
+  }
+
+  /**
+   * Nobody runs the company any more: its jobs stop taking applications until
+   * somebody publishes them again (GAP-376). Called after the change that
+   * caused it, so of two admins leaving at once the later one pauses. That
+   * change stands, so a failure here is logged and not answered as an error.
+   */
+  async function pauseJobsOf(orgId: string): Promise<void> {
+    if (isRunBySomebody(orgId)) return;
+    try {
+      await changeJobsOf(orgId, (jobs) => pauseOpenJobs(jobs, new Date().toISOString()));
+    } catch (err) {
+      app.log.error({ err, orgId }, 'jobs of a company without an admin could not be paused');
+    }
+  }
+
+  /** The same for every company that a person who was just restricted ran. */
+  async function pauseJobsLeftBy(userId: string): Promise<void> {
+    if (isPlatformAdmin(usersById.get(userId)?.roles)) return;
+    for (const orgId of orgIdsWhere(userId, 'manage_organization')) await pauseJobsOf(orgId);
   }
 
   // The irreversible part of account erasure (§31.4), shared by the person's own
@@ -3154,15 +3198,7 @@ export async function buildApp(
     // admins leaving at once the later one closes the jobs, and a resumed run
     // does it again. Otherwise the jobs belong to the company and stay open.
     for (const orgId of orgIdsWhere(user.id, 'manage_organization')) {
-      const stillRun = (orgMembershipsByOrgId.get(orgId) || []).some(
-        (m) =>
-          m.userId !== user.id &&
-          orgRoleAllows(m.role, 'manage_organization') &&
-          // Our own staff set the company up; they do not run its hiring (GAP-333).
-          !isPlatformAdmin(usersById.get(m.userId)?.roles) &&
-          (usersById.get(m.userId)?.status || 'active') === 'active'
-      );
-      if (stillRun) continue;
+      if (isRunBySomebody(orgId, user.id)) continue;
       await closeJobsOf(orgId, completedAt);
     }
     // Last, because the loop above finds the companies through them (GAP-233).
@@ -3664,6 +3700,8 @@ export async function buildApp(
     storage,
     usersById,
     reactivationProposals,
+    adminGrantProposals,
+    pauseJobsLeftBy,
     systemInMaintenance,
     MAINTENANCE_FLAG,
     ERASED_CREDENTIAL,
@@ -3699,6 +3737,7 @@ export async function buildApp(
   // Routes: apps/api/src/moderation-routes.ts (ADR-022, plan TS-12).
   registerModerationRoutes(app, {
     adminTurn,
+    pauseJobsLeftBy,
     extractUser,
     accountBudget,
     persist,
@@ -3957,6 +3996,7 @@ export async function buildApp(
         usersById.set(op.value.id, op.value);
         // A proposal to lift a ban counts for that ban only, however it ended.
         if (op.value.status !== 'deactivated') reactivationProposals.clear(op.value.id);
+        if (isPlatformAdmin(op.value.roles)) adminGrantProposals.clear(op.value.id);
         usersByEmail.set(op.value.email.toLowerCase(), op.value);
         return;
       }

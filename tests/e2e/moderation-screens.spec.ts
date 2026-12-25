@@ -9,6 +9,7 @@ import {
   type PublishedJob,
   type TestAccount,
 } from './fixtures.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 // Reporting and moderating through the screens (F-24, F-17, T-103). The rules
 // themselves are tested through the API in moderation.spec.ts.
@@ -23,11 +24,15 @@ async function staff(
   const root = createSessionToken(crypto.randomUUID(), `root.${Date.now()}@talentsphere.internal`, [
     'platform_admin',
   ]);
-  const res = await request.patch(`${API_BASE}/admin/users/${account.user.id}/roles`, {
-    headers: bearer(root),
-    data: { roles: [role] },
-  });
-  expect(res.status()).toBe(200);
+  const give = async (token: string) => {
+    const res = await request.patch(`${API_BASE}/admin/users/${account.user.id}/roles`, {
+      headers: bearer(token),
+      data: { roles: [role] },
+    });
+    return res.status();
+  };
+  if (role === 'platform_admin') await grantPlatformAdmin(give);
+  else expect(await give(root)).toBe(200);
   return account;
 }
 

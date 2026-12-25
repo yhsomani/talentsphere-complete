@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 describe('Platform Administration & Governance Integration (F-17, F-35, BR-06, BR-28, BR-29, BR-067, BR-068)', () => {
   let app: FastifyInstance;
@@ -136,15 +137,14 @@ describe('Platform Administration & Governance Integration (F-17, F-35, BR-06, B
     const secondaryAdminUser = JSON.parse(regAdminRes.body).user;
 
     // Promote to platform_admin
-    await app.inject({
-      method: 'PATCH',
-      url: `/api/v1/admin/users/${secondaryAdminUser.id}/roles`,
-      headers: {
-        authorization: `Bearer ${adminToken}`,
-      },
-      payload: {
-        roles: ['platform_admin'],
-      },
+    await grantPlatformAdmin(async (token) => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/api/v1/admin/users/${secondaryAdminUser.id}/roles`,
+        headers: { authorization: `Bearer ${token}` },
+        payload: { roles: ['platform_admin'] },
+      });
+      return res.statusCode;
     });
 
     const secondaryAdminToken = createSessionToken(
@@ -188,6 +188,50 @@ describe('Platform Administration & Governance Integration (F-17, F-35, BR-06, B
     const body = JSON.parse(res.body);
     expect(body.user.roles).toEqual(['candidate', 'moderator']);
     expect(body.auditLog.eventName).toBe('USER_ROLES_UPDATED');
+  });
+
+  it('makes a platform admin only when a second admin confirms (BR-068, GAP-375)', async () => {
+    const person = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'proposed.admin@talentsphere.internal',
+        password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
+        fullName: 'Proposed Admin',
+        role: 'candidate',
+      },
+    });
+    const { user } = JSON.parse(person.body);
+    const secondToken = createSessionToken(
+      '00000000-0000-4000-a000-0000000000f2',
+      'second@talentsphere.internal',
+      ['platform_admin']
+    );
+    const give = async (token: string, roles: string[]) => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/api/v1/admin/users/${user.id}/roles`,
+        headers: { authorization: `Bearer ${token}` },
+        payload: { roles },
+      });
+      return { status: res.statusCode, body: JSON.parse(res.body) };
+    };
+
+    // However often one admin asks, nothing changes.
+    for (let i = 0; i < 2; i += 1) {
+      const asked = await give(adminToken, ['candidate', 'platform_admin']);
+      expect(asked.status).toBe(202);
+      expect(asked.body).toMatchObject({ pendingApproval: true, user: { roles: ['candidate'] } });
+    }
+    const confirmed = await give(secondToken, ['candidate', 'platform_admin']);
+    expect(confirmed.status).toBe(200);
+    expect(confirmed.body.user.roles).toEqual(['candidate', 'platform_admin']);
+    expect(confirmed.body.auditLog.metadata.proposedBy).toBe(adminUserId);
+
+    // Taking the role away needs one admin, and the used proposal is gone.
+    expect((await give(adminToken, ['candidate'])).status).toBe(200);
+    expect((await give(secondToken, ['platform_admin'])).status).toBe(202);
   });
 
   it('allows public access to feature flags and admin management (F-35)', async () => {

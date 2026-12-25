@@ -15,6 +15,7 @@ import {
   suspendDirectly,
   updateFeatureFlagState,
   validateAdminRoleChange,
+  grantsPlatformAdmin,
   validateUserStatusTransition,
   type AuthPayload,
   type Role,
@@ -47,6 +48,8 @@ export interface AdminRouteDeps {
   storage: Storage;
   usersById: ReadonlyMap<string, StoredUser>;
   reactivationProposals: ReturnType<typeof createAdminProposals>;
+  adminGrantProposals: ReturnType<typeof createAdminProposals>;
+  pauseJobsLeftBy: (userId: string) => Promise<void>;
   systemInMaintenance(): Promise<boolean>;
   /** Key of the feature flag that holds maintenance mode. */
   MAINTENANCE_FLAG: string;
@@ -63,6 +66,8 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
     storage,
     usersById,
     reactivationProposals,
+    adminGrantProposals,
+    pauseJobsLeftBy,
     systemInMaintenance,
     MAINTENANCE_FLAG,
     ERASED_CREDENTIAL,
@@ -190,6 +195,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
         ...(decision ? [{ kind: 'moderationReport' as const, value: decision }] : []),
         { kind: 'adminAudit', value: auditLog }
       );
+      if (savedUser.status === 'suspended') await pauseJobsLeftBy(savedUser.id);
 
       await dispatchJob({
         type: 'admin.user.status_updated',
@@ -230,6 +236,35 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
       const input = AdminUpdateUserRolesInputSchema.parse(req.body);
       validateAdminRoleChange(session.userId, targetUser, input.roles);
       const oldRoles = [...targetUser.roles];
+
+      // The first call proposes the new admin, a second admin confirms (BR-068).
+      const grantsAdmin = grantsPlatformAdmin(oldRoles, input.roles);
+      const proposer = grantsAdmin
+        ? adminGrantProposals.confirmedBy(targetUser.id, session)
+        : undefined;
+      if (grantsAdmin && !proposer) {
+        await persist({
+          kind: 'adminAudit',
+          value: createAdminAuditLog({
+            eventName: 'PLATFORM_ADMIN_PROPOSED',
+            actorId: session.userId,
+            targetId: targetUser.id,
+            targetType: 'user',
+            metadata: { oldRoles, newRoles: input.roles },
+          }),
+        });
+        adminGrantProposals.propose(targetUser.id, session);
+        return reply.status(202).send({
+          pendingApproval: true,
+          message: 'Platform admin proposed. A second platform admin must confirm it.',
+          user: {
+            id: targetUser.id,
+            email: targetUser.email,
+            roles: targetUser.roles,
+            status: targetUser.status || 'active',
+          },
+        });
+      }
       const savedUser: StoredUser = { ...targetUser, roles: input.roles as Role[] };
       const auditLog = createAdminAuditLog({
         eventName: 'USER_ROLES_UPDATED',
@@ -239,6 +274,7 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
         metadata: {
           oldRoles,
           newRoles: input.roles,
+          ...(proposer && { proposedBy: proposer.userId }),
         },
       });
       // The change and its audit row commit together (GAP-006).

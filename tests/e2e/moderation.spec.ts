@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { createSessionToken } from '../../packages/domain/src/index.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 const API_BASE = 'http://127.0.0.1:4000/api/v1';
 
@@ -71,11 +72,13 @@ test.describe('E2E: Trust, Safety & Content Moderation (F-24, BR-34, BR-068, BR-
     const admin2Data = await admin2RegRes.json();
     admin2Id = admin2Data.user.id;
 
-    const promoteRes = await request.patch(`${API_BASE}/admin/users/${admin2Id}/roles`, {
-      headers: { authorization: `Bearer ${admin1Token}` },
-      data: { roles: ['platform_admin'] },
+    await grantPlatformAdmin(async (token) => {
+      const res = await request.patch(`${API_BASE}/admin/users/${admin2Id}/roles`, {
+        headers: { authorization: `Bearer ${token}` },
+        data: { roles: ['platform_admin'] },
+      });
+      return res.status();
     });
-    expect(promoteRes.status()).toBe(200);
 
     admin2Token = createSessionToken(admin2Id, 'admin2.moderation@talentsphere.internal', [
       'platform_admin',

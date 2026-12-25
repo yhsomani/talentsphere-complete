@@ -19,7 +19,12 @@ import {
   CreateOrganizationInputSchema,
   UpdateOrganizationMemberInputSchema,
 } from '@talentsphere/contracts';
-import type { CoreOp, StoredOrganization, StoredOrgMembership } from './storage/index.js';
+import type {
+  CoreOp,
+  StoredOrganization,
+  StoredOrgMembership,
+  StoredUser,
+} from './storage/index.js';
 
 export interface OrganizationRouteDeps {
   extractUser: (req: FastifyRequest) => AuthPayload;
@@ -36,9 +41,11 @@ export interface OrganizationRouteDeps {
   orgMembershipsByUserId: ReadonlyMap<string, StoredOrgMembership[]>;
   jobsByOrgId: ReadonlyMap<string, Job[]>;
   applicationsByJobId: ReadonlyMap<string, JobApplication[]>;
-  usersById: ReadonlyMap<string, unknown>;
+  usersById: ReadonlyMap<string, StoredUser>;
   profilesByUserId: ReadonlyMap<string, Profile>;
   persist: (...requested: CoreOp[]) => Promise<void>;
+  /** After somebody stopped managing the company: pauses its jobs when nobody else does. */
+  pauseJobsOf: (orgId: string) => Promise<void>;
 }
 
 /** Organization endpoints. Route behavior and authorization remain in the API layer. */
@@ -60,6 +67,7 @@ export function registerOrganizationRoutes(
     usersById,
     profilesByUserId,
     persist,
+    pauseJobsOf,
   } = deps;
 
   app.post('/api/v1/organizations', async (req: FastifyRequest, reply: FastifyReply) => {
@@ -229,6 +237,12 @@ export function registerOrganizationRoutes(
     }
   );
 
+  const stoppedManaging = (before: StoredOrgMembership, after?: StoredOrgMembership) =>
+    orgRoleAllows(before.role, 'manage_organization') &&
+    !(after && orgRoleAllows(after.role, 'manage_organization')) &&
+    // Our own staff set companies up; they do not run their hiring (GAP-333).
+    !isPlatformAdmin(usersById.get(before.userId)?.roles);
+
   // A new role counts from the next request: every check reads the membership.
   app.patch(
     '/api/v1/organizations/:id/members/:userId',
@@ -261,6 +275,7 @@ export function registerOrganizationRoutes(
             }),
           }
         );
+        if (stoppedManaging(membership!, updated)) await pauseJobsOf(org.id);
       }
       return reply.status(200).send({ membership: updated });
     }
@@ -295,6 +310,7 @@ export function registerOrganizationRoutes(
           }),
         }
       );
+      if (stoppedManaging(membership!)) await pauseJobsOf(org.id);
       return reply.status(200).send({ message: 'The person is no longer a member.' });
     }
   );

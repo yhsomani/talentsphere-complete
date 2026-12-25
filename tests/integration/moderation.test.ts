@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../../apps/api/src/server.js';
 import { createSessionToken } from '../../packages/domain/src/index.js';
+import { grantPlatformAdmin } from '../helpers/admins.js';
 
 describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-125, BR-269, WIT-008, WIT-013)', () => {
   let app: FastifyInstance;
@@ -135,17 +136,15 @@ describe('Trust, Safety & Moderation Integration Tests (F-24, BR-34, BR-068, BR-
     const admin2User = JSON.parse(admin2Res.body).user;
     admin2Id = admin2User.id;
 
-    const promoteRes = await app.inject({
-      method: 'PATCH',
-      url: `/api/v1/admin/users/${admin2Id}/roles`,
-      headers: {
-        authorization: `Bearer ${admin1Token}`,
-      },
-      payload: {
-        roles: ['platform_admin'],
-      },
+    await grantPlatformAdmin(async (token) => {
+      const res = await app.inject({
+        method: 'PATCH',
+        url: `/api/v1/admin/users/${admin2Id}/roles`,
+        headers: { authorization: `Bearer ${token}` },
+        payload: { roles: ['platform_admin'] },
+      });
+      return res.statusCode;
     });
-    expect(promoteRes.statusCode).toBe(200);
 
     admin2Token = createSessionToken(
       admin2Id,

@@ -57,7 +57,7 @@ interface SkillMatch {
   }>;
 }
 
-const COVER_LETTER_MAX = 3000;
+const COVER_LETTER_MAX = 5000;
 
 interface Draft {
   coverLetter?: string;
