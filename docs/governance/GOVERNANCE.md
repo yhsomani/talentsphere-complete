@@ -59,7 +59,7 @@ A change that alters behaviour changes its specification in the same change. An 
 
 ## 7. Earlier documents
 
-Documents from before the blueprint were removed on 2026-12-25 on the owner's instruction. They have no authority. Commit `be2f12d` is the last that holds them all.
+Documents from before the blueprint were removed on 2026-12-25 on the owner's instruction. Four of them stay as inputs of tests and are listed in the [index](../INDEX.md#files-that-tests-read). They have no authority. Commit `be2f12d` is the last that holds them all.
 
 ## 8. What agent automation can and cannot do
 

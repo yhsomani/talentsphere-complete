@@ -38,6 +38,16 @@ Five subjects are split into the same nine domain groups. The conventions are in
 | Release or handle an incident | Deployment and operations; observability and reliability |
 | Review a change | [Review method](engineering/CODE_REVIEW_SPEC.md) and [governance](governance/GOVERNANCE.md) |
 
+## Files that tests read
+
+These four files come from before the blueprint. They stay only because automated tests open them by path, three of them security tests. They are not part of the documentation and have no authority. They go when the tests change.
+
+| File | Read by |
+| --- | --- |
+| [API_CONTRACTS.md](engineering/API_CONTRACTS.md) | Route access, ownership and sign-in tests |
+| [PRICING.md](PRICING.md) | Pricing consistency test |
+| [FEATURE_REGISTRY.md](registries/FEATURE_REGISTRY.md), [BUSINESS_RULE_REGISTRY.md](registries/BUSINESS_RULE_REGISTRY.md) | Test of old identifiers |
+
 ## Agent instructions and governance
 
 [Repository-root AGENTS.md](../AGENTS.md) is the shared authority for permissions, risk classes, approval, validation and merge rules. Nested files only add to it. Host adapters, skills, reviewer prompts and workflows link to it and have no authority of their own.
