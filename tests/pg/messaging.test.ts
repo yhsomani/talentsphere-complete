@@ -302,6 +302,20 @@ describe('Messaging on PostgreSQL', () => {
     expect(recNotices.length).toBeGreaterThan(0);
     for (const n of recNotices) expect(n.title).toBe('New message');
     expect(JSON.stringify(recNotices)).not.toContain('Thursday works');
+    // The subject may be the person's words (GAP-381); it goes in both copies.
+    const subjectShown = async () =>
+      (
+        await call(
+          app,
+          'GET',
+          `/api/v1/threads/${ids.thread}`,
+          await login(app, 'rec@acme.example')
+        )
+      ).body.thread.subject;
+    expect(await subjectShown()).toBeNull();
+    expect(await sql('SELECT subject FROM message_threads WHERE id = $1', [ids.thread])).toEqual([
+      { subject: null },
+    ]);
     // The recruiter's own messages remain, and it stays that way after a restart.
     await app.close();
     app = await boot();

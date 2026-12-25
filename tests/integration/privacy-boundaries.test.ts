@@ -208,6 +208,61 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
       await orgFor(outsider);
       const refused = await call('GET', `/api/v1/jobs/${jobId}/applications`, outsider.token);
       expect(refused.status).toBe(403);
+
+      // After a withdrawal the team keeps the name, the status and the dates (GAP-373).
+      const proof = await call('POST', '/api/v1/evidence', candidate.token, {
+        type: 'self_declaration',
+        title: 'Private proof',
+        description: 'Only for the team.',
+        source: 'Self',
+        provenance: 'Self-declared',
+        recencyDate: '2026-01-15',
+      });
+      expect(proof.status).toBe(201);
+      const sent = { coverLetter: 'Private words.', attachedEvidenceIds: [proof.body.evidence.id] };
+      const history = `/api/v1/candidates/${candidate.userId}/work-history`;
+      const freshness = `/api/v1/candidates/${candidate.profileId}/skills/freshness`;
+      const reputation = `/api/v1/reputation/users/${candidate.userId}`;
+      const readable = async () =>
+        Promise.all(
+          [history, freshness, reputation].map(
+            async (url) => (await call('GET', url, recruiter.token)).status
+          )
+        );
+      const withdraw = async (applicationId: string) =>
+        call('POST', `/api/v1/applications/${applicationId}/transition`, candidate.token, {
+          applicationId,
+          targetState: 'withdrawn',
+        });
+      expect(await readable()).toEqual([200, 200, 200]);
+      expect((await withdraw(applicant.id)).status).toBe(200);
+      expect(await readable()).toEqual([403, 403, 403]);
+
+      const again = await call('POST', `/api/v1/jobs/${jobId}/apply`, candidate.token, sent);
+      expect(again.status).toBe(201);
+      const secondId = again.body.application.id as string;
+      // Another application to the same team still stands: the team may read.
+      expect(await readable()).toEqual([200, 200, 200]);
+      const headline = 'Changed after the withdrawal';
+      expect((await withdraw(secondId)).status).toBe(200);
+      await call('PATCH', '/api/v1/profile/me', candidate.token, { headline });
+
+      const rows = (await list()).body.applications;
+      expect(rows).toHaveLength(2);
+      for (const row of rows) {
+        expect(row).toMatchObject({ status: 'withdrawn', evidence: [], workHistory: [] });
+        expect(Object.keys(row.candidate).sort()).toEqual(['fullName', 'id', 'userId']);
+        expect(row.withdrawnAt).toEqual(expect.any(String));
+      }
+      const one = await call('GET', `/api/v1/applications/${secondId}`, recruiter.token);
+      expect(one.status).toBe(200);
+      for (const body of [rows, one.body]) {
+        expect(JSON.stringify(body)).not.toMatch(/Private words|Private proof|Changed after/);
+      }
+      expect(one.body.application.attachedEvidenceIds).toEqual([]);
+      // The candidate keeps what they wrote.
+      const own = await call('GET', `/api/v1/applications/${secondId}`, candidate.token);
+      expect(own.body.application.coverLetter).toBe('Private words.');
     });
   });
 

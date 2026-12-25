@@ -965,6 +965,13 @@ async function writeOp(db: Queryable, op: CoreOp): Promise<void> {
       return;
     case 'messagesDeleteForProfile': {
       await db.query('DELETE FROM public.messages WHERE sender_id = $1', [op.profileId]);
+      // The subject is free text, and who wrote it is not recorded (GAP-381).
+      await db.query(
+        `UPDATE public.message_threads SET subject = NULL
+          WHERE subject IS NOT NULL
+            AND id IN (SELECT thread_id FROM public.thread_participants WHERE user_id = $1)`,
+        [op.profileId]
+      );
       await db.query('DELETE FROM public.thread_participants WHERE user_id = $1', [op.profileId]);
       return;
     }

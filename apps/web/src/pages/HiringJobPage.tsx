@@ -357,7 +357,13 @@ export const HiringJobPage: React.FC = () => {
         key={applicant.id}
         data-testid={`applicant-${applicant.id}`}
         level={summary.roles === 0 ? 'none' : proofLevelFor(summary.bestTier)}
-        proofTitle={summary.roles === 0 ? 'No work history added' : TIER_MEANING[summary.bestTier]}
+        proofTitle={
+          applicant.status === 'withdrawn'
+            ? 'Withdrawn, so no longer shown'
+            : summary.roles === 0
+              ? 'No work history added'
+              : TIER_MEANING[summary.bestTier]
+        }
         proof={
           summary.roles > 0 && (
             <>

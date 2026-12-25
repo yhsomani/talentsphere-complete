@@ -18,6 +18,7 @@ import {
   type Skill,
   type SkillFreshnessRecord,
   isPlatformAdmin,
+  sharesCandidateWithTeam,
 } from '@talentsphere/domain';
 import {
   RegisterSkillFreshnessInputSchema,
@@ -139,7 +140,7 @@ export function registerSkillFreshnessRoutes(
       const candidateApps = applicationsByCandidateId.get(candidateProfileId) || [];
       const hasAppliedToRecruiterOrg = candidateApps.some((app) => {
         const job = jobsById.get(app.jobId);
-        return job && recruiterOrgIds.has(job.orgId);
+        return sharesCandidateWithTeam(app) && job && recruiterOrgIds.has(job.orgId);
       });
 
       if (!isOwner && !isAdmin && !hasAppliedToRecruiterOrg) {

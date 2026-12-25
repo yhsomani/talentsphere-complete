@@ -312,8 +312,8 @@ export const ApplicationsPage: React.FC = () => {
         title={declining ? 'Decline this offer?' : 'Withdraw this application?'}
         description={
           declining
-            ? `${jobLabel(withdrawing)}The hiring team will see that you declined. This cannot be undone.`
-            : `${jobLabel(withdrawing)}The hiring team will see that you withdrew. You can apply again later.`
+            ? `${jobLabel(withdrawing)}The hiring team will see that you declined, and can no longer read your application. This cannot be undone.`
+            : `${jobLabel(withdrawing)}The hiring team will see that you withdrew, and can no longer read your application. You can apply again later.`
         }
       >
         <div className="stack">

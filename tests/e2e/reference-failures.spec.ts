@@ -35,6 +35,11 @@ async function openFilledForm(page: Page) {
   );
   await page.goto(`/reference/${ID}#token=tok-123`);
   await expect(page.getByTestId('reference-form')).toBeVisible();
+  // Who reads the answers, before they are given (GAP-377).
+  await expect(page.getByTestId('reference-readers')).toContainText(
+    'Casey Candidate can read your answers and your note'
+  );
+  await expect(page.getByTestId('reference-readers')).toContainText('Companies do not see them');
   for (const name of ['confirm-title', 'confirm-dates']) {
     await page.locator(`input[name="${name}"]`).first().check();
   }

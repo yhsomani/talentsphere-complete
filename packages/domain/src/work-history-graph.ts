@@ -948,8 +948,12 @@ export function buildWorkHistoryGraph(params: BuildWorkHistoryGraphParams): Work
 
   // 3. Reference Nodes & Referee Edges
   const candidateHistoryIds = new Set(workHistories.map((wh) => wh.id));
-  const candidateRefs = params.references.filter((ref) =>
-    candidateHistoryIds.has(ref.workHistoryId)
+  // A referee's "no" is for the candidate only. Other readers get no trace of that
+  // reference: beside the score of the role, even its presence would tell (GAP-374).
+  const candidateRefs = params.references.filter(
+    (ref) =>
+      candidateHistoryIds.has(ref.workHistoryId) &&
+      (!redactReferees || (ref.confirmDates !== false && ref.confirmTitle !== false))
   );
 
   let submittedRefsCount = 0;

@@ -103,6 +103,26 @@ describe('Integration: data export covers skill freshness and résumé exports (
     expect(data.resumeExports[0].format).toBe('markdown');
   });
 
+  it('includes the notification choices the person made (GAP-380)', async () => {
+    const saved = await app.inject({
+      method: 'PATCH',
+      url: '/api/v1/notifications/preferences',
+      headers: { authorization: `Bearer ${token}` },
+      payload: { allowMessages: false },
+    });
+    expect(saved.statusCode, saved.body).toBe(200);
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/settings/export',
+      headers: { authorization: `Bearer ${token}` },
+      payload: { format: 'json' },
+    });
+    expect(JSON.parse(res.body).data.notificationPreferences).toMatchObject({
+      allowMessages: false,
+      allowApplications: true,
+    });
+  });
+
   // ADR-043: the export also answers for the other durable stores erasure clears.
   it('includes the career goal and saved searches the person set', async () => {
     const goal = await app.inject({

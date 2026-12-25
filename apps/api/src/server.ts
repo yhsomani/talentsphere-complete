@@ -155,6 +155,7 @@ import {
   JobApplication,
   closeOpenJobs,
   applicationForCandidate,
+  sharesCandidateWithTeam,
   assertRecipientAcceptsMessages,
   isActiveApplication,
   Challenge,
@@ -2113,15 +2114,20 @@ export async function buildApp(
         ((c.senderId === a.userId && c.recipientId === b.userId) ||
           (c.senderId === b.userId && c.recipientId === a.userId))
     );
-  const appliedToTeamOf = (candidate: Profile, member: Profile, openOnly = false): boolean => {
+  const appliedToTeamOf = (
+    candidate: Profile,
+    member: Profile,
+    counts: (application: JobApplication) => boolean = () => true
+  ): boolean => {
     const orgIds = orgIdsWhere(member.userId, 'review_candidates');
     if (orgIds.size === 0) return false;
     return (applicationsByCandidateId.get(candidate.id) || []).some((application) => {
-      if (openOnly && !isActiveApplication(application.status)) return false;
+      if (!counts(application)) return false;
       const job = jobsById.get(application.jobId);
       return job !== undefined && orgIds.has(job.orgId);
     });
   };
+  const isOpen = (application: JobApplication) => isActiveApplication(application.status);
   // The recipient's "who can message me" choice (C1-01), read from the durable
   // settings so another replica's change is seen.
   const assertAcceptsMessagesFrom = async (sender: Profile, recipient: Profile): Promise<void> => {
@@ -2129,7 +2135,7 @@ export async function buildApp(
       preference: (await readSettings(recipient.userId))?.allowDirectMessages,
       connected: isConnected(sender, recipient),
       openApplication:
-        appliedToTeamOf(sender, recipient, true) || appliedToTeamOf(recipient, sender, true),
+        appliedToTeamOf(sender, recipient, isOpen) || appliedToTeamOf(recipient, sender, isOpen),
     });
   };
   const mayStartConversation = (a: Profile, b: Profile): boolean =>
@@ -2432,6 +2438,7 @@ export async function buildApp(
     if (!profile || !session.roles.some((r) => HIRING_ROLES.includes(r))) return false;
     const orgIds = orgIdsWhere(session.userId, 'review_candidates');
     const appliedHere = (applicationsByCandidateId.get(profile.id) || []).some((a) => {
+      if (!sharesCandidateWithTeam(a)) return false;
       const job = jobsById.get(a.jobId);
       return !!job && orgIds.has(job.orgId);
     });
@@ -2813,6 +2820,7 @@ export async function buildApp(
       referencesGiven: referencesGiven as any,
       messagesSent: messagesSent as any,
       notifications: notifications as any,
+      notificationPreferences: notificationPreferencesByUserId.get(profile.id) as any,
       skillFreshness: skillFreshness as any,
       resumeExports: resumeExports as any,
       savedJobs: (await storage.savedJobs.list(session.userId)) as any,
@@ -3788,7 +3796,8 @@ export async function buildApp(
     hashWorkEmailCode,
     safeEqualHex,
     notificationFor,
-    appliedToTeamOf,
+    sharedWithTeamOf: (candidate, member) =>
+      appliedToTeamOf(candidate, member, sharesCandidateWithTeam),
     viewerIsConnected,
     hasHiringMembership,
     cancelQueuedWorkHistoryEmails,
@@ -4206,6 +4215,10 @@ export async function buildApp(
           messagesByThreadId.set(threadId, kept);
         }
         for (const [threadId, participants] of threadParticipantsByThreadId) {
+          const thread = threadsById.get(threadId);
+          if (thread?.subject && participants.some((p) => p.userId === op.profileId)) {
+            threadsById.set(threadId, { ...thread, subject: null });
+          }
           threadParticipantsByThreadId.set(
             threadId,
             participants.filter((p) => p.userId !== op.profileId)
