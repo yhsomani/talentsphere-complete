@@ -16,7 +16,8 @@
 # bucket versioning or replication (RECOVERY.md), they are not copied here.
 # Retention (14 days daily, 28 days weekly) is a lifecycle rule on the bucket's daily/
 # and weekly/ prefixes, so this host holds no delete permission.
-set -euo pipefail
+# -E: a failure inside a function reports to the health check too.
+set -Eeuo pipefail
 umask 077
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 envfile="$ROOT/deploy/oracle/.env"
@@ -38,42 +39,66 @@ hc_ping /start
 outdir="${BACKUP_DIR:-$ROOT/private-backups}"
 mkdir -p "$outdir"
 stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+partial=""
+tar_log=""
+trap 'rm -f "$partial" "$tar_log"' EXIT
+
+# Copies one finished file off-host. The off-host copy is the backup; only the
+# last 3 local files of each kind are kept.
+copy_off_host() {
+  local file="$1" kind="$2"
+  [[ "${BACKUP_LOCAL_ONLY:-0}" != 1 ]] || return 0
+  local endpoint=(); [[ -n "${BACKUP_S3_ENDPOINT:-}" ]] && endpoint=(--endpoint-url "$BACKUP_S3_ENDPOINT")
+  aws s3 cp "${endpoint[@]}" --only-show-errors "$file" "${BACKUP_S3_URI%/}/daily/$(basename "$file")"
+  # Sundays (UTC) also go to weekly/, kept 4 weeks by the bucket rule.
+  if [[ "$(date -u +%u)" == 7 ]]; then
+    aws s3 cp "${endpoint[@]}" --only-show-errors "$file" "${BACKUP_S3_URI%/}/weekly/$(basename "$file")"
+  fi
+  find "$outdir/" -maxdepth 1 -name "$kind" | sort -r | tail -n +4 | xargs -r rm -f
+}
+
+# The database goes off-host first, so that nothing that goes wrong with the
+# uploaded files can cost the night its database copy (GAP-378).
 out="$outdir/talentsphere-$stamp.dump.age"
-trap 'rm -f "$out.partial"' EXIT
+partial="$out.partial"
 # The dump streams straight into age: no plaintext copy touches the disk.
 docker compose --env-file "$envfile" -f "$compose" exec -T db \
-  pg_dump -U talentsphere -d talentsphere -Fc | age -r "$BACKUP_AGE_RECIPIENT" > "$out.partial"
-test -s "$out.partial"
-mv "$out.partial" "$out"
-trap - EXIT
-outputs=("$out")
+  pg_dump -U talentsphere -d talentsphere -Fc | age -r "$BACKUP_AGE_RECIPIENT" > "$partial"
+test -s "$partial"
+mv "$partial" "$out"
+copy_off_host "$out" 'talentsphere-*.dump.age'
+printf 'Encrypted backup: %s\n' "$out"
+
+# tar ends with status 1 when somebody uploads or deletes a file while it reads
+# the folder. That archive is good, but docker can end with 1 for a reason of
+# its own, with the archive cut off. So the container reports tar's own status in
+# a last line, and with status 1 every complaint of tar must be about such a file.
+archive_files() {
+  local status complaints finished=1
+  docker compose --env-file "$envfile" -f "$compose" exec -T api sh -c \
+    'LC_ALL=C tar -C /var/lib/talentsphere/files -cf - .; echo "tar ended with status $?" >&2' 2> "$tar_log" || finished=0
+  cat "$tar_log" >&2
+  [[ "$finished" == 1 ]] || return 1
+  status="$(sed -n 's/^tar ended with status \([0-9]*\)$/\1/p' "$tar_log" | tail -n 1)"
+  [[ "$status" != 0 ]] || return 0
+  [[ "$status" == 1 ]] || return 1
+  complaints="$(grep '^tar: ' "$tar_log" || true)"
+  [[ -n "$complaints" ]] || return 1
+  ! grep -qvE '^tar: .*: (file changed as we read it|File removed before we read it)$' <<< "$complaints"
+}
 
 # Uploaded files on the files_data volume (GAP-209), taken after the dump so
-# every file row in it has its object; an object uploaded since is harmless.
+# every file row in it has its object; an object uploaded since is harmless. A
+# file that somebody deletes between the two is missing from the archive.
 if [[ "${FILE_STORAGE:-local}" != s3 ]]; then
   files_out="$outdir/talentsphere-files-$stamp.tar.age"
-  trap 'rm -f "$files_out.partial"' EXIT
-  docker compose --env-file "$envfile" -f "$compose" exec -T api \
-    tar -C /var/lib/talentsphere/files -cf - . | age -r "$BACKUP_AGE_RECIPIENT" > "$files_out.partial"
-  test -s "$files_out.partial"
-  mv "$files_out.partial" "$files_out"
-  trap - EXIT
-  outputs+=("$files_out")
+  partial="$files_out.partial"
+  tar_log="$(mktemp)"
+  archive_files | age -r "$BACKUP_AGE_RECIPIENT" > "$partial"
+  test -s "$partial"
+  mv "$partial" "$files_out"
+  copy_off_host "$files_out" 'talentsphere-files-*.tar.age'
+  printf 'Encrypted backup: %s\n' "$files_out"
 fi
 
-if [[ "${BACKUP_LOCAL_ONLY:-0}" != 1 ]]; then
-  endpoint=(); [[ -n "${BACKUP_S3_ENDPOINT:-}" ]] && endpoint=(--endpoint-url "$BACKUP_S3_ENDPOINT")
-  for file in "${outputs[@]}"; do
-    aws s3 cp "${endpoint[@]}" --only-show-errors "$file" "${BACKUP_S3_URI%/}/daily/$(basename "$file")"
-    # Sundays (UTC) also go to weekly/, kept 4 weeks by the bucket rule.
-    if [[ "$(date -u +%u)" == 7 ]]; then
-      aws s3 cp "${endpoint[@]}" --only-show-errors "$file" "${BACKUP_S3_URI%/}/weekly/$(basename "$file")"
-    fi
-  done
-  # The off-host copy is the backup; keep only the last 3 local files of each kind.
-  ls -1t "$outdir"/talentsphere-*.dump.age | tail -n +4 | xargs -r rm -f
-  ls -1t "$outdir"/talentsphere-files-*.tar.age 2>/dev/null | tail -n +4 | xargs -r rm -f
-fi
-
-printf 'Encrypted backup: %s\n' "${outputs[@]}"
 hc_ping ""

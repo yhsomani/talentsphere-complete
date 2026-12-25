@@ -22,7 +22,9 @@ One-time setup on the staging host (owner):
 
 On a machine that holds the private key, download a recent `daily/` dump and the files archive of the same night, and run `BACKUP_AGE_IDENTITY=/path/to/talentsphere-backup.key bash deploy/oracle/verify-restore.sh talentsphere-<stamp>.dump.age talentsphere-files-<stamp>.tar.age`. It restores into a temporary database, checks the migration ledger, checks that every `files` row has its object in the archive, and drops the database; the live `talentsphere` database is not replaced. Ensure adequate disk space, then verify application data and workflows on the restored copy.
 
-After a real restore into a new database, run `app-role.sql` again (see the README, "Database roles"): the dump is restored without grants.
+If it says that file rows have no uploaded file, look at those rows first: a person can delete a file between the dump and the archive, and then the row is in the dump and the file is not.
+
+After a real restore into a new database, run `app-role.sql` again (see the README, "Database roles"): the dump is restored without grants. The first run, on the empty database, also creates the roles `authenticated` and `anon`, without which the restore loses security policies. If `pg_restore` still says `role "authenticated" does not exist`, run `app-role.sql` and restore again.
 
 ## Full recovery after losing the host (RTO 4 hours)
 
