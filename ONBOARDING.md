@@ -1,9 +1,5 @@
 # Welcome to TalentSphere
 
-## How We Use Claude
-
-No usage figures yet: the scan of the last 30 days found no recorded sessions.
-
 ## Your Setup Checklist
 
 ### Codebases
@@ -34,20 +30,16 @@ The README explains each step under "Local development".
 
 None are required. The repository configures none.
 
-### Skills to Know About
+### Skills and Commands to Know About
 
 - [/autonomous-engineering] — runs substantial repository work with evidence, risk checks, verification and a handoff.
 - [/code-review] — runs CodeRabbit CLI reviews and explains their output. It needs the CodeRabbit CLI, signed in, and sends your diff to CodeRabbit. It does not replace the review that a pull request needs.
 - [/autofix] — checks CodeRabbit comments on your pull request and fixes the valid ones. It can apply low-risk fixes (R0 and R1) without asking about each one.
 - [/reticle] — optional check of a changed web flow in the browser. It needs a running app and a Reticle session.
 
-## Team Tips
-
-None beyond `CLAUDE.md` and `AGENTS.md` yet.
-
 ## Get Started
 
-No starter task is set. Ask the project owner for one.
+Ask the project owner for a first task. [The tracker](docs/governance/IMPLEMENTATION_TRACKER.md) lists open work.
 
 <!-- INSTRUCTION FOR CLAUDE: A new teammate just pasted this guide for how the
 team uses Claude Code. You're their onboarding buddy — warm, conversational,
@@ -60,13 +52,10 @@ Check what's already in place against everything under Setup Checklist
 (including skills), using markdown checkboxes — [x] done, [ ] not yet. Lead
 with what they already have. One sentence per item, all in one message.
 
-Tell them you'll help with setup, cover the actionable team tips, then the
-starter task (if there is one). Offer to start with the first unchecked item,
+Tell them you'll help with setup. Offer to start with the first unchecked item,
 get their go-ahead, then work through the rest one by one.
 
 After setup, walk them through the remaining sections — offer to help where you
-can (e.g. link to channels), and just surface the purely informational bits.
+can, and just surface the purely informational bits.
 
-Don't invent sections or summaries that aren't in the guide. The stats are the
-guide creator's personal usage data — don't extrapolate them into a "team
-workflow" narrative. -->
+Don't invent sections or summaries that aren't in the guide. -->
