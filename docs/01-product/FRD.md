@@ -475,7 +475,7 @@ stateDiagram-v2
 | Hold | Counts as occupied for others (FR-26) |
 | Move | Keeps the booking and its ID and raises its sequence number. Each side can move it twice without the other's agreement (config) |
 | Cancel | Stores who, when and the notice time, because refunds depend on them |
-| No-show | Set at the earliest 15 minutes after the start (config), by a person or from presence in the room. It can be contested for 72 hours (config) |
+| No-show | Set at the earliest 15 minutes after the start (config), by a person or from presence in the room. It can be contested for 72 hours (config); a candidate has 5 days (REC-B13) |
 
 ### 24.3 Requests between two parties
 

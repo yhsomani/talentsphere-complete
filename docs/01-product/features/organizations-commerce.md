@@ -675,7 +675,7 @@ PAY decides what is sold, at which price, who may use what they bought, who is o
 | PAY-B02 | The buyer sees item price, discount, tax, total, renewal date and refund rule before paying. No paid extra is pre-selected, no fee appears at the last step, and no invented scarcity or countdown is shown | Fair dealing; reported Indian dark-pattern rules (assumption until counsel confirms) |
 | PAY-B03 | An order line copies price, discount, tax treatment, commission rule and refund rule at the moment of sale. Later changes never touch it | No later surprises |
 | PAY-B04 | Access is granted only on the partner's signed confirmation or on an approved credit invoice, never on the browser's return | A browser can lie or close |
-| PAY-B05 | A price shown at checkout is held for 30 minutes (config). After that the order expires and is priced again | Limits stale prices |
+| PAY-B05 | A price shown at checkout is held for 30 minutes (config). A seat or time slot that its domain holds for less time shortens this. After that the order expires and is priced again | Limits stale prices |
 | PAY-B06 | A line takes one coupon at most. A coupon may be used together with one grant; the coupon is applied first, then the grant. A price never goes below zero. Total discount paid by a seller is limited by the seller's own floor | Predictable stacking |
 | PAY-B07 | A discount states who pays for it: platform, seller or sponsor. Commission is computed on the price after seller-funded discount and before platform-funded or sponsor-funded discount | A seller is not charged for a gift by others |
 | PAY-B08 | A shown earlier price is the lowest price of the last 30 days (config), otherwise no comparison is shown | Honest discounts |
@@ -953,7 +953,7 @@ stateDiagram-v2
 | Preconditions | Adult account; product on sale in the buyer's country |
 | Trigger | "Buy", "Book" or "Upgrade" in another domain |
 | Main flow | 1. The owning domain asks PAY for an order with product and subject<br>2. System checks that the subject can still be bought, applies price, discount and tax and holds the price<br>3. Buyer checks lines, billing country, refund rule and total<br>4. Buyer pays in the partner's hosted form by UPI, card, net banking or wallet, as offered in the country<br>5. The partner sends a signed message; the attempt becomes `succeeded`, the order `paid`, the ledger entry is posted and access is granted in one transaction<br>6. Buyer sees the result, the next step and the receipt |
-| Alternative flows | **Total is zero:** no payment form, order becomes `paid`. **Payment refused:** plain reason, other method, same order. **No answer:** state "We are checking your payment", no second payment is asked for; the system asks the partner after 1, 5 and 15 minutes. **Paid after expiry:** access is granted if the item is still available at that price, otherwise refunded in full. **Paid twice:** the second payment is refunded automatically. **Organization purchase:** see PAY-F05 |
+| Alternative flows | **Total is zero:** no payment form, order becomes `paid`. **Payment refused:** plain reason, other method, same order. **No answer:** state "We are checking your payment", no second payment is asked for; the system asks the partner by itself. **Paid after expiry:** access is granted if the item is still available at that price, otherwise refunded in full. **Paid twice:** the second payment is refunded automatically. **Organization purchase:** see PAY-F05 |
 | Result | Order `paid`, entitlement or enrolment, ledger entry, receipt |
 | Rules | PAY-B02, PAY-B03, PAY-B04, PAY-B05, PAY-B16, PAY-B33 |
 | Input | Product, subject, quantity, code, billing name and address where the law asks, tax number |
@@ -961,7 +961,7 @@ stateDiagram-v2
 | Permissions | `payments.order.create` |
 | Validation | Quantity 1 to 500; at most 20 lines, one currency per order; tax number checked by format |
 | Errors | "Your bank did not approve this payment. You have not been charged. Try again or choose another method." |
-| Edge cases | Seat or slot taken while paying: owning domain holds it for the same 30 minutes. Browser closed after paying: access still arrives. Two tabs: same order is reopened. Message arrives before the browser returns: the return page reads the state from the server. Buyer already has the course: order refused with a link to it |
+| Edge cases | Seat or slot taken while paying: the owning domain holds it, and the order expires with that hold. Browser closed after paying: access still arrives. Two tabs: same order is reopened. Message arrives before the browser returns: the return page reads the state from the server. Buyer already has the course: order refused with a link to it |
 | Depends on | PAY-F01 |
 | Integrations | INT-28, INT-29, INT-30, INT-49, PAY-V01; EVT-V02, MNT-V01 confirm subjects |
 | Screens / Data / API | PAY-S02, PAY-S03, PAY-S04 / PAY-E04, PAY-E05, PAY-E06, PAY-E21 / PAY-P08, PAY-P09, PAY-P10, PAY-P11, PAY-P12, PAY-P72 |
@@ -972,7 +972,7 @@ stateDiagram-v2
 | PAY-F02.R2 | Show item price, discount, each tax, total, renewal date and refund rule on one screen before the pay button |
 | PAY-F02.R3 | Allow at most one `processing` attempt per order |
 | PAY-F02.R4 | Mark the order paid, post the ledger entry, create the entitlement and write PAY-V01 in one transaction |
-| PAY-F02.R5 | Ask the partner for the state of every attempt without an answer after 1, 5 and 15 minutes, then every hour for 72 hours |
+| PAY-F02.R5 | Ask the partner for the state of every attempt without an answer after 1, 5, 15 and 60 minutes, then daily for 5 days, and give an attempt still without an answer to finance |
 | PAY-F02.R6 | Refund automatically within 1 hour a payment that cannot be matched to a deliverable order |
 | PAY-F02.R7 | Never receive, log or store card numbers or security codes; the payment form is loaded from the partner |
 | PAY-F02.R8 | Reach access within 10 seconds of the partner's message at the 95th percentile (target) |
@@ -1172,7 +1172,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | User story | **PAY-F07.U1** As a client I want to secure the first milestone. **PAY-F07.U2** As a freelancer I want to see that the money is secured before I start. **PAY-F07.U3** As finance staff I want to carry out a dispute decision exactly |
 | Preconditions | Active contract (FRL-V01); freelancer's seller account active; partner offers holding in both parties' countries |
 | Trigger | FRL-V01; client chooses "Secure milestone"; FRL-V02; dispute decision |
-| Main flow | 1. Contract becomes active; PAY prepares a held fund per milestone<br>2. Client pays milestone amount, fee and tax into the partner's hold<br>3. Partner confirms; PAY publishes PAY-V05; the freelancer sees "Secured"<br>4. Client accepts, or the contract's review time passes; FRL-V02<br>5. PAY tells the partner to release; partner confirms; PAY-V06; the earning becomes payable without a further hold |
+| Main flow | 1. Contract becomes active; PAY prepares a held fund per milestone<br>2. Client sees the milestone amount, TalentSphere's fee on top and tax, and pays the total into the partner's hold<br>3. Partner confirms; PAY publishes PAY-V05; the freelancer sees "Secured"<br>4. Client accepts, or the contract's review time passes; FRL-V02<br>5. PAY tells the partner to release; partner confirms; PAY-V06; the earning becomes payable without a further hold |
 | Alternative flows | **Dispute:** hold is frozen on FRL-V04; the decision gives amounts for each side that add up to the held amount. **Contract ends before work:** money returns to the client. **Partner's maximum holding time is near:** both parties and finance are told 14 days before; they release, return or secure again |
 | Result | Money released, returned or split; both sides see the same state |
 | Rules | PAY-B03, PAY-B22, PAY-B24, PAY-B34 |
@@ -1380,7 +1380,8 @@ The numbers are arithmetic illustrations, not prices or approved rates: price 1,
 | One twelfth earned (posted by day, shown as a month) | 2400: 1,000.00 | 4200: 1,000.00 |
 | The same plan sold on account | 1200: 14,160.00 | 2400: 12,000.00 · 2200: 2,160.00 |
 | Customer pays and deducts 1,200.00 of tax | 1000: 12,960.00 · 1250: 1,200.00 | 1200: 14,160.00 |
-| Milestone of 50,000.00 secured | 1500: 50,000.00 | 2500: 50,000.00 |
-| Milestone released: hold ends | 2500: 50,000.00 | 1500: 50,000.00 |
+| Milestone of 50,000.00 secured with a client fee of 10% (5,000.00) and 900.00 tax on the fee | 1500: 55,900.00 | 2500: 55,900.00 |
+| Milestone released: hold ends | 2500: 55,900.00 | 1500: 55,900.00 |
+| Milestone released: sale recorded | 1100: 55,900.00 | 2110: 49,700.00 · 4100: 5,000.00 · 2200: 900.00 · 2300: 250.00 · 2310: 50.00 |
 
-After a release, the sale itself is posted like the first line, with the earning in 2110. A reversal repeats the original postings with the sides exchanged and carries the ID of the original entry.
+For freelance work the client pays the fee on top of the milestone, so the freelancer's earning has no commission taken off. A reversal repeats the original postings with the sides exchanged and carries the ID of the original entry.

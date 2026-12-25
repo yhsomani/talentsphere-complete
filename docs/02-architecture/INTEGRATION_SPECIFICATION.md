@@ -152,7 +152,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | IDN-V01 |
 | Business objective | A new person has one place for their professional identity, and nothing about them is public by accident |
 | Data owner | IDN owns the account; PRO owns the profile |
-| Data contract | `account_id` uuid · `age_band` enum(adult, minor) · `locale` lang · `country` country · `signup_intent`? enum(learn, find_work, hire, teach, mentor, build, explore) |
+| Data contract | Subject of the envelope: the account. `age_band` enum(adult, minor) · `locale` lang · `country` country · `signup_intent`? enum(learn, find_work, hire, teach, mentor, build, explore) |
 | Permissions | Default |
 | Consent | Acceptance of the terms and the notice at registration |
 | Expected behaviour | 1. PRO creates PRO-E01 Profile, one for each account, with no content.<br>2. Visibility of the page is `private` and it is not in search.<br>3. Default visibility rules are created for each section.<br>4. The profile name stays empty. The onboarding form asks for it, because IDN does not put names in events.<br>5. The intent decides the first step of onboarding only |
@@ -388,14 +388,14 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data contract | CRD-V01: `credential_id` uuid · `account_id` uuid · `template_id` uuid · `issuer_org_id`? uuid · `kind` enum(certificate, badge, transcript, experience) · `source_type` enum(course, attempt, placement, contract, event, import, manual) · `source_id`? uuid · `skill_claims` as INT-04 · `issued_at` · `expires_at`? timestamptz. CRD-V02: `credential_id` · `account_id` · `reason_class` enum(error, misconduct, issuer_request, holder_request, source_withdrawn) · `effective_at` |
 | Permissions | Only the holder can place or share it |
 | Consent | An explicit action each time. There is no automatic sharing setting |
-| Expected behaviour | 1. PRO offers "Show on profile" and adds a reference, not a copy.<br>2. SOC offers a post draft with a live card. Nothing is published until the person presses "Post".<br>3. Every place reads the status from CRD when it is shown.<br>4. After revocation, PRO removes the credential from public view, and the post card shows "No longer valid" without the reason |
+| Expected behaviour | 1. PRO offers "Show on profile" and adds a reference, not a copy.<br>2. SOC offers a post draft with a live card. Nothing is published until the person presses "Post".<br>3. Every place reads the status from CRD when it is shown.<br>4. After revocation, PRO removes the credential from public view, and SOC withdraws the post from everyone but its author (SOC-B22). A suspended or expired credential changes the card only |
 | Timing | Offer TM-2; status change TM-2 |
 | Failure scenarios | The credential was shared outside the platform |
 | Recovery | The outside link leads to the verification page, which always shows the present status |
 | Retry | RY-E |
 | Audit | None |
 | INT-12.T1 | Given a new credential, then no post and no public profile change happens without the holder's action |
-| INT-12.T2 | Given a shared credential is revoked, then the existing post card shows "No longer valid" and gives no reason |
+| INT-12.T2 | Given a shared credential is revoked, then within 5 minutes only the author can still see the post, and no reason is shown to others |
 | INT-12.T3 | Given an expired credential, then the profile shows "Expired" with the date |
 
 ### INT-13 Revocation of proof
@@ -409,7 +409,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data contract | CRD-V02 as INT-12. SKL-V02: `evidence_id` uuid · `person_skill_id` uuid · `account_id` uuid · `skill_id` uuid · `old_level` enum(E1, E2, E3, E4) · `highest_valid_level` enum(E0, E1, E2, E3, E4) · `reason_class` enum(error, misconduct, source_withdrawn, holder_request, taxonomy) · `effective_at` timestamptz |
 | Permissions | Default |
 | Consent | None: accuracy towards those who rely on the proof |
-| Expected behaviour | See the full flow in [section 8.4](#84-evidence-revocation). In short: 1. SKL marks all evidence from the credential as revoked and keeps the history.<br>2. The displayed level falls to the highest level that still has valid evidence.<br>3. Open applications that relied on it show "Changed since application" to the hiring team. The snapshot itself is not altered.<br>4. The holder is notified first, with the reason and the way to dispute.<br>5. No application is rejected by this flow |
+| Expected behaviour | See the full flow in [section 8.4](#84-evidence-revocation). In short: 1. SKL marks all evidence from the credential as revoked and keeps the history.<br>2. The displayed level falls to the highest level that still has valid evidence.<br>3. Open applications that relied on it show "Changed since application" to the hiring team. In the snapshot the entry stays readable with the mark "Revoked".<br>4. The holder is notified first, with the reason and the way to dispute.<br>5. No application is rejected by this flow |
 | Timing | TM-2 for status; the holder's notice is sent in the same minute |
 | Failure scenarios | The holder disputes the revocation |
 | Recovery | A dispute does not restore the status by itself. If it succeeds, CRD issues a corrected credential, and SKL records new evidence that refers to the old one |
@@ -736,7 +736,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | INT-28.T1 | Given a payment confirmed twice by the provider, then one enrolment and one set of ledger entries exist |
 | INT-28.T2 | Given a full refund, then lessons are closed within 10 seconds and the learner's own notes can still be exported |
 | INT-28.T3 | Given the browser sends a lower price, then the order uses the catalogue price |
-| INT-28.T4 | Given a chargeback after a certificate, then the certificate goes to review by staff and is not revoked automatically |
+| INT-28.T4 | Given a chargeback after a certificate, then the certificate stays valid and staff get a case only if fraud is suspected |
 
 ### INT-29 Paid mentoring
 
@@ -894,7 +894,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | IDN-V03, then IDN-V04; calls "erasure check" and "erasure confirmed" |
 | Business objective | A person can leave, and TalentSphere can show that nothing was forgotten |
 | Data owner | IDN owns the request; each domain owns the erasure of its data |
-| Data contract | IDN-V03: `request_id` uuid · `account_id` uuid · `requested_at` · `erase_after` timestamptz. Check answer: `domain`, `blockers` [{`code`, `resolvable_by_person` bool, `until`? date}]. IDN-V04: `request_id`, `account_id`, `erased_at`. Confirmation: `request_id`, `domain`, `erased` int, `anonymized` int, `kept` [{`entity`, `count` int, `reason_code`, `until`? date}], `finished_at` |
+| Data contract | Subject of both events: the account. IDN-V03: `request_id` uuid · `phase` enum(scheduled, cancelled) · `requested_at` · `erase_after`? timestamptz. Check answer: `domain`, `blockers` [{`code`, `resolvable_by_person` bool, `until`? date}]. IDN-V04: `request_id`, `erased_at`. Confirmation: `request_id`, `domain`, `erased` int, `anonymized` int, `kept` [{`entity`, `count` int, `reason_code`, `until`? date}], `finished_at` |
 | Permissions | Only the person, with step-up sign-in, or `staff_privacy` on a proven request |
 | Consent | The screen lists what is erased, anonymized and kept, with reasons, before confirmation |
 | Expected behaviour | See [section 8.5](#85-account-erasure). In short: 1. IDN-V03 restricts the account at once.<br>2. After 14 days of waiting (config) without cancellation, and with no open blocker, IDN publishes IDN-V04.<br>3. Each domain applies the deletion code of each entity and confirms.<br>4. IDN closes the request only when all domains have confirmed |
@@ -916,7 +916,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | IDN-V05; call to IDN, "has consent", before each use for an optional purpose |
 | Business objective | "No" takes effect everywhere at once |
 | Data owner | IDN |
-| Data contract | `account_id` uuid · `purpose` enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording) · `scope_org_id`? uuid · `state` enum(granted, withdrawn, expired) · `notice_version` int · `changed_at` |
+| Data contract | Subject of the envelope: the account. `purpose` enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording) · `scope_org_id`? uuid · `state` enum(granted, withdrawn, expired) · `notice_version` int · `changed_at` |
 | Permissions | Only the person, or the guardian for a minor |
 | Consent | This is the consent flow itself |
 | Expected behaviour | 1. The call refuses use from the moment of withdrawal.<br>2. Consumers stop jobs, delete data that was derived only for this purpose, and keep what another basis needs.<br>3. Withdrawal never closes an open application, booking or contract.<br>4. A later grant starts afresh; deleted derived data is not brought back |
@@ -937,7 +937,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | Call from ORG to IDN, "set grants", in the same step as the change; ORG-V03; IDN answers with IDN-V06 |
 | Business objective | A person who leaves an organization loses access at that moment |
 | Data owner | ORG owns membership; IDN owns grants |
-| Data contract | Call: `membership_id`, `account_id`, `org_id`, `roles` [{`role_id`, `unit_id`?, `ends_at`?}]. ORG-V03: `membership_id` · `org_id` · `account_id` · `change` enum(joined, roles_changed, suspended, left, removed) · `role_keys` text[] · `unit_ids` uuid[] · `effective_at`. IDN-V06: `account_id`, `org_id`?, `grant_version` int |
+| Data contract | Call: `membership_id`, `account_id`, `org_id`, `roles` [{`role_id`, `unit_id`?, `ends_at`?}]. ORG-V03: `membership_id` · `org_id` · `account_id` · `change` enum(joined, roles_changed, suspended, left, removed) · `role_keys` text[] · `unit_ids` uuid[] · `effective_at`. IDN-V06, with the account as subject: `org_id`?, `grant_kind` enum(role, delegation, capability), `grant_version` int |
 | Permissions | `organizations.member.invite`, `organizations.member.remove` or `identity.grant.manage`, by the kind of change. Nobody can give a role that holds more rights than their own, except the owner |
 | Consent | The person accepted the invitation |
 | Expected behaviour | 1. Removal revokes grants, delegations and organization API tokens and ends the active organization context in every session.<br>2. Open work of the person (interviews, jobs, cases) is listed for reassignment before removal is confirmed.<br>3. The last owner cannot leave or be removed.<br>4. MSG closes organization threads for the person; REC removes them from hiring teams |
@@ -1068,15 +1068,15 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data owner | COM owns the answer |
 | Data contract | `thread_id` uuid · `reply_id` uuid · `community_id` uuid · `author_id` uuid · `accepted_by` uuid · `skill_ids` uuid[] (at most 3) · `state` enum(accepted, unaccepted) · `changed_at` |
 | Permissions | The asker or a moderator accepts; accepting one's own answer gives no evidence |
-| Consent | The author can switch this source off. Answers in private communities give evidence without a link or the community's name |
-| Expected behaviour | 1. Each accepted answer gives E1.<br>2. At most 10 answers for each skill are listed (config); more change the count, not the level.<br>3. A removed or no longer accepted answer revokes its evidence |
-| Timing | TM-3 |
+| Consent | The author must switch this source on (COM-B10). Answers in private communities give evidence without a link or the community's name |
+| Expected behaviour | 1. An accepted answer gives E1 when the acceptance has stood for 7 days (config) and the thread names 1 to 3 skills.<br>2. At most 10 answers for each skill are listed (config); more change the count, not the level.<br>3. A removed or no longer accepted answer revokes its evidence |
+| Timing | TM-4 after the 7 days |
 | Failure scenarios | Groups accept each other's answers to collect records |
-| Recovery | The pattern raises a TRS signal; the level is low, so the gain is small |
+| Recovery | At most 3 answers between the same two people in 90 days count (config, COM-B11). An unusual pattern raises a TRS signal |
 | Retry | RY-E. Natural key: `reply_id` and skill |
 | Audit | None |
 | INT-44.T1 | Given 50 accepted answers, then the level is still E1 |
-| INT-44.T2 | Given the asker accepts their own answer, then no evidence exists |
+| INT-44.T2 | Given the asker accepts their own answer, or the author has not switched this on, then no evidence exists |
 | INT-44.T3 | Given a private community, then the evidence shows no link to it |
 
 ### INT-45 Ventures and people
@@ -1545,11 +1545,11 @@ sequenceDiagram
 | --- | --- |
 | Open balance, held fund or running dispute | Blocker. The person sees the steps and can ask at once for the restriction of everything else |
 | Sole owner of an organization | Blocker. Transfer ownership or close the organization first |
-| Open applications | Withdrawn when the request is confirmed, after a clear warning |
+| Open applications | Employers see "Paused by the candidate" during the waiting time. They are withdrawn when IDN-V04 is published |
 | Active bookings and contracts | Cancelled by the normal rules with refunds. A contract with a secured milestone is a blocker |
 | Instructor with paid learners | Courses are closed for new sales. Learners keep access for the promised period under the shared content licence; the name becomes "Former member" |
 | Legal hold | Only the named records are kept, restricted. The rest is erased. The person is told unless the law forbids it |
-| Person cancels within the waiting time | Restrictions end. Withdrawn applications do not return; the warning said so |
+| Person cancels within the waiting time | IDN-V03 with phase `cancelled`: restrictions end, and profile, memberships and applications are as before |
 | One domain fails after others have erased | No return is possible. The missing domain is repeated until done; the request stays open with an alert |
 | Restored backup | The list of erased request IDs and account IDs, which has no other personal data, is applied before the system opens |
 

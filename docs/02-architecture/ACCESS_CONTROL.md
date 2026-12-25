@@ -1406,10 +1406,10 @@ Break-glass is for a threat to life, an active attack or an outage that normal g
 1. The holder of `trust.break_glass.use` states the reason and incident, and passes step-up.
 2. The security on-call, the platform on-call and the auditor are alerted at once.
 3. Access lasts at most 60 minutes (config), covers what the incident names, and every action is recorded.
-4. A person who did not use it reviews it within 2 working days. The review records whether it was justified and what would make it unnecessary next time.
+4. A person who did not use it reviews it on the next working day. The review records whether it was justified and what would make it unnecessary next time.
 5. Credentials that were exposed are rotated.
 
-Direct database access for people does not exist in normal work. In an emergency it goes through the same steps and a recorded session.
+Direct access to the production database is not part of normal work. When it is needed, it follows the production access path in [deployment and operations](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md#2-access-to-production): reason, second person, read-only role, at most 4 hours, recorded.
 
 ## 15. Moderation access
 
