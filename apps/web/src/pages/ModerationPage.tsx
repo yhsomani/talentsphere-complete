@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SessionErrorNotice } from '../components/SessionErrorNotice.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
-import { useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
+import { mayLeavePage, useUnsavedChanges } from '../hooks/useUnsavedChanges.js';
 import { apiJson, errorMessage } from '../lib/api.js';
 import { formatDateTime, sentence } from '../lib/format.js';
 import {
@@ -169,6 +169,7 @@ const ReportRow: React.FC<{
 
   return (
     <Row
+      id={`report-row-${report.id}`}
       data-testid={`report-${report.id}`}
       side={<Status tone={open ? 'open' : 'done'}>{outcomeLabel(report)}</Status>}
     >
@@ -296,7 +297,7 @@ const AppealRow: React.FC<{
   };
 
   return (
-    <Row data-testid={`appeal-${appeal.id}`}>
+    <Row id={`appeal-row-${appeal.id}`} data-testid={`appeal-${appeal.id}`}>
       <h3 className="row__title">
         {report
           ? `${outcomeLabel(report)}: ${reasonLabel(report.reason).toLowerCase()}, about ${targetLabel(report.targetType)}`
@@ -379,8 +380,8 @@ export const ModerationPage: React.FC = () => {
   const [appeals, setAppeals] = useState<ModerationAppeal[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [show, setShow] = useState<'open' | 'decided'>('open');
-  // Reports with an open form. One is closed by its own answer only: a form that
-  // is being written stays when something else on the page is decided.
+  // Reports with an open form. A form that is being written stays when something
+  // else on the page is decided.
   const [deciding, setDeciding] = useState<ReadonlySet<string>>(new Set());
   const setOpen = (id: string, open: boolean) =>
     setDeciding((current) => {
@@ -408,12 +409,15 @@ export const ModerationPage: React.FC = () => {
     if (allowed) void load();
   }, [allowed, load]);
 
-  // The form that had focus is gone: go to the message about what happened.
+  // The form that had focus is gone: go to the message about what happened. Somebody
+  // who already writes in another form stays there; the message is read out anyway.
   const noticeRef = useRef<HTMLDivElement>(null);
-  const done = (message: string) => {
+  const done = (message: string, rowId: string) => {
     setNotice(message);
     void load();
-    noticeRef.current?.focus();
+    const active = document.activeElement;
+    const free = !active || active === document.body;
+    if (free || document.getElementById(rowId)?.contains(active)) noticeRef.current?.focus();
   };
 
   if (session.status === 'loading') return <Loading label="Loading…" />;
@@ -465,6 +469,7 @@ export const ModerationPage: React.FC = () => {
                     { value: 'decided', label: 'Decided' },
                   ]}
                   onChange={(e) => {
+                    if (deciding.size > 0 && !mayLeavePage()) return;
                     setShow(e.target.value as 'open' | 'decided');
                     setDeciding(new Set());
                   }}
@@ -495,7 +500,7 @@ export const ModerationPage: React.FC = () => {
                       }}
                       onDone={(message) => {
                         setOpen(r.id, false);
-                        done(message);
+                        done(message, `report-row-${r.id}`);
                       }}
                     />
                   )}
@@ -515,7 +520,7 @@ export const ModerationPage: React.FC = () => {
                     report={reports.find((r) => r.id === a.reportId)}
                     viewerId={session.user?.id}
                     isPlatformAdmin={isPlatformAdmin}
-                    onDone={done}
+                    onDone={(message) => done(message, `appeal-row-${a.id}`)}
                   />
                 ))}
               </ul>

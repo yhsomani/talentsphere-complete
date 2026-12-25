@@ -105,6 +105,10 @@ export const JobDetailPage: React.FC = () => {
   const [myApplication, setMyApplication] = useState<Application | null>(null);
   // Null until it has been read.
   const [evidence, setEvidence] = useState<EvidenceItem[] | null>(null);
+  // Counts the reads of the evidence, and the one whose answer is shown. A list that
+  // is older than the draft cannot tell what is gone.
+  const evidenceAsked = useRef(0);
+  const [evidenceRead, setEvidenceRead] = useState(0);
   const [match, setMatch] = useState<SkillMatch | null>(null);
   // Your own details for this job load beside it; a failure is named, not
   // shown as "nothing there" (GAP-063). Retry re-runs only those loads.
@@ -189,9 +193,11 @@ export const JobDetailPage: React.FC = () => {
         if (!stillHere()) return;
         setMyApplication(currentApplication(res.applications, forJob));
       } else if (panel === 'your evidence') {
+        const asked = ++evidenceAsked.current;
         const res = await apiJson<{ evidence: EvidenceItem[] }>('/api/v1/evidence/mine');
-        if (!stillHere()) return;
+        if (!stillHere() || asked !== evidenceAsked.current) return;
         setEvidence(res.evidence);
+        setEvidenceRead(asked);
       } else {
         const res = await apiJson<SkillMatch>(`/api/v1/jobs/${encodeURIComponent(forJob)}/match`);
         if (!stillHere()) return;
@@ -200,8 +206,12 @@ export const JobDetailPage: React.FC = () => {
       setPanelErrors((current) => current.filter((p) => p !== panel));
     } catch (err) {
       // A job that is no longer public has no match to show.
-      if (panel === 'how your skills match' && err instanceof ApiError && err.status === 404)
+      if (panel === 'how your skills match' && err instanceof ApiError && err.status === 404) {
+        if (!stillHere()) return;
+        setMatch(null);
+        setPanelErrors((current) => current.filter((p) => p !== panel));
         return;
+      }
       if (stillHere()) setPanelErrors((current) => [...current.filter((p) => p !== panel), panel]);
     }
     if (stillHere() && panel === 'whether you have applied') setAppliedCheckedFor(forJob);
@@ -234,6 +244,8 @@ export const JobDetailPage: React.FC = () => {
     }
     if (currentJobId.current !== forJob) return;
     draftReadFor.current = forJob;
+    // Another tab can have added the evidence that this draft names.
+    if (saved?.attachedEvidenceIds?.length) void loadPanel('your evidence');
     if (saved && draftEdited.current) {
       setDraftLoad({ jobId: forJob, status: 'conflict', saved });
       return;
@@ -243,7 +255,7 @@ export const JobDetailPage: React.FC = () => {
       setAttached(saved.attachedEvidenceIds ?? []);
     }
     setDraftLoad({ jobId: forJob, status: 'ready' });
-  }, []);
+  }, [loadPanel]);
 
   useEffect(() => {
     draftReadFor.current = null;
@@ -294,9 +306,10 @@ export const JobDetailPage: React.FC = () => {
   );
   // A draft can name evidence that is gone, for example after an import was undone.
   // Nothing on the page could take it out, and the API refuses the whole application.
-  const sendable = evidence
-    ? attached.filter((itemId) => evidence.some((item) => item.id === itemId))
-    : attached;
+  const sendable =
+    evidence && evidenceRead === evidenceAsked.current
+      ? attached.filter((itemId) => evidence.some((item) => item.id === itemId))
+      : attached;
   const draftBody = () => {
     const number = ++editNumber.current;
     return {

@@ -8,6 +8,17 @@ let unsavedForms = 0;
 /** For navigation that is not a link: true when nothing is lost, or the person agrees. */
 export const mayLeavePage = (): boolean => unsavedForms === 0 || window.confirm(QUESTION);
 
+const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
+const onClick = (e: MouseEvent) => {
+  if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const link = (e.target as Element | null)?.closest?.('a[href]');
+  const href = link?.getAttribute('href');
+  if (!href?.startsWith('/') || link?.getAttribute('target') === '_blank') return;
+  if (window.confirm(QUESTION)) return;
+  e.preventDefault();
+  e.stopPropagation();
+};
+
 /**
  * While `dirty`, asks before a reload, a closed tab or a followed link throws
  * typed input away (M-56, UI_UX_DESIGN_SYSTEM.md). The browser's Back button is not covered:
@@ -16,22 +27,14 @@ export const mayLeavePage = (): boolean => unsavedForms === 0 || window.confirm(
 export function useUnsavedChanges(dirty: boolean) {
   useEffect(() => {
     if (!dirty) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => e.preventDefault();
-    const onClick = (e: MouseEvent) => {
-      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      const link = (e.target as Element | null)?.closest?.('a[href]');
-      const href = link?.getAttribute('href');
-      if (!href?.startsWith('/') || link?.getAttribute('target') === '_blank') return;
-      if (window.confirm(QUESTION)) return;
-      e.preventDefault();
-      e.stopPropagation();
-    };
-    unsavedForms += 1;
+    // The listeners are shared, so that a page with several forms asks once.
     window.addEventListener('beforeunload', onBeforeUnload);
     // Capture on the document, so it runs before the router's own handler.
     document.addEventListener('click', onClick, true);
+    unsavedForms += 1;
     return () => {
       unsavedForms -= 1;
+      if (unsavedForms > 0) return;
       window.removeEventListener('beforeunload', onBeforeUnload);
       document.removeEventListener('click', onClick, true);
     };

@@ -439,13 +439,37 @@ test('other work on the moderation page leaves a decision being written alone', 
     'A reason that took a while to write.'
   );
 
+  // The filter would take the form away too: it asks first.
+  let asked = 0;
+  page.on('dialog', (d) => {
+    asked += 1;
+    void d.dismiss();
+  });
+  await page.getByTestId('moderation-show').selectOption('decided');
+  await expect(page.getByTestId('moderation-show')).toHaveValue('open');
+  expect(asked).toBe(1);
+
   // Deciding the other one, with a list that then fails to load, keeps it too.
   await other.getByTestId('report-decide').click();
   await other.getByTestId('decide-action').selectOption('dismissed');
   await other.getByTestId('decide-notes').fill('Nothing wrong here.');
+  // Two forms with text still ask once.
+  await page.getByRole('link', { name: 'Privacy' }).click();
+  await expect(page).toHaveURL(/\/moderation$/);
+  expect(asked).toBe(2);
   await page.route('**/api/v1/moderation/appeals', (route) => route.abort());
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route('**/moderation/reports/*/resolve', async (route) => {
+    await held;
+    await route.continue();
+  });
   await other.getByTestId('decide-submit').click();
+  // Back in the first form before the answer comes: the focus stays there.
+  await written.getByTestId('decide-notes').focus();
+  answer();
   await expect(page.getByTestId('moderation-error')).toBeVisible();
+  await expect(written.getByTestId('decide-notes')).toBeFocused();
   await expect(written.getByTestId('decide-notes')).toHaveValue(
     'A reason that took a while to write.'
   );

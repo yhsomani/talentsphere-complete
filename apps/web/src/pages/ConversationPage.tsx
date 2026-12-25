@@ -313,12 +313,14 @@ const OpenConversation: React.FC<{
                 )}
               </div>
 
-              {nobodyElse ? (
+              {nobodyElse && (
                 <p className="talk__form" data-testid="conversation-ended">
                   The other person deleted their account, so nobody can read or answer a new message
                   here.
                 </p>
-              ) : (
+              )}
+              {/* A message that was being written stays, to be copied. */}
+              {(!nobodyElse || draft.trim() !== '') && (
                 <form onSubmit={send} data-testid="message-form" className="talk__form" noValidate>
                   {sendError && (
                     <Notice tone="error" className="gap-below" data-testid="message-send-error">
@@ -327,7 +329,8 @@ const OpenConversation: React.FC<{
                   )}
                   <TextArea
                     id="message-input"
-                    label="Your message"
+                    label={nobodyElse ? 'Your message, not sent' : 'Your message'}
+                    readOnly={nobodyElse}
                     value={draft}
                     onChange={(e) => {
                       setDraft(e.target.value);
@@ -343,14 +346,16 @@ const OpenConversation: React.FC<{
                         : undefined
                     }
                   />
-                  <Button
-                    type="submit"
-                    variant="primary"
-                    loading={sending}
-                    data-testid="message-send"
-                  >
-                    {sending ? 'Sending…' : 'Send'}
-                  </Button>
+                  {!nobodyElse && (
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      loading={sending}
+                      data-testid="message-send"
+                    >
+                      {sending ? 'Sending…' : 'Send'}
+                    </Button>
+                  )}
                 </form>
               )}
             </>

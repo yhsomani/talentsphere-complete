@@ -132,6 +132,7 @@ const refusedEntries = (details: unknown): Record<string, string> => {
       .map((i) => [i.itemId, i.problem])
   );
 };
+const entries = (n: number) => `${n} ${n === 1 ? 'entry' : 'entries'}`;
 const isMonth = (value: string | undefined) => /^\d{4}-\d{2}$/.test(value ?? '');
 
 /**
@@ -188,7 +189,7 @@ export const ImportPage: React.FC = () => {
   }, [reviewId]);
 
   /** What the last import put on the profile: only roles appear in the work history. */
-  const added = batch?.status === 'applied' ? batch.items.filter((i) => chosen.has(i.id)) : [];
+  const added = batch?.status === 'applied' ? batch.items.filter((i) => i.createdRef) : [];
 
   const showBatch = (view: ImportView) => {
     setBatch(view);
@@ -258,9 +259,7 @@ export const ImportPage: React.FC = () => {
           { method: 'POST', body: JSON.stringify({ accept }) }
         );
         setBatch(res.import);
-        setDone(
-          `Added ${res.added} ${res.added === 1 ? 'entry' : 'entries'} to your profile as unverified claims.`
-        );
+        setDone(`Added ${entries(res.added)} to your profile as unverified claims.`);
         void loadHistory();
       } catch (err) {
         setError(errorMessage(err));
@@ -272,10 +271,12 @@ export const ImportPage: React.FC = () => {
         try {
           const now = (await apiJson<{ import: ImportView }>(`/api/v1/imports/${batch.id}`)).import;
           if (now.status === 'applied') {
-            // It was saved, and only the answer was lost.
+            // It was saved: either only the answer was lost, or another tab was first.
             setBatch(now);
             setError(null);
-            setDone('Your entries were added to your profile as unverified claims.');
+            setDone(
+              `${conflict ? 'This import was already confirmed. It added' : 'Added'} ${entries(now.counts.added)} to your profile as unverified claims.`
+            );
             void loadHistory();
           } else if (conflict) {
             // The profile has changed since the review: show the review as it is now.
