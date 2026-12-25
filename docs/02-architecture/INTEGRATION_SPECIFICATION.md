@@ -92,7 +92,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | PRO | | | | | INT-02 | | | | | | |
 | SKL | | | | | | | | | | INT-15 | |
 | ASM | | | INT-07 | | INT-08 | INT-10 | | | | | |
-| CRD | | INT-12 | INT-02, INT-13 | | | | INT-12 | | | | |
+| CRD | | INT-12 | INT-02, INT-13 | | | | INT-12 | | | | INT-55 |
 | LRN | | | INT-05 | | INT-04 | | | | INT-06 | | |
 | SOC | | | | | | | | INT-34 | | | |
 | COM | | | INT-44 | | | | | | | | |
@@ -106,7 +106,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | CAR | | | | | | INT-16 | | | | | INT-18 |
 | ORG | INT-38 | | | | | INT-27 | | | | | |
 | PAY | | | | | | INT-28 | | | | | INT-29 |
-| Outside | INT-48 | | | | INT-54 | INT-52 | | | INT-47 | | |
+| Outside | INT-48 | | | | INT-54, INT-55 | INT-52 | | | INT-47 | | |
 
 ### 2.2 Destinations: work and shared
 
@@ -114,11 +114,11 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | PRO | | | | | | | | INT-03 | |
 | ASM | INT-11 | | INT-09 | | | | | | |
-| CRD | | | | | | | | | INT-54 |
+| CRD | | | | | | INT-55 | INT-55 | | INT-54 |
 | LRN | | | | | | INT-27 | INT-28 | | INT-52 |
 | EVT | | | | | | | INT-30 | | |
-| JOB | | | INT-19 | | | INT-46 | | | INT-53 |
-| REC | | INT-20 | | INT-24 | | INT-22 | | INT-21 | INT-51 |
+| JOB | | | INT-19 | | | INT-46 | INT-56 | | INT-53 |
+| REC | | INT-20, INT-58 | | INT-24 | | INT-22 | | INT-21 | INT-51 |
 | CAM | | | INT-24 | | | | | | |
 | FRL | | | | | | | INT-31 | | |
 | VEN | | INT-45 | | | | | | | |
@@ -279,7 +279,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | ASM-V02, ASM-V03 |
 | Business objective | A demonstrated skill is recorded once, with its conditions, and can be reused |
 | Data owner | ASM owns the attempt and scores; SKL owns the evidence |
-| Data contract | ASM-V02: `attempt_id` uuid · `account_id` uuid · `assessment_version_id` uuid · `purpose` enum(practice, course, validation, hiring, contest) · `outcome` enum(passed, not_passed, scored) · `conditions` enum(open, timed, integrity_checked, identity_checked) · `evaluated_at` timestamptz · `evaluation_version` int · `skill_results` [{`skill_id` uuid, `met` bool, `level` enum(E3, E4)}]. ASM-V03: `attempt_id` · `account_id` · `reason` enum(integrity, technical, item_error, withdrawn) |
+| Data contract | ASM-V02: `attempt_id` uuid · `account_id` uuid · `assessment_version_id` uuid · `purpose` enum(practice, course, validation, hiring, contest, institution, mock) · `outcome` enum(passed, not_passed, scored) · `conditions` enum(open, timed, integrity_checked, identity_checked) · `evaluated_at` timestamptz · `evaluation_version` int · `skill_results` [{`skill_id` uuid, `met` bool, `level` enum(E3, E4)}]. ASM-V03: `attempt_id` · `account_id` · `reason` enum(integrity, technical, item_error, withdrawn) |
 | Permissions | Default. The score itself is read from ASM by callers with a right to it |
 | Consent | Purpose `hiring` attempts create evidence only if the candidate chooses to keep the result. The employer's test may forbid reuse; the candidate is told before starting |
 | Expected behaviour | 1. SKL creates evidence only for skills that were met. A skill that was not met creates nothing and is never shown to others.<br>2. `identity_checked` with a controlled exam gives E4; every other scored test gives E3; practice gives none.<br>3. A new evaluation version replaces the earlier evidence and keeps history.<br>4. An open integrity review delays evidence until the review closes.<br>5. ASM-V03 revokes the evidence with the neutral text "Withdrawn by the assessment provider" |
@@ -403,7 +403,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Aspect | Contract |
 | --- | --- |
 | Source → destination | CRD → SKL, then SKL → CAR, PRO, REC, JOB and PLT |
-| Initiating event or call | CRD-V02, then SKL-V02 |
+| Initiating event or call | CRD-V02, then SKL-V02. Suspension, reinstatement, expiry and replacement travel as CRD-V04, then SKL-V05 |
 | Business objective | Nobody keeps relying on proof that is no longer valid |
 | Data owner | CRD owns credential status; SKL owns evidence status |
 | Data contract | CRD-V02 as INT-12. SKL-V02: `evidence_id` uuid · `person_skill_id` uuid · `account_id` uuid · `skill_id` uuid · `old_level` enum(E1, E2, E3, E4) · `highest_valid_level` enum(E0, E1, E2, E3, E4) · `reason_class` enum(error, misconduct, source_withdrawn, holder_request, taxonomy) · `effective_at` timestamptz |
@@ -551,10 +551,10 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Aspect | Contract |
 | --- | --- |
 | Source → destination | REC → JOB |
-| Initiating event or call | REC-V01, REC-V03, REC-V04, REC-V05 |
+| Initiating event or call | REC-V01, REC-V03, REC-V04, REC-V05, REC-V06 |
 | Business objective | The candidate always knows where they stand |
 | Data owner | REC owns the stage; JOB owns the status shown to the candidate |
-| Data contract | REC-V01: `candidate_record_id` uuid · `application_id` uuid · `posting_id` uuid · `from_stage_type`, `to_stage_type` enum(new, screening, assessment, interview, decision, offer, hired, closed) · `candidate_status` enum(received, in_review, assessment, interview, decision_pending, offer, hired, not_selected, withdrawn, closed) · `changed_at`. REC-V05: `candidate_record_id` · `application_id` · `account_id` · `reason_code` enum · `feedback_shared` bool · `decided_at` |
+| Data contract | REC-V01: `candidate_record_id` uuid · `application_id` uuid · `posting_id` uuid · `from_stage_type`, `to_stage_type` enum(new, screening, assessment, interview, decision, offer, hired, closed) · `candidate_status` enum(received, in_review, assessment, interview, decision_pending, on_hold, offer, offer_closed, hired, not_selected, withdrawn, closed) · `changed_at`. REC-V05: `candidate_record_id` · `application_id` · `account_id` · `reason_code` enum · `feedback_shared` bool · `decided_at` |
 | Permissions | Internal stage names, notes, scores and the name of the decider are not in the events |
 | Consent | Default |
 | Expected behaviour | 1. Each stage has a fixed type, and each type maps to one plain status.<br>2. The employer may rename stages for its team; the candidate sees the plain status.<br>3. A rejection becomes visible to the candidate when it is sent. The employer may delay the message by at most 3 days (config), and until then the team sees "Rejection scheduled".<br>4. An application without any change for 14 days (config) reminds the recruiter; the candidate sees the date of the last activity.<br>5. When the posting closes, open applications must be decided. After 30 days (config) they become "Closed without a decision" and the employer's response record shows it |
@@ -916,7 +916,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | IDN-V05; call to IDN, "has consent", before each use for an optional purpose |
 | Business objective | "No" takes effect everywhere at once |
 | Data owner | IDN |
-| Data contract | Subject of the envelope: the account. `purpose` enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording) · `scope_org_id`? uuid · `state` enum(granted, withdrawn, expired) · `notice_version` int · `changed_at` |
+| Data contract | Subject of the envelope: the account. `purpose` enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording, external_ai_training, equality_monitoring) · `scope_org_id`? uuid · `state` enum(granted, withdrawn, expired) · `notice_version` int · `changed_at` |
 | Permissions | Only the person, or the guardian for a minor |
 | Consent | This is the consent flow itself |
 | Expected behaviour | 1. The call refuses use from the moment of withdrawal.<br>2. Consumers stop jobs, delete data that was derived only for this purpose, and keep what another basis needs.<br>3. Withdrawal never closes an open application, booking or contract.<br>4. A later grant starts afresh; deleted derived data is not brought back |
@@ -1339,6 +1339,111 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | INT-54.T2 | Given a credential issued to another address, then it is not accepted until the holder proves control of that address |
 | INT-54.T3 | Given an exported badge, then an independent open-source checker accepts its signature |
 
+### INT-55 Identity check
+
+| Aspect | Contract |
+| --- | --- |
+| Source → destination | Identity-check provider → CRD → PAY, MNT and ORG |
+| Provider category | Document and face comparison, or an official identity service. No provider has been chosen |
+| Initiating event or call | The person starts CRD-P35. The provider answers at CRD-P37. The result leaves as CRD-V03 with kind `identity` |
+| Business objective | High-trust roles belong to real people, and each person proves it once |
+| Data owner | The provider holds the document under its contract; CRD owns the result; each role domain owns its own approval |
+| Data contract | From the provider: `check_ref` · `outcome` enum(passed, failed, needs_review) · `name_match` bool · `adult` bool · `method` · `checked_at`. CRD-V03: `verification_id` · `account_id` · `kind` · `outcome` · `valid_until` |
+| Permissions | Person only. Staff with `credentials.identity_check.review` see an exception, never the full document number |
+| Consent | Purpose `verification`, asked for this check, with the provider named |
+| Expected behaviour | 1. The person goes to the provider and returns.<br>2. CRD stores the outcome and no copy of the document.<br>3. A seller account, mentor profile or organization owner passes its identity step. Any other condition of that role stays.<br>4. A failed check gives the reason in plain words and a human route. It is not shown to anyone else |
+| Timing | TM-1 for the start; result usually TM-3, at most TM-4 when a person reviews |
+| Failure scenarios | Provider down; name differs because of marriage or script; the person has none of the accepted documents |
+| Recovery | The state stays pending and the role waits. A second provider or a manual check by staff is offered |
+| Exit | Results stay valid until `valid_until` when the provider changes |
+| Retry | RY-X |
+| Audit | `credentials.identity_check.decide` for exceptions |
+| INT-55.T1 | Security: given an answer without a valid signature, then nothing changes and an alert is raised |
+| INT-55.T2 | Given a passed check, then no document image or full number is found in any store or log |
+| INT-55.T3 | Given a name in another script, then the check goes to a person and is not failed by the machine |
+
+### INT-56 Paid job promotion
+
+| Aspect | Contract |
+| --- | --- |
+| Source → destination | JOB → PAY → JOB |
+| Initiating event or call | JOB-P40 opens an order; PAY-V01 starts the campaign; JOB-P42, JOB-V02 or TRS-V01 ends it early |
+| Business objective | Employers buy attention, never rank or a hidden advantage |
+| Data owner | JOB owns the campaign; PAY owns order and refund |
+| Data contract | Call to PAY: `campaign_id`, `org_id`, `product_id`, `idempotency_key`. Return: `order_id`, `checkout_ref`. PAY-V01 and PAY-V02 as in the PAY API part. Early end: `campaign_id`, `unused_days`, `cause` enum(org, moderation, closed) |
+| Permissions | `jobs.promotion.manage` for the order; the payer needs the organization's billing right |
+| Consent | Default |
+| Expected behaviour | 1. The campaign starts only after PAY-V01.<br>2. Every placement carries the label "Promoted", keeps to the share in JOB-B22 and reaches only people for whom the post is suitable.<br>3. A campaign that ends early follows the refund rule shown before payment.<br>4. A post removed for a breach stops at once |
+| Timing | TM-2 after payment |
+| Failure scenarios | Payment arrives after the post closed |
+| Recovery | No campaign starts and the order is refunded in full |
+| Retry | RY-E for events, RY-C for calls |
+| Audit | `jobs.promotion.manage` |
+| INT-56.T1 | Given a payment for a post that closed meanwhile, then no campaign starts and a full refund is created once |
+| INT-56.T2 | Given a promoted post that a person cannot match, then it is not shown to that person |
+
+### INT-57 Paid community membership
+
+| Aspect | Contract |
+| --- | --- |
+| Source → destination | COM → PAY → COM |
+| Initiating event or call | A person joins a paid plan (COM-F07); PAY-V01, PAY-V02 and PAY-V03 report the result |
+| Business objective | Community owners earn from their work, and members can leave as easily as they joined |
+| Data owner | COM owns membership and what the plan contains; PAY owns subscription, commission and payout |
+| Data contract | Call: `community_id`, `plan_id`, `account_id`, `period` enum(month, year), `idempotency_key`. PAY-V03: `account_id`, `scope` community, `scope_id`, `state` enum(active, ended), `ends_at` |
+| Permissions | `community.plan.manage` for the plan; the member's own account for the purchase |
+| Consent | The member confirms price, renewal and cancellation terms before paying |
+| Expected behaviour | 1. Access opens at PAY-V01.<br>2. Cancelling keeps access until the paid period ends.<br>3. The member's own posts stay theirs after leaving.<br>4. If the owner closes the community, the unused part of each period is refunded |
+| Timing | TM-2 |
+| Failure scenarios | A renewal payment fails |
+| Recovery | Grace period by PAY rule, then the paid spaces close. Free spaces stay open |
+| Retry | RY-E, RY-C |
+| Audit | `community.plan.changed` |
+| INT-57.T1 | Given a cancelled plan, then access lasts until the end of the paid period and no renewal is charged |
+| INT-57.T2 | Given a community closed by its owner, then every active member receives one refund for the unused part |
+
+### INT-58 Candidate proposed by an agency
+
+| Aspect | Contract |
+| --- | --- |
+| Source → destination | REC (agency) → JOB (person) → REC (client) |
+| Initiating event or call | REC-P61; the person answers with REC-P63; JOB-V03 carries `submission_id` |
+| Business objective | Agencies can work here without sending anyone's data around |
+| Data owner | REC owns the submission; the person owns the application and its snapshot |
+| Data contract | `submission_id` · `requisition_id` · `engagement_id` · `account_id` or a hashed invitation address · `status` enum(awaiting_person, confirmed, declined, expired) · `owned_until` |
+| Permissions | `recruitment.submission.create` with an active client engagement |
+| Consent | The person's confirmation names client, job and agency. Without it the client sees no name and no profile |
+| Expected behaviour | 1. The agency proposes and the person is asked.<br>2. "Confirm" opens an application draft that the person completes and sends.<br>3. The client sees the application with the agency's name.<br>4. If the person has already applied, the first application stands and the agency is told only that the person cannot be proposed |
+| Timing | TM-2 after each step |
+| Failure scenarios | Two agencies propose the same person |
+| Recovery | The person chooses one. No choice in time ends both |
+| Retry | RY-E, RY-C |
+| Audit | `recruitment.submission.create` |
+| INT-58.T1 | Security: given an unanswered proposal, then the client can find neither name nor contact |
+| INT-58.T2 | Given two proposals for one job, then at most one application exists |
+
+### INT-59 Standing of an organization
+
+| Aspect | Contract |
+| --- | --- |
+| Source → destination | ORG → JOB, REC, CRD, LRN and PAY |
+| Initiating event or call | ORG-V01 and ORG-V02 |
+| Business objective | Rights that depend on trust open with verification and close together when trust is lost |
+| Data owner | ORG owns the standing; each domain owns the effect on its records |
+| Data contract | ORG-V01: `org_id` · `kind` · `verified_until`. ORG-V02: `org_id` · `limits` set, complete and current · `reason_class` · `effective_at` · `ends_at`? |
+| Permissions | Only TRS decisions and expiry of verification change a standing |
+| Consent | Default |
+| Expected behaviour | 1. After ORG-V01 waiting posts go to review and issuing rights open.<br>2. After ORG-V02 each domain applies the limits that concern it: posts pause, outreach stops, issuing stops, new sales stop, payouts wait.<br>3. People with an open application, course or booking are told what changes for them.<br>4. An empty set of limits restores rights. Nothing that ended on its own date is revived |
+| Timing | TM-2 |
+| Failure scenarios | One domain is late |
+| Recovery | Each domain asks ORG again before a right is used, so a late event does not leave a right open |
+| Retry | RY-E |
+| Audit | `organizations.organization.restrict` by the acting staff member |
+| INT-59.T1 | Given a restriction, then posting, outreach, issuing, sales and payouts are refused within 60 seconds |
+| INT-59.T2 | Given a lifted restriction, then a post whose closing date has passed stays closed |
+
+The full sequence of a restriction is in [section 8.6](#86-organization-restriction).
+
 ## 8. Flows across several domains
 
 Each flow uses the integrations above. No flow has a transaction across domains apart from calls inside one database, where the entry says so. If a step fails, the compensation table states what is undone, by whom, and what people see. A step already seen by a person is corrected openly, not silently removed.
@@ -1656,8 +1761,7 @@ These consumers are in the event register, and their effect is smaller than an i
 | Event | Consumer | Effect |
 | --- | --- | --- |
 | IDN-V02 | All | Sessions end; new actions by the account are refused; public content is hidden or kept as the action says |
-| CRD-V03, identity | PAY, MNT, ORG | A seller account, a mentor profile or an organization owner passes its identity step. Only outcome and date are passed, never the document |
-| ORG-V01 | JOB, CRD, PLT | Waiting posts and issuing rights become available; the verified mark appears in search |
+| ORG-V01 | PLT | The verified mark appears in search. Other effects are INT-59 |
 | ORG-V05 | COM, LRN | A graduate is offered the alumni community; programme access ends by the institution's rule |
 | ASM-V04 | TRS | A case is prepared only if the pattern covers several people, for example shared answers |
 | LRN-V01 | SOC, PAY | A post draft is offered; the product becomes available for sale |
@@ -1666,11 +1770,21 @@ These consumers are in the event register, and their effect is smaller than an i
 | VEN-V01 | MSG | The member joins the venture's group conversation |
 | PRJ-V01 | SOC | A post draft is offered |
 | COM-V01 | MSG | The person joins or leaves the community's group conversations |
-| PAY-V01, promotion | JOB | A paid campaign starts, labelled "Promoted" |
 | CAR-V03 | SKL, PLT | Reported outcomes feed path statistics, only in groups of at least 10 |
 | PLT-V02 | IDN, TRS | The address is marked for renewal; repeated failure of security notices becomes a signal |
 | TRS-V03 | All | Configuration is read again within 60 seconds |
 | PLT-V01 | Owner of the file | The file can be used, or is refused with a reason |
+| LRN-V06 | PLT, PAY | Members are told, calendar entries end, and a refund is allowed when the member chooses it |
+| LRN-V07 | PLT, PAY, CAR, ORG | Sales stop; plans and assignments show "No longer offered" |
+| LRN-V08 | CRD, CAR, ORG | A revocation of the certificate opens (INT-13 follows); plan items and assignments reopen |
+| SOC-V04, COM-V03, EVT-V06, JOB-V05, PRJ-V04 | PLT, TRS | The index and calendars follow the change; edited public text is checked again |
+| JOB-V05 | REC, CAM | The hiring team and drive views show the new version of the post |
+| CAM-V05 | ORG, PLT | The institution's view shows an early end, without the reason |
+| VEN-V02 | MSG, PRO | Access to the group conversation ends; an end date is offered for the profile entry |
+| PRJ-V03 | SKL, PRO | The E2 evidence stops and the confirmation line disappears |
+| MNT-V04 | IDN, PLT, PAY | A paused or suspended mentor leaves search and takes no new bookings |
+| TRS-V04 | All | Each domain moves the records of the merged account and confirms |
+| TRS-V05 | All | Deletion stops or resumes for the records named in the hold, and each domain confirms |
 
 ## 10. Order of delivery
 
@@ -1679,10 +1793,10 @@ An integration is delivered with the later of its two sides.
 | Release | Integrations |
 | --- | --- |
 | R0 | INT-36, INT-37, INT-38, INT-40 |
-| R1 | INT-01, INT-02, INT-03, INT-19, INT-20, INT-21, INT-22, INT-35, INT-41, INT-43 |
-| R2 | INT-04, INT-05, INT-06, INT-07, INT-08, INT-09, INT-10, INT-12 (profile), INT-13, INT-14, INT-15, INT-16, INT-17, INT-23, INT-28, INT-39, INT-42, INT-47, INT-49 |
+| R1 | INT-01, INT-02, INT-03, INT-19, INT-20, INT-21, INT-22, INT-35, INT-41, INT-43, INT-59 |
+| R2 | INT-04, INT-05, INT-06, INT-07, INT-08, INT-09, INT-10, INT-12 (profile), INT-13, INT-14, INT-15, INT-16, INT-17, INT-23, INT-28, INT-39, INT-42, INT-47, INT-49, INT-55, INT-56 |
 | R3 | INT-11, INT-12 (network), INT-18, INT-24, INT-25, INT-26, INT-29, INT-30, INT-33, INT-34, INT-44 |
-| R4 | INT-27, INT-46, INT-48, INT-50, INT-51, INT-52, INT-53, INT-54 |
-| R5 | INT-31, INT-32, INT-45 |
+| R4 | INT-27, INT-46, INT-48, INT-50, INT-51, INT-52, INT-53, INT-54, INT-58 |
+| R5 | INT-31, INT-32, INT-45, INT-57 |
 
 INT-36, INT-37 and INT-40 grow with each release: a domain cannot be released before it answers the erasure check, obeys consent and uses the notification service. INT-41 replaces nothing in R1: every domain's own list goes on working without the index. INT-22 in R1 covers the profile entry and the invitation; onboarding tasks and INT-51 follow in R4.

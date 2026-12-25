@@ -193,8 +193,6 @@ A block is stored by SOC through its own operation. The report dialog calls it a
 
 ### TRS events
 
-TRS-V04 and TRS-V05 are additions to the register.
-
 | ID | Event | Trigger | `data` fields | Consumer processing | Particular ordering, retry or permission rule |
 | --- | --- | --- | --- | --- | --- |
 | TRS-V01 | `trust.action.applied` | An action with an order becomes active | `action_id`, `case_id`, `subject_type`, `subject_id`, `subject_owner_id`, `action`, `reason_code`, `starts_at`, `ends_at`?, `appeal_until` | The owner domain carries out the order and confirms by call; PLT hides the subject in search and suggestions and notifies the owner | First 3 attempts within 1 minute, in the `critical` pool; alert after 5 minutes without confirmation. The reporter is never in the event |

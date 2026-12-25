@@ -31,7 +31,7 @@ This file owns the rules that bind every domain. Rules for one domain (`LRN-B01`
 
 | ID | Rule | Reason |
 | --- | --- | --- |
-| GEN-B20 | A named, authorized person makes each decision to reject, offer, fail, sanction, suspend or verify | Accountability |
+| GEN-B20 | A named, authorized person makes each decision to reject, offer, sanction, suspend or verify, and each fail that rests on judgement or suspicion. A closed test may be scored by its published key; the person can always ask for a human review | Accountability |
 | GEN-B21 | Computed advice shows its factors, its unknowns and its date, and may not be the only recorded reason | Explainability |
 | GEN-B22 | Protected characteristics, and known stand-ins for them, are not inputs to matching, ranking or screening | Fairness |
 | GEN-B23 | A person affected by a decision gets the outcome, the reason in plain words, and the way to contest it | Fair process |

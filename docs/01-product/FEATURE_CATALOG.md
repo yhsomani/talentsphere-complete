@@ -100,8 +100,8 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 | ASM-F05 | Assessment builder | Compose timed tests from the bank with sections, rules and scoring | Instructors, employers, institutions | R2 | M | ASM-F01 |
 | ASM-F06 | Assessment delivery | Schedule, start, autosave, time and submit, on weak connections too | Test takers | R2 | M | ASM-F05 |
 | ASM-F07 | Evaluation and grading | Automatic, rubric and blended scoring with a human decision where it matters | Graders | R2 | M | ASM-F06 |
-| ASM-F08 | Skill validation exams | Platform exams that award strong evidence | All individuals | R2 | M | ASM-F06, ASM-F07, CRD-F02 |
-| ASM-F09 | Integrity and appeals | Proportionate integrity signals, human review and appeal | Test takers, reviewers | R2 | M | ASM-F06 |
+| ASM-F08 | Skill validation exams | Platform exams that award strong evidence | All individuals | R2 | M | ASM-F06, ASM-F07, CRD-F02, CRD-F05 |
+| ASM-F09 | Integrity and appeals | Proportionate integrity signals, human review and appeal | Test takers, reviewers | R2 | M | ASM-F06, TRS-F03 |
 | ASM-F10 | System design and case exercises | Open-ended exercises with canvas, rubric and reviewer | Engineers, designers, business roles | R3 | S | ASM-F07 |
 | ASM-F11 | Mock interviews | Practise with a peer, a mentor or a guided simulator | Job seekers | R3 | S | MNT-F03, PLT-F07 |
 | ASM-F12 | Live technical interview room | Shared editor, canvas and structured notes for a real interview | Interviewers, candidates | R4 | S | ASM-F02, REC-F05 |

@@ -456,6 +456,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | `marketing` | Settings or a course page | No further promotional messages on any channel |
 | `recording` | Before each recorded session or interview | Recording of the person stops; an existing recording follows the rule of the session's owner, stated at the time |
 | `external_ai_training` | Never asked by default; only for a separate named programme | Data leaves the next training set. The person is told that trained models are not undone |
+| `equality_monitoring` | On the optional equality questions after applying (REC-F12) | The answers are deleted; group figures already published stay |
 
 | Aspect | Specification |
 | --- | --- |

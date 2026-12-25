@@ -260,7 +260,7 @@ flowchart LR
 
 | Aspect | Specification |
 | --- | --- |
-| Route | `/project-opportunities` |
+| Route | `/projects/opportunities` |
 | Purpose | Find defined, unpaid work to join |
 | Persona and access | Signed in, 18 or older |
 | Reached from / leads to | Search, plan, PRJ-S01 / PRJ-S11, PRJ-S12 |
@@ -278,7 +278,7 @@ flowchart LR
 
 | Aspect | Specification |
 | --- | --- |
-| Route | `/project-opportunities/{opportunityId}` |
+| Route | `/projects/opportunities/{opportunityId}` |
 | Purpose | Decide whether to join, or manage answers |
 | Persona and access | Signed in, 18 or older; poster sees interests |
 | Reached from / leads to | PRJ-S10 / PRJ-S08, source host |
@@ -301,7 +301,7 @@ flowchart LR
 
 | Aspect | Specification |
 | --- | --- |
-| Route | `/project-opportunities/new`, `/project-opportunities/{opportunityId}/edit` |
+| Route | `/projects/opportunities/new`, `/projects/opportunities/{opportunityId}/edit` |
 | Purpose | Describe unpaid work honestly |
 | Persona and access | Adult poster; organization with `projects.opportunity.publish` |
 | Reached from / leads to | PRJ-S10, PRJ-S08 / PRJ-S11 |

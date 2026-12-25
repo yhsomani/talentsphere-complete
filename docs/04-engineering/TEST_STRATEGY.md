@@ -23,7 +23,7 @@ This file owns how requirements are verified: levels, environments, data, gates,
 | API | Access, validation, errors, idempotency, paging, limits of each operation | Running service | Every change |
 | UI component | Component states, keyboard, names and roles | Isolated renderer | Every change |
 | End to end | A journey across domains as a person experiences it | Full stack with provider sandboxes | Core journeys on every merge; all nightly |
-| Cross-domain | Each of INT-01 to INT-54, with failure and replay | Full stack with fault injection | Nightly |
+| Cross-domain | Each of INT-01 to INT-59, with failure and replay | Full stack with fault injection | Nightly |
 | Security | Controls in the security specification | Static, dependency, dynamic, manual | Every change; manual before R1 and each later release |
 | Performance | Targets in NFR | Production-like environment and data volume | Weekly and before a release |
 | Reliability | Behaviour when parts fail | Fault injection | Monthly and before a release |

@@ -328,6 +328,25 @@ Accounts aged 13 to 17 get P1 and P2 blocks and fixed editorial content instead 
 | Removed for policy | "This is no longer available." The page does not reveal the reason to others |
 | Private | Never indexed. Only published profiles, open jobs, published courses, public posts, communities and events are offered to search engines. A person can publish a profile and still refuse indexing (PRO-F05) |
 
+This file owns the first-level destinations and the second level shown in the tables of section 2. The deeper addresses of a screen (new, edit, tabs, steps) belong to the [screen specifications](SCREEN_SPECIFICATIONS.md) and follow the rules above. The destinations below are reached from a parent or a message and have no place of their own in the menus.
+
+| Address | Reached from | Purpose | Features |
+| --- | --- | --- | --- |
+| `/search`, `/search/saved` | Header | Full results and saved searches | PLT-F03 |
+| `/account-status` | Sign-in | State of a restricted or closing account | IDN-F01, TRS-F03 |
+| `/invitations` | Message, person menu | Organizations that invite the person | ORG-F02 |
+| `/pay` | Jobs | Pay reports for a role and place | JOB-F09 |
+| `/referrals`, `/submissions/{submissionId}` | Jobs, message | Referrals; proposals by agencies | JOB-F11, REC-F13 |
+| `/projects/opportunities` | Projects | Open project roles | PRJ-F07 |
+| `/portfolio-links/{token}`, `/feedback/{feedbackId}` | Message | Private portfolio; requested project feedback | PRJ-F02, PRJ-F06 |
+| `/bookings/{bookingId}` | Sessions | One mentoring booking and its review | MNT-F03, MNT-F07 |
+| `/instructors/{handle}` | Course | Who teaches | LRN-F13 |
+| `/newsletters/{newsletterSlug}` | Article, message | Subscribe, confirm, leave | SOC-F07 |
+| `/library/{itemId}`, `/leaderboards/{leaderboardId}` | Community, event | One resource; one ranking | COM-F04, EVT-F06 |
+| `/files/{fileId}/captions`, `/meet/{roomId}`, `/authorize` | The owning screen, or an outside app | Captions; meeting room; permission for an outside app | PLT-F06, PLT-F11, PLT-F10 |
+| `/o/{orgHandle}/messages`, `/o/{orgHandle}/mentoring`, `/o/{orgHandle}/ventures/{programmeId}` | Hiring, People, Presence | Shared inbox; mentoring programme; incubator programme | MSG-F01, MNT-F05, VEN-F03 |
+| Staff: `/operations`, `/course-aid`, `/mentor-reviews` | Console home | Messages, search and events in operation; course aid; mentor checks | PLT-F01, LRN-F20, MNT-F01 |
+
 ## 7. Search and the command menu
 
 **Search (PLT-F03).** One field, opened with `/` or `Ctrl+K` (`Cmd+K`).

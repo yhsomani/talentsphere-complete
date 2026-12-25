@@ -317,7 +317,7 @@ Internships do not get their own posting or application system. A second system 
 | Edge cases | Supervisor leaves the organization: the host must name another within 5 working days (config), and the institution is told. Host restricted by TRS: the placement stays, new confirmations stop, the institution is alerted. Student leaves the institution: faculty access ends that day. Agreed hours exceeded three weeks in a row: a prompt offers the intern an issue report |
 | Depends on | CAM-F01, REC-F07, MSG-F03, PLT-F01 |
 | Integrations | Consumes REC-V04, ORG-V02, ORG-V03, ORG-V05, TRS-V01; produces CAM-V01, CAM-V05; sensitive issues reach TRS through INT-35; notices through INT-40 |
-| Screens / Data / API | CAM-S04, CAM-S05, CAM-S06, CAM-S07, CAM-S08 / CAM-E02, CAM-E03, CAM-E11 / CAM-P05, CAM-P06, CAM-P07, CAM-P08, CAM-P09, CAM-P10, CAM-P11, CAM-P12, CAM-P13, CAM-P14, CAM-P15, CAM-P19 |
+| Screens / Data / API | CAM-S04, CAM-S05, CAM-S06, CAM-S07, CAM-S08, CAM-S15 / CAM-E02, CAM-E03, CAM-E11 / CAM-P05, CAM-P06, CAM-P07, CAM-P08, CAM-P09, CAM-P10, CAM-P11, CAM-P12, CAM-P13, CAM-P14, CAM-P15, CAM-P19 |
 
 | ID | The system must |
 | --- | --- |
@@ -363,7 +363,7 @@ Internships do not get their own posting or application system. A second system 
 | Edge cases | Supervisor is the subject of a trust case: another host member evaluates and the record does not mention the case. A skill outside the taxonomy waits as a proposal and gives no evidence until mapped. The host organization closes later: the record stays valid with the note "Issuer closed" |
 | Depends on | CAM-F02, CRD-F02, SKL-F03 |
 | Integrations | INT-26, INT-12; produces CAM-V02 |
-| Screens / Data / API | CAM-S04, CAM-S09 / CAM-E02, CAM-E04 / CAM-P16, CAM-P17, CAM-P18 |
+| Screens / Data / API | CAM-S02, CAM-S04, CAM-S09 / CAM-E02, CAM-E04 / CAM-P16, CAM-P17, CAM-P18 |
 
 | ID | The system must |
 | --- | --- |
@@ -407,7 +407,7 @@ An apprenticeship is a training contract under law, not a long internship. The g
 | Edge cases | The rule set changes during a contract: the contract keeps the set it was signed under and shows a notice. The apprentice moves employer: the first contract ends as `terminated` with reason "Transfer" and a new one refers to it. A wrong number is corrected with a second person's approval |
 | Depends on | CAM-F02, REC-F07 |
 | Integrations | Consumes REC-V04; produces CAM-V01, CAM-V02 and CAM-V05 through the linked placement; INT-26 |
-| Screens / Data / API | CAM-S10, CAM-S06 / CAM-E05, CAM-E02 / CAM-P20, CAM-P21, CAM-P22, CAM-P23 |
+| Screens / Data / API | CAM-S06, CAM-S08, CAM-S10 / CAM-E05, CAM-E02 / CAM-P20, CAM-P21, CAM-P22, CAM-P23 |
 
 | ID | The system must |
 | --- | --- |
@@ -449,7 +449,7 @@ With a verified employer, a drive wraps the employer's own posting and pipeline,
 | Edge cases | A record changes before the deadline: the new value applies. It changes later: the registration stays and the officer decides. Offer withdrawn by the employer: the student is free again, limits caused by it end, and closed registrations reopen where the drive still accepts. Two offers at once: both stay open until the student decides; of two acceptances within a moment the first by time stands and the second is refused with the policy as reason. Posting closed by TRS: registration stops |
 | Depends on | ORG-F07, REC-F02, JOB-F05 |
 | Integrations | INT-24, INT-25; consumes JOB-V02, JOB-V03, JOB-V04, REC-V01, REC-V03, REC-V04, REC-V05, ORG-V05; produces CAM-V03, CAM-V04 |
-| Screens / Data / API | CAM-S11, CAM-S12, CAM-S13, CAM-S14, CAM-S16, CAM-S18, CAM-S27 / CAM-E06, CAM-E07, CAM-E08, CAM-E10, CAM-E12, CAM-E13 / CAM-P24, CAM-P25, CAM-P26, CAM-P27, CAM-P28, CAM-P29, CAM-P34, CAM-P35, CAM-P37, CAM-P38, CAM-P39, CAM-P40, CAM-P41, CAM-P42, CAM-P43, CAM-P48, CAM-P49, CAM-P74 |
+| Screens / Data / API | CAM-S11, CAM-S12, CAM-S13, CAM-S14, CAM-S16, CAM-S17, CAM-S18, CAM-S27 / CAM-E06, CAM-E07, CAM-E08, CAM-E10, CAM-E12, CAM-E13 / CAM-P24, CAM-P25, CAM-P26, CAM-P27, CAM-P28, CAM-P29, CAM-P34, CAM-P35, CAM-P37, CAM-P38, CAM-P39, CAM-P40, CAM-P41, CAM-P42, CAM-P43, CAM-P48, CAM-P49, CAM-P74 |
 
 **Policy engine.** A policy is a list of typed rules, evaluated in the order below. The first rule that blocks gives the answer. Every rule has a plain sentence that students read.
 
@@ -509,7 +509,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | Edge cases | A student in two programmes chooses the record for each season. A student who leaves the institution keeps read access to their history for 12 months (config) and can export it. No connection: the due list and slots of the last visit stay readable |
 | Depends on | CAM-F05, PRO-F04, PLT-F11 |
 | Integrations | INT-24, INT-25, INT-40; consumes REC-V01, REC-V03, REC-V05 |
-| Screens / Data / API | CAM-S15, CAM-S16, CAM-S17 / CAM-E08, CAM-E10, CAM-E12, CAM-E13 / CAM-P30, CAM-P31, CAM-P32, CAM-P33, CAM-P36, CAM-P44, CAM-P45, CAM-P46, CAM-P47, CAM-P51 |
+| Screens / Data / API | CAM-S15, CAM-S16, CAM-S17, CAM-S18 / CAM-E08, CAM-E10, CAM-E12, CAM-E13 / CAM-P30, CAM-P31, CAM-P32, CAM-P33, CAM-P36, CAM-P44, CAM-P45, CAM-P46, CAM-P47, CAM-P51 |
 
 | ID | The system must |
 | --- | --- |
@@ -604,7 +604,7 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | Edge cases | More than 20% unknown (config): the public page shows a warning beside the rate. A student erased after freezing: counts stay, the link to the person goes. Commentary with a percentage that is not in the report is refused |
 | Depends on | CAM-F05, PLT-F09 |
 | Integrations | Inputs are outcomes built from REC-V04 and ORG-V05; CAM-V04 feeds ORG and CAR |
-| Screens / Data / API | CAM-S21 / CAM-E13, CAM-E14 / CAM-P50, CAM-P57, CAM-P58, CAM-P59, CAM-P60, CAM-P75 |
+| Screens / Data / API | CAM-S11, CAM-S21 / CAM-E13, CAM-E14 / CAM-P50, CAM-P57, CAM-P58, CAM-P59, CAM-P60, CAM-P75 |
 
 | ID | The system must |
 | --- | --- |
@@ -644,7 +644,7 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | Edge cases | A unit closes: its future rotations are marked "Needs a new team". More trainees than places in a unit: a warning, and the owner decides |
 | Depends on | CAM-F01, CAM-F02, REC-F11 |
 | Integrations | Consumes REC-V04; produces CAM-V01, CAM-V02 |
-| Screens / Data / API | CAM-S22, CAM-S23 / CAM-E15, CAM-E02 / CAM-P61, CAM-P62, CAM-P63, CAM-P64 |
+| Screens / Data / API | CAM-S04, CAM-S06, CAM-S09, CAM-S22, CAM-S23, CAM-S27 / CAM-E15, CAM-E02 / CAM-P61, CAM-P62, CAM-P63, CAM-P64 |
 
 | ID | The system must |
 | --- | --- |
@@ -1012,7 +1012,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Edge cases | Accept and automatic acceptance at the same moment: one result. The client deletes the account: held money and duties are settled first. The person who may accept leaves the organization: the owner is asked to name another before the period ends; the period does not stop. A file fails the safety scan: the delivery does not count until replaced |
 | Depends on | FRL-F03 |
 | Integrations | INT-31, INT-32; consumes PLT-V01, PLT-V02, ORG-V03; produces FRL-V01, FRL-V02, FRL-V03 |
-| Screens / Data / API | FRL-S09, FRL-S10, FRL-S11, FRL-S12 / FRL-E04, FRL-E05, FRL-E06, FRL-E07 / FRL-P23, FRL-P24, FRL-P25, FRL-P26, FRL-P27, FRL-P28, FRL-P29, FRL-P30, FRL-P31, FRL-P32, FRL-P35, FRL-P36, FRL-P37, FRL-P38 |
+| Screens / Data / API | FRL-S09, FRL-S10, FRL-S11, FRL-S12, FRL-S16, FRL-S19 / FRL-E04, FRL-E05, FRL-E06, FRL-E07 / FRL-P23, FRL-P24, FRL-P25, FRL-P26, FRL-P27, FRL-P28, FRL-P29, FRL-P30, FRL-P31, FRL-P32, FRL-P35, FRL-P36, FRL-P37, FRL-P38 |
 
 **Clauses that the parties choose**
 
@@ -1068,7 +1068,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Edge cases | Card dispute while money is held: PAY freezes it, the milestone shows "Bank review" and automatic acceptance stops. The partner is down: securing is queued only by the client's own retry; releases retry by themselves. A freelancer delivers before funding: delivery is possible as a draft and the warning of FRL-B08 is shown |
 | Depends on | FRL-F04, PAY-F07 |
 | Integrations | INT-31, INT-49; consumes PAY-V05, PAY-V06; produces FRL-V02 |
-| Screens / Data / API | FRL-S10, FRL-S13 / FRL-E05, PAY-E16 / FRL-P33, FRL-P34, FRL-P54 |
+| Screens / Data / API | FRL-S10, FRL-S12, FRL-S13, FRL-S17 / FRL-E05, PAY-E16 / FRL-P33, FRL-P34, FRL-P54 |
 
 | ID | The system must |
 | --- | --- |
@@ -1423,7 +1423,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | Edge cases | A reviewer is a member of an applying venture: they are excluded from it. A programme is cancelled after confirmation: ventures are told and paid fees are refunded through PAY. The venture withdraws: the programme loses access to the summary, and keeps its decision record |
 | Depends on | VEN-F01, EVT-F02, MNT-F04 |
 | Integrations | INT-45; EVT and MNT interfaces; INT-40 |
-| Screens / Data / API | VEN-S07, VEN-S08 / VEN-E05, VEN-E06 / VEN-P18, VEN-P19, VEN-P20, VEN-P21, VEN-P22, VEN-P23, VEN-P24, VEN-P25, VEN-P26, VEN-P33 |
+| Screens / Data / API | VEN-S01, VEN-S07, VEN-S08 / VEN-E05, VEN-E06 / VEN-P18, VEN-P19, VEN-P20, VEN-P21, VEN-P22, VEN-P23, VEN-P24, VEN-P25, VEN-P26, VEN-P33 |
 
 | ID | The system must |
 | --- | --- |

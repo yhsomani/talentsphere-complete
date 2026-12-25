@@ -244,7 +244,7 @@ In R2 only a narrow, read-only connection to source hosts is needed. The general
 | Validation | `https` addresses only. At most 10 links for each project. Connection asks for the smallest read-only scope the host offers. |
 | Errors | Host unavailable: "We could not check this today. The last check was on …". Access withdrawn at the host: the link becomes `disconnected` and the owner is told once. |
 | Edge cases | A fork with no commits by the person shows "Fork, no changes by this person". Commits under an unconnected address are not counted, and the owner is told why. A repository is renamed or removed: the link becomes `unreachable` after 3 failed checks. A `confidential` project hides its links from others. |
-| Depends on | PRJ-F01, PLT-F10. |
+| Depends on | PRJ-F01, IDN-F07. |
 | Integrations (INT and event IDs) | INT-47; PRJ-V01 (carries `has_checked_source`). |
 | Screens / Data / API | PRJ-S02, PRJ-S03, PRJ-S06 / PRJ-E04 / PRJ-P23, PRJ-P24, PRJ-P25 |
 

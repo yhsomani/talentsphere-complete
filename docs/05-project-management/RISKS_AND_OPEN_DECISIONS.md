@@ -145,20 +145,34 @@ Each decision has a working assumption, so that the blueprint is complete withou
 | Before | Decisions |
 | --- | --- |
 | INI-01 starts | OD-01 |
-| R0 build | OD-02, OD-05, OD-06 |
-| R1 build | OD-03, OD-08 |
-| R1 opens, or any public use | OD-04, OD-07, OD-09, OD-10, OD-11, OD-16, OD-25 |
-| R2 build or opening | OD-13, OD-14, OD-15, OD-17, OD-18 |
-| R3 design or opening | OD-12, OD-19, OD-21 (mentoring) |
+| R0 build | OD-02, OD-05, OD-06, OD-38, OD-39 |
+| R1 build | OD-03, OD-08, OD-37 |
+| R1 opens, or any public use | OD-04, OD-07, OD-09, OD-10, OD-11, OD-16, OD-25, OD-27, OD-31, OD-32, OD-33, OD-35 |
+| R2 build or opening | OD-13, OD-14, OD-15, OD-17, OD-18, OD-28, OD-29, OD-30 |
+| R3 design or opening | OD-12, OD-19, OD-21 (mentoring), OD-26, OD-34 |
 | R4 | OD-20, OD-23 |
-| R5 | OD-21 (freelance), OD-22, OD-24 |
+| R5 | OD-21 (freelance), OD-22, OD-24, OD-36 |
 
-## 5. Decisions reported by domain specialists
+## 5. Open decisions of single domains
 
-The Master Agent adds decisions found in the domain files here, from OD-26 on, with the same columns. A question that one domain can settle within the [business rules](../01-product/BUSINESS_RULES.md) is not listed.
+These follow the same rules as section 4 but touch fewer files. A question that one domain can settle within the [business rules](../01-product/BUSINESS_RULES.md) is not listed.
 
 | ID | Question | Why it matters | Options | Working assumption in the blueprint | Decides | Before |
 | --- | --- | --- | --- | --- | --- | --- |
+| OD-26 | Which evidence of age, guardian relationship and parental consent is accepted, and how often is it renewed? | IDN-F09 opens accounts for people aged 13 to 17 | Document check; official identity service; statement plus check of the adult | Check of the adult and a stated relationship; renewal after 12 months | Counsel | R3 design |
+| OD-27 | Which recovery is offered to a person who has lost every way to sign in? | Too easy invites theft; too hard loses a career record | No recovery; repeated identity check with waiting time; staff decision | Two staff accept a repeated identity check, then 7 days of waiting. Accounts that never proved an identity cannot be recovered this way | Owner, on advice of the security lead | R1 opens |
+| OD-28 | May controlled exams record camera and screen, and for how long? | Strong evidence (E4) against privacy | No recording; recording for 30 days; test centres only | Recording by separate consent, kept 30 days, with an alternative without recording | Counsel | R2 design |
+| OD-29 | Which identity-check provider and documents are used, and is any national identity number excluded? | Cost per check, exclusion of people without documents | One provider; two; official service | One provider behind an adapter; no national number is stored | Owner and counsel | R2 build |
+| OD-30 | Is automatic extra time in tests given without a document? | Dignity against misuse | Always ask for a document; never; automatic up to a limit | 25% or 50% extra time without a document | Owner | R2 opens |
+| OD-31 | Does accepting an offer in the product form a contract, and which wording is needed? | Legal effect for candidate and employer | Contract; statement of intent; depends on country | The product records an answer to a letter from the employer and does not claim more | Counsel | R1 opens |
+| OD-32 | Which words and requirements in a job post are refused, and which legal exceptions exist? | Discrimination | One list; list by country; warnings only | One list with a reviewed exception | Counsel | R1 opens |
+| OD-33 | What are the exact clocks for urgent removal, complaints and breach notices, and can they be staffed at all hours from R1? | Legal duty and cost of a duty rota | Own rota; contracted service; narrower launch | The reported clocks in the security specification, with a duty rota from R1 | Counsel for the clocks, owner for the rota | R1 opens |
+| OD-34 | On which ground may an employer or institution process data about its people here, when consent is not free? | Employment, learning and placement records | Contract; legal duty; consent for each optional use | Consent only for optional sharing; the organization states its own ground for the rest | Counsel | R3 design |
+| OD-35 | May people outside India open accounts before their country has opened? | Foreign privacy and consumer rules may apply | Refuse; allow without targeting; allow | Allowed for individuals aged 18 or older without local marketing or sales | Counsel | R1 opens |
+| OD-36 | Who bears a payment reversed after a milestone was released, and how long may money be held? | Loss and licence limits | Platform; freelancer; shared reserve | The platform does not take it from the freelancer without a decided dispute | Finance and counsel | R5 design |
+| OD-37 | Which load and data volume must each release carry? | Size of tests and hosting cost | By pilot results; by partner lists | The assumptions in the [NFR](../01-product/NFR.md) (AS-N01) | Owner with the Chief Technology Officer | R1 build |
+| OD-38 | Is the brand direction accepted, and is there money for paid research participants, a Hindi editor and an outside accessibility audit? | Quality claims need outside eyes | Accept; other direction; later audit | Accepted, with the audit before R1 opens | Owner | R0 build |
+| OD-39 | Is a second factor required for recruiters, owners and sellers from the first day? | Safety against friction | Required; offered; required after a limit | Required | Owner | R0 build |
 
 ## 6. Decisions taken
 

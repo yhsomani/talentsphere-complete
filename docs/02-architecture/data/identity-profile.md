@@ -274,7 +274,7 @@ One decision about one purpose. Rows are only added.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | `account_id` | fk(Account) | The person whose data it is |
-| `purpose` | enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording, external_ai_training) | |
+| `purpose` | enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording, external_ai_training, equality_monitoring) | |
 | `scope_org_id`? | ref(Organization) | Required for `talent_pool` and `workforce_skills` |
 | `scope_ref`? | text(80) | Claim or session, for `verification` and `recording` |
 | `state` | enum(granted, refused, withdrawn, expired) | |
