@@ -1,6 +1,6 @@
 # TalentSphere: single source of truth
 
-Start here. This page says what TalentSphere is, which decisions are fixed and which document owns each subject. When two documents disagree, the owner named here is right and the other is corrected.
+Start here. This page says what TalentSphere is, which current design defaults guide the blueprint and which document owns each subject. When two documents disagree, the owner named here is right and the other is corrected.
 
 **Status.** This is the target blueprint for a product planned from zero. It states what should be built. It takes effect when the owner accepts it, and it does not by itself approve any work. It is not a description of any software and says nothing about progress.
 
@@ -10,9 +10,11 @@ TalentSphere is one connected platform for learning, proving, showing and using 
 
 **Mission:** give everyone a fair way to prove what they can do, and give organizations a reliable reason to believe it.
 
-## Fixed decisions
+## Current design defaults
 
-| Subject | Decision | Owner document |
+The rows below are the current normative design defaults used to keep the blueprint coherent. They are **not evidence of project-owner approval**. The blueprint takes effect only when the owner accepts it. Formal project decisions are recorded only in [Risks and open decisions §6](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md#6-decisions-taken), with a date, a named decision-maker and the documents changed. A working assumption marked `Accepted` in the open-decision table is not an approved decision unless it also appears in §6. The formal decision register is currently empty; no owner approval is claimed here.
+
+| Subject | Current design default | Owner document |
 | --- | --- | --- |
 | Core asset | Evidence with a source, a date and a strength from E0 to E4 | [Domain architecture §7](docs/02-architecture/DOMAIN_ARCHITECTURE.md#7-evidence-strength) |
 | Who decides about people | A named person. Software advises and explains | [Business rules](docs/01-product/BUSINESS_RULES.md) |
