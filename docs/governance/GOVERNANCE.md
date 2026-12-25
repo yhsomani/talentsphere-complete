@@ -59,14 +59,14 @@ A change that alters behaviour changes its specification in the same change. An 
 
 ## 7. Earlier documents
 
-Documents from before the blueprint were removed on 2026-12-25 on the owner's instruction. Four of them stay as inputs of tests and are listed in the [index](../INDEX.md#files-that-tests-read). They have no authority. Commit `be2f12d` is the last that holds them all.
+Documents from before the blueprint were removed on 2026-12-25 on the owner's instruction. Four of them stay as inputs of tests and are listed in the [index](../INDEX.md#files-that-tests-read). They have no authority. Commit `4ed434a` on `main` is the last that holds them all.
 
 ## 8. What agent automation can and cannot do
 
 The procedure is the autonomous-engineering skill. It grants no authority. By the owner's decision of 2026-12-24 it is a baseline and not a limit, and the order of priority is: product outcome, evidence and truth, user and business requirements, security and integrity, adaptive lifecycle, agent organization, tools and technology, documentation and governance. That decision removed no approval.
 
 - Nothing runs between sessions unless it was scheduled. Assigning an issue does not start an agent.
-- The review gate checks the exact head and base. It blocks a merge only if the repository's rules require it.
+- The review gate checks the exact head and base. The ruleset "Protect main" has required it since 2026-12-25, so a failed or missing gate blocks the merge.
 - Client settings are a second line of defence, not a sandbox.
 - Secrets, repository rules, production access and merging stay with the owner.
 - The setup is judged by results: escaped defects, repeated findings, time to a verified fix.
