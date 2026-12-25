@@ -757,9 +757,11 @@ export function registerWorkHistoryRoutes(app: FastifyInstance, deps: WorkHistor
             })),
           };
         }
-        const { corporateEmail: _mailbox, ...withoutMailbox } = view;
+        // The time of the last change moves when a referee answers, so beside no
+        // visible reference it would tell that one said no (GAP-374).
+        const { corporateEmail: _mailbox, updatedAt: _changed, ...shown } = view;
         return {
-          ...withoutMailbox,
+          ...shown,
           verificationStatus: statusForOthers(h.verificationStatus),
         };
       });

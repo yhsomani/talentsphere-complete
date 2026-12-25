@@ -238,7 +238,7 @@ Paths have the `/api/v1` prefix. Each row names the requirement it comes from.
 | `POST /candidates/work-history/:id/references/request` | 429 / 503 | Over 10 per account per hour (AMD-06). 503 if delivery is not configured or the invitation could not be queued; the stored request is removed and the budget is returned, so a retry is accepted (K-02, K-05) |
 | `POST /alumni/affiliations/:id/verify` | 422 | The `email_domain` method while account emails are unverified. Creating an affiliation with a matching domain no longer auto-verifies it (stays `unverified`, 201) (AMD-03) |
 | `GET /applications/:id`, `GET /jobs/:id/applications` | 200 | For the hiring team a withdrawn application has no `coverLetter`, no evidence and no work history (empty lists, zero counts), and `candidate` holds only `id`, `userId` and `fullName` (GAP-373) |
-| `GET /candidates/:candidateId/work-history`, `GET /candidates/:candidateId/work-history-graph` | 200 | Only the person and platform admins see `pending_verification`; for others such a role is `unverified`, and the graph leaves out a reference that did not confirm it (GAP-374) |
+| `GET /candidates/:candidateId/work-history`, `GET /candidates/:candidateId/work-history-graph` | 200 | Only the person and platform admins see `pending_verification`; for others such a role is `unverified`, the list has no `updatedAt`, and the graph leaves out a reference that did not confirm it (GAP-374) |
 | `GET /candidates/:candidateId/work-history-graph` | 400 | `includeUnverified` other than `true/false/1/0` (AMD-10) |
 | `POST /billing/stripe-webhook` | 503 | Stripe could not be reached to re-fetch the subscription; nothing recorded, Stripe redelivers (AMD-16) |
 | `GET /ready` | 200 / 503 | See Readiness (AMD-13, K-08) |

@@ -1234,8 +1234,7 @@ describe('A referee who did not confirm the role (GAP-374)', () => {
       const seenBy = async (token: string) => {
         const graph = await call('GET', `${base}/work-history-graph?includeUnverified=true`, token);
         const list = await call('GET', `${base}/work-history?includeUnverified=true`, token);
-        // The time of the last change is not part of what is compared.
-        return JSON.stringify([graph, list]).replace(/"(generatedAt|updatedAt)":"[^"]*"/g, '');
+        return JSON.stringify([graph, list]);
       };
       const before = await seenBy(reader.token);
       expect(before).toContain('Quiet Company');
