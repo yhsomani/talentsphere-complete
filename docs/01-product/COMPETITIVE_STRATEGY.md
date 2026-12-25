@@ -4,7 +4,7 @@ This file owns the market evidence for TalentSphere: what is reported about othe
 
 ## 1. Method and limits
 
-- The research was done on 2026-12-25 by web search. Attempts to open product and official pages failed, so **every reported fact comes from a search result summary, not from a page read in full**.
+- The market scan was collected on 2026-12-25. Most vendor, price and product facts below still come from search-result summaries because the underlying pages were not opened and products were not tested. On 2026-12-26, one material ownership fact (Coursera's combination with Udemy) was separately checked against Coursera's SEC filings and is cited to primary sources L100–L101. That targeted check does not refresh the rest of the market scan.
 - No product was used or tested. There were no interviews with users, employers or institutions.
 - Prices, user counts and terms change, and several sources contradict each other. Contradictions are shown, not averaged.
 - User counts are company claims about registered or active accounts and cannot be compared with each other.
@@ -29,7 +29,7 @@ A mark covers all text in the cell before it, back to the previous mark. Release
 
 | Platform | Audience | Objective | Main features | Key user journey |
 | --- | --- | --- | --- | --- |
-| Udemy | Self-paying adults, instructors, companies [O] | Marketplace share plus enterprise subscription [O]. Owned by Coursera since 2026-05-11 [F* L1] | Course marketplace, subscription, business catalogue, admin analytics [A] | Search, buy or subscribe, watch, get a completion certificate [A] |
+| Udemy | Self-paying adults, instructors, companies [O] | Marketplace share plus enterprise subscription [O]. Coursera completed its combination with Udemy on 2026-05-11; Udemy became Coursera's wholly owned subsidiary [F L100, L101] | Course marketplace, subscription, business catalogue, admin analytics [A] | Search, buy or subscribe, watch, get a completion certificate [A] |
 | Coursera | Learners, universities, industry partners, enterprises, governments [O] | Subscriptions, enterprise licences and degrees [O] | Courses, professional certificates, degrees, team offers [F L7, L9] | Subscribe, complete graded work, earn and share a certificate [A] |
 | edX | Learners, universities, enterprises [O] | Paid certificates and programmes on university content [O] | Courses, verified certificates, programmes, degrees, business catalogue [F L14, L15] | Study free, then pay for a verified certificate [F L14] |
 | Udacity | People moving up in technology, enterprises [O] | Paid practical programmes, sold also through Accenture [O] | Nanodegrees, subscription, business track, accredited AI-product MBA from March 2026 [F L17, L18] | Subscribe, do project work, receive a review and a credential [A] |
@@ -363,7 +363,7 @@ A mark covers all text in the cell before it, back to the previous mark. Release
 
 | # | Pattern | Mark | Consequence for TalentSphere |
 | --- | --- | --- | --- |
-| 1 | Owners are combining: Coursera with Udemy, upGrad with Unacademy and Internshala, Indeed with Glassdoor, Workday with Paradox | [F* L1, L36, W47, W31; F W76] | Learning and hiring are being joined by purchase. Time matters, but so does a reason to exist beside a group |
+| 1 | Owners are combining: Coursera with Udemy, upGrad with Unacademy and Internshala, Indeed with Glassdoor, Workday with Paradox | [F L100, L101; F* L36, W47, W31; F W76] | Learning and hiring are being joined by purchase. Time matters, but so does a reason to exist beside a group |
 | 2 | Content is losing pricing power; creator terms move to usage | [F L3, L8, L20; O] | Do not build the business on selling content |
 | 3 | Every large hiring vendor ships AI agents | [F W26, W34, W40; F* L72, W42] | AI matching is expected, not a difference |
 | 4 | Old skill signals weaken: puzzle tests are questioned and public question sites shrink | [F* L44, L52, W15] | Assessed work with known conditions should gain value |
@@ -500,7 +500,7 @@ Exact measures are in the [BRD](BRD.md#14-success-measures).
 
 ## 12. Sources
 
-All sources were seen only as search result summaries on **2026-12-25**. L = learning and early-career research, W = work and hiring research, G = regulation research. Numbers follow the research records, so some are missing where a source is not used here.
+The market scan and most cited sources below were seen as search-result summaries on **2026-12-25**. The exception is L100–L101: official SEC filings opened and checked on **2026-12-26** for the Coursera–Udemy combination. L = learning and early-career research, W = work and hiring research, G = regulation research. Numbers follow the research records, so some are missing where a source is not used here.
 
 ### Learning, assessment, early careers, guidance and events
 
@@ -594,6 +594,9 @@ All sources were seen only as search result summaries on **2026-12-25**. L = lea
 - L95 https://yespress.io/devpost
 - L96 https://g2.com/products/devpost-for-teams/pricing
 - L97 https://sourceforge.net/software/product/Devpost/
+
+- L100 https://www.sec.gov/Archives/edgar/data/1651562/000114036126020399/ef20072971_8k.htm
+- L101 https://www.sec.gov/Archives/edgar/data/1651562/000165156226000072/cour-20260930.htm
 
 ### Networks, hiring, work, workforce and credentials
 

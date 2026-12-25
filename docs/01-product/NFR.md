@@ -2,11 +2,11 @@
 
 This file owns the measurable qualities of the platform: how fast, how reliable, how safe, how accessible and how easy to change it must be. Behaviour that people can see is in the [functional requirements](FRD.md) and the [feature specifications](features/). Controls are in the [security specification](../02-architecture/SECURITY_SPECIFICATION.md), indicators and alerts in [observability and reliability](../04-engineering/OBSERVABILITY_AND_RELIABILITY.md), test methods in the [test strategy](../04-engineering/TEST_STRATEGY.md). If a number elsewhere differs from this file, this file holds.
 
-These are targets. None has been measured, because nothing is built.
+These are proposed design targets. None has been measured, because nothing is built. They are not measured service levels, ratified SLOs, contractual SLAs or evidence that a team or hosting budget can meet them. A row marked `Requirement` identifies the blueprint's selected target; it does not by itself record project-owner approval. Before a release relies on a target as an acceptance gate, the owner and CTO must approve the release's workload profile, target set, measurement method, capacity, operating coverage and cost. No target may be promised to customers or entered into a contract as an SLA/SLO without explicit approval recorded under OD-44.
 
 ## 1. How to read it
 
-- **Status.** `Requirement` is decided and binds each release from the stated one. `Assumption` is a sensible starting value that must be confirmed by measurement or by research with people before it binds; section 16 says how.
+- **Status.** `Requirement` is the target currently selected by this blueprint and the intended acceptance threshold from the stated release; it becomes binding for that release only when the owner accepts the release target set. `Assumption` is a provisional starting value that must be confirmed by measurement or research with people before it binds; section 16 says how. Neither label is proof of owner approval, a measured result or an external service commitment.
 - **From** is the first release that must meet the target.
 - **Percentiles.** p95 means that 95 of 100 cases are at least this good. Times at the service are measured where the request enters the application, without the public network. Field values are measured with real visits.
 - **Reference conditions.** A mid-range Android phone of about four years of age on a 4G connection with 9 Mbit/s and 170 ms delay, and the data volume that the owner states for the release (AS-N01). Load is three times the stated peak.
