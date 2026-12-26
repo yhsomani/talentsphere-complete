@@ -21,10 +21,10 @@
 | TSD-010 | Define context-aware navigation and screen contract | experience architecture | DONE (proposed) | Surfaces, context switch and screen contract recorded |
 | TSD-011 | Define AI safety/quality governance | AI governance | DONE (proposed) | Risk tiers, control expectations and test obligations listed |
 | TSD-012 | Define roadmap and evidence gates | roadmap and gates | DONE (proposed) | Dependency-led waves and go/no-go controls recorded |
-| TSD-013 | Conduct all adversarial specialist review passes | review register | OPEN | Findings, resolution, evidence and approvals recorded |
+| TSD-013 | Conduct all adversarial specialist review passes | review register | PARTIAL — desk-based 18-lens critique recorded; independent specialist reviews OPEN | Independent reviewer findings, resolutions, evidence and approvals recorded |
 | TSD-014 | Synchronize detailed FR/BR/NFR/data/API/screen/test specifications | canonical documents | OPEN | No critical/high requirement remains only in a proposal |
 | TSD-015 | Obtain owner decisions and professional approvals | decision register | BLOCKED on decision-makers | Formal decisions, legal counsel and risk approvals |
-| TSD-016 | Complete full screen-by-screen and per-control discovery from approved journeys | screen specifications and flow corpus | OPEN | Every in-scope control/state has a testable contract |
+| TSD-016 | Complete full screen-by-screen and per-control discovery from approved journeys | screen specifications and flow corpus | PARTIAL — 46 candidate screen families catalogued; canonical screen/control specifications OPEN | Every adopted control/state has a testable contract and canonical ID |
 | TSD-017 | Validate all journeys with real users and buyers | research and journey evidence | BLOCKED on research access | Research protocols, participants, synthesis and evidence |
 | TSD-018 | Validate commercial model and unit economics | BRD/business model | BLOCKED on customer and cost data | Willingness-to-pay, cost-to-serve and contribution evidence |
 | TSD-019 | Validate integration and vendor assumptions | integration specification | OPEN | Vendor-neutral contracts and due diligence evidence |
