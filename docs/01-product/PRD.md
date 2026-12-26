@@ -206,3 +206,17 @@ A feature is accepted when:
 ## 12. Later expansion
 
 These directions are possible because of the design, and are not promised: national skills and credit networks; returning-to-work programmes; public employment services; professional bodies that manage continuing education on the platform; verified volunteering; relocation support with licensed partners; regional languages beyond Hindi; research access to anonymous, consented labour-market data under an ethics process. Each needs its own case, a domain owner and a place in the catalogue before work starts.
+
+
+## User journey and screen-flow documentation
+
+The PRD remains authoritative for product outcomes, target audiences, scope, feature commitments and release sequencing. Screen inventories and flow diagrams are UX documentation companions; they do not narrow or re-approve product scope.
+
+- [Full-product user-flow index](../03-experience/flows/README.md)
+- [Platform overview](../03-experience/flows/platform-overview.md)
+- [Complete screen inventory](../03-experience/SCREEN_INVENTORY.md)
+- [Role and account inventory](../03-experience/ROLE_INVENTORY.md)
+- [Feature / journey / screen / flow traceability](../03-experience/FLOW_TRACEABILITY_MATRIX.md)
+- [Coverage and open UX-flow gaps](../03-experience/FLOW_COVERAGE_REGISTER.md) · [open items](../03-experience/FLOW_OPEN_ITEMS.md)
+
+Release availability remains controlled by the PRD and approved owner decisions. A screen or flow labelled for a later release is target-product documentation, not a statement that the capability is available in the public launch slice.
