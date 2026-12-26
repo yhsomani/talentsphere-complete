@@ -37,7 +37,7 @@ The formal owner [Decision Register](../00-governance/DECISION_REGISTER.md) reco
 - 35 formal roles/capabilities: 8 personal capabilities, 17 organization roles, 10 staff roles; plus five account types and seven organization types.
 - Workflow-bearing nested dialogs, drawers, tabs, wizards and confirmations remain to be independently decomposed; they are not included in 405.
 
-See [Screen Inventory](SCREEN_INVENTORY.md) and [Role Inventory](ROLE_INVENTORY.md).
+See [Screen Inventory](SCREEN_INVENTORY.md), [Role Inventory](ROLE_INVENTORY.md), [27 role journeys](flows/role-based-journeys.md), [13 cross-role processes](flows/cross-role-business-processes.md), [state transition index](STATE_TRANSITION_INDEX.md), and [flow traceability matrix](FLOW_TRACEABILITY_MATRIX.md).
 
 ## 4. Execution phases and quality gates
 
@@ -45,14 +45,14 @@ See [Screen Inventory](SCREEN_INVENTORY.md) and [Role Inventory](ROLE_INVENTORY.
 |---|---|---|---|
 | 1. Documentation discovery | Inventory authorities; reconcile proposed, outdated and conflicting flow docs | **PASS — discovery baseline established** | Source hierarchy and full-scope conflict recorded |
 | 2. Product and role discovery | 22 domains, 214 features, 35 roles, 27 journeys, 13 processes | **PASS — baseline inventoried** | Screen and role inventories |
-| 3. Information architecture | Reconcile 405 IDs, routes, entry/exit refs, global and cross-module navigation | **IN PROGRESS** | Destination census and validated IA map |
-| 4. Role/user journeys | Convert 27 journeys to separate role-specific diagrams | **PENDING** | Journey diagrams and role/screen traceability |
-| 5. Module workflows | Module-level diagrams for 22 domains and nine screen groups | **IN PROGRESS** | Domain maps with valid destinations |
-| 6. Individual screen flows | One interaction/decision flow per screen; decompose workflow-bearing subinterfaces | **IN PROGRESS** | 405 screen drafts; audited contracts and overlay census |
-| 7. Cross-role/state workflows | Model 13 processes, handoffs, transitions, notification and exceptions | **PENDING** | Process diagrams and valid/invalid state models |
+| 3. Information architecture | Reconcile 405 IDs, routes, entry/exit refs, global and cross-module navigation | **DRAFTED — 405 indexed; 22 module maps** | Destination validity and context-switch audit remain open |
+| 4. Role/user journeys | Convert 27 journeys to separate role-specific diagrams | **DRAFTED — 27 diagrams / 221 source steps** | Journey, role, release and screen association audit remains open |
+| 5. Module workflows | Module-level diagrams for 22 domains and nine screen groups | **DRAFTED — 22 domain maps** | Validate every edge and external/system destination |
+| 6. Individual screen flows | One interaction/decision flow per screen; decompose workflow-bearing subinterfaces | **DRAFTED — 405 screen flows** | Interaction contracts, overlay census, branch and state audit remain open |
+| 7. Cross-role/state workflows | Model 13 processes, handoffs, transitions, notification and exceptions | **DRAFTED — 13 business process flows; 136 state diagrams indexed** | Actor, transition, invalid path, notification and business-rule audit remain open |
 | 8. Consolidation | One authoritative home per subject; index and traceability | **IN PROGRESS** | Authority labels, links, no duplicated product rules |
-| 9. Independent criticism | Product, UX, BA, edge-case, documentation and critical-review passes | **PENDING** | Findings log and decision-linked resolutions |
-| 10. Final audit | ID/link/branch coverage, Mermaid syntax/render, permission and NFR consistency, scope check | **PENDING** | Reproducible counts and gate results |
+| 9. Independent criticism | Product, UX, BA, edge-case, documentation and critical-review passes | **PARTIAL — wedge/full-scope conflict reviewed** | Full six-lens critique and findings/resolutions register not yet run |
+| 10. Final audit | ID/link/branch coverage, Mermaid syntax/render, permission and NFR consistency, scope check | **NOT RUN** | Static branch/link/ID checks and rendered Mermaid evidence remain required |
 
 ## 5. Sequential specialist review method
 
@@ -68,7 +68,7 @@ Muse AI multi-agent orchestration is not available in this context; no separate 
 
 ## 7. Completion measurement
 
-The [coverage register](FLOW_COVERAGE_REGISTER.md) distinguishes identified, drafted, validated, rendered and approved. A generated chart is not a validated flow. No 100% claim is permitted until every required gate has verifiable evidence.
+The [coverage register](FLOW_COVERAGE_REGISTER.md) records 405 screen-flow drafts, 22 module maps, 27 journey diagrams, 13 cross-role process diagrams and 136 indexed state diagrams. It distinguishes identified, drafted, validated, rendered and approved. A generated chart is not a validated flow. No 100% claim is permitted until every required gate has verifiable evidence.
 
 ## 8. Scope protection
 
