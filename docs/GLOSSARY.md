@@ -59,6 +59,13 @@ One meaning for each term, in documents, in the product and in code.
 | Unit | A part of an organization: department, campus, team or client |
 | Verification | An accountable party confirms or declines a claim |
 | Verified career outcome | A job, internship, promotion, paid contract or recognized qualification confirmed by the other party. The measure is defined in the [BRD](01-product/BRD.md) |
+| Job verification | A review of the job posting and its terms; it is separate from verifying the employer's legal entity. |
+| Organization verification | A review of the organization's identity and representative authority; it does not certify every related posting or transaction. |
+| Person | A human being who may hold one or more accounts, capabilities and organization memberships over time. |
+| Persona | A user-research or experience-design model of needs and context; it is not an account type or permission. |
+| Quiz | An assessment used inside a course, generally for practice or knowledge checking; not every assessment is a quiz. |
+| Subscription | A commercial agreement for a plan, period, seats or usage; it is not an authorization permission. |
+| User type | A catalogue category for an actor/persona and its primary product intent; it is not a role or permission. |
 
 
 ## Controlled terminology
