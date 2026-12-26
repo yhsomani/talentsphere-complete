@@ -9,12 +9,12 @@
 |---|---|---:|---|
 | Identity and professional profile | IDN / PRO | 9 | [identity-profile.md](../01-product/features/identity-profile.md#idn-identity-and-access) |
 | Jobs and recruitment | JOB / REC | 13 | [jobs-recruitment.md](../01-product/features/jobs-recruitment.md#job-job-marketplace) |
-| Learning | LRN | 6 | [learning.md](../01-product/features/learning.md#lrn-learning) |
-| Skills, assessment and credentials | SKL / ASM / CRD | 17 | [skills-assessment-credentials.md](../01-product/features/skills-assessment-credentials.md#skl-skills-and-evidence) |
+| Learning | LRN | 6 | [learning.md](../01-product/features/learning.md#lrn--learning) |
+| Skills, assessment and credentials | SKL / ASM / CRD | 17 | [skills-assessment-credentials.md](../01-product/features/skills-assessment-credentials.md#skl--skills-and-evidence) |
 | Campus, freelance and ventures | CAM / FRL / VEN | 17 | [campus-freelance-ventures.md](../01-product/features/campus-freelance-ventures.md#cam-early-careers-and-campus) |
 | Organizations and commerce | ORG / PAY | 21 | [organizations-commerce.md](../01-product/features/organizations-commerce.md) |
-| Projects, career and mentorship | PRJ / CAR / MNT | 9 | [portfolio-career-mentorship.md](../01-product/features/portfolio-career-mentorship.md#prj-projects-and-portfolio) |
-| Social, messaging, communities and events | SOC / MSG / COM / EVT | 10 | [social-community-events.md](../01-product/features/social-community-events.md#soc-professional-network) |
+| Projects, career and mentorship | PRJ / CAR / MNT | 9 | [portfolio-career-mentorship.md](../01-product/features/portfolio-career-mentorship.md#prj--projects-and-portfolio) |
+| Social, messaging, communities and events | SOC / MSG / COM / EVT | 10 | [social-community-events.md](../01-product/features/social-community-events.md#soc--professional-network) |
 | Trust and platform | TRS / PLT | 30 | [trust-platform.md](../01-product/features/trust-platform.md#trs-trust-safety-and-administration) |
 | Functional requirements shared lifecycles | FRD §24.1–§24.4 | 4 | [FRD §24](../01-product/FRD.md#24-shared-state-machines) |
 | **Total feature-specific** | **22 product domains** | **132** | Nine canonical feature specifications |
