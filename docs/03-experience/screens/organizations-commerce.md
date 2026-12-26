@@ -82,7 +82,7 @@ flowchart TD
 | Route | `o/members`, `o/members?tab=invitations` |
 | Purpose | See who has access and invite people |
 | Access | `organizations.member.read`; invite needs `organizations.member.invite` |
-| From / to | People menu / ORG-S05 |
+| From / to | [rail] People / ORG-S05 |
 | Layout | LT-LIST with tabs Members and Invitations; invite form in CMP-18 |
 | Components | CMP-26 (name, position, unit, roles, state), CMP-27, PAT-06 |
 | Data | ORG-E03, ORG-E04 |
@@ -210,7 +210,7 @@ flowchart TD
 | Route | `o/settings/verification` |
 | Purpose | Prove the organization |
 | Access | `organizations.verification.submit`, sending with PAT-16 |
-| From / to | Set-up list, reminders, blocked actions / ORG-S02 |
+| From / to | ORG-S02 set-up list, PLT-S01 reminders, [any] blocked actions / ORG-S02 |
 | Layout | LT-FORM: "What we need" first, then "Details", "Documents", "Your link to it", "Check and send" |
 | Components | CMP-16, CMP-14, CMP-41 for the request, question and answer box |
 | Data | ORG-E06 |
@@ -612,7 +612,7 @@ flowchart TD
 | Route | `/pricing`, `/pricing?for=employers` |
 | Purpose | Compare plans honestly |
 | Access | Everyone; people under 18 see free features only |
-| From / to | Header, limit messages / PAY-S02, PAY-S06, contact form for quoted plans |
+| From / to | [header] pricing, [any] limit messages / PAY-S02, PAY-S06, TRS-S09 contact form for quoted plans |
 | Layout | LT-DETAIL: audience tabs, plan columns, full comparison table, questions |
 | Components | CMP-20, CMP-24, CMP-26, month or year switch CMP-08, "What stays free" list, refund rule |
 | Data | PAY-E01, PAY-E02 |
@@ -630,7 +630,7 @@ flowchart TD
 | Route | `/checkout/{orderId}` |
 | Purpose | See everything, then pay once |
 | Access | The buyer, adult; organization buyer with `payments.order.create` |
-| From / to | Course, booking, ticket, promotion, plan / PAY-S03 |
+| From / to | LRN-S04, MNT-S05, EVT-S03, JOB-S15, PAY-S01 / PAY-S03 |
 | Layout | LT-FOCUS: what you buy; code; billing; payment |
 | Components | CMP-49 with item, discount and who gives it, tax, total, renewal date, refund rule; PAT-17; partner form in a frame or on the partner's page |
 | Data | PAY-E04, PAY-E05, PAY-E06 |
@@ -660,7 +660,7 @@ flowchart TD
 | Route | `/checkout/{orderId}?result=1` |
 | Purpose | Say truly whether it worked |
 | Access | As PAY-S02 |
-| From / to | Partner's page / bought item, PAY-S04 |
+| From / to | [external] the payment partner's page / the bought item (for example LRN-S05, MNT-S07, EVT-S04, JOB-S14 or PAY-S06), PAY-S04 |
 | Layout | LT-FOCUS |
 | Components | CMP-29, CMP-41 (order, payment, access), CMP-01 to the bought item |
 | Data | PAY-E04, PAY-E06 |
@@ -676,7 +676,7 @@ flowchart TD
 | Route | `/orders`, `/orders/{orderId}` |
 | Purpose | Find purchases, receipts and refunds |
 | Access | The buyer |
-| From / to | Person menu, emails / PAY-S05, bought item |
+| From / to | [person menu] orders, [email] receipts / PAY-S05, the bought item |
 | Layout | LT-LIST; order as LT-DETAIL |
 | Components | CMP-25, CMP-32, CMP-41, document links, "Get help with this order" |
 | Data | PAY-E04, PAY-E13, PAY-E15 |
@@ -712,7 +712,7 @@ flowchart TD
 | Route | `/settings/plan` |
 | Purpose | See, change or cancel the plan |
 | Access | The person |
-| From / to | Settings, renewal notice / PAY-S01, PAY-S02 |
+| From / to | [person menu] settings, PLT-S01 renewal notice / PAY-S01, PAY-S02 |
 | Layout | LT-SETTINGS: plan and next charge; use against limits; change; cancel |
 | Components | CMP-29 meters with numbers, CMP-49 change preview, CMP-17 cancel (two steps at most), keep-list for items above the limit |
 | Data | PAY-E07, PAY-E08 |
@@ -735,7 +735,7 @@ flowchart TD
 | Route | `o/billing`, `o/billing?tab=seats`, `o/billing?tab=usage` |
 | Purpose | Plan, seats and spend at a glance |
 | Access | `payments.billing.read`; seats `payments.seat.assign`; plan `payments.subscription.manage` |
-| From / to | Manage menu, seat shortage / PAY-S02, PAY-S08, PAY-S09 |
+| From / to | [rail] Manage, [any] seat shortage / PAY-S02, PAY-S08, PAY-S09 |
 | Layout | LT-DASH: open amount and next charge; seats; use; spend |
 | Components | CMP-29, CMP-26 seat list, CMP-54, change and cancel as in PAY-S06 |
 | Data | PAY-E07, PAY-E08, PAY-E19 |
@@ -804,7 +804,7 @@ flowchart TD
 | Route | `/teach/earnings/setup`, `/mentor/earnings/setup`, `/freelance/earnings/setup`, `o/earnings/setup` |
 | Purpose | Become payable |
 | Access | Adult seller, or `payments.seller_account.manage`; PAT-16 |
-| From / to | Paid offer, Earnings / partner's page, PAY-S09, PAY-S11 |
+| From / to | [any] a paid offer, PAY-S11 / [external] the payment partner's onboarding page, PAY-S09, PAY-S11 |
 | Layout | LT-FORM, PAT-04: Terms and fee, Identity, Partner checks, Tax, Ready |
 | Components | CMP-16, example calculation of one sale, CMP-41 |
 | Data | PAY-E09, PAY-E10, PAY-E18 |
@@ -828,7 +828,7 @@ Bank details are entered on the partner's page only.
 | Route | `/teach/earnings`, `/mentor/earnings`, `/freelance/earnings`, `o/earnings` |
 | Purpose | Understand every amount and date |
 | Access | The seller, or `payments.payout.read` |
-| From / to | Space menu / PAY-S10, PAY-S12 |
+| From / to | [rail] space menu Earnings / PAY-S10, PAY-S12 |
 | Layout | LT-DASH: on hold, payable, on its way, next payout; then Sales and Payouts tabs |
 | Components | CMP-26, line detail (price, code and who paid for it, fee, tax, withheld, yours), CMP-41 per payout |
 | Data | PAY-E09, PAY-E05, PAY-E12 |

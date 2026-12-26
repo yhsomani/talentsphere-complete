@@ -23,7 +23,7 @@ flowchart LR
 | Route | `/profile/skills`; add dialog `/profile/skills?add=1` |
 | Purpose | Keep an honest list of skills and see which have proof |
 | Access | Any signed-in person, own record |
-| From / to | Profile, onboarding, skill page / SKL-S02, SKL-S05, ASM-S13 |
+| From / to | PRO-S02, PRO-S01, SKL-S03 / SKL-S02, SKL-S05, ASM-S13 |
 | Layout | LT-LIST without preview |
 | Sections | Suggestions from new evidence (CMP-24); "Choose what applies" cards after a split; featured skills; all skills as rows with skill chip, claimed level, evidence badge, freshness (CMP-37, CMP-36, CMP-25); add dialog (CMP-17, CMP-12) |
 | Data | SKL-E04, SKL-E01 |
@@ -69,7 +69,7 @@ flowchart LR
 | Route | `/skills/{skillSlug}` |
 | Purpose | Explain a skill and lead to roles, learning, tests and jobs |
 | Access | Public |
-| From / to | Search, chips anywhere / SKL-S04, SKL-S01, ASM-S05, ASM-S13 |
+| From / to | PLT-S04, [any] skill chips / SKL-S04, SKL-S01, ASM-S05, ASM-S13 |
 | Layout | LT-DETAIL |
 | Sections | Description, four levels, own evidence when signed in, roles, ways to prove it, courses, jobs, related skills, source and licence note |
 | Data | SKL-E01, SKL-E02 |
@@ -343,7 +343,7 @@ flowchart LR
 | Route | `/practice` |
 | Purpose | Find the next useful problem |
 | Access | Public; progress when signed in |
-| From / to | Learn, skill page, plan / ASM-S04, ASM-S16, ASM-S17 |
+| From / to | [rail] Learn, Practice; SKL-S03, CAR-S04 / ASM-S04, ASM-S16, ASM-S17 |
 | Layout | LT-LIST |
 | Sections | "Next for you" with reasons (PAT-18); filters; list with type, difficulty, time, own state |
 | Data | ASM-E01, ASM-E13 |
@@ -361,7 +361,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/assessments/{assessmentId}/edit`; list at `/o/{orgHandle}/assessments` |
 | Purpose | Compose, check and publish a test |
 | Access | `assessment.definition.manage`; publish `assessment.definition.publish` |
-| From / to | Tests, job set-up, course editor / ASM-S07 |
+| From / to | ASM-S01, JOB-S13, LRN-S20 / ASM-S07 |
 | Layout | LT-FORM, **autosave**, summary with length, skills, warnings |
 | Sections | Basics; sections and questions; rules; results; checks; trial |
 | Data | ASM-E03, ASM-E04 |
@@ -523,7 +523,7 @@ flowchart LR
 | Route | `/tests/exams`, `/tests/exams/{assessmentId}` |
 | Purpose | Choose and book a skill exam |
 | Access | Public to read; adults book |
-| From / to | Skill page, plan / checkout, ASM-S08, CRD-S11 |
+| From / to | SKL-S03, CAR-S04 / PAY-S02, ASM-S08, CRD-S11 |
 | Layout | LT-LIST, then LT-DETAIL |
 | Sections | Outline with weights; comparison of standard and controlled form (PAT-13); price; badge preview; own next date |
 | Data | ASM-E03, ASM-E04 |
@@ -765,7 +765,7 @@ flowchart LR
 | Route | `/credentials` |
 | Purpose | Everything a person has earned or can prove |
 | Access | Owner |
-| From / to | Me, notices / CRD-S02, CRD-S03, CRD-S08 |
+| From / to | [rail] Me, Credentials; PLT-S01 notices / CRD-S02, CRD-S03, CRD-S08 |
 | Layout | LT-LIST |
 | Sections | Groups Verified, Not verified, Expired or ended; credential cards (CMP-44); open verification requests with next step; add |
 | Data | CRD-E02, CRD-E04 |
@@ -891,7 +891,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/credentials`, `/{credentialId}` |
 | Purpose | Find, correct, suspend and revoke |
 | Access | `credentials.credential.read`; change `credentials.credential.revoke` |
-| From / to | Certificates / CRD-S13 |
+| From / to | [rail] Learning, Certificates / CRD-S13 |
 | Layout | LT-LIST with preview |
 | Sections | Search by name or code; status; history; action dialog showing who is affected (PAT-08, PAT-16) |
 | Data | CRD-E02, CRD-E03 |
@@ -916,7 +916,7 @@ flowchart LR
 | Route | `/verify`, `/verify/{code}` |
 | Purpose | Answer "is this valid today?" to anyone |
 | Access | Public, not indexed |
-| From / to | QR code, link, footer / CRD-S02 for the holder |
+| From / to | [link] QR code or link, [footer] / CRD-S02 for the holder |
 | Layout | LT-FOCUS |
 | Sections | Code field; status in words; name, title, issuer, dates, criteria, conditions, evidence level explained; "Compare the name with the document"; genuine address note; "Report a problem" |
 | Data | CRD-E02, CRD-E07 |

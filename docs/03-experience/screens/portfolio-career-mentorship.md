@@ -88,7 +88,7 @@ flowchart LR
 | Route | `/projects/{projectId}/{slug}` |
 | Purpose | Let a reader judge the work and its support |
 | Persona and access | By visibility; public when published publicly |
-| Reached from / leads to | Profile, portfolio, search, application / person, PRJ-S07, PRJ-S08, PRJ-S09 |
+| Reached from / leads to | PRO-S10, PRJ-S05, PLT-S04, JOB-S06 / PRO-S10, PRJ-S07, PRJ-S08, PRJ-S09 |
 | Layout | LT-DETAIL: work in the main column; people, checks and skills at the side |
 | Sections and components | Summary, situation, part, outcome, media (CMP-52), AI-use statement, confidentiality label, contributions with confirmation line, source signals with date and limit, agreed public feedback, evidence badge (CMP-36, PAT-20), report (PAT-26) |
 | Data | PRJ-E01, PRJ-E02, PRJ-E03, PRJ-E04, PRJ-E07 |
@@ -139,7 +139,7 @@ flowchart LR
 | Route | `/people/{handle}/portfolio/{pageName}`; the first portfolio also at `/people/{handle}/portfolio`; private link `/portfolio-links/{token}` |
 | Purpose | Present chosen work to a visitor |
 | Persona and access | Public, or holder of a link |
-| Reached from / leads to | Shared address, profile / PRJ-S03, contact |
+| Reached from / leads to | [link] shared address, PRO-S10 / PRJ-S03, MSG-S04 to contact |
 | Layout | Theme layout, content width limited |
 | Sections and components | Sections in the owner's order; credentials with status (CMP-44); contact by message request |
 | Data | PRJ-E05, PRJ-E01, CRD-E02 |
@@ -358,7 +358,7 @@ flowchart LR
 | Route | `/career` |
 | Purpose | See the active goal, the next step and waiting goals |
 | Persona and access | Any signed-in person; own data |
-| Reached from / leads to | Home / CAR-S02, CAR-S03, CAR-S04, CAR-S05, CAR-S07, CAR-S11 |
+| Reached from / leads to | [rail] Home, Plan; PLT-S03 / CAR-S02, CAR-S03, CAR-S04, CAR-S05, CAR-S07, CAR-S11 |
 | Layout | LT-DASH |
 | Sections and components | Active goal with one next step; exploring: three trials with "Swap"; waiting goals; closed goals; links to views that apply |
 | Data | CAR-E01, CAR-E03 |
@@ -806,7 +806,7 @@ flowchart LR
 | Route | `/mentor/bookings` for mentors; `/sessions` for mentees |
 | Purpose | See and handle bookings |
 | Persona and access | Own bookings by side |
-| Reached from / leads to | Network, mentor home, calendar / MNT-S07 |
+| Reached from / leads to | [rail] Network, MNT-S10, PLT-S19 / MNT-S07 |
 | Layout | LT-LIST |
 | Sections and components | "Needs an answer" with time left; coming; past; status labels |
 | Data | MNT-E03 |
@@ -936,7 +936,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/mentoring`, `/o/{orgHandle}/mentoring/{programmeId}` |
 | Purpose | Set up and follow a programme |
 | Persona and access | ORG:`mentorship.programme.manage`; report: `mentorship.report.read`; supervisor: sessions tab |
-| Reached from / leads to | Organization navigation / MNT-S13 |
+| Reached from / leads to | [rail] organization navigation / MNT-S13 |
 | Layout | LT-LIST, then LT-FORM with tabs Settings, People, Matches, Sessions, Report |
 | Sections and components | State with next step; invitations by list or batch; safeguarding checklist for minors; group figures |
 | Data | MNT-E06, MNT-E09 |

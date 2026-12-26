@@ -48,7 +48,7 @@ flowchart LR
 
 | Aspect | Specification |
 | --- | --- |
-| Route | `/settings/safety` |
+| Route | `/settings/safety/contact` (moved from `/settings/safety`, which TRS-S02 owns; UXF-021) |
 | Purpose | See and undo blocks and mutes; decide who may connect, mention or introduce |
 | Persona and access | Everyone signed in; the block list from R1, the rest from R3 |
 | Reached from / leads to | [person menu] settings, TRS-S02 Blocked people tab, any block confirmation / PRO-S10, TRS-S02 |
@@ -135,7 +135,7 @@ flowchart LR
 | Route | `/posts/{postId}` |
 | Purpose | Read a post with its history and responses |
 | Persona and access | Anyone in the audience; public posts without sign-in |
-| Reached from / leads to | Feed, link, notification / profile, SOC-S11, proof page |
+| Reached from / leads to | SOC-S03, [link] link, PLT-S01 / PRO-S10, SOC-S11, CRD-S07 proof page |
 | Layout | LT-DETAIL |
 | Sections and components | Post, labels, poll, document pages, reactions, comments with one reply level, "Edited" history (CMP-57); "More from this person" |
 | Data | SOC-E04, SOC-E05, SOC-E06, SOC-E07, SOC-E08 |
@@ -159,7 +159,7 @@ flowchart LR
 | Route | `/feed?share={proofType}:{proofId}` as a dialog |
 | Purpose | Turn one checked result into a post, by choice |
 | Persona and access | The adult who holds the result |
-| Reached from / leads to | Credential, result, project, optional suggestion / SOC-S05 |
+| Reached from / leads to | CRD-S02, ASM-S10, PRJ-S03, PLT-S03 optional suggestion / SOC-S05 |
 | Layout | LT-FORM in a dialog |
 | Sections and components | Fixed card (CMP-44, CMP-36), text, audience preview, "Not now", "Never suggest sharing" |
 | Data | SOC-E04 with live proof from CRD, SKL, EVT or PRJ |
@@ -218,7 +218,7 @@ flowchart LR
 | Route | `/articles/{articleId}/{slug}` |
 | Purpose | Read an article and judge its basis |
 | Persona and access | Public or members, by audience |
-| Reached from / leads to | Search, feed, topic, email / SOC-S10, author, SOC-S11 |
+| Reached from / leads to | PLT-S04, SOC-S03, SOC-S11, [email] / SOC-S10, PRO-S10, SOC-S11 |
 | Layout | LT-DETAIL |
 | Sections and components | Author, dates, correction note, AI and paid statements, text, sources, series links, subscribe box, comments |
 | Data | SOC-E09, SOC-E06, SOC-E07 |
@@ -330,7 +330,7 @@ flowchart LR
 | Route | `/organizations/{orgHandle}#updates`, a section of ORG's page |
 | Purpose | Read an organization's posts and follow it |
 | Persona and access | Everyone |
-| Reached from / leads to | Organization page / SOC-S05 |
+| Reached from / leads to | ORG-S10 / SOC-S05 |
 | Layout | Section inside the LT-DETAIL page of ORG |
 | Sections and components | Follow button with follower count, post list |
 | Data | SOC-E04, SOC-E02 |
@@ -432,7 +432,7 @@ flowchart LR
 | Route | `/messages/{conversationId}` |
 | Purpose | Read and write in one conversation |
 | Persona and access | Participants |
-| Reached from / leads to | Inbox, application, booking, contract, course, event / the linked record, MSG-S06, MSG-S07 |
+| Reached from / leads to | MSG-S01, JOB-S06, MNT-S07, FRL-S10, LRN-S03, EVT-S02 / the linked record, MSG-S06, MSG-S07 |
 | Layout | LT-LIST preview pane, or a page of its own |
 | Sections and components | Header with people or context link and closing date; thread (CMP-53); role on each message; warning banners; writing field |
 | Data | MSG-E01, MSG-E02, MSG-E03 |
@@ -456,7 +456,7 @@ flowchart LR
 | Route | `/messages/requests` |
 | Purpose | Decide on writing from people without a relationship |
 | Persona and access | Adults |
-| Reached from / leads to | Inbox / MSG-S02 |
+| Reached from / leads to | MSG-S01 / MSG-S02 |
 | Layout | LT-LIST; tabs Received, Sent |
 | Sections and components | Card with text, who it is, what you share, account age; recruiter label with organization, job and pay |
 | Data | MSG-E04 |
@@ -475,7 +475,7 @@ flowchart LR
 | Route | `/messages/new?to={handle}` |
 | Purpose | Start a conversation, a request or a group |
 | Persona and access | Adults |
-| Reached from / leads to | "Message" on a person, inbox / MSG-S02 |
+| Reached from / leads to | PRO-S10 Message, MSG-S01 / MSG-S02 |
 | Layout | LT-FORM in the preview pane |
 | Sections and components | People picker, line that says "You can write directly" or "This will be sent as a request" |
 | Data | MSG-E01, MSG-E04 |
@@ -982,7 +982,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/events/new`, `/o/{orgHandle}/events/{eventId}/edit`; personal host `/communities/{communitySlug}/events/new` |
 | Purpose | Prepare, check and publish |
 | Persona and access | `events.event.manage`; publish `events.event.publish` |
-| Reached from / leads to | Presence menu, community / EVT-S02, EVT-S06 |
+| Reached from / leads to | [rail] Presence, COM-S03 / EVT-S02, EVT-S06 |
 | Layout | LT-FORM: About, Sessions, Tickets, People, Rules and results, Check |
 | Sections and components | Sections by kind; list of missing facts; preview |
 | Data | EVT-E01, EVT-E02, EVT-E03, EVT-E09 |
@@ -1040,7 +1040,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/events`, `/o/{orgHandle}/events/{eventId}` |
 | Purpose | Run an event before, during and after |
 | Persona and access | `events.registration.read` and event roles |
-| Reached from / leads to | Presence menu / EVT-S05, EVT-S07, EVT-S08, EVT-S11 |
+| Reached from / leads to | [rail] Presence / EVT-S05, EVT-S07, EVT-S08, EVT-S11 |
 | Layout | LT-DASH; then table of registrations (CMP-26) |
 | Sections and components | Needs action (approvals, disputes, scans to review), places taken, waiting list, registrations, attendance, change and cancel |
 | Data | EVT-E01, EVT-E04, EVT-E05 |

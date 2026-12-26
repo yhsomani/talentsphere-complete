@@ -140,7 +140,7 @@ flowchart LR
 | Route | `/learn` |
 | Purpose | Continue, and see what is due |
 | Persona and access | Learner; USR |
-| Reached from / leads to | Navigation, home / LRN-S06, LRN-S13, LRN-S30, LRN-S31, LRN-S34, LRN-S37 |
+| Reached from / leads to | [rail] Learn, My learning; PLT-S03 / LRN-S06, LRN-S13, LRN-S30, LRN-S31, LRN-S34, LRN-S37 |
 | Layout | LT-DASH |
 | Sections and components | Continue; due soon (tests, assignments, reviews to give, sessions); active, completed and ended courses; paths; practice due; version offers; aid applications |
 | Data | LRN-E05, LRN-E09, LRN-E20, LRN-E21 |

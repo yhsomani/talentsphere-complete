@@ -31,7 +31,7 @@ flowchart LR
 | Route | `/jobs` |
 | Purpose | Find open jobs that meet hard needs |
 | Persona and access | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 |
-| Reached from / leads to | Navigation, search, links / JOB-S02, JOB-S03 |
+| Reached from / leads to | [rail] Work, Jobs; PLT-S04, [link] links / JOB-S02, JOB-S03 |
 | Layout | LT-LIST: filters left, list centre, preview right |
 | Sections and components | Search fields (CMP-35), filter panel (CMP-27, PAT-02), active filter chips (CMP-32), job cards (CMP-39), Promoted label (CMP-55, PAT-19), order note, "Create alert" |
 | Data | JOB-E01, JOB-E02, JOB-E03, JOB-E10 |
@@ -286,7 +286,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Route | `/o/{orgHandle}/jobs` |
 | Purpose | See all posts, what is late and what needs attention |
 | Persona and access | `jobs.posting.read` |
-| Reached from / leads to | Navigation / JOB-S13, JOB-S14, REC-S03 |
+| Reached from / leads to | [rail] Hiring, Jobs / JOB-S13, JOB-S14, REC-S03 |
 | Layout | LT-LIST |
 | Sections and components | Data table (CMP-26): title, state, new candidates, replies due, closing date, confirm request; limit of open posts; filters |
 | Data | JOB-E01, REC-E01 |

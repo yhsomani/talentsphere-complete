@@ -41,7 +41,7 @@ flowchart TD
 | Route | `/join` |
 | Purpose | Start one account after the age and country check |
 | Access | Visitor; a signed-in person is sent home |
-| From / to | Any "Join", an action that needs an account, an invitation / IDN-S02, IDN-S03 |
+| From / to | [any] Join, an action that needs an account, ORG-S04, IDN-S17 / IDN-S02, IDN-S03 |
 | Layout | LT-FOCUS, two steps: "About you", "How to reach you" |
 | Components | CMP-16 step line, CMP-10 date, CMP-06 country, provider buttons CMP-01, CMP-04, CMP-07 terms, invitation banner CMP-23 |
 | Data | IDN-E01, IDN-E02, IDN-E10 |
@@ -92,7 +92,7 @@ flowchart TD
 | Route | `/sign-in?next=` |
 | Purpose | Let the owner in |
 | Access | Everyone |
-| From / to | Header, protected links, ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24, the wanted page |
+| From / to | [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24, [return] the wanted page |
 | Layout | LT-FOCUS |
 | Components | CMP-04 contact with passkey suggestion, method list, provider buttons, "I can't sign in", "Join" |
 | Data | IDN-E02, IDN-E03, IDN-E04 |
@@ -165,7 +165,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/settings/security` |
 | Purpose | Manage sign-in methods, contacts and the second step |
 | Access | Signed-in person; changes need step-up |
-| From / to | Person menu, security notice, duty banner / IDN-S07, IDN-S08 |
+| From / to | [person menu], PLT-S01 security notice, [any] duty banner / IDN-S07, IDN-S08 |
 | Layout | LT-SETTINGS |
 | Components | "To do" list by risk; Ways to sign in; Second step; Recovery codes; Contacts; Linked providers and organizations. Rows CMP-25, dialogs CMP-17 for add, remove, codes and contact change |
 | Data | IDN-E02, IDN-E03 |
@@ -256,7 +256,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/o/{orgHandle}/members/roles` |
 | Purpose | See what each role may do |
 | Access | Permission `identity.role.read` |
-| From / to | Members page / IDN-S11, IDN-S12 |
+| From / to | ORG-S03 / IDN-S11, IDN-S12 |
 | Layout | LT-LIST |
 | Components | CMP-26 with name, kind, people, last change; "Copy and edit"; "Create role" with `identity.role.manage` |
 | Data | IDN-E07 |
@@ -297,7 +297,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/o/{orgHandle}/members/{membershipId}/access` and tab "Delegations" at `/o/{orgHandle}/members/delegations` |
 | Purpose | Give, limit and explain access |
 | Access | `identity.grant.read`; changes `identity.grant.manage`; delegations `identity.delegation.manage` |
-| From / to | Members page (ORG), notices / IDN-S11 |
+| From / to | ORG-S03, ORG-S05, PLT-S01 notices / IDN-S11 |
 | Layout | LT-DETAIL |
 | Components | Grants CMP-26 with scope and end; "Why?" list with source per permission; delegations; two-step state "Meets your policy: yes or no"; "Give a role" dialog |
 | Data | IDN-E08, IDN-E09 |
@@ -349,7 +349,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/settings/privacy` |
 | Purpose | See and change every optional use of data |
 | Access | Signed-in person; for a minor, read with "Decided by your guardian" |
-| From / to | Person menu, every consent prompt / IDN-S15, PRO-S08 |
+| From / to | [person menu], [any] every consent prompt, PLT-S06, PLT-S11 / IDN-S15, PRO-S08 |
 | Layout | LT-SETTINGS |
 | Components | "Your choices" CMP-47 rows with purpose, state, date, receiver; "Needed to run your account" with reasons; per-organization choices; history; links to visibility and data. The consent prompt itself (PAT-15) is a dialog with the same parts |
 | Data | IDN-E10 |
@@ -418,7 +418,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/guardian/invitation`, `/guardian/links/{linkId}/renew` |
 | Purpose | Let an adult decide with full information |
 | Access | Holder of an invitation; deciding needs sign-in, two steps and an adult check |
-| From / to | Message / IDN-S01 or IDN-S03 and back, IDN-S18 |
+| From / to | [email] guardian invitation message / IDN-S01 or IDN-S03 and back, IDN-S18 |
 | Layout | LT-FOCUS, steps: read, prove you are an adult, choose, confirm |
 | Components | What the young person can and cannot do; what you will see and not see; adult check hand-over (CRD-F05); consents; settings; summary |
 | Data | IDN-E12, IDN-E10 |
@@ -445,7 +445,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/guardian`, `/guardian/people/{linkId}` |
 | Purpose | See what matters and change limits |
 | Access | Capability `guardian`, own links only |
-| From / to | Switcher, notices / IDN-S17 for renewal |
+| From / to | IDN-S09 switcher, PLT-S01 notices / IDN-S17 for renewal, CAM-S26 |
 | Layout | LT-DASH, then LT-DETAIL per young person |
 | Components | Requests; safety notices; per person: enrolled courses, events, communities, adults who can write, settings, consents, "What Ravi knows that you can see"; "Withdraw consent"; "Export", "Ask for deletion" |
 | Data | IDN-E12, IDN-E10, IDN-E11 |
@@ -568,7 +568,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/account-status` |
 | Purpose | Explain a restricted, locked or leaving account and offer what is possible |
 | Access | Person whose account is not `active` |
-| From / to | Sign-in / IDN-S05, IDN-S15, appeal page (TRS) |
+| From / to | IDN-S03 / IDN-S05, IDN-S15, TRS-S03 for an appeal |
 | Layout | LT-FOCUS |
 | Components | State in one sentence, date, reason, what still works, one main action |
 | Data | IDN-E01, IDN-E11 |
@@ -637,7 +637,7 @@ flowchart TD
 | Route | `/profile` |
 | Purpose | See, complete and arrange own facts |
 | Access | Owner |
-| From / to | Me, home / PRO-S03, PRO-S04, PRO-S08, PRO-S11, PRO-S13, PRO-S15, PRO-S16 |
+| From / to | [rail] Me, Profile; PLT-S03 / PRO-S03, PRO-S04, PRO-S08, PRO-S11, PRO-S13, PRO-S15, PRO-S16 |
 | Layout | LT-DETAIL; side column: audience summary, public address, suggestions |
 | Components | Basics (dialog), suggestions from finished work, summary, experience, education, skills (SKL), credentials (CRD), projects (PRJ), items. Each section: audience button, status CMP-32, add, order. Tips "What could help next" without a percentage |
 | Data | PRO-E01, PRO-E02, PRO-E03, PRO-E04, PRO-E07 |
@@ -755,7 +755,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Route | `/resumes` |
 | Purpose | Find, create and reuse résumés |
 | Access | Owner |
-| From / to | Me, application form (JOB) / PRO-S07, PRO-S04 |
+| From / to | [rail] Me, Résumés; JOB-S04 / PRO-S07, PRO-S04 |
 | Layout | LT-LIST |
 | Components | CMP-24 cards: name, language, last version, "Used in 3 applications"; archived tab; "New résumé" dialog |
 | Data | PRO-E05, PRO-E06 |
@@ -846,7 +846,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Route | `/people/{handle}` |
 | Purpose | Present a person as they chose |
 | Access | Anyone, with the fields their audience allows |
-| From / to | Shared link, search, feed / projects, credential check, connect, message, PRO-S14 |
+| From / to | [link] shared link, PLT-S04, SOC-S03 / PRJ-S03, CRD-S07, SOC-S01 to connect, MSG-S04 to message, PRO-S14 |
 | Layout | LT-DETAIL |
 | Components | Header with name, headline, city; sections with status words and CMP-36; side: links, languages. Actions for signed-in readers where contact rules allow; menu with share, block, report (PAT-26) |
 | Data | PRO-E01, PRO-E02, PRO-E03, PRO-E04, PRO-E09 |

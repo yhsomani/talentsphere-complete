@@ -62,14 +62,14 @@ flowchart LR
 | Aspect | Specification |
 | --- | --- |
 | Route | `/settings/safety` |
-| Purpose | One place for my reports, decisions about me, blocked people and support access |
+| Purpose | One place for my reports, decisions about me and support access, with a link to blocked and muted people |
 | Persona and access | Signed-in person; stays open for a suspended account |
-| Reached from / leads to | Person menu, notices / TRS-S03, TRS-S13 |
-| Layout | LT-SETTINGS with tabs: My reports, Decisions, Appeals, Blocked people, Support access |
-| Sections and components | CMP-25 rows with CMP-32 status; "Unblock" in the blocked list |
+| Reached from / leads to | [person menu], PLT-S01 notices, CAM-S07, MSG-S07, TRS-S01 / TRS-S03, TRS-S13, SOC-S02 |
+| Layout | LT-SETTINGS with tabs: My reports, Decisions, Appeals, Support access. A "Blocked and muted people" row opens SOC-S02, which owns the block list (UXF-021) |
+| Sections and components | CMP-25 rows with CMP-32 status; "Blocked and muted people" link row with the count |
 | Data | TRS-E01, TRS-E03, TRS-E04, TRS-E07, SOC-E03 |
 | Actions | TRS-P02, TRS-P04, TRS-P06, TRS-P28 |
-| Validation | Unblocking asks once |
+| Validation | — |
 | States | Empty reports: "You have not reported anything. Use Report in the menu of any item if something is wrong." Empty decisions: "There are no decisions about your content or account." |
 | Small screen | Tabs scroll |
 | Accessibility extras | Status is text, not colour |
@@ -255,7 +255,7 @@ flowchart LR
 | Route | `/help/requests`, `/help/requests/{ticketId}` |
 | Purpose | Follow and answer in one thread |
 | Persona and access | Owner |
-| Reached from / leads to | Person menu, notice / TRS-S13 |
+| Reached from / leads to | [person menu], PLT-S01 notice / TRS-S13 |
 | Layout | LT-LIST, then thread (CMP-53) |
 | Sections and components | Status and target; messages; proposed change with "Review and apply"; access requests; rating |
 | Data | TRS-E06, TRS-E07 |
