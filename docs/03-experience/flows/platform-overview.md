@@ -1,7 +1,7 @@
 # Platform-Level User Flow — TalentSphere
 
 **Status:** DRAFT platform overview, derived from the canonical information architecture · documentation-only.  
-**Authority:** [Information Architecture §2](../INFORMATION_ARCHITECTURE.md#2-site-map), [PRD](../01-product/PRD.md), [Access Control](../02-architecture/ACCESS_CONTROL.md). The Information Architecture remains authoritative for destinations, contexts and navigation; this file is a flow-level visualization and cross-reference.
+**Authority:** [Information Architecture §2](../INFORMATION_ARCHITECTURE.md#2-site-map), [PRD](../../01-product/PRD.md), [Access Control](../../02-architecture/ACCESS_CONTROL.md). The Information Architecture remains authoritative for destinations, contexts and navigation; this file is a flow-level visualization and cross-reference.
 
 ## Experience-level overview
 
@@ -111,7 +111,7 @@ flowchart LR
 
 ## Role-specific destinations
 
-The canonical role/capability/organization model is in [ROLE_INVENTORY.md](ROLE_INVENTORY.md) and [Access Control](../02-architecture/ACCESS_CONTROL.md). The 27 narrative journeys and their role-based diagram drafts are in [role-based-journeys.md](flows/role-based-journeys.md).
+The canonical role/capability/organization model is in [ROLE_INVENTORY.md](../ROLE_INVENTORY.md) and [Access Control](../../02-architecture/ACCESS_CONTROL.md). The 27 narrative journeys and their role-based diagram drafts are in [role-based-journeys.md](role-based-journeys.md).
 
 ## Exceptions and recovery
 
