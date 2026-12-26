@@ -1101,7 +1101,7 @@ flowchart TD
 
 ### FLOW-PRO-S06 — PRO-S06: Résumés
 
-**Source:** [PRO-S06 specification](../screens/identity-profile.md#pro-s06-r-sum-s)  
+**Source:** [PRO-S06 specification](../screens/identity-profile.md#pro-s06-résumé)  
 **Purpose:** Find, create and reuse résumés  
 **Access:** Owner  
 **Entry/navigation:** Me, application form (JOB) / PRO-S07, PRO-S04  
@@ -1136,7 +1136,7 @@ flowchart TD
 
 ### FLOW-PRO-S07 — PRO-S07: Résumé editor
 
-**Source:** [PRO-S07 specification](../screens/identity-profile.md#pro-s07-r-sum-editor)  
+**Source:** [PRO-S07 specification](../screens/identity-profile.md#pro-s07-résumé-editor)  
 **Purpose:** Compose, finish and download  
 **Access:** Owner  
 **Entry/navigation:** PRO-S06, application / PRO-S06, application  
