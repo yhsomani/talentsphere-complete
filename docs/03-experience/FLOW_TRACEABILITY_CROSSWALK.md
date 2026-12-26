@@ -66,7 +66,7 @@ The following are scenario IDs reserved for test design. They are not implementa
 | Parent flow → user/role family | Actor lifecycle crosswalk covers all catalogue rows | MAPPED; permission proof OPEN |
 | Parent flow → UJ/JRN/BP | Journey reconciliation crosswalk covers 27 UJ, 50 JRN and 13 BP IDs | MAPPED; step proof OPEN |
 | Parent flow → screens | Screen anchors and feature-to-screen source references present | PARTIAL; not every individual journey step assigned |
-| Screen → candidate transition | 428 source-derived NAV IDs | EDGE-IDENTIFIED; contracts OPEN |
+| Screen → candidate transition | 916 source-derived NAV IDs | EDGE-IDENTIFIED; contracts OPEN |
 | Screen action → permission | Access Control remains canonical | OPEN; no complete role × action matrix |
 | Flow branch → decision | 28 DEC-GF draft decision contracts | DRAFT; canonical BR/test join OPEN |
 | Lifecycle state → transition | 33 audit items, existing 136 diagram blocks indexed | OPEN; no independent transition test |

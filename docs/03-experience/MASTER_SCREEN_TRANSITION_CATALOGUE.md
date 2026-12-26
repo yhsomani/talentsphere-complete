@@ -11,9 +11,11 @@
 
 This catalogue gives every identified screen-to-screen exit edge a stable transition identifier and separates an identified edge from a complete transition contract.
 
-The source inventory has 405 unique first-class screen IDs and one Path / From-to entry for each. The exit half of those entries names 428 source-to-destination screen-ID references. This document assigns unique `NAV-GF-####` identifiers to those 428 edges. The 428 are **candidate edges**, not 428 fully specified or validated transitions.
+The source inventory has 405 unique first-class screen IDs and one Path / From-to entry for each. The first version of this catalogue (26 December 2026) parsed only the `Reached from / leads to` and `From / to` row forms, so the 57 CAM, FRL and VEN screens written as `Path` rows contributed no edges, and 150 rows had no screen ID in one half. The 27 December 2026 navigation pass (see [Navigation Audit](NAVIGATION_AUDIT.md)) gave every row an explicit screen ID or a defined destination tag in both halves and re-extracted all three row forms.
 
-The screen-navigation audit separately records 47 text-only destination rows. These may be a dynamic queue, next-item state, parent return, external provider, terminal state or an unresolved route; they are not automatically broken links and must not be converted to guessed screen IDs.
+This document now assigns unique `NAV-GF-####` identifiers to **916** candidate edges: 719 named in a source screen's exit half, plus 197 named only in a destination screen's entry half. NAV-GF-0001 to NAV-GF-0428 keep their original meaning; NAV-GF-0429 onward are new. The 916 are **candidate edges**, not 916 fully specified or validated transitions.
+
+Exits that are not a fixed screen (a parent return, the next item of a queue, a terminal state on the same screen, an external provider or a global navigation surface) are written as bracketed destination tags defined in the [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags). Tags are not edges and are not counted here.
 
 Definitions:
 
@@ -29,38 +31,43 @@ Definitions:
 |---|---:|---|
 | Canonical first-class screens | 405 | Unique screen IDs in the nine screen specifications |
 | Source Path / From-to rows | 405 | One screen navigation reference per screen |
-| Source rows with explicit screen-ID references somewhere in the path | 358 | Entry or exit wording names at least one known screen |
-| Candidate screen-to-screen exit edges | 428 | Explicit screen IDs parsed from the exit half |
-| Unique candidate edges | 428 | No duplicate source → destination pair in this extraction |
-| Text-only destination rows | 47 | Require destination-type classification |
+| Source rows with explicit screen-ID references somewhere in the path | 405 | Every row names a known screen in its entry, its exit or both |
+| Rows whose entry and exit each name a screen ID or a defined tag | 405 / 405 | 27 December 2026 pass; 0 unknown screen IDs |
+| Exit-declared edges | 719 | Screen IDs in a source row's exit half; NAV-GF-0001–0428 plus 291 new |
+| Entry-declared-only edges | 197 | Named in the destination's entry half but not in the source's exit half (UXF-023) |
+| Unique candidate edges | 916 | No duplicate source → destination pair |
+| Rows whose exit is a tag only | 14 | Return, terminal, queue or external exits with no fixed screen; listed in the Navigation Audit |
 | Fully validated transition contracts | 0 | None is validated by edge extraction alone |
 
-The 47 text-only rows are owned by [Navigation Audit](NAVIGATION_AUDIT.md). The exact source wording and role/access context remain in the originating screen specification; this catalogue does not replace those sources.
+Resolution of the former text-only rows is recorded in [Navigation Audit](NAVIGATION_AUDIT.md). The exact source wording and role/access context remain in the originating screen specification; this catalogue does not replace those sources.
 
 ### 2.1 Candidate edge counts by source domain
 
-| Source domain | Candidate edges |
-|---|---:|
-| ASM | 28 |
-| CAR | 16 |
-| COM | 17 |
-| CRD | 13 |
-| EVT | 21 |
-| IDN | 31 |
-| JOB | 27 |
-| LRN | 56 |
-| MNT | 23 |
-| MSG | 8 |
-| ORG | 16 |
-| PAY | 20 |
-| PLT | 12 |
-| PRJ | 18 |
-| PRO | 23 |
-| REC | 35 |
-| SKL | 15 |
-| SOC | 20 |
-| TRS | 29 |
-| **Total** | **428** |
+| Source domain | Exit-declared edges | Entry-declared-only edges | Total |
+|---|---:|---:|---:|
+| ASM | 38 | 5 | 43 |
+| CAM | 46 | 5 | 51 |
+| CAR | 30 | 10 | 40 |
+| COM | 18 | 1 | 19 |
+| CRD | 14 | 2 | 16 |
+| EVT | 25 | 4 | 29 |
+| FRL | 33 | 3 | 36 |
+| IDN | 45 | 10 | 55 |
+| JOB | 31 | 15 | 46 |
+| LRN | 70 | 14 | 84 |
+| MNT | 27 | 6 | 33 |
+| MSG | 15 | 0 | 15 |
+| ORG | 40 | 11 | 51 |
+| PAY | 31 | 2 | 33 |
+| PLT | 41 | 62 | 103 |
+| PRJ | 21 | 4 | 25 |
+| PRO | 32 | 10 | 42 |
+| REC | 40 | 7 | 47 |
+| SKL | 17 | 3 | 20 |
+| SOC | 31 | 4 | 35 |
+| TRS | 60 | 17 | 77 |
+| VEN | 14 | 2 | 16 |
+| **Total** | **719** | **197** | **916** |
 
 ## 3. Transition contract required before validation
 
@@ -83,7 +90,7 @@ A transition moves from `EDGE-IDENTIFIED` to `DRAFT-CONTRACT` only when these fi
 
 ## 4. Stable edge register
 
-The rows below are generated from the explicit exit half of the existing screen inventory. `Source access context` is copied from the source screen; it is not a grant to the destination. The destination's own access rules must be rechecked. For detailed contracts on selected critical transitions, see §5.
+The rows below are generated from the explicit screen IDs in both halves of each screen specification's navigation row. A row marked `entry-declared` is named only by the destination screen; the source screen's own exit row does not list it yet (UXF-023). `Source access context` is copied from the source screen; it is not a grant to the destination. The destination's own access rules must be rechecked. For detailed contracts on selected critical transitions, see §5.
 
 | Transition ID | Source screen | Destination screen | Source domain | Release | Feature references | Source access context | Status |
 |---|---|---|---|---|---|---|---|
@@ -515,6 +522,494 @@ The rows below are generated from the explicit exit half of the existing screen 
 | NAV-GF-0426 | TRS-S23 | TRS-S05 | TRS | R1 | TRS-F10 | trust.grievance.handle | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0427 | TRS-S23 | TRS-S14 | TRS | R1 | TRS-F10 | trust.grievance.handle | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0428 | TRS-S25 | TRS-S14 | TRS | R0 | TRS-F06 | identity.staff_role.manage; read trust.audit.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0429 | ASM-S03 | ASM-S01 | ASM | R2 | ASM-F01 | assessment.question.approve, not an editor of the version | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0430 | ASM-S04 | ASM-S05 | ASM | R2 | ASM-F02, ASM-F03, ASM-F04 | Signed-in person; visitors can read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0431 | ASM-S04 | ASM-S09 | ASM | R2 | ASM-F02, ASM-F03, ASM-F04 | Signed-in person; visitors can read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0432 | ASM-S04 | ASM-S19 | ASM | R2 | ASM-F02, ASM-F03, ASM-F04 | Signed-in person; visitors can read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0433 | ASM-S04 | LRN-S06 | ASM | R2 | ASM-F02, ASM-F03, ASM-F04 | Signed-in person; visitors can read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0434 | ASM-S12 | ASM-S11 | ASM | R2, R3 | ASM-F07, ASM-F10 | Assigned grader | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0435 | ASM-S13 | PAY-S02 | ASM | R2 | ASM-F08 | Public to read; adults book | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0436 | ASM-S14 | ASM-S15 | ASM | R2 | ASM-F09 | assessment.integrity.read, assessment.integrity.decide; appeals assessment.appeal.decide | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0437 | ASM-S19 | REC-S09 | ASM | R4 | ASM-F12 | Named participants; host assessment.interview_room.host | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0438 | ASM-S23 | TRS-S15 | ASM | R2 | ASM-F03 | assessment.execution.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0439 | CAM-S01 | CAM-S02 | CAM | R2 | CAM-F01 | public; save needs sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0440 | CAM-S02 | CAM-S01 | CAM | R2, R3 | CAM-F01, CAM-F03 | public | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0441 | CAM-S02 | JOB-S04 | CAM | R2, R3 | CAM-F01, CAM-F03 | public | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0442 | CAM-S03 | JOB-S13 | CAM | R2 | CAM-F01 | campus.internship.manage; staff decision block for campus.internship.review on the staff host at /cases/inter… | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0443 | CAM-S03 | JOB-S14 | CAM | R2 | CAM-F01 | campus.internship.manage; staff decision block for campus.internship.review on the staff host at /cases/inter… | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0444 | CAM-S04 | CAM-S05 | CAM | R3, R4 | CAM-F02, CAM-F03, CAM-F09 | the intern; named supervisor; campus.placement.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0445 | CAM-S04 | CAM-S06 | CAM | R3, R4 | CAM-F02, CAM-F03, CAM-F09 | the intern; named supervisor; campus.placement.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0446 | CAM-S04 | CAM-S07 | CAM | R3, R4 | CAM-F02, CAM-F03, CAM-F09 | the intern; named supervisor; campus.placement.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0447 | CAM-S04 | CAM-S09 | CAM | R3, R4 | CAM-F02, CAM-F03, CAM-F09 | the intern; named supervisor; campus.placement.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0448 | CAM-S04 | CAM-S10 | CAM | R3, R4 | CAM-F02, CAM-F03, CAM-F09 | the intern; named supervisor; campus.placement.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0449 | CAM-S05 | CAM-S04 | CAM | R3 | CAM-F02 | intern, host with campus.placement.supervise to write and campus.agreement.sign with step-up (PAT-16) to conf… | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0450 | CAM-S06 | CAM-S04 | CAM | R3, R4 | CAM-F02, CAM-F04, CAM-F09 | intern for logs; supervisor; faculty | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0451 | CAM-S07 | TRS-S02 | CAM | R3 | CAM-F02 | the person on the placement; staff and recipient see the case in their own queues | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0452 | CAM-S08 | CAM-S04 | CAM | R3, R4 | CAM-F02, CAM-F04 | campus.placement.read; supervisors see their own | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0453 | CAM-S08 | CAM-S10 | CAM | R3, R4 | CAM-F02, CAM-F04 | campus.placement.read; supervisors see their own | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0454 | CAM-S09 | CAM-S04 | CAM | R3, R4 | CAM-F03, CAM-F09 | intern; host with campus.placement.evaluate; facts with campus.placement.complete | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0455 | CAM-S10 | CAM-S04 | CAM | R4 | CAM-F04 | campus.apprenticeship.manage; campus.agreement.sign with step-up; the apprentice reads and signs | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0456 | CAM-S11 | CAM-S12 | CAM | R3 | CAM-F05, CAM-F08 | campus.drive.read; "New drive" with campus.drive.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0457 | CAM-S11 | CAM-S13 | CAM | R3 | CAM-F05, CAM-F08 | campus.drive.read; "New drive" with campus.drive.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0458 | CAM-S11 | CAM-S14 | CAM | R3 | CAM-F05, CAM-F08 | campus.drive.read; "New drive" with campus.drive.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0459 | CAM-S11 | CAM-S18 | CAM | R3 | CAM-F05, CAM-F08 | campus.drive.read; "New drive" with campus.drive.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0460 | CAM-S11 | CAM-S19 | CAM | R3 | CAM-F05, CAM-F08 | campus.drive.read; "New drive" with campus.drive.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0461 | CAM-S11 | CAM-S21 | CAM | R3 | CAM-F05, CAM-F08 | campus.drive.read; "New drive" with campus.drive.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0462 | CAM-S12 | CAM-S13 | CAM | R3 | CAM-F05 | campus.drive.manage; publish with campus.drive.publish | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0463 | CAM-S13 | CAM-S12 | CAM | R3 | CAM-F05 | campus.participation.manage; exceptions campus.eligibility.override | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0464 | CAM-S13 | CAM-S18 | CAM | R3 | CAM-F05 | campus.participation.manage; exceptions campus.eligibility.override | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0465 | CAM-S14 | CAM-S11 | CAM | R3 | CAM-F05 | campus.policy.manage; students read the published text in CAM-S17 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0466 | CAM-S15 | CAM-S04 | CAM | R3 | CAM-F06, CAM-F02 | campus.drive.join | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0467 | CAM-S15 | CAM-S16 | CAM | R3 | CAM-F06, CAM-F02 | campus.drive.join | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0468 | CAM-S15 | CAM-S17 | CAM | R3 | CAM-F06, CAM-F02 | campus.drive.join | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0469 | CAM-S15 | REC-S12 | CAM | R3 | CAM-F06, CAM-F02 | campus.drive.join | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0470 | CAM-S16 | CAM-S17 | CAM | R3 | CAM-F05, CAM-F06 | campus.drive.join | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0471 | CAM-S17 | CAM-S15 | CAM | R3 | CAM-F06, CAM-F05 | campus.drive.join | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0472 | CAM-S18 | CAM-S13 | CAM | R3 | CAM-F05, CAM-F06 | campus.appeal.decide | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0473 | CAM-S19 | CAM-S20 | CAM | R4 | CAM-F07 | campus.relationship.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0474 | CAM-S20 | CAM-S12 | CAM | R4 | CAM-F07 | campus.relationship.manage on either side | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0475 | CAM-S21 | ORG-S10 | CAM | R3 | CAM-F08 | campus.report.create, campus.report.publish, campus.report.read; public read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0476 | CAM-S22 | CAM-S23 | CAM | R4 | CAM-F09 | campus.programme.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0477 | CAM-S23 | CAM-S09 | CAM | R4 | CAM-F09 | trainee; owner; current and next supervisor | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0478 | CAM-S24 | CAM-S25 | CAM | R4 | CAM-F10 | ages 13 to 17 with guardian link, campus.explorer.use; reading is public | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0479 | CAM-S25 | CAM-S24 | CAM | R4 | CAM-F10 | as CAM-S24 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0480 | CAM-S26 | CAM-S25 | CAM | R4 | CAM-F10 | campus.explorer.assign; guardian with an active link | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0481 | CAM-S27 | CAM-S20 | CAM | R3, R4 | CAM-F05, CAM-F07, CAM-F09 | campus.drive.participate, campus.relationship.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0482 | CAM-S27 | CAM-S22 | CAM | R3, R4 | CAM-F05, CAM-F07, CAM-F09 | campus.drive.participate, campus.relationship.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0483 | CAM-S27 | REC-S03 | CAM | R3, R4 | CAM-F05, CAM-F07, CAM-F09 | campus.drive.participate, campus.relationship.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0484 | CAM-S28 | CAM-S25 | CAM | R4 | CAM-F10 | campus.explorer.manage, campus.explorer.publish | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0485 | CAR-S04 | ASM-S08 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0486 | CAR-S04 | JOB-S02 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0487 | CAR-S04 | LRN-S03 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0488 | CAR-S04 | MNT-S05 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0489 | CAR-S04 | PRJ-S02 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0490 | CAR-S07 | ASM-S08 | CAR | R2 | CAR-F05 | Owner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0491 | CAR-S07 | CAR-S04 | CAR | R2 | CAR-F05 | Owner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0492 | CAR-S07 | JOB-S02 | CAR | R2 | CAR-F05 | Owner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0493 | CAR-S07 | LRN-S03 | CAR | R2 | CAR-F05 | Owner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0494 | CAR-S07 | MNT-S05 | CAR | R2 | CAR-F05 | Owner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0495 | CAR-S07 | PRJ-S02 | CAR | R2 | CAR-F05 | Owner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0496 | CAR-S09 | CAR-S08 | CAR | R3 | CAR-F06 | Signed in, 18 or older | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0497 | CAR-S10 | REC-S12 | CAR | R3 | CAR-F07 | Owner, 18 or older | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0498 | CAR-S12 | PRO-S02 | CAR | R3 | CAR-F09 | Owner, 18 or older; turning off works from the message without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0499 | COM-S07 | COM-S05 | COM | R3 | COM-F04 | As the community; curating with community.library.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0500 | CRD-S10 | ORG-S01 | CRD | R1 | CRD-F04 | Holder of a single-use link | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0501 | EVT-S07 | EVT-S06 | EVT | R3 | EVT-F03 | Accepted check_in staff | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0502 | EVT-S14 | JOB-S02 | EVT | R4 | EVT-F07 | Registered adults | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0503 | EVT-S14 | PLT-S21 | EVT | R4 | EVT-F07 | Registered adults | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0504 | EVT-S15 | REC-S04 | EVT | R4 | EVT-F07 | events.booth.manage and booth staff | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0505 | FRL-S01 | FRL-S02 | FRL | R5 | FRL-F01 | public | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0506 | FRL-S02 | FRL-S09 | FRL | R5 | FRL-F01, FRL-F07 | public; request needs sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0507 | FRL-S03 | FRL-S02 | FRL | R5 | FRL-F01 | freelance.service.publish | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0508 | FRL-S04 | FRL-S06 | FRL | R5 | FRL-F02 | freelance.brief.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0509 | FRL-S05 | FRL-S06 | FRL | R5 | FRL-F02 | public; saved filters need sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0510 | FRL-S06 | FRL-S07 | FRL | R5 | FRL-F02, FRL-F03 | public or invited | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0511 | FRL-S07 | FRL-S17 | FRL | R5 | FRL-F03 | freelance.proposal.submit | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0512 | FRL-S08 | FRL-S09 | FRL | R5 | FRL-F03 | freelance.proposal.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0513 | FRL-S09 | FRL-S10 | FRL | R5 | FRL-F04 | both parties; signing with freelance.contract.accept and step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0514 | FRL-S09 | FRL-S18 | FRL | R5 | FRL-F04 | both parties; signing with freelance.contract.accept and step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0515 | FRL-S10 | FRL-S11 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0516 | FRL-S10 | FRL-S12 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0517 | FRL-S10 | FRL-S13 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0518 | FRL-S10 | FRL-S14 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0519 | FRL-S10 | FRL-S16 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0520 | FRL-S11 | FRL-S10 | FRL | R5 | FRL-F04 | freelance.milestone.submit; freelance.milestone.accept with step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0521 | FRL-S12 | FRL-S10 | FRL | R5 | FRL-F04, FRL-F05 | freelance.contract.accept; accepting with step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0522 | FRL-S12 | FRL-S14 | FRL | R5 | FRL-F04, FRL-F05 | freelance.contract.accept; accepting with step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0523 | FRL-S13 | FRL-S10 | FRL | R5 | FRL-F05 | client with freelance.milestone.accept and step-up, billing_manager | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0524 | FRL-S14 | FRL-S10 | FRL | R5 | FRL-F06 | parties with freelance.dispute.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0525 | FRL-S15 | FRL-S10 | FRL | R5 | FRL-F06 | freelance.dispute.decide with step-up and reason | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0526 | FRL-S15 | FRL-S14 | FRL | R5 | FRL-F06 | freelance.dispute.decide with step-up and reason | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0527 | FRL-S15 | TRS-S04 | FRL | R5 | FRL-F06 | freelance.dispute.decide with step-up and reason | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0528 | FRL-S16 | FRL-S10 | FRL | R5 | FRL-F04, FRL-F07 | client and freelancer, freelance.review.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0529 | FRL-S17 | FRL-S03 | FRL | R5 | FRL-F01, FRL-F03, FRL-F05 | freelancer | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0530 | FRL-S17 | FRL-S05 | FRL | R5 | FRL-F01, FRL-F03, FRL-F05 | freelancer | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0531 | FRL-S17 | FRL-S07 | FRL | R5 | FRL-F01, FRL-F03, FRL-F05 | freelancer | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0532 | FRL-S17 | FRL-S10 | FRL | R5 | FRL-F01, FRL-F03, FRL-F05 | freelancer | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0533 | FRL-S17 | PAY-S11 | FRL | R5 | FRL-F01, FRL-F03, FRL-F05 | freelancer | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0534 | FRL-S18 | FRL-S09 | FRL | R5 | FRL-F08 | lead with freelance.team.manage; members; client sees roles | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0535 | FRL-S19 | FRL-S04 | FRL | R5 | FRL-F02, FRL-F04 | freelance.brief.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0536 | FRL-S19 | FRL-S08 | FRL | R5 | FRL-F02, FRL-F04 | freelance.brief.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0537 | FRL-S19 | FRL-S10 | FRL | R5 | FRL-F02, FRL-F04 | freelance.brief.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0538 | IDN-S04 | IDN-S03 | IDN | R0 | IDN-F02, IDN-F03 | Person who passed the first step, or a signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0539 | IDN-S09 | FRL-S17 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0540 | IDN-S09 | IDN-S18 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0541 | IDN-S09 | LRN-S27 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0542 | IDN-S09 | MNT-S01 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0543 | IDN-S09 | MNT-S10 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0544 | IDN-S09 | PLT-S03 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0545 | IDN-S09 | REC-S01 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0546 | IDN-S09 | SOC-S14 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0547 | IDN-S09 | VEN-S01 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0548 | IDN-S18 | CAM-S26 | IDN | R3 | IDN-F09 | Capability guardian, own links only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0549 | IDN-S20 | PLT-S03 | IDN | R3 | IDN-F09 | Account with adult_review_due | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0550 | IDN-S22 | ORG-S05 | IDN | R4 | IDN-F10 | identity.sso.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0551 | IDN-S24 | TRS-S03 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0552 | JOB-S15 | JOB-S14 | JOB | R2 | JOB-F10 | jobs.promotion.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0553 | JOB-S15 | PAY-S02 | JOB | R2 | JOB-F10 | jobs.promotion.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0554 | JOB-S17 | JOB-S14 | JOB | R1 | JOB-F01 | jobs.posting.review with step-up; UJ-23 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0555 | JOB-S17 | TRS-S04 | JOB | R1 | JOB-F01 | jobs.posting.review with step-up; UJ-23 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0556 | LRN-S07 | ASM-S09 | LRN | R2 | LRN-F04 | Learner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0557 | LRN-S07 | LRN-S06 | LRN | R2 | LRN-F04 | Learner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0558 | LRN-S09 | LRN-S05 | LRN | R2 | LRN-F05 | Assigned reviewer; learning.peer_review.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0559 | LRN-S15 | PLT-S09 | LRN | R3 | LRN-F09 | Members and staff | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0560 | LRN-S15 | PLT-S21 | LRN | R3 | LRN-F09 | Members and staff | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0561 | LRN-S17 | LRN-S06 | LRN | R2 | LRN-F10 | Learners with open access; course staff | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0562 | LRN-S18 | LRN-S06 | LRN | R2 | LRN-F10 | Owner only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0563 | LRN-S25 | LRN-S22 | LRN | R2 | LRN-F12 | Claimant; for organization courses learning.course.approve | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0564 | LRN-S25 | LRN-S24 | LRN | R2 | LRN-F12 | Claimant; for organization courses learning.course.approve | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0565 | LRN-S28 | LRN-S27 | LRN | R2 | LRN-F05 | learning.submission.grade | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0566 | LRN-S33 | ORG-S13 | LRN | R4 | LRN-F17 | learning.programme.manage; credit: learning.credit.approve | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0567 | LRN-S34 | CRD-S02 | LRN | R4 | LRN-F17 | Student; USR | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0568 | LRN-S37 | LRN-S06 | LRN | R3 | LRN-F19 | Owner only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0569 | LRN-S39 | LRN-S38 | LRN | R3 | LRN-F20 | learning.aid.manage, learning.aid.decide | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0570 | MNT-S01 | CRD-S11 | MNT | R3 | MNT-F01 | Adult with a public profile | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0571 | MNT-S10 | PAY-S11 | MNT | R3 | MNT-F01, MNT-F07 | Approved mentor | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0572 | MNT-S17 | TRS-S05 | MNT | R3 | MNT-F01, MNT-F07 | STF:mentorship.mentor.review; safety: mentorship.safeguarding.handle; step-up sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0573 | MNT-S17 | TRS-S15 | MNT | R3 | MNT-F01, MNT-F07 | STF:mentorship.mentor.review; safety: mentorship.safeguarding.handle; step-up sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0574 | MSG-S05 | PRO-S12 | MSG | R1 | MSG-F02 | Everyone; fixed and explained for ages 13 to 17 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0575 | MSG-S06 | FRL-S10 | MSG | R1, R3 | MSG-F03, MSG-F04 | Participants; changes for group administrators | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0576 | MSG-S06 | JOB-S06 | MSG | R1, R3 | MSG-F03, MSG-F04 | Participants; changes for group administrators | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0577 | MSG-S06 | MNT-S07 | MSG | R1, R3 | MSG-F03, MSG-F04 | Participants; changes for group administrators | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0578 | MSG-S06 | PRO-S10 | MSG | R1, R3 | MSG-F03, MSG-F04 | Participants; changes for group administrators | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0579 | MSG-S06 | REC-S04 | MSG | R1, R3 | MSG-F03, MSG-F04 | Participants; changes for group administrators | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0580 | MSG-S07 | TRS-S02 | MSG | R1 | MSG-F05 | Present and former participants | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0581 | ORG-S02 | CAM-S11 | ORG | R0 | ORG-F01 | All members; actions by permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0582 | ORG-S02 | LRN-S19 | ORG | R0 | ORG-F01 | All members; actions by permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0583 | ORG-S02 | ORG-S03 | ORG | R0 | ORG-F01 | All members; actions by permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0584 | ORG-S02 | ORG-S07 | ORG | R0 | ORG-F01 | All members; actions by permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0585 | ORG-S02 | ORG-S08 | ORG | R0 | ORG-F01 | All members; actions by permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0586 | ORG-S02 | ORG-S11 | ORG | R0 | ORG-F01 | All members; actions by permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0587 | ORG-S02 | REC-S01 | ORG | R0 | ORG-F01 | All members; actions by permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0588 | ORG-S04 | IDN-S01 | ORG | R0 | ORG-F02 | Anyone with the link; accepting needs sign-in with the invited address | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0589 | ORG-S04 | IDN-S03 | ORG | R0 | ORG-F02 | Anyone with the link; accepting needs sign-in with the invited address | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0590 | ORG-S07 | PLT-S15 | ORG | R1 | ORG-F04 | organizations.settings.read; changes by organizations.settings.manage or organizations.policy.manage with PAT… | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0591 | ORG-S09 | ORG-S08 | ORG | R1 | ORG-F05 | organizations.verification.decide; not possible with a tie to the organization | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0592 | ORG-S10 | EVT-S02 | ORG | R1 | ORG-F06 | Everyone; unverified pages by direct link only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0593 | ORG-S10 | JOB-S02 | ORG | R1 | ORG-F06 | Everyone; unverified pages by direct link only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0594 | ORG-S10 | LRN-S03 | ORG | R1 | ORG-F06 | Everyone; unverified pages by direct link only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0595 | ORG-S10 | PRO-S10 | ORG | R1 | ORG-F06 | Everyone; unverified pages by direct link only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0596 | ORG-S15 | CAM-S15 | ORG | R3 | ORG-F07 | The person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0597 | ORG-S17 | ORG-S16 | ORG | R4 | ORG-F08 | organizations.training.read; a line manager sees direct reports | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0598 | ORG-S18 | LRN-S06 | ORG | R4 | ORG-F08 | The person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0599 | ORG-S20 | IDN-S14 | ORG | R4 | ORG-F09 | The employee | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0600 | ORG-S22 | JOB-S13 | ORG | R4 | ORG-F10 | organizations.internal_opportunity.manage; interest: named reviewers; succession: organizations.succession.ma… | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0601 | ORG-S23 | CAM-S21 | ORG | R4 | ORG-F11 | organizations.analytics.read in scope | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0602 | ORG-S23 | LRN-S32 | ORG | R4 | ORG-F11 | organizations.analytics.read in scope | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0603 | ORG-S23 | ORG-S17 | ORG | R4 | ORG-F11 | organizations.analytics.read in scope | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0604 | ORG-S23 | REC-S18 | ORG | R4 | ORG-F11 | organizations.analytics.read in scope | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0605 | PAY-S01 | TRS-S09 | PAY | R2 | PAY-F01, PAY-F04 | Everyone; people under 18 see free features only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0606 | PAY-S03 | EVT-S04 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0607 | PAY-S03 | JOB-S14 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0608 | PAY-S03 | LRN-S05 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0609 | PAY-S03 | MNT-S07 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0610 | PAY-S03 | PAY-S06 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0611 | PAY-S09 | PAY-S02 | PAY | R2, R4 | PAY-F05, PAY-F09 | The person, or payments.billing.manage; PAT-16 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0612 | PAY-S09 | PAY-S07 | PAY | R2, R4 | PAY-F05, PAY-F09 | The person, or payments.billing.manage; PAT-16 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0613 | PAY-S14 | PAY-S01 | PAY | R2 | PAY-F01 | payments.product.manage; approval payments.price.publish | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0614 | PAY-S15 | PAY-S02 | PAY | R2 | PAY-F03 | payments.discount.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0615 | PAY-S17 | PAY-S11 | PAY | R2 | PAY-F06 | payments.payout.read, payments.payout.hold, payments.payout.release, payments.seller_account.review, payments… | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0616 | PLT-S02 | PLT-S01 | PLT | R0 | PLT-F01 | Signed-in person; one-click unsubscribe opens a result page without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0617 | PLT-S03 | CAR-S04 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0618 | PLT-S03 | JOB-S06 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0619 | PLT-S03 | LRN-S06 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0620 | PLT-S03 | REC-S08 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0621 | PLT-S03 | REC-S12 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0622 | PLT-S04 | COM-S03 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0623 | PLT-S04 | EVT-S02 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0624 | PLT-S04 | JOB-S02 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0625 | PLT-S04 | LRN-S03 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0626 | PLT-S04 | MNT-S04 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0627 | PLT-S04 | ORG-S10 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0628 | PLT-S04 | PLT-S05 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0629 | PLT-S04 | PRO-S10 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0630 | PLT-S04 | SKL-S03 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0631 | PLT-S04 | SOC-S05 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0632 | PLT-S06 | IDN-S14 | PLT | R2 | PLT-F04 | Adults; for others the settings page explains why there are none | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0633 | PLT-S07 | PLT-S04 | PLT | R1 | PLT-F05 | Signed-in person; permitted actions only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0634 | PLT-S11 | IDN-S14 | PLT | R2 | PLT-F07 | Person; organization platform.ai_policy.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0635 | PLT-S14 | TRS-S21 | PLT | R1 | PLT-F09 | platform.analytics.read; platform.metric.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0636 | PLT-S15 | PLT-S16 | PLT | R1, R4 | PLT-F10, PLT-F11 | Person; organization platform.connector.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0637 | PLT-S17 | PLT-S16 | PLT | R4 | PLT-F10 | platform.webhook.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0638 | PLT-S20 | PLT-S19 | PLT | R1 | PLT-F11 | Party to the booking | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0639 | PLT-S21 | EVT-S06 | PLT | R1 | PLT-F11 | Participants; host controls platform.meeting.host | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0640 | PLT-S21 | LRN-S16 | PLT | R1 | PLT-F11 | Participants; host controls platform.meeting.host | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0641 | PLT-S21 | MNT-S09 | PLT | R1 | PLT-F11 | Participants; host controls platform.meeting.host | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0642 | PLT-S21 | REC-S09 | PLT | R1 | PLT-F11 | Participants; host controls platform.meeting.host | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0643 | PLT-S23 | TRS-S16 | PLT | R1 | PLT-F12 | platform.translation.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0644 | PLT-S26 | PLT-S03 | PLT | R0, R4 | PLT-F14, PLT-F01 | App users | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0645 | PRJ-S03 | PRO-S10 | PRJ | R1, R2, R3 | PRJ-F01, PRJ-F03, PRJ-F04, PRJ-F06 | By visibility; public when published publicly | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0646 | PRJ-S05 | MSG-S04 | PRJ | R2 | PRJ-F02 | Public, or holder of a link | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0647 | PRJ-S06 | PRJ-S02 | PRJ | R2 | PRJ-F03 | Owner or contributor with edit | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0648 | PRO-S01 | CAR-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0649 | PRO-S01 | JOB-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0650 | PRO-S01 | LRN-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0651 | PRO-S01 | ORG-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0652 | PRO-S01 | PRO-S02 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0653 | PRO-S10 | CRD-S07 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0654 | PRO-S10 | MSG-S04 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0655 | PRO-S10 | PRJ-S03 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0656 | PRO-S10 | SOC-S01 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0657 | REC-S08 | ASM-S19 | REC | R1 | REC-F05 | The candidate | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0658 | REC-S08 | JOB-S06 | REC | R1 | REC-F05 | The candidate | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0659 | REC-S08 | PLT-S21 | REC | R1 | REC-F05 | The candidate | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0660 | REC-S16 | MSG-S01 | REC | R2 | REC-F09, REC-F10 | Signed-in adults, own data | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0661 | REC-S21 | REC-S04 | REC | R4 | REC-F14 | recruitment.handover.send | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0662 | SKL-S06 | JOB-S13 | SKL | R1 | SKL-F06 | skills.role_profile.manage to edit; members read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0663 | SKL-S09 | SKL-S08 | SKL | R1 | SKL-F01 | Read skills.taxonomy.manage; decide skills.taxonomy.publish | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0664 | SOC-S01 | PRO-S10 | SOC | R3, R4 | SOC-F01, SOC-F11 | Signed-in adults | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0665 | SOC-S02 | PRO-S10 | SOC | R3, R4 | SOC-F01, SOC-F02, SOC-F05, SOC-F08, SOC-F11 | Everyone signed in; the block list from R1, the rest from R3 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0666 | SOC-S02 | TRS-S02 | SOC | R3, R4 | SOC-F01, SOC-F02, SOC-F05, SOC-F08, SOC-F11 | Everyone signed in; the block list from R1, the rest from R3 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0667 | SOC-S05 | CRD-S07 | SOC | R3 | SOC-F03, SOC-F04, SOC-F05, SOC-F08 | Anyone in the audience; public posts without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0668 | SOC-S05 | PRO-S10 | SOC | R3 | SOC-F03, SOC-F04, SOC-F05, SOC-F08 | Anyone in the audience; public posts without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0669 | SOC-S08 | PRO-S10 | SOC | R3, R4 | SOC-F06, SOC-F04, SOC-F07 | Public or members, by audience | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0670 | SOC-S10 | SOC-S08 | SOC | R4 | SOC-F07 | Everyone, without account | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0671 | SOC-S11 | COM-S03 | SOC | R3 | SOC-F08 | Everyone; public items when signed out | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0672 | SOC-S11 | SOC-S05 | SOC | R3 | SOC-F08 | Everyone; public items when signed out | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0673 | SOC-S11 | SOC-S08 | SOC | R3 | SOC-F08 | Everyone; public items when signed out | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0674 | SOC-S14 | PAY-S11 | SOC | R4 | SOC-F10 | creator capability | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0675 | TRS-S02 | SOC-S02 | TRS | R1 | TRS-F01, TRS-F03, TRS-F05 | Signed-in person; stays open for a suspended account | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0676 | TRS-S14 | TRS-S12 | TRS | R0 | TRS-F06, TRS-F07 | Any staff role; decides only with the action's permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0677 | TRS-S14 | TRS-S16 | TRS | R0 | TRS-F06, TRS-F07 | Any staff role; decides only with the action's permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0678 | TRS-S14 | TRS-S17 | TRS | R0 | TRS-F06, TRS-F07 | Any staff role; decides only with the action's permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0679 | TRS-S14 | TRS-S18 | TRS | R0 | TRS-F06, TRS-F07 | Any staff role; decides only with the action's permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0680 | TRS-S14 | TRS-S19 | TRS | R0 | TRS-F06, TRS-F07 | Any staff role; decides only with the action's permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0681 | TRS-S14 | TRS-S21 | TRS | R0 | TRS-F06, TRS-F07 | Any staff role; decides only with the action's permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0682 | TRS-S14 | TRS-S25 | TRS | R0 | TRS-F06, TRS-F07 | Any staff role; decides only with the action's permission | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0683 | TRS-S15 | TRS-S12 | TRS | R0 | TRS-F06 | trust.audit.read; trust.org_audit.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0684 | TRS-S15 | TRS-S19 | TRS | R0 | TRS-F06 | trust.audit.read; trust.org_audit.read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0685 | TRS-S21 | CRD-S14 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0686 | TRS-S21 | LRN-S24 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0687 | TRS-S21 | MNT-S17 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0688 | TRS-S21 | ORG-S09 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0689 | TRS-S21 | PAY-S14 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0690 | TRS-S21 | PAY-S19 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0691 | TRS-S21 | PLT-S14 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0692 | TRS-S21 | PLT-S27 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0693 | TRS-S21 | PLT-S28 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0694 | TRS-S21 | PLT-S29 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0695 | TRS-S21 | SKL-S08 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0696 | TRS-S21 | TRS-S04 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0697 | TRS-S21 | TRS-S06 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0698 | TRS-S21 | TRS-S11 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0699 | TRS-S21 | TRS-S12 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0700 | TRS-S21 | TRS-S14 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0701 | TRS-S21 | TRS-S15 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0702 | TRS-S21 | TRS-S16 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0703 | TRS-S21 | TRS-S22 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0704 | TRS-S21 | TRS-S25 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0705 | TRS-S24 | TRS-S18 | TRS | R1 | TRS-F10 | Public | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0706 | VEN-S01 | VEN-S02 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0707 | VEN-S01 | VEN-S05 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0708 | VEN-S01 | VEN-S07 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0709 | VEN-S02 | VEN-S03 | VEN | R5 | VEN-F01 | members; adviser reads and comments | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0710 | VEN-S02 | VEN-S04 | VEN | R5 | VEN-F01 | members; adviser reads and comments | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0711 | VEN-S02 | VEN-S09 | VEN | R5 | VEN-F01 | members; adviser reads and comments | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0712 | VEN-S03 | VEN-S02 | VEN | R5 | VEN-F01 | ventures.venture.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0713 | VEN-S04 | VEN-S02 | VEN | R5 | VEN-F01 | members; ventures.member.manage to invite | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0714 | VEN-S05 | VEN-S06 | VEN | R5 | VEN-F02 | ventures.match.use | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0715 | VEN-S06 | VEN-S04 | VEN | R5 | VEN-F02 | ventures.match.use, preference on | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0716 | VEN-S07 | VEN-S01 | VEN | R5 | VEN-F03 | public; ventures.application.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0717 | VEN-S08 | VEN-S07 | VEN | R5 | VEN-F03 | ventures.programme.manage, ventures.application.read, ventures.application.decide | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0718 | VEN-S09 | VEN-S10 | VEN | R5 | VEN-F04 | ventures.showcase.share | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0719 | VEN-S10 | MSG-S04 | VEN | R5 | VEN-F04 | by audience | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0720 | ASM-S06 | ASM-S21 | ASM | R2 | ASM-F05 | assessment.definition.manage; publish assessment.definition.publish | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0721 | ASM-S09 | ASM-S04 | ASM | R2, R3 | ASM-F06, ASM-F02, ASM-F10 | The assigned person, one live session | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0722 | ASM-S10 | ASM-S15 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0723 | ASM-S10 | SOC-S06 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0724 | ASM-S13 | ASM-S22 | ASM | R2 | ASM-F08 | Public to read; adults book | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0725 | CAM-S04 | CAM-S23 | CAM | R3, R4 | CAM-F02, CAM-F03, CAM-F09 | the intern; named supervisor; campus.placement.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0726 | CAM-S11 | CAM-S08 | CAM | R3 | CAM-F05, CAM-F08 | campus.drive.read; "New drive" with campus.drive.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0727 | CAM-S15 | CAM-S01 | CAM | R3 | CAM-F06, CAM-F02 | campus.drive.join | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0728 | CAM-S26 | CAM-S24 | CAM | R4 | CAM-F10 | campus.explorer.assign; guardian with an active link | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0729 | CAM-S27 | CAM-S08 | CAM | R3, R4 | CAM-F05, CAM-F07, CAM-F09 | campus.drive.participate, campus.relationship.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0730 | CAR-S01 | CAM-S24 | CAR | R1 | CAR-F01 | Any signed-in person; own data | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0731 | CAR-S03 | CAR-S07 | CAR | R2 | CAR-F02 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0732 | CAR-S03 | CAR-S11 | CAR | R2 | CAR-F02 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0733 | CAR-S03 | LRN-S01 | CAR | R2 | CAR-F02 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0734 | CAR-S03 | MNT-S03 | CAR | R2 | CAR-F02 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0735 | CAR-S04 | ASM-S05 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0736 | CAR-S04 | ASM-S13 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0737 | CAR-S04 | CAR-S08 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0738 | CAR-S04 | CAR-S11 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0739 | CAR-S04 | MNT-S03 | CAR | R2 | CAR-F03 | Owner; a person the plan was shared with at /career/shared/{planId} | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0740 | COM-S03 | EVT-S05 | COM | R3 | COM-F01, COM-F02 | By type | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0741 | CRD-S02 | SOC-S06 | CRD | R1, R2, R4 | CRD-F01, CRD-F02, CRD-F07 | Holder | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0742 | CRD-S07 | ORG-S10 | CRD | R2 | CRD-F03 | Public, not indexed | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0743 | EVT-S01 | EVT-S04 | EVT | R3 | EVT-F01 | Everyone | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0744 | EVT-S02 | MSG-S02 | EVT | R3 | EVT-F01, EVT-F02 | By audience | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0745 | EVT-S03 | PAY-S02 | EVT | R3 | EVT-F02 | Signed in; ages 13 to 17 by EVT-B28 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0746 | EVT-S03 | PLT-S20 | EVT | R3 | EVT-F02 | Signed in; ages 13 to 17 by EVT-B28 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0747 | FRL-S01 | FRL-S04 | FRL | R5 | FRL-F01 | public | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0748 | FRL-S10 | MSG-S02 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0749 | FRL-S10 | PAY-S13 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0750 | IDN-S03 | ORG-S02 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0751 | IDN-S03 | PLT-S03 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0752 | IDN-S03 | REC-S01 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0753 | IDN-S03 | TRS-S21 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0754 | IDN-S04 | TRS-S21 | IDN | R0 | IDN-F02, IDN-F03 | Person who passed the first step, or a signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0755 | IDN-S09 | CRD-S11 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0756 | IDN-S09 | ORG-S01 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0757 | IDN-S09 | ORG-S02 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0758 | IDN-S14 | ORG-S20 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0759 | IDN-S15 | PLT-S08 | IDN | R0 | IDN-F08 | Signed-in person with step-up for new requests | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0760 | JOB-S01 | CAM-S01 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0761 | JOB-S01 | JOB-S07 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0762 | JOB-S01 | PRO-S12 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0763 | JOB-S02 | ORG-S10 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0764 | JOB-S04 | PRO-S06 | JOB | R1 | JOB-F05 | Signed-in adults | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0765 | JOB-S05 | CAR-S10 | JOB | R1 | JOB-F06 | Signed-in adults, own data | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0766 | JOB-S06 | CAR-S09 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0767 | JOB-S06 | MSG-S02 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0768 | JOB-S06 | PLT-S20 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0769 | JOB-S06 | PRJ-S03 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0770 | JOB-S12 | JOB-S16 | JOB | R1 | JOB-F01 | jobs.posting.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0771 | JOB-S13 | ASM-S06 | JOB | R1 | JOB-F01, REC-F03 | jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0772 | JOB-S13 | CAM-S03 | JOB | R1 | JOB-F01, REC-F03 | jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0773 | JOB-S13 | JOB-S10 | JOB | R1 | JOB-F01, REC-F03 | jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0774 | JOB-S13 | SKL-S06 | JOB | R1 | JOB-F01, REC-F03 | jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0775 | LRN-S03 | LRN-S29 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0776 | LRN-S03 | MSG-S02 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0777 | LRN-S03 | ORG-S16 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0778 | LRN-S04 | PAY-S02 | LRN | R2 | LRN-F02 | Learner; USR | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0779 | LRN-S05 | LRN-S08 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0780 | LRN-S05 | LRN-S09 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0781 | LRN-S05 | LRN-S18 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0782 | LRN-S06 | ASM-S04 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0783 | LRN-S06 | LRN-S18 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0784 | LRN-S06 | PLT-S09 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0785 | LRN-S06 | PLT-S13 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0786 | LRN-S19 | LRN-S39 | LRN | R2 | LRN-F11, LRN-F12 | learning.course.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0787 | LRN-S20 | ASM-S06 | LRN | R2 | LRN-F11 | learning.course.update | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0788 | LRN-S27 | LRN-S16 | LRN | R2 | LRN-F13, LRN-F16 | Instructor, faculty | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0789 | MNT-S04 | MNT-S15 | MNT | R3 | MNT-F02, MNT-F07 | As MNT-S03 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0790 | MNT-S05 | PAY-S02 | MNT | R3, R4 | MNT-F03, MNT-F06 | Adult mentee, or party of a programme match | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0791 | MNT-S05 | PLT-S20 | MNT | R3, R4 | MNT-F03, MNT-F06 | Adult mentee, or party of a programme match | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0792 | MNT-S06 | MNT-S09 | MNT | R3 | MNT-F03 | Own bookings by side | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0793 | MNT-S07 | MSG-S02 | MNT | R3 | MNT-F03, MNT-F04, MNT-F07 | Parties; supervisor reads times | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0794 | MNT-S09 | MNT-S11 | MNT | R3 | MNT-F04 | Parties; supervisor reads shared notes | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0795 | ORG-S03 | IDN-S10 | ORG | R0 | ORG-F02 | organizations.member.read; invite needs organizations.member.invite | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0796 | ORG-S03 | IDN-S12 | ORG | R0 | ORG-F02 | organizations.member.read; invite needs organizations.member.invite | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0797 | ORG-S07 | IDN-S21 | ORG | R1 | ORG-F04 | organizations.settings.read; changes by organizations.settings.manage or organizations.policy.manage with PAT… | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0798 | ORG-S07 | LRN-S36 | ORG | R1 | ORG-F04 | organizations.settings.read; changes by organizations.settings.manage or organizations.policy.manage with PAT… | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0799 | ORG-S07 | REC-S17 | ORG | R1 | ORG-F04 | organizations.settings.read; changes by organizations.settings.manage or organizations.policy.manage with PAT… | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0800 | ORG-S07 | TRS-S15 | ORG | R1 | ORG-F04 | organizations.settings.read; changes by organizations.settings.manage or organizations.policy.manage with PAT… | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0801 | ORG-S10 | ORG-S01 | ORG | R1 | ORG-F06 | Everyone; unverified pages by direct link only | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0802 | ORG-S10 | SOC-S13 | ORG | R1 | ORG-F06 | Everyone; unverified pages by direct link only | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0803 | ORG-S12 | LRN-S33 | ORG | R3 | ORG-F07 | organizations.student.read; changes organizations.program.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0804 | ORG-S21 | ORG-S22 | ORG | R4 | ORG-F10 | Active workforce record | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0805 | ORG-S22 | SKL-S06 | ORG | R4 | ORG-F10 | organizations.internal_opportunity.manage; interest: named reviewers; succession: organizations.succession.ma… | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0806 | PAY-S02 | PAY-S09 | PAY | R2 | PAY-F02, PAY-F03 | The buyer, adult; organization buyer with payments.order.create | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0807 | PAY-S10 | CRD-S11 | PAY | R2 | PAY-F06 | Adult seller, or payments.seller_account.manage; PAT-16 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0808 | PLT-S01 | ASM-S03 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0809 | PLT-S01 | ASM-S14 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0810 | PLT-S01 | CAM-S15 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0811 | PLT-S01 | CAR-S12 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0812 | PLT-S01 | CRD-S01 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0813 | PLT-S01 | CRD-S09 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0814 | PLT-S01 | EVT-S10 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0815 | PLT-S01 | EVT-S15 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0816 | PLT-S01 | IDN-S06 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0817 | PLT-S01 | IDN-S12 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0818 | PLT-S01 | IDN-S13 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0819 | PLT-S01 | IDN-S18 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0820 | PLT-S01 | IDN-S22 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0821 | PLT-S01 | JOB-S05 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0822 | PLT-S01 | LRN-S15 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0823 | PLT-S01 | LRN-S37 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0824 | PLT-S01 | MNT-S14 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0825 | PLT-S01 | ORG-S08 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0826 | PLT-S01 | ORG-S15 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0827 | PLT-S01 | ORG-S18 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0828 | PLT-S01 | ORG-S20 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0829 | PLT-S01 | ORG-S21 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0830 | PLT-S01 | PAY-S06 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0831 | PLT-S01 | PLT-S21 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0832 | PLT-S01 | PRO-S12 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0833 | PLT-S01 | REC-S02 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0834 | PLT-S01 | REC-S08 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0835 | PLT-S01 | REC-S16 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0836 | PLT-S01 | SOC-S01 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0837 | PLT-S01 | SOC-S05 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0838 | PLT-S01 | TRS-S02 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0839 | PLT-S01 | TRS-S10 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0840 | PLT-S01 | TRS-S14 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0841 | PLT-S03 | ASM-S11 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0842 | PLT-S03 | ASM-S20 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0843 | PLT-S03 | CAM-S15 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0844 | PLT-S03 | CAR-S01 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0845 | PLT-S03 | CRD-S09 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0846 | PLT-S03 | FRL-S01 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0847 | PLT-S03 | FRL-S19 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0848 | PLT-S03 | LRN-S05 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0849 | PLT-S03 | MNT-S14 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0850 | PLT-S03 | ORG-S18 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0851 | PLT-S03 | PRJ-S01 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0852 | PLT-S03 | PRO-S01 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0853 | PLT-S03 | PRO-S02 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0854 | PLT-S03 | SOC-S06 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0855 | PLT-S03 | VEN-S08 | PLT | R1, R2 | PLT-F02, PLT-F04 | Everyone in their active context | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0856 | PLT-S04 | CAM-S01 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0857 | PLT-S04 | COM-S01 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0858 | PLT-S04 | EVT-S01 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0859 | PLT-S04 | FRL-S01 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0860 | PLT-S04 | JOB-S01 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0861 | PLT-S04 | LRN-S01 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0862 | PLT-S04 | PRJ-S03 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0863 | PLT-S04 | SOC-S08 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0864 | PLT-S04 | SOC-S11 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0865 | PLT-S10 | PLT-S11 | PLT | R2 | PLT-F07 | platform.ai.use; use case active | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0866 | PLT-S15 | LRN-S36 | PLT | R1, R4 | PLT-F10, PLT-F11 | Person; organization platform.connector.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0867 | PLT-S19 | LRN-S15 | PLT | R1 | PLT-F11 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0868 | PLT-S19 | MNT-S06 | PLT | R1 | PLT-F11 | Signed-in person | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0869 | PLT-S24 | TRS-S01 | PLT | R1 | PLT-F13 | Public; editor platform.help.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0870 | PRJ-S01 | PRJ-S10 | PRJ | R1, R2 | PRJ-F01, PRJ-F02, PRJ-F04 | Any signed-in person; own records | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0871 | PRJ-S03 | PRJ-S02 | PRJ | R1, R2, R3 | PRJ-F01, PRJ-F03, PRJ-F04, PRJ-F06 | By visibility; public when published publicly | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0872 | PRJ-S03 | SOC-S06 | PRJ | R1, R2, R3 | PRJ-F01, PRJ-F03, PRJ-F04, PRJ-F06 | By visibility; public when published publicly | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0873 | PRJ-S08 | PRJ-S12 | PRJ | R3 | PRJ-F05 | Owner and accepted members | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0874 | PRO-S01 | PRO-S03 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0875 | PRO-S01 | PRO-S04 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0876 | PRO-S01 | SKL-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0877 | PRO-S02 | MNT-S01 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0878 | PRO-S02 | ORG-S15 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0879 | PRO-S02 | PRJ-S01 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0880 | PRO-S02 | SKL-S01 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0881 | PRO-S10 | PRJ-S05 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0882 | PRO-S11 | PRO-S09 | PRO | R1 | PRO-F06 | Adult owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0883 | PRO-S12 | PRO-S08 | PRO | R1 | PRO-F07 | Adult owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0884 | REC-S01 | CAM-S27 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0885 | REC-S01 | FRL-S19 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0886 | REC-S03 | REC-S06 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0887 | REC-S03 | REC-S14 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0888 | REC-S08 | PLT-S20 | REC | R1 | REC-F05 | The candidate | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0889 | REC-S09 | ASM-S19 | REC | R1 | REC-F05, REC-F06 | recruitment.interview.conduct, recruitment.scorecard.submit; assigned people | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0890 | REC-S12 | CAR-S10 | REC | R1 | REC-F07 | The candidate | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0891 | SKL-S03 | COM-S01 | SKL | R1 | SKL-F01 | Public | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0892 | SKL-S03 | SKL-S07 | SKL | R1 | SKL-F01 | Public | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0893 | SKL-S03 | SOC-S11 | SKL | R1 | SKL-F01 | Public | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0894 | SOC-S03 | PRO-S10 | SOC | R3 | SOC-F02, SOC-F04 | Signed in; ages 13 to 17 see "Latest" from followed organizations only | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0895 | SOC-S05 | PLT-S09 | SOC | R3 | SOC-F03, SOC-F04, SOC-F05, SOC-F08 | Anyone in the audience; public posts without sign-in | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0896 | SOC-S12 | SOC-S07 | SOC | R3 | SOC-F09 | social.org_update.manage; publishing social.org_update.publish | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0897 | SOC-S12 | SOC-S09 | SOC | R3 | SOC-F09 | social.org_update.manage; publishing social.org_update.publish | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0898 | TRS-S04 | FRL-S15 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0899 | TRS-S04 | JOB-S17 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0900 | TRS-S04 | TRS-S07 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0901 | TRS-S04 | TRS-S08 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0902 | TRS-S05 | MNT-S17 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read; decision needs trust.case.decide; no conflict of interest | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0903 | TRS-S10 | TRS-S20 | TRS | R1 | TRS-F05 | Owner | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0904 | TRS-S11 | PAY-S16 | TRS | R1 | TRS-F05 | trust.ticket.read, trust.ticket.reply | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0905 | TRS-S16 | ASM-S23 | TRS | R0 | TRS-F07 | trust.config.read; change trust.config.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0906 | TRS-S16 | CAM-S28 | TRS | R0 | TRS-F07 | trust.config.read; change trust.config.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0907 | TRS-S16 | PLT-S12 | TRS | R0 | TRS-F07 | trust.config.read; change trust.config.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0908 | TRS-S16 | PLT-S23 | TRS | R0 | TRS-F07 | trust.config.read; change trust.config.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0909 | TRS-S16 | TRS-S17 | TRS | R0 | TRS-F07 | trust.config.read; change trust.config.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0910 | TRS-S16 | TRS-S18 | TRS | R0 | TRS-F07 | trust.config.read; change trust.config.manage | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0911 | TRS-S21 | PAY-S15 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0912 | TRS-S21 | PAY-S16 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0913 | TRS-S21 | PAY-S17 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0914 | TRS-S21 | PAY-S18 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0915 | VEN-S01 | VEN-S06 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
+| NAV-GF-0916 | VEN-S06 | VEN-S05 | VEN | R5 | VEN-F02 | ventures.match.use, preference on | EDGE-IDENTIFIED (entry-declared by destination only, UXF-023); contract OPEN |
 
 ## 5. Critical-path transition contracts
 
@@ -782,18 +1277,18 @@ The following transitions are expanded beyond edge discovery. They are still DRA
 
 ## 6. Text-only destination resolution
 
-The source audit identifies 47 destination rows without an explicit destination screen ID. Use the existing rows and original wording in [Navigation Audit](NAVIGATION_AUDIT.md); do not copy text-only wording into fabricated screen edges.
+**Status:** RESOLVED at the navigation-row level on 27 December 2026 (UXF-001). Every one of the 405 navigation rows now names a screen ID or a defined tag in both halves. The tag vocabulary and the per-row resolution are in [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags).
 
-Each must be assigned one of these destination types:
+| Former destination wording | Resolution used | Tag |
+|---|---|---|
+| A fixed page named in words ("job editor", "course player") | Exact canonical screen ID | none |
+| "Next case", "next item", "queue" | Next item of the same queue; the queue screen when none waits | `[next]` |
+| "Back", "the page before", "the form" | Browser-history return to the opener with state kept (information architecture §3 rule 4) | `[return]` |
+| "—", "confirmation", "reference page" | Terminal result on the same screen | `[stay]` |
+| Provider sign-in, partner app, payment or identity provider | External destination with a stated return | `[external]` |
+| "Every staff screen", "any task", "object pages" | Listed screen IDs, or `[any]` with the information architecture rule that selects the target | `[any]`, `[staff rail]` |
 
-| Type | Required record |
-|---|---|
-| Canonical screen | Exact screen ID, route and permission check |
-| Dynamic queue / next item | Parent queue screen, item-selection rule, ordering, empty/next behavior and assignment permission |
-| Parent return | Source screen/state, browser-history policy, unsaved-change handling and focus restoration |
-| External destination | `EXT-###` ID, provider owner, URL/allowlist, data scope, consent, authentication, callback/return, timeout and deauthorization |
-| Terminal result | Terminal-state ID, retained/changed data, notification, audit, reopen/appeal and next independent task |
-| Open decision | Existing Decision Register / risk ID, accountable decision owner and decision deadline |
+External destinations still lack a stable registry entry (provider, data scope, consent, callback, timeout, deauthorization). The `EXT-###` family proposed in the first version of this section is not registered in SSOT, so it is not used; the registry remains OPEN under UXF-006.
 
 ## 7. Required cross-screen decision branches
 
@@ -815,24 +1310,26 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Check | Current result | Required closure evidence |
 |---|---|---|
 | Screen ID uniqueness | 405 unique IDs in source census | Repeat uniqueness scan after any ID change |
-| Explicit screen-to-screen edge extraction | 428 unique candidate edges | Compare source Path text to this register after updates |
-| Transition ID uniqueness | 428 generated IDs in this document | Global duplicate-ID scan against repository |
+| Explicit screen-to-screen edge extraction | 916 unique candidate edges from all three row forms (719 exit-declared, 197 entry-declared only) | Compare source Path text to this register after updates |
+| Transition ID uniqueness | 916 IDs in this document; 0 duplicates | Global duplicate-ID scan against repository |
+| Entry/exit completeness | 405 / 405 rows name a screen ID or defined tag in both halves | Repeat after any screen change |
+| Entry/exit reciprocity | 197 edges named only by the destination; 390 exit edges not echoed in the destination's entry (entries name the main ways in, so this is expected) | Add the 197 to their source exit rows (UXF-023) |
 | Source permission captured | Source access context copied for every candidate edge | Recheck destination authorization and action permission |
 | Trigger/action IDs | OPEN except source wording in critical-path contracts | Assign stable action ID and exact trigger per branch |
 | Preconditions/data/validation | PARTIAL for 26 critical-path transitions; OPEN for remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
-| External destination registry | OPEN | Classify all text-only and external endpoints with return paths |
+| External destination registry | OPEN — every external exit is tagged `[external]` with a stated return; no registry entries yet | Registry entry per provider (UXF-006) |
 | Mermaid render/accessibility | NOT RUN | Renderer/version, successful render and visual/a11y review |
 | Owner approval | NOT GRANTED | Decision Register update and SSOT acceptance |
 
 ## 9. Immediate work queue
 
 1. Complete the remaining transition contracts, grouped by domain, starting with identity, money, assessment, recruitment, trust and privacy.
-2. Resolve all 47 text-only destinations without guessing.
+2. Add the 197 entry-declared-only edges to their source screens' exit rows (UXF-023), and write an external destination registry entry for every `[external]` tag (UXF-006).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
 5. Join every transition to the parent/child `FLOW-GF`, canonical UJ/JRN/BP, feature, FR/BR, data, INT/EVT, TC and release.
 6. Re-run navigation, ID, local-link, anchor and Mermaid rendering checks after synchronized changes.
 
-**Status:** PARTIAL — unique IDs exist for all 428 identified screen-to-screen exit edges, but only the critical-path examples have draft contracts and none is yet reported as validated.
+**Status:** PARTIAL — unique IDs exist for all 916 identified screen-to-screen edges, but only the critical-path examples have draft contracts and none is yet reported as validated.
