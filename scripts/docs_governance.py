@@ -189,7 +189,8 @@ def missing_controlled_terms(markdown: str) -> list[str]:
         if not line.startswith("|"):
             continue
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) < 2 or cells[0].lower().startswith("concepts that"):
+        if (len(cells) < 2 or cells[0].lower().startswith("concepts that")
+                or not set(cells[0]) - {"-", " "}):
             continue
         for term in re.split(r"\s*/\s*", cells[0]):
             normalized = re.sub(r"\s+", " ", term.casefold()).strip()
