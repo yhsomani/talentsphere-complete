@@ -32,7 +32,7 @@
 | Unknown screen IDs in source Path rows | 0 | **0 found** | Static reference check | n/a | n/a |
 | Overlay keyword hits | To classify | 93 search hits; not unique interface count | 0 overlay census | 0 | 0 |
 
-**Generated flow-diagram arithmetic:** 405 screen + 22 module + 27 journey + 13 cross-role process + 3 platform = **470 diagram blocks** across the new flow documents. (The platform page has 3 diagrams; the journey page includes 27 journey diagrams plus one shared platform-lanes sketch, therefore there are 28 Mermaid blocks in the journey page; the full flow-document total is **471**.) The 136 state diagrams are pre-existing authoritative lifecycle diagrams indexed separately, not counted as newly authored flow diagrams.
+**Generated flow-diagram arithmetic:** 405 screen + 22 module + 28 journey-file diagrams (27 journeys + 1 shared lane map) + 13 cross-role process + 3 platform = **471 Mermaid blocks**. The 136 state diagrams are pre-existing authoritative lifecycle diagrams indexed separately, not counted as newly authored flow diagrams.
 
 ## 2. Domain coverage
 
@@ -75,12 +75,16 @@ The role inventory is an index only. Permissions, scope, consent, relationship, 
 | Cross-role processes | 13 diagrams | **DRAFTED** | [Cross-role processes](flows/cross-role-business-processes.md); control failure branches often remain OPEN |
 | State architecture | 136 source diagrams indexed | **DISCOVERED** | [State transition index](STATE_TRANSITION_INDEX.md); transitions not audited |
 | Traceability | Feature→screen→flow and journey/process crosswalk | **DRAFTED** | [Flow traceability matrix](FLOW_TRACEABILITY_MATRIX.md) joins to existing requirements matrix |
-| Documentation navigation | Index links and proposed-wedge scope warning | **UPDATED** | [docs index](../INDEX.md), [flow index](flows/README.md), [legacy proposed set warning](user-flows/README.md) |
+| Documentation navigation | Index links and proposed-wedge scope warning | **UPDATED** | [docs index](../INDEX.md), [flow index](flows/README.md), [legacy proposed set warning](user-flows/README.md), [documentation audit](DOCUMENTATION_AUDIT.md) |
 | Nested overlays and interaction contracts | Dialog/drawer/wizard/confirmation census | **OPEN** | Each parent screen must be decomposed; no count claimed |
 | Detailed state transition audit | Trigger, guard, actor, side effects, terminal/recovery state | **OPEN** | 136 life-cycle diagrams require rule/permission/actor audit |
-| Mermaid static syntax and rendered check | All 471 newly authored flow diagrams | **NOT RUN** | Mermaid CLI/module not present in working environment; syntax/render gate remains open |
+| Mermaid static envelope and rendered check | All 471 newly authored flow diagrams | **PARTIAL — static envelope PASS; render NOT RUN** | Blocks are non-empty, recognized diagram types and balanced code fences; no Mermaid renderer available in this environment |
 | Independent critical review | Six sequential review lenses | **PARTIAL / NOT RUN END-TO-END** | Specialist passes still required |
-| Documentation-only diff audit | Changed file paths and PR review | **PENDING** | Branch diff and PR review required |
+| Documentation-only diff audit | Changed file paths | **PASS** | 29 changed files; 29/29 paths under docs/; no code/schema/config/test/build/deployment paths |
+| Navigation audit | 405 Path rows | **PARTIAL** | [47 text-only destination mappings remain OPEN](NAVIGATION_AUDIT.md) |
+| Interaction audit | 1,284 operation-ID values and 1,769 field-ID values | **OPEN** | Per-control initial state, triggers, preconditions, outcomes and recovery not audited; see [INTERACTION_AUDIT.md](INTERACTION_AUDIT.md) |
+| UX-flow open items | 11 gap classes registered | **OPEN** | [FLOW_OPEN_ITEMS.md](FLOW_OPEN_ITEMS.md); use formal Decision Register for owner decisions |
+| Final documentation audit | Evidence-based product/UX audit | **PARTIAL** | [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md); no 100% completion claim |
 
 ## 5. Known gaps and unresolved decisions
 
