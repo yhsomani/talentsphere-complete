@@ -118,6 +118,8 @@ Automated rules catch only part of the problems. Each feature is used once by ke
 
 Each data change is tested in the order used in production: expand, deploy, backfill, switch, contract. At each step the previous version of the application must still work, and stopping must be safe.
 
+Every SQL migration also needs meaningful static regression coverage in `tests/unit/**/*.test.ts`. The test must reference the exact migration filename and assert the migration's important safety and behavior properties (for example, table/view targets, RLS and grants, constraints, privilege boundaries, version guards, or non-destructive behavior, as applicable). The GAP-085 inventory test must scan all unit-test files recursively so a dedicated migration test in a separate file is counted; do not limit discovery to `database-migrations.test.ts` or satisfy the inventory with a filename-only assertion. For each migration change, run `pnpm test:unit` and validate execution against a disposable PostgreSQL database using the existing migration/test workflow. Static SQL assertions do not replace execution tests, and no validation may target production or hosted Supabase.
+
 ### Product-specific cross-domain scenarios
 
 The following scenarios bind the product examples to the shared standards. They supplement, and do not replace, feature-level tests and the E2E journeys above. A scenario passes only when every expected result and pass criterion is met on the stated conditions.
