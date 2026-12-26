@@ -6,20 +6,20 @@
 
 ## 1. Core conceptual groups
 
-| Group | Conceptual entities | Product meaning |
-|---|---|---|
-| Identity | Person, Account, CredentialedIdentity, Session, Capability, RoleAssignment, ActiveContext | One person-controlled account with separately granted capabilities and explicit context |
-| Organization | Organization, Unit, Membership, Invitation, Delegation, Verification | A legal or operational organization and its scoped members |
-| Profile | Profile, ProfileSection, VisibilityRule, Preference, ConsentRecord | Person-owned information and chosen audiences |
-| Skills and proof | Skill, SkillAlias, SkillClaim, EvidenceItem, EvidenceSource, Issuer, Verification, Endorsement | Skills and their sourced, dated, qualified evidence |
-| Learning | LearningOffering, Course, Module, Lesson, Enrollment, LessonProgress, Note, Bookmark | A structured path for acquiring and practising knowledge |
-| Assessment | Assessment, Question, Rubric, Attempt, Submission, Evaluation, Feedback, Appeal | Evidence-producing assessment and review |
-| Credentials | Credential, CredentialIssuer, CredentialStatus, VerificationRequest | Issued credentials with current validity and revocation |
-| Portfolio and career | Project, WorkSample, PortfolioItem, CareerGoal, CareerPlan, RoleRequirement | Demonstrable work and the person's chosen next steps |
-| Recruitment | Job, JobRevision, Application, ApplicationSnapshot, Interview, Scorecard, Offer, CandidateOutcome | A human-accountable hiring process with candidate-visible status |
-| Social and community | Connection, Conversation, Message, Community, CommunityMembership, Event, Report, ModerationCase, Appeal | Professional interaction, community governance, and safety |
-| Marketplace | Offer, Product, Booking, Order, Payment, Refund, LedgerEntry, Commission, Payout, TaxRecord | Commercial commitment and provider-confirmed settlement |
-| Platform operations | Notification, SearchDocument, RecommendationExplanation, SupportTicket, AuditEvent, PlatformSetting, Incident, DataRequest, LegalHold | Shared service operations and accountability |
+| Group                | Conceptual entities                                                                                                                   | Product meaning                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Identity             | Person, Account, CredentialedIdentity, Session, Capability, RoleAssignment, ActiveContext                                             | One person-controlled account with separately granted capabilities and explicit context |
+| Organization         | Organization, Unit, Membership, Invitation, Delegation, Verification                                                                  | A legal or operational organization and its scoped members                              |
+| Profile              | Profile, ProfileSection, VisibilityRule, Preference, ConsentRecord                                                                    | Person-owned information and chosen audiences                                           |
+| Skills and proof     | Skill, SkillAlias, SkillClaim, EvidenceItem, EvidenceSource, Issuer, Verification, Endorsement                                        | Skills and their sourced, dated, qualified evidence                                     |
+| Learning             | LearningOffering, Course, Module, Lesson, Enrollment, LessonProgress, Note, Bookmark                                                  | A structured path for acquiring and practising knowledge                                |
+| Assessment           | Assessment, Question, Rubric, Attempt, Submission, Evaluation, Feedback, Appeal                                                       | Evidence-producing assessment and review                                                |
+| Credentials          | Credential, CredentialIssuer, CredentialStatus, VerificationRequest                                                                   | Issued credentials with current validity and revocation                                 |
+| Portfolio and career | Project, WorkSample, PortfolioItem, CareerGoal, CareerPlan, RoleRequirement                                                           | Demonstrable work and the person's chosen next steps                                    |
+| Recruitment          | Job, JobRevision, Application, ApplicationSnapshot, Interview, Scorecard, Offer, CandidateOutcome                                     | A human-accountable hiring process with candidate-visible status                        |
+| Social and community | Connection, Conversation, Message, Community, CommunityMembership, Event, Report, ModerationCase, Appeal                              | Professional interaction, community governance, and safety                              |
+| Marketplace          | Offer, Product, Booking, Order, Payment, Refund, LedgerEntry, Commission, Payout, TaxRecord                                           | Commercial commitment and provider-confirmed settlement                                 |
+| Platform operations  | Notification, SearchDocument, RecommendationExplanation, SupportTicket, AuditEvent, PlatformSetting, Incident, DataRequest, LegalHold | Shared service operations and accountability                                            |
 
 ## 2. Ownership principles
 

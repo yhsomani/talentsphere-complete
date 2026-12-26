@@ -33,35 +33,35 @@ The catalogue and nine domain feature specifications remain the detailed owners.
 
 The following are target architecture statements from the canonical architecture documents. They are not claims about a deployed or existing system.
 
-| Area | Target direction | Canonical owner |
-|---|---|---|
-| Application topology | One modular application with separately isolated background work, media processing, live rooms, and untrusted code execution when required | [System Architecture](../../docs/02-architecture/SYSTEM_ARCHITECTURE.md) |
-| Domain ownership | One authoritative writer per entity; domains communicate through defined interfaces/events; no cross-domain write ownership | [Domain Architecture](../../docs/02-architecture/DOMAIN_ARCHITECTURE.md) |
-| Data | PostgreSQL system of record in the current target design; explicit tenant, retention, deletion, and consistency controls | [Data Architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md) |
-| API and events | Versioned contracts, clear errors, idempotency, authorization, replay rules, and named event ownership | [API Specification](../../docs/02-architecture/API_SPECIFICATION.md) |
-| Identity and access | One personal account, multiple capabilities, explicit context selection, deny-by-default permissions | [Access Control](../../docs/02-architecture/ACCESS_CONTROL.md) |
-| Money | Provider-confirmed payments, an append-only double-entry ledger, and licensed payment partner for custody or split settlement | [Business Model](../../docs/01-product/BUSINESS_MODEL.md) |
-| Search and discovery | Access-filtered search, visible ranking factors, privacy-protective counts, separate promoted treatment | [PRD](../../docs/01-product/PRD.md) and [Trust and Platform](../../docs/01-product/features/trust-platform.md) |
-| AI | Optional governed gateway, clear labels, user control, human confirmation, no final hiring decisions | [Trust and Platform](../../docs/01-product/features/trust-platform.md) |
-| Security and privacy | Threat-based controls, purpose limitation, consent, audit, recovery, tenant isolation, erasure proof | [Security Specification](../../docs/02-architecture/SECURITY_SPECIFICATION.md) |
-| User experience | Responsive, accessible, low-bandwidth, explicit state and recovery behaviour | [UX Specification](../../docs/03-experience/UX_SPECIFICATION.md) |
-| Operations | Measured workload, controlled release, backup/restore, observability, incident ownership | [Deployment and Operations](../../docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md) |
+| Area                 | Target direction                                                                                                                           | Canonical owner                                                                                                |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Application topology | One modular application with separately isolated background work, media processing, live rooms, and untrusted code execution when required | [System Architecture](../../docs/02-architecture/SYSTEM_ARCHITECTURE.md)                                       |
+| Domain ownership     | One authoritative writer per entity; domains communicate through defined interfaces/events; no cross-domain write ownership                | [Domain Architecture](../../docs/02-architecture/DOMAIN_ARCHITECTURE.md)                                       |
+| Data                 | PostgreSQL system of record in the current target design; explicit tenant, retention, deletion, and consistency controls                   | [Data Architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md)                                           |
+| API and events       | Versioned contracts, clear errors, idempotency, authorization, replay rules, and named event ownership                                     | [API Specification](../../docs/02-architecture/API_SPECIFICATION.md)                                           |
+| Identity and access  | One personal account, multiple capabilities, explicit context selection, deny-by-default permissions                                       | [Access Control](../../docs/02-architecture/ACCESS_CONTROL.md)                                                 |
+| Money                | Provider-confirmed payments, an append-only double-entry ledger, and licensed payment partner for custody or split settlement              | [Business Model](../../docs/01-product/BUSINESS_MODEL.md)                                                      |
+| Search and discovery | Access-filtered search, visible ranking factors, privacy-protective counts, separate promoted treatment                                    | [PRD](../../docs/01-product/PRD.md) and [Trust and Platform](../../docs/01-product/features/trust-platform.md) |
+| AI                   | Optional governed gateway, clear labels, user control, human confirmation, no final hiring decisions                                       | [Trust and Platform](../../docs/01-product/features/trust-platform.md)                                         |
+| Security and privacy | Threat-based controls, purpose limitation, consent, audit, recovery, tenant isolation, erasure proof                                       | [Security Specification](../../docs/02-architecture/SECURITY_SPECIFICATION.md)                                 |
+| User experience      | Responsive, accessible, low-bandwidth, explicit state and recovery behaviour                                                               | [UX Specification](../../docs/03-experience/UX_SPECIFICATION.md)                                               |
+| Operations           | Measured workload, controlled release, backup/restore, observability, incident ownership                                                   | [Deployment and Operations](../../docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md)                            |
 
 A target direction does not become an approved vendor choice, budget, SLO, SLA, legal position, or implementation task unless its owner records the decision.
 
 ## 4. Documentation architecture
 
-| Layer | Location | Role |
-|---|---|---|
-| Authority | `SSOT.md` | Precedence, status, document ownership, identifiers |
-| Constitution | `.specify/memory/constitution.md` | Product and SDD principles |
-| Platform outcome specification | `specs/001-talent-sphere-platform/spec.md` | Cross-domain user outcomes and acceptance |
-| Product | `docs/01-product/` | BRD, PRD, FRD, NFR, business rules, feature catalogue, journeys, domain feature details |
-| Architecture | `docs/02-architecture/` | Domains, data, APIs, integrations, access control, security |
-| Experience | `docs/03-experience/` | Information architecture, UX, screen specifications, design system, accessibility |
-| Quality and operations | `docs/04-engineering/` | Standards, testing, readiness, observability, deployment |
-| Delivery and governance | `docs/00-governance/`, `docs/05-project-management/` | Decisions, risks, values, roadmap, dependencies, traceability |
-| Feature-level SDD | `specs/NNN-feature-name/` | Bounded future changes and their spec/plan/tasks/checklist |
+| Layer                          | Location                                             | Role                                                                                    |
+| ------------------------------ | ---------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Authority                      | `SSOT.md`                                            | Precedence, status, document ownership, identifiers                                     |
+| Constitution                   | `.specify/memory/constitution.md`                    | Product and SDD principles                                                              |
+| Platform outcome specification | `specs/001-talent-sphere-platform/spec.md`           | Cross-domain user outcomes and acceptance                                               |
+| Product                        | `docs/01-product/`                                   | BRD, PRD, FRD, NFR, business rules, feature catalogue, journeys, domain feature details |
+| Architecture                   | `docs/02-architecture/`                              | Domains, data, APIs, integrations, access control, security                             |
+| Experience                     | `docs/03-experience/`                                | Information architecture, UX, screen specifications, design system, accessibility       |
+| Quality and operations         | `docs/04-engineering/`                               | Standards, testing, readiness, observability, deployment                                |
+| Delivery and governance        | `docs/00-governance/`, `docs/05-project-management/` | Decisions, risks, values, roadmap, dependencies, traceability                           |
+| Feature-level SDD              | `specs/NNN-feature-name/`                            | Bounded future changes and their spec/plan/tasks/checklist                              |
 
 Do not add new summaries that repeat a canonical source. If a subject is missing, extend its current owner document first. Create a new document only when it has a lasting subject, reader, and index entry.
 
@@ -119,15 +119,15 @@ Canonical risk and decision owners are [Risks and Open Decisions](../../docs/05-
 
 ## 8. Constitution check
 
-| Principle | Plan assessment |
-|---|---|
-| Intent before implementation | Pass — the deliverable is a product blueprint only |
-| One source of truth | Pass — canonical document owners retained |
-| Evidence and human accountability | Pass — built into the platform spec and linked rules |
-| Privacy and safeguarding | Conditional — legal and operational decisions remain open |
-| Accessibility and dignity | Conditional — release gates and verification evidence remain required |
-| Simplicity and measured architecture | Conditional — workload and cost decisions remain open |
-| Quality demonstrated, not declared | Pass — no implementation or readiness claim is made |
+| Principle                            | Plan assessment                                                       |
+| ------------------------------------ | --------------------------------------------------------------------- |
+| Intent before implementation         | Pass — the deliverable is a product blueprint only                    |
+| One source of truth                  | Pass — canonical document owners retained                             |
+| Evidence and human accountability    | Pass — built into the platform spec and linked rules                  |
+| Privacy and safeguarding             | Conditional — legal and operational decisions remain open             |
+| Accessibility and dignity            | Conditional — release gates and verification evidence remain required |
+| Simplicity and measured architecture | Conditional — workload and cost decisions remain open                 |
+| Quality demonstrated, not declared   | Pass — no implementation or readiness claim is made                   |
 
 ## 9. Approval boundary
 

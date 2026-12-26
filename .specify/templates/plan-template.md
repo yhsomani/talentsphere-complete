@@ -11,9 +11,9 @@ Summarize the chosen approach and how it satisfies the accepted user outcomes. D
 
 ## 2. Constraints and decisions
 
-| Decision | Selected approach | Alternatives considered | Authority / status |
-|---|---|---|---|
-| [ID] | [Approach] | [Alternatives] | [Owner decision / proposed] |
+| Decision | Selected approach | Alternatives considered | Authority / status          |
+| -------- | ----------------- | ----------------------- | --------------------------- |
+| [ID]     | [Approach]        | [Alternatives]          | [Owner decision / proposed] |
 
 ## 3. Domain and system boundaries
 
@@ -41,9 +41,9 @@ Define verification levels, observability, capacity assumptions, resilience, bac
 
 ## 9. Risks and mitigations
 
-| Risk | Impact | Mitigation | Owner | Gate |
-|---|---|---|---|---|
-| [ID] | [Impact] | [Action] | [Role] | [Release / decision] |
+| Risk | Impact   | Mitigation | Owner  | Gate                 |
+| ---- | -------- | ---------- | ------ | -------------------- |
+| [ID] | [Impact] | [Action]   | [Role] | [Release / decision] |
 
 ## 10. Delivery slices and dependencies
 
@@ -51,13 +51,13 @@ Describe independently valuable slices in dependency order. Link each to user st
 
 ## 11. Constitution check
 
-| Principle | Plan alignment | Evidence / exception |
-|---|---|---|
-| Product intent before implementation | [Pass / concern] | [Reference] |
-| Single source of truth | [Pass / concern] | [Reference] |
-| Evidence, human decision, privacy | [Pass / concern] | [Reference] |
-| Accessibility and quality | [Pass / concern] | [Reference] |
-| Simplicity and accountable operations | [Pass / concern] | [Reference] |
+| Principle                             | Plan alignment   | Evidence / exception |
+| ------------------------------------- | ---------------- | -------------------- |
+| Product intent before implementation  | [Pass / concern] | [Reference]          |
+| Single source of truth                | [Pass / concern] | [Reference]          |
+| Evidence, human decision, privacy     | [Pass / concern] | [Reference]          |
+| Accessibility and quality             | [Pass / concern] | [Reference]          |
+| Simplicity and accountable operations | [Pass / concern] | [Reference]          |
 
 ## 12. Readiness
 

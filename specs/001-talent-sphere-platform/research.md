@@ -14,18 +14,18 @@
 
 ## 2. Current evidence classification
 
-| Statement | Classification | Canonical source | Required treatment |
-|---|---|---|---|
-| TalentSphere is intended to connect learning, evidence, and opportunity | Product intent | [PRD](../../docs/01-product/PRD.md) | Normative product direction |
-| The person owns their personal evidence record and controls sharing | Product principle | [PRD](../../docs/01-product/PRD.md), [Business Rules](../../docs/01-product/BUSINESS_RULES.md) | Normative subject to applicable law |
-| The complete roadmap spans R1–R5 | Owner decision | [Decision Register](../../docs/00-governance/DECISION_REGISTER.md), OD-A01 | Accepted scope direction; release gates still apply |
-| Broad Indian final-year student + startup launch | Owner decision | [Decision Register](../../docs/00-governance/DECISION_REGISTER.md), OD-A02 | Accepted entry direction; operational launch details remain open |
-| A real payment test in the R1 pilot with one primary stream | Owner decision | [Decision Register](../../docs/00-governance/DECISION_REGISTER.md), OD-A03 | Accepted test direction; payment design and compliance gates remain |
-| Employers will change decisions because of the evidence bundle | Business hypothesis | [BRD](../../docs/01-product/BRD.md), AS-B01 | Must be tested; not a market fact |
-| At least one employer segment will pay for saved work or outcomes | Business hypothesis | [BRD](../../docs/01-product/BRD.md), AS-B06 | Must be tested; not a revenue claim |
-| The platform has a validated total addressable market | Not established | [Competitive Strategy](../../docs/01-product/COMPETITIVE_STRATEGY.md) | Do not state a market-size figure without sourced calculation |
-| Numeric NFR targets are approved service commitments | Not established | [NFR](../../docs/01-product/NFR.md), OD-44 | Treat as proposed until workload and approval are recorded |
-| India legal classification and all duties are resolved | Not established | [Risks and Open Decisions](../../docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md) | Counsel must verify before affected public features |
+| Statement                                                               | Classification      | Canonical source                                                                               | Required treatment                                                  |
+| ----------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| TalentSphere is intended to connect learning, evidence, and opportunity | Product intent      | [PRD](../../docs/01-product/PRD.md)                                                            | Normative product direction                                         |
+| The person owns their personal evidence record and controls sharing     | Product principle   | [PRD](../../docs/01-product/PRD.md), [Business Rules](../../docs/01-product/BUSINESS_RULES.md) | Normative subject to applicable law                                 |
+| The complete roadmap spans R1–R5                                        | Owner decision      | [Decision Register](../../docs/00-governance/DECISION_REGISTER.md), OD-A01                     | Accepted scope direction; release gates still apply                 |
+| Broad Indian final-year student + startup launch                        | Owner decision      | [Decision Register](../../docs/00-governance/DECISION_REGISTER.md), OD-A02                     | Accepted entry direction; operational launch details remain open    |
+| A real payment test in the R1 pilot with one primary stream             | Owner decision      | [Decision Register](../../docs/00-governance/DECISION_REGISTER.md), OD-A03                     | Accepted test direction; payment design and compliance gates remain |
+| Employers will change decisions because of the evidence bundle          | Business hypothesis | [BRD](../../docs/01-product/BRD.md), AS-B01                                                    | Must be tested; not a market fact                                   |
+| At least one employer segment will pay for saved work or outcomes       | Business hypothesis | [BRD](../../docs/01-product/BRD.md), AS-B06                                                    | Must be tested; not a revenue claim                                 |
+| The platform has a validated total addressable market                   | Not established     | [Competitive Strategy](../../docs/01-product/COMPETITIVE_STRATEGY.md)                          | Do not state a market-size figure without sourced calculation       |
+| Numeric NFR targets are approved service commitments                    | Not established     | [NFR](../../docs/01-product/NFR.md), OD-44                                                     | Treat as proposed until workload and approval are recorded          |
+| India legal classification and all duties are resolved                  | Not established     | [Risks and Open Decisions](../../docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md)       | Counsel must verify before affected public features                 |
 
 ## 3. Known assumptions requiring validation
 

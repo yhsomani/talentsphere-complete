@@ -42,20 +42,20 @@ The detailed principles and domain rules are owned by the [PRD](../../docs/01-pr
 
 ## 4. Users and organizational actors
 
-| Actor | Primary outcomes | Core capabilities |
-|---|---|---|
-| Guest / prospective member | Understand value and explore permitted public content | Browse, search, register |
-| Learner / student | Learn, practise, track progress, demonstrate skills | Learning, assessment, evidence, projects |
-| Graduate / job seeker | Present credible proof and obtain suitable opportunities | Profile, portfolio, applications, career planning |
-| Working professional / career switcher | Maintain portable evidence and progress | Skills, learning, network, career pathways |
-| Instructor / creator | Publish useful learning content and earn fairly | Course/content studio, learner support, revenue |
-| Mentor / expert | Offer guidance and receive transparent payment | Discovery, booking, delivery, reviews |
-| Freelancer / consultant | Win and deliver work under clear terms | Portfolio, proposals, contract, milestones |
-| Employer / recruiter | Publish legitimate roles and make accountable hiring decisions | Verified organization, jobs, pipeline, interviews, offers |
-| Institution / placement office | Manage cohorts, programmes, placement, and verified outcomes | Organization, learning, drives, reporting |
-| Enterprise / agency | Manage multiple teams, recruiters, and governed access | Organization units, delegated permissions, integrations |
-| Community / event organizer | Operate useful, safe communities and events | Communities, moderation, events |
-| Platform staff | Keep the service safe, fair, supportable, and financially correct | Support, trust, moderation, finance, configuration |
+| Actor                                  | Primary outcomes                                                  | Core capabilities                                         |
+| -------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------- |
+| Guest / prospective member             | Understand value and explore permitted public content             | Browse, search, register                                  |
+| Learner / student                      | Learn, practise, track progress, demonstrate skills               | Learning, assessment, evidence, projects                  |
+| Graduate / job seeker                  | Present credible proof and obtain suitable opportunities          | Profile, portfolio, applications, career planning         |
+| Working professional / career switcher | Maintain portable evidence and progress                           | Skills, learning, network, career pathways                |
+| Instructor / creator                   | Publish useful learning content and earn fairly                   | Course/content studio, learner support, revenue           |
+| Mentor / expert                        | Offer guidance and receive transparent payment                    | Discovery, booking, delivery, reviews                     |
+| Freelancer / consultant                | Win and deliver work under clear terms                            | Portfolio, proposals, contract, milestones                |
+| Employer / recruiter                   | Publish legitimate roles and make accountable hiring decisions    | Verified organization, jobs, pipeline, interviews, offers |
+| Institution / placement office         | Manage cohorts, programmes, placement, and verified outcomes      | Organization, learning, drives, reporting                 |
+| Enterprise / agency                    | Manage multiple teams, recruiters, and governed access            | Organization units, delegated permissions, integrations   |
+| Community / event organizer            | Operate useful, safe communities and events                       | Communities, moderation, events                           |
+| Platform staff                         | Keep the service safe, fair, supportable, and financially correct | Support, trust, moderation, finance, configuration        |
 
 Role definitions and detailed permissions are owned by [Access Control](../../docs/02-architecture/ACCESS_CONTROL.md). The product supports one person with multiple capabilities rather than duplicate personal accounts.
 
@@ -63,17 +63,17 @@ Role definitions and detailed permissions are owned by [Access Control](../../do
 
 The product catalogue defines the complete intended product scope across 22 domains and its multi-release roadmap. Domain and feature identity, priority, release mapping, and dependencies remain authoritative in the [Feature Catalogue](../../docs/01-product/FEATURE_CATALOG.md). The nine feature groups below are the canonical detailed specifications; this document does not duplicate their feature-level rules.
 
-| Domain group | Domains | Canonical detailed specification |
-|---|---|---|
-| Identity and profile | IDN, PRO | [identity-profile.md](../../docs/01-product/features/identity-profile.md) |
-| Skills, assessment, credentials | SKL, ASM, CRD | [skills-assessment-credentials.md](../../docs/01-product/features/skills-assessment-credentials.md) |
-| Learning | LRN | [learning.md](../../docs/01-product/features/learning.md) |
-| Network, messaging, communities, events | SOC, MSG, COM, EVT | [social-community-events.md](../../docs/01-product/features/social-community-events.md) |
-| Jobs and recruitment | JOB, REC | [jobs-recruitment.md](../../docs/01-product/features/jobs-recruitment.md) |
-| Campus, freelance, ventures | CAM, FRL, VEN | [campus-freelance-ventures.md](../../docs/01-product/features/campus-freelance-ventures.md) |
-| Portfolio, career, mentorship | PRJ, CAR, MNT | [portfolio-career-mentorship.md](../../docs/01-product/features/portfolio-career-mentorship.md) |
-| Organizations and commerce | ORG, PAY | [organizations-commerce.md](../../docs/01-product/features/organizations-commerce.md) |
-| Trust and platform | TRS, PLT | [trust-platform.md](../../docs/01-product/features/trust-platform.md) |
+| Domain group                            | Domains            | Canonical detailed specification                                                                    |
+| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| Identity and profile                    | IDN, PRO           | [identity-profile.md](../../docs/01-product/features/identity-profile.md)                           |
+| Skills, assessment, credentials         | SKL, ASM, CRD      | [skills-assessment-credentials.md](../../docs/01-product/features/skills-assessment-credentials.md) |
+| Learning                                | LRN                | [learning.md](../../docs/01-product/features/learning.md)                                           |
+| Network, messaging, communities, events | SOC, MSG, COM, EVT | [social-community-events.md](../../docs/01-product/features/social-community-events.md)             |
+| Jobs and recruitment                    | JOB, REC           | [jobs-recruitment.md](../../docs/01-product/features/jobs-recruitment.md)                           |
+| Campus, freelance, ventures             | CAM, FRL, VEN      | [campus-freelance-ventures.md](../../docs/01-product/features/campus-freelance-ventures.md)         |
+| Portfolio, career, mentorship           | PRJ, CAR, MNT      | [portfolio-career-mentorship.md](../../docs/01-product/features/portfolio-career-mentorship.md)     |
+| Organizations and commerce              | ORG, PAY           | [organizations-commerce.md](../../docs/01-product/features/organizations-commerce.md)               |
+| Trust and platform                      | TRS, PLT           | [trust-platform.md](../../docs/01-product/features/trust-platform.md)                               |
 
 The roadmap and priorities are controlled by [Implementation Roadmap](../../docs/05-project-management/IMPLEMENTATION_ROADMAP.md). The accepted owner decisions OD-A01 to OD-A03 are recorded in the [Decision Register](../../docs/00-governance/DECISION_REGISTER.md). Other assumptions and launch gates remain open until formally decided.
 
@@ -88,6 +88,7 @@ As an individual, I need one account and a portable record of skills, experience
 **Independent test:** A person can create a profile, add both claims and sourced evidence, inspect their status, control the audience, export their record, and confirm that an unauthorized viewer cannot see private sections.
 
 **Acceptance scenarios:**
+
 1. **Given** a person adds a claim without supporting evidence, **when** the profile is viewed, **then** the claim is clearly distinguished from verified evidence.
 2. **Given** a person narrows a section's audience, **when** another viewer reloads, **then** the viewer cannot retrieve that section through pages, APIs, search, counts, or cached views within the owning visibility requirement.
 3. **Given** a person requests export or deletion, **when** the request is processed, **then** the person receives a clear status and the product confirms completion only after all relevant domains and processors respond.
@@ -99,6 +100,7 @@ As a learner, I need structured learning, practice, assessment, feedback, and cr
 **Independent test:** A learner can access an assigned or purchased learning item, complete required work, receive the correct assessment outcome, and see the resulting evidence or credential with its issuer and status.
 
 **Acceptance scenarios:**
+
 1. **Given** a learner loses connectivity during a lesson or submission, **when** they return, **then** saved work and progress are restored or the product clearly identifies what must be retried.
 2. **Given** a learner completes attendance without meeting assessment criteria, **when** completion is evaluated, **then** the product does not represent attendance alone as demonstrated skill.
 3. **Given** a credential is revoked, **when** any verifier checks it, **then** the current revoked status is shown and dependent surfaces are corrected.
@@ -110,6 +112,7 @@ As a candidate, I need to find relevant opportunities, understand eligibility an
 **Independent test:** A candidate can find a published job, inspect its employer and terms, apply using an explicit evidence-sharing choice, and view a truthful application status.
 
 **Acceptance scenarios:**
+
 1. **Given** an organization is unverified or a role is no longer open, **when** a candidate searches or opens the role, **then** the role cannot be newly applied to and the reason is clear.
 2. **Given** a candidate applies, **when** an employer moves the application, **then** the candidate sees the public status and next action without exposure to internal-only notes.
 3. **Given** the candidate withdraws, **when** the employer next views the pipeline, **then** the application is marked withdrawn and cannot silently return to an active stage.
@@ -121,6 +124,7 @@ As an employer, I need to publish a clear role, review relevant evidence, manage
 **Independent test:** A verified employer can publish a compliant job, receive applications, review evidence, record a human decision with a reason, and notify every candidate.
 
 **Acceptance scenarios:**
+
 1. **Given** an employer creates a job, **when** required pay, location, eligibility, and contact information are missing or unlawful, **then** publication is blocked with actionable correction guidance.
 2. **Given** a recruiter reviews a candidate, **when** a consequential decision is made, **then** an authorized named human records the decision and reason; an automated fit score cannot be the sole basis.
 3. **Given** a job closes, **when** open applications remain, **then** each affected candidate receives a truthful outcome or next step.
@@ -132,6 +136,7 @@ As an institution or employer administrator, I need verified organization member
 **Independent test:** An organization owner can verify the organization, invite a member, assign scoped access, run an eligible cohort or drive, and remove access without exposing another tenant's data.
 
 **Acceptance scenarios:**
+
 1. **Given** a member is removed, **when** they make another request, **then** organization-scoped access is denied while their personal account and independently owned evidence remain theirs.
 2. **Given** an administrator requests a group report below the approved privacy floor, **when** the report is generated, **then** small groups and inferable values are suppressed.
 3. **Given** placement outcomes are reported, **when** a figure is displayed, **then** the definition, source, cohort, and period are explicit.
@@ -143,6 +148,7 @@ As an instructor, mentor, event organizer, consultant, or freelancer, I need cle
 **Independent test:** An eligible seller can publish an offer, accept a valid order, deliver the promised item or service, and reconcile a provider-confirmed payment and any refund or payout.
 
 **Acceptance scenarios:**
+
 1. **Given** a customer starts checkout, **when** they review the final step, **then** total price, taxes, renewal/cancellation, seller identity, and refund terms are visible before payment.
 2. **Given** a provider callback is duplicated, delayed, or reordered, **when** it is processed, **then** the resulting order, ledger, access, refund, and payout effects remain consistent and idempotent.
 3. **Given** the platform or seller cannot deliver a paid item, **when** the case is resolved, **then** the customer receives the remedy defined by the sale terms and applicable law.
@@ -154,6 +160,7 @@ As a professional, I need useful connections, messaging, communities, events, mo
 **Independent test:** A person can use a permitted community or messaging journey, control visibility, report harmful content, block another person, and follow the case outcome.
 
 **Acceptance scenarios:**
+
 1. **Given** a person blocks another account, **when** either party tries to contact or discover the other, **then** the block applies consistently across applicable domains.
 2. **Given** content is reported, **when** a moderator acts, **then** the case is auditable, the affected party receives the permitted notice, and an appeal path is available.
 3. **Given** a minor account is not yet permitted by the release gate, **when** registration is attempted, **then** the product does not create an unprotected account.
@@ -165,29 +172,30 @@ As platform staff, I need least-privilege administration, auditable configuratio
 **Independent test:** A privileged action requires the correct role and step-up control, records actor/target/reason, and can be reviewed; an ordinary support role cannot perform restricted financial or security actions.
 
 **Acceptance scenarios:**
+
 1. **Given** a staff member lacks an explicit capability, **when** they attempt a sensitive action, **then** access is denied and the refusal is logged safely.
 2. **Given** a material configuration change requires two-person approval, **when** the requester attempts to approve their own change, **then** the product rejects it.
 3. **Given** a service incident or provider outage occurs, **when** the operational procedure is invoked, **then** safe degradation, communication, recovery, and evidence capture follow the owning operations specification.
 
 ## 7. Cross-platform functional requirements
 
-| ID | Requirement | Canonical owner |
-|---|---|---|
-| TS-PLAT-001 | The product MUST provide one personal account with multiple separately granted capabilities and one active context at a time. | [Identity and access](../../docs/02-architecture/ACCESS_CONTROL.md) |
-| TS-PLAT-002 | The product MUST keep personal records separate from organization-owned records and scope all organization data to its tenant. | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md) |
-| TS-PLAT-003 | The product MUST distinguish user claims from evidence and show evidence source, date, strength, and status. | [Business rules](../../docs/01-product/BUSINESS_RULES.md) |
-| TS-PLAT-004 | The product MUST enforce explicit, purpose-bound visibility and sharing choices for personal information. | [Security specification](../../docs/02-architecture/SECURITY_SPECIFICATION.md) |
-| TS-PLAT-005 | The product MUST prevent payment, subscription, sponsorship, or promotion from changing evidence strength, verification, reviews, or hiring fit. | [Business rules](../../docs/01-product/BUSINESS_RULES.md) |
-| TS-PLAT-006 | The product MUST make consequential decisions about people attributable to an authorized human and provide a contest route. | [Business rules](../../docs/01-product/BUSINESS_RULES.md) |
-| TS-PLAT-007 | The product MUST provide coherent learning, practice, assessment, feedback, credential, and evidence lifecycles. | [Learning feature specifications](../../docs/01-product/features/learning.md) |
-| TS-PLAT-008 | The product MUST provide legitimate job publishing, candidate-controlled applications, transparent status, and human-led hiring workflows. | [Jobs and recruitment](../../docs/01-product/features/jobs-recruitment.md) |
-| TS-PLAT-009 | The product MUST support organization verification, membership, delegation, and tenant-scoped administration. | [Organizations and commerce](../../docs/01-product/features/organizations-commerce.md) |
-| TS-PLAT-010 | The product MUST process orders, payments, refunds, ledger entries, and payouts using provider-confirmed, idempotent state transitions. | [Organizations and commerce](../../docs/01-product/features/organizations-commerce.md) |
-| TS-PLAT-011 | The product MUST support export, correction, consent withdrawal, retention, and erasure across relevant domains and processors. | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md) |
-| TS-PLAT-012 | The product MUST provide accessible, responsive, low-bandwidth experiences and define all meaningful UI states. | [UX and accessibility](../../docs/03-experience/UX_SPECIFICATION.md) |
-| TS-PLAT-013 | The product MUST make search, notifications, recommendations, and AI assistance explainable, controllable, and non-coercive. | [Trust and platform](../../docs/01-product/features/trust-platform.md) |
-| TS-PLAT-014 | The product MUST provide auditable moderation, support, appeals, incident handling, and privileged administration. | [Trust and platform](../../docs/01-product/features/trust-platform.md) |
-| TS-PLAT-015 | The product MUST provide privacy-preserving analytics with defined populations, periods, source data, and suppression rules. | [Non-functional requirements](../../docs/01-product/NFR.md) |
+| ID          | Requirement                                                                                                                                      | Canonical owner                                                                        |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| TS-PLAT-001 | The product MUST provide one personal account with multiple separately granted capabilities and one active context at a time.                    | [Identity and access](../../docs/02-architecture/ACCESS_CONTROL.md)                    |
+| TS-PLAT-002 | The product MUST keep personal records separate from organization-owned records and scope all organization data to its tenant.                   | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md)                   |
+| TS-PLAT-003 | The product MUST distinguish user claims from evidence and show evidence source, date, strength, and status.                                     | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                              |
+| TS-PLAT-004 | The product MUST enforce explicit, purpose-bound visibility and sharing choices for personal information.                                        | [Security specification](../../docs/02-architecture/SECURITY_SPECIFICATION.md)         |
+| TS-PLAT-005 | The product MUST prevent payment, subscription, sponsorship, or promotion from changing evidence strength, verification, reviews, or hiring fit. | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                              |
+| TS-PLAT-006 | The product MUST make consequential decisions about people attributable to an authorized human and provide a contest route.                      | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                              |
+| TS-PLAT-007 | The product MUST provide coherent learning, practice, assessment, feedback, credential, and evidence lifecycles.                                 | [Learning feature specifications](../../docs/01-product/features/learning.md)          |
+| TS-PLAT-008 | The product MUST provide legitimate job publishing, candidate-controlled applications, transparent status, and human-led hiring workflows.       | [Jobs and recruitment](../../docs/01-product/features/jobs-recruitment.md)             |
+| TS-PLAT-009 | The product MUST support organization verification, membership, delegation, and tenant-scoped administration.                                    | [Organizations and commerce](../../docs/01-product/features/organizations-commerce.md) |
+| TS-PLAT-010 | The product MUST process orders, payments, refunds, ledger entries, and payouts using provider-confirmed, idempotent state transitions.          | [Organizations and commerce](../../docs/01-product/features/organizations-commerce.md) |
+| TS-PLAT-011 | The product MUST support export, correction, consent withdrawal, retention, and erasure across relevant domains and processors.                  | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md)                   |
+| TS-PLAT-012 | The product MUST provide accessible, responsive, low-bandwidth experiences and define all meaningful UI states.                                  | [UX and accessibility](../../docs/03-experience/UX_SPECIFICATION.md)                   |
+| TS-PLAT-013 | The product MUST make search, notifications, recommendations, and AI assistance explainable, controllable, and non-coercive.                     | [Trust and platform](../../docs/01-product/features/trust-platform.md)                 |
+| TS-PLAT-014 | The product MUST provide auditable moderation, support, appeals, incident handling, and privileged administration.                               | [Trust and platform](../../docs/01-product/features/trust-platform.md)                 |
+| TS-PLAT-015 | The product MUST provide privacy-preserving analytics with defined populations, periods, source data, and suppression rules.                     | [Non-functional requirements](../../docs/01-product/NFR.md)                            |
 
 ## 8. Cross-cutting quality requirements
 
@@ -242,15 +250,15 @@ The canonical feature, business-rule, and data documents define each domain's ac
 
 Success is measured through the business metrics defined in the BRD and their source events. Baselines do not exist until a real pilot or release produces trustworthy observations. Numeric targets are therefore not invented in this specification.
 
-| Outcome | Measurement approach | Threshold status |
-|---|---|---|
-| Employers rely on evidence | Employer evidence views and recorded decisions linked to evidence | Baseline and decision threshold required under AS-B01 |
-| People reach opportunities | Qualified applications, interviews, offers, confirmed starts, and follow-up outcomes | Baseline required |
-| Hiring becomes more useful | Employer time to publish, review time, candidate response completeness, role-fill outcomes | Baseline required |
-| Learning produces proof | Learning completion linked to assessed work and evidence creation | Baseline required |
-| Trust remains intact | False-job reports, harmful-content outcomes, appeals, privacy requests, incidents, and time to resolution | Safety gates are mandatory; operating thresholds require approval |
-| Marketplace is sustainable | Revenue, payment success, refund, payout, support, and contribution-cost measures | Baseline and finance approval required |
-| Product is accessible and reliable | Task completion, accessibility findings, journey latency, availability, restore results | Release-specific thresholds require approval |
+| Outcome                            | Measurement approach                                                                                      | Threshold status                                                  |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Employers rely on evidence         | Employer evidence views and recorded decisions linked to evidence                                         | Baseline and decision threshold required under AS-B01             |
+| People reach opportunities         | Qualified applications, interviews, offers, confirmed starts, and follow-up outcomes                      | Baseline required                                                 |
+| Hiring becomes more useful         | Employer time to publish, review time, candidate response completeness, role-fill outcomes                | Baseline required                                                 |
+| Learning produces proof            | Learning completion linked to assessed work and evidence creation                                         | Baseline required                                                 |
+| Trust remains intact               | False-job reports, harmful-content outcomes, appeals, privacy requests, incidents, and time to resolution | Safety gates are mandatory; operating thresholds require approval |
+| Marketplace is sustainable         | Revenue, payment success, refund, payout, support, and contribution-cost measures                         | Baseline and finance approval required                            |
+| Product is accessible and reliable | Task completion, accessibility findings, journey latency, availability, restore results                   | Release-specific thresholds require approval                      |
 
 ## 12. Constraints and non-negotiable boundaries
 
@@ -267,22 +275,22 @@ Success is measured through the business metrics defined in the BRD and their so
 
 ## 13. Assumptions and open decisions
 
-| ID | Type | Statement | Owner / gate |
-|---|---|---|---|
-| AS-B01 | Business hypothesis | Employers will change decisions when shown a useful, trustworthy evidence bundle. | Validate before committing the main build |
-| AS-B06 | Business hypothesis | At least one employer value proposition can support a real payment test. | Pilot and finance approval |
-| OD-A04 | Owner decision | Launch slice, staffing, trust/safety cover, discovery budget, and cash/stop limits. | Before public pilot |
-| OD-A05 | Owner decision | Per-release SSOT acceptance, entry plan, discovery budget, and price-test authority. | Before product scope is treated as accepted |
-| OD-A06 | Owner decision | ICP, anti-personas, registration gate, launch languages, and exclusion impact. | Before pilot |
-| OD-A07 | Owner decision | Workload statement: active users, peak mix, tenant size, data volumes, and cost ceiling. | Before performance sign-off |
-| OD-A08 | Owner decision | Release-specific SLO/DR objectives and which, if any, can become contractual. | Before external commitment |
-| OD-A09 | Owner/security decision | Recovery method, session lifetimes, and break-glass terms. | Before R1 opens |
-| OD-A10 | Owner decision | Abandonment criteria, maximum funded loss, and pivot triggers. | Before build commitment |
-| OD-A11 | Owner decision | Allowed generated indexes/matrices and identifier-risk naming convention. | Before governance automation |
-| OD-A12 | Counsel decision | Lawful basis, controller/processor roles, statutory clocks, and legal classification. | Before relevant data/public workflows |
-| OD-A13 | Counsel/assessor decision | Payment compliance scope and approved model for holding/splitting funds. | Before payment release |
-| OD-A14 | Counsel/safeguarding decision | Under-18 go/no-go, guardian verification, staffing, and independent review. | Before any minor-facing release work |
-| OD-A15 | Owner decision | Vendor and spend approvals, ordered by security, payment, identity, sandbox, and AI risk. | Before vendor commitment |
+| ID     | Type                          | Statement                                                                                 | Owner / gate                                |
+| ------ | ----------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------- |
+| AS-B01 | Business hypothesis           | Employers will change decisions when shown a useful, trustworthy evidence bundle.         | Validate before committing the main build   |
+| AS-B06 | Business hypothesis           | At least one employer value proposition can support a real payment test.                  | Pilot and finance approval                  |
+| OD-A04 | Owner decision                | Launch slice, staffing, trust/safety cover, discovery budget, and cash/stop limits.       | Before public pilot                         |
+| OD-A05 | Owner decision                | Per-release SSOT acceptance, entry plan, discovery budget, and price-test authority.      | Before product scope is treated as accepted |
+| OD-A06 | Owner decision                | ICP, anti-personas, registration gate, launch languages, and exclusion impact.            | Before pilot                                |
+| OD-A07 | Owner decision                | Workload statement: active users, peak mix, tenant size, data volumes, and cost ceiling.  | Before performance sign-off                 |
+| OD-A08 | Owner decision                | Release-specific SLO/DR objectives and which, if any, can become contractual.             | Before external commitment                  |
+| OD-A09 | Owner/security decision       | Recovery method, session lifetimes, and break-glass terms.                                | Before R1 opens                             |
+| OD-A10 | Owner decision                | Abandonment criteria, maximum funded loss, and pivot triggers.                            | Before build commitment                     |
+| OD-A11 | Owner decision                | Allowed generated indexes/matrices and identifier-risk naming convention.                 | Before governance automation                |
+| OD-A12 | Counsel decision              | Lawful basis, controller/processor roles, statutory clocks, and legal classification.     | Before relevant data/public workflows       |
+| OD-A13 | Counsel/assessor decision     | Payment compliance scope and approved model for holding/splitting funds.                  | Before payment release                      |
+| OD-A14 | Counsel/safeguarding decision | Under-18 go/no-go, guardian verification, staffing, and independent review.               | Before any minor-facing release work        |
+| OD-A15 | Owner decision                | Vendor and spend approvals, ordered by security, payment, identity, sandbox, and AI risk. | Before vendor commitment                    |
 
 The full OD-01…OD-44 questions, conflicts, and dependencies are in [Risks and Open Decisions](../../docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md). Formal approval is recorded only in the [Decision Register](../../docs/00-governance/DECISION_REGISTER.md).
 
@@ -290,23 +298,23 @@ The full OD-01…OD-44 questions, conflicts, and dependencies are in [Risks and 
 
 The IDs below are cross-domain summary requirements. They do not replace domain requirement IDs or the detailed traceability matrix. Their acceptance is tested through the linked journeys and canonical test scenarios; none of those tests is claimed to have run.
 
-| Platform requirement | User stories | Canonical requirements / rules | Verification references |
-|---|---|---|---|
-| TS-PLAT-001 | US-01, US-04, US-08 | IDN-B01, IDN-B19; FR-01, FR-02 | E2E-01; TSC-05 |
-| TS-PLAT-002 | US-01, US-05, US-08 | GEN-B02, GEN-B31, GEN-B32; ORG membership rules | E2E-02; TSC-05 |
-| TS-PLAT-003 | US-01, US-02, US-03 | SKL-B06, SKL-B08, SKL-B09; SKL-F03.R1 | Feature tests in skills-assessment-credentials; TSC-11 |
-| TS-PLAT-004 | US-01, US-03 | GEN-B03…GEN-B05; IDN-B28…IDN-B30; FR-07, FR-08 | E2E-01; TSC-15 |
-| TS-PLAT-005 | US-02, US-06 | GEN-B14, GEN-B40…GEN-B47 | E2E-05, E2E-07; TSC-06, TSC-08, TSC-09 |
-| TS-PLAT-006 | US-03, US-04, US-07, US-08 | GEN-B20…GEN-B26 | E2E-03, E2E-04; TSC-05 |
-| TS-PLAT-007 | US-02 | Learning, assessment, and credential domain requirements | E2E-05, E2E-06, E2E-07; TSC-02, TSC-08, TSC-13 |
-| TS-PLAT-008 | US-03, US-04 | JOB-F01…JOB-F06; REC-F02…REC-F08; GEN-B20…GEN-B24 | E2E-03; TSC-05, TSC-07 |
-| TS-PLAT-009 | US-05, US-08 | ORG-F05; IDN-B40, IDN-B41; GEN-B31…GEN-B36 | E2E-02; TSC-05 |
-| TS-PLAT-010 | US-06, US-08 | PAY domain rules; GEN-B40…GEN-B45, GEN-B60, GEN-B64 | E2E-07; TSC-06, TSC-08, TSC-09, TSC-10 |
-| TS-PLAT-011 | US-01, US-05, US-08 | IDN-F07, IDN-F08; GEN-B05, GEN-B61, GEN-B62 | E2E-01; TSC-11, TSC-12, TSC-13, TSC-15 |
-| TS-PLAT-012 | US-01…US-08 | UXP-07, UXP-10; Accessibility and Screen Specifications | Test Strategy accessibility level; core E2E journeys |
-| TS-PLAT-013 | US-01, US-02, US-03 | PLT-F03, PLT-F07; FR-12…FR-16; GEN-B21 | TSC-05, TSC-11; feature-specific search and AI tests |
-| TS-PLAT-014 | US-07, US-08 | TRS-F01…TRS-F10; GEN-B08, GEN-B20…GEN-B26, GEN-B60 | E2E-04; TSC-05, TSC-09, TSC-12 |
-| TS-PLAT-015 | US-05, US-08 | PLT-F09; GEN-B63; NFR privacy and analytics requirements | TSC-05, TSC-11; privacy-suppression tests |
+| Platform requirement | User stories               | Canonical requirements / rules                           | Verification references                                |
+| -------------------- | -------------------------- | -------------------------------------------------------- | ------------------------------------------------------ |
+| TS-PLAT-001          | US-01, US-04, US-08        | IDN-B01, IDN-B19; FR-01, FR-02                           | E2E-01; TSC-05                                         |
+| TS-PLAT-002          | US-01, US-05, US-08        | GEN-B02, GEN-B31, GEN-B32; ORG membership rules          | E2E-02; TSC-05                                         |
+| TS-PLAT-003          | US-01, US-02, US-03        | SKL-B06, SKL-B08, SKL-B09; SKL-F03.R1                    | Feature tests in skills-assessment-credentials; TSC-11 |
+| TS-PLAT-004          | US-01, US-03               | GEN-B03…GEN-B05; IDN-B28…IDN-B30; FR-07, FR-08           | E2E-01; TSC-15                                         |
+| TS-PLAT-005          | US-02, US-06               | GEN-B14, GEN-B40…GEN-B47                                 | E2E-05, E2E-07; TSC-06, TSC-08, TSC-09                 |
+| TS-PLAT-006          | US-03, US-04, US-07, US-08 | GEN-B20…GEN-B26                                          | E2E-03, E2E-04; TSC-05                                 |
+| TS-PLAT-007          | US-02                      | Learning, assessment, and credential domain requirements | E2E-05, E2E-06, E2E-07; TSC-02, TSC-08, TSC-13         |
+| TS-PLAT-008          | US-03, US-04               | JOB-F01…JOB-F06; REC-F02…REC-F08; GEN-B20…GEN-B24        | E2E-03; TSC-05, TSC-07                                 |
+| TS-PLAT-009          | US-05, US-08               | ORG-F05; IDN-B40, IDN-B41; GEN-B31…GEN-B36               | E2E-02; TSC-05                                         |
+| TS-PLAT-010          | US-06, US-08               | PAY domain rules; GEN-B40…GEN-B45, GEN-B60, GEN-B64      | E2E-07; TSC-06, TSC-08, TSC-09, TSC-10                 |
+| TS-PLAT-011          | US-01, US-05, US-08        | IDN-F07, IDN-F08; GEN-B05, GEN-B61, GEN-B62              | E2E-01; TSC-11, TSC-12, TSC-13, TSC-15                 |
+| TS-PLAT-012          | US-01…US-08                | UXP-07, UXP-10; Accessibility and Screen Specifications  | Test Strategy accessibility level; core E2E journeys   |
+| TS-PLAT-013          | US-01, US-02, US-03        | PLT-F03, PLT-F07; FR-12…FR-16; GEN-B21                   | TSC-05, TSC-11; feature-specific search and AI tests   |
+| TS-PLAT-014          | US-07, US-08               | TRS-F01…TRS-F10; GEN-B08, GEN-B20…GEN-B26, GEN-B60       | E2E-04; TSC-05, TSC-09, TSC-12                         |
+| TS-PLAT-015          | US-05, US-08               | PLT-F09; GEN-B63; NFR privacy and analytics requirements | TSC-05, TSC-11; privacy-suppression tests              |
 
 A product requirement is complete only when it traces through:
 

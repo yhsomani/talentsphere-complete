@@ -12,19 +12,22 @@ Describe the user problem, desired outcome, and why it matters. Do not describe 
 
 ## 2. Users and actors
 
-| Actor | Goal | Permissions / constraints |
-|---|---|---|
-| [Actor] | [Goal] | [Constraints] |
+| Actor   | Goal   | Permissions / constraints |
+| ------- | ------ | ------------------------- |
+| [Actor] | [Goal] | [Constraints]             |
 
 ## 3. Scope
 
 ### In scope
+
 - [Capability and user outcome]
 
 ### Out of scope
+
 - [Explicit exclusions and reason]
 
 ### Dependencies
+
 - [Feature, policy, external party, or decision]
 
 ## 4. User scenarios and testing
@@ -40,6 +43,7 @@ Write independently valuable, testable user stories in priority order.
 **Independent test:** [A scenario that can be validated without implementing unrelated stories].
 
 **Acceptance scenarios:**
+
 1. **Given** [initial state], **When** [action], **Then** [observable result].
 2. **Given** [exceptional state], **When** [action], **Then** [safe and understandable result].
 
@@ -56,9 +60,9 @@ Mark unresolved facts explicitly as `[NEEDS DECISION: owner and gate]`. Do not h
 
 ## 6. Business rules and permissions
 
-| Rule ID | Rule | Actor / scope | Source of authority |
-|---|---|---|---|
-| [ID] | [Rule] | [Scope] | [Canonical business rule or decision] |
+| Rule ID | Rule   | Actor / scope | Source of authority                   |
+| ------- | ------ | ------------- | ------------------------------------- |
+| [ID]    | [Rule] | [Scope]       | [Canonical business rule or decision] |
 
 ## 7. Lifecycle and state transitions
 
@@ -88,21 +92,21 @@ State the business event, sender/receiver, data exchanged, user notice, failure/
 
 Use measurable outcomes. Identify the event, population, time window, and source. If a numeric threshold has not been approved, state **Baseline required; threshold requires owner approval**. Do not invent targets.
 
-| ID | Outcome | Measurement | Threshold / status |
-|---|---|---|---|
+| ID     | Outcome   | Measurement                  | Threshold / status                     |
+| ------ | --------- | ---------------------------- | -------------------------------------- |
 | SC-001 | [Outcome] | [Event, denominator, period] | [Approved target or baseline required] |
 
 ## 14. Assumptions, open decisions, and risks
 
-| ID | Type | Statement | Evidence / owner | Needed before |
-|---|---|---|---|---|
-| [ID] | Assumption / decision / risk | [Statement] | [Reference] | [Gate] |
+| ID   | Type                         | Statement   | Evidence / owner | Needed before |
+| ---- | ---------------------------- | ----------- | ---------------- | ------------- |
+| [ID] | Assumption / decision / risk | [Statement] | [Reference]      | [Gate]        |
 
 ## 15. Traceability
 
 | Business objective | Requirement | User story | Acceptance scenario | Canonical feature / rule | Test reference |
-|---|---|---|---|---|---|
-| [ID] | [FR-ID] | [US-ID] | [AC-ID] | [ID] | [T-ID] |
+| ------------------ | ----------- | ---------- | ------------------- | ------------------------ | -------------- |
+| [ID]               | [FR-ID]     | [US-ID]    | [AC-ID]             | [ID]                     | [T-ID]         |
 
 ## 16. Readiness decision
 
