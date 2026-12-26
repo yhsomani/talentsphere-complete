@@ -31,7 +31,7 @@ flowchart LR
 | Route | `/jobs` |
 | Purpose | Find open jobs that meet hard needs |
 | Persona and access | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 |
-| Reached from / leads to | Navigation, search, links / JOB-S02, JOB-S03 |
+| Reached from / leads to | [rail] Work, Jobs; PLT-S04, [link] links / JOB-S02, JOB-S03 |
 | Layout | LT-LIST: filters left, list centre, preview right |
 | Sections and components | Search fields (CMP-35), filter panel (CMP-27, PAT-02), active filter chips (CMP-32), job cards (CMP-39), Promoted label (CMP-55, PAT-19), order note, "Create alert" |
 | Data | JOB-E01, JOB-E02, JOB-E03, JOB-E10 |
@@ -126,7 +126,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Route | `/applications` |
 | Purpose | See what needs action and what is waiting |
 | Persona and access | Signed-in adults, own data |
-| Reached from / leads to | Navigation, notifications / JOB-S06, REC-S08, REC-S12 |
+| Reached from / leads to | [rail] Work, Applications; PLT-S01 / JOB-S06, REC-S08, REC-S12 |
 | Layout | LT-LIST grouped: Needs your action, With the employer, Finished, Drafts |
 | Sections and components | Rows (CMP-25) with job, employer, status label (CMP-32), next step and date |
 | Data | JOB-E05 |
@@ -286,7 +286,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Route | `/o/{orgHandle}/jobs` |
 | Purpose | See all posts, what is late and what needs attention |
 | Persona and access | `jobs.posting.read` |
-| Reached from / leads to | Navigation / JOB-S13, JOB-S14, REC-S03 |
+| Reached from / leads to | [rail] Hiring, Jobs / JOB-S13, JOB-S14, REC-S03 |
 | Layout | LT-LIST |
 | Sections and components | Data table (CMP-26): title, state, new candidates, replies due, closing date, confirm request; limit of open posts; filters |
 | Data | JOB-E01, REC-E01 |
@@ -388,7 +388,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Route | `/o/{orgHandle}/jobs/{jobId}/promote` |
 | Purpose | Buy labelled visibility and read its results |
 | Persona and access | `jobs.promotion.manage` |
-| Reached from / leads to | JOB-S14 / checkout of PAY |
+| Reached from / leads to | JOB-S14 / PAY-S02; [return] JOB-S14 with the results tab |
 | Layout | LT-FORM with price summary (CMP-49) |
 | Sections and components | Packages, example with "Promoted" label, "What promotion does not change", refund rule, results table |
 | Data | JOB-E10 |
@@ -433,7 +433,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Route | Staff host `/cases/{caseId}` with a job post as subject |
 | Purpose | Decide a held post quickly and with the rule named |
 | Persona and access | `jobs.posting.review` with step-up; UJ-23 |
-| Reached from / leads to | Cases queue / next case |
+| Reached from / leads to | TRS-S04 / [next] next case in TRS-S04, or TRS-S04 when none waits; JOB-S14 shows the decision to the employer |
 | Layout | LT-DETAIL: post with marked quotes; organization facts, earlier decisions and reference check at the side |
 | Data | JOB-E01, JOB-E02, TRS-E02 |
 | Actions | JOB-P51 |
@@ -482,7 +482,7 @@ flowchart LR
 | Route | `/o/{orgHandle}` for people with a hiring role |
 | Purpose | Show what to do first today |
 | Persona and access | `recruiter`, `hiring_manager`, `interviewer`, `agency_recruiter`; each sees own work |
-| Reached from / leads to | Context switcher / REC-S03, REC-S09, REC-S11, REC-S13 |
+| Reached from / leads to | IDN-S09 context switcher, IDN-S03 sign-in / REC-S03, REC-S09, REC-S11, REC-S13 |
 | Layout | LT-DASH: list "Needs you" (replies due, checks, missing scorecards, approvals, offers ending), then open jobs |
 | Data | REC-E01, REC-E04, REC-E06, REC-E07, REC-E09 |
 | Actions | REC-P02, REC-P20, REC-P42 |
@@ -497,7 +497,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/requisitions`, `/o/{orgHandle}/requisitions/{requisitionId}` |
 | Purpose | Agree need, pay band and team; approve |
 | Persona and access | `recruitment.requisition.read`; edit, approve and team by permission; UJ-15 |
-| Reached from / leads to | Navigation, approval notice / JOB-S13 |
+| Reached from / leads to | [rail] Hiring, Requisitions; PLT-S01 approval notice / JOB-S13 |
 | Layout | LT-LIST; one record in LT-FORM with the approval timeline (CMP-41) |
 | Data | REC-E01, REC-E02 |
 | Actions | REC-P01, REC-P02, REC-P03, REC-P04, REC-P05, REC-P06, REC-P07 |
@@ -661,7 +661,7 @@ flowchart LR
 | Route | `/interviews/{interviewId}` |
 | Purpose | Candidate chooses, moves, cancels and joins |
 | Persona and access | The candidate |
-| Reached from / leads to | Notification, JOB-S06 / meeting room |
+| Reached from / leads to | PLT-S01, JOB-S06 / PLT-S21, or ASM-S19 for a technical interview; [return] JOB-S06 |
 | Layout | LT-FOCUS |
 | Sections and components | Times in the candidate's zone by name; people and roles; length; what to expect; "Join" from 10 minutes before; "Ask for adjustments"; "None of these suit me" |
 | Data | REC-E06 |
@@ -882,7 +882,7 @@ flowchart LR
 | Route | `/settings/employer-contact` |
 | Purpose | A person answers first messages and controls pools |
 | Persona and access | Signed-in adults, own data |
-| Reached from / leads to | Notification, settings / messages, JOB-S02, REC-S20 |
+| Reached from / leads to | PLT-S01, [person menu] settings / MSG-S01, JOB-S02, REC-S20 |
 | Layout | LT-SETTINGS |
 | Sections and components | Messages with organization, recruiter, job, pay and why chosen; "Interested" and "No, thanks" with equal weight; pools with "Leave"; how often I appeared; link to discovery settings (PRO-F07) |
 | Data | REC-E11, REC-E12, REC-E14 |
@@ -902,7 +902,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/settings/hiring` (Process, Scorecards, Messages, Approval) |
 | Purpose | Shape the process within the fairness rules |
 | Persona and access | `recruitment.workflow.manage`; messages with `recruitment.template.manage` |
-| Reached from / leads to | Settings / REC-S03 |
+| Reached from / leads to | ORG-S07 / REC-S03 |
 | Layout | LT-SETTINGS |
 | Sections and components | Stage list with type and "Candidate sees"; automations; topics; templates with sample; versions; stage map for running jobs |
 | Data | REC-E03 |
@@ -934,7 +934,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/reports/hiring` |
 | Purpose | See speed, losses, sources and differences between groups |
 | Persona and access | `recruitment.analytics.read` |
-| Reached from / leads to | Navigation / REC-S13, JOB-S12 |
+| Reached from / leads to | [rail] Reports / REC-S13, JOB-S12 |
 | Layout | LT-DASH |
 | Sections and components | Period, role and unit filters; figures with definition, count and time; chart with table (CMP-54); Fairness tab with rates, unknown share and "Look closer" questions; export |
 | Data | REC-E05, REC-E16 through the analytics store |
@@ -951,7 +951,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/clients`, `/o/{orgHandle}/clients/{engagementId}` |
 | Purpose | Agencies and clients manage engagements, submissions and ownership |
 | Persona and access | `recruitment.client.manage`, `recruitment.submission.create`; UJ-16 |
-| Reached from / leads to | Navigation / REC-S03, JOB-S13 |
+| Reached from / leads to | [rail] Hiring, Clients / REC-S03, JOB-S13 |
 | Layout | LT-LIST with detail |
 | Sections and components | Engagements; jobs in scope; submissions with state and "Counts until"; the candidate's view of a submission |
 | Data | REC-E13, REC-E14 |
@@ -995,7 +995,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/candidates/{candidateId}/handover` |
 | Purpose | Check and send a hire once |
 | Persona and access | `recruitment.handover.send` |
-| Reached from / leads to | REC-S11 / onboarding in ORG |
+| Reached from / leads to | REC-S11 / [stay] sent state on this screen; [external] the receiving HR system through INT-51; REC-S04 |
 | Layout | LT-FORM with a state timeline |
 | Sections and components | Table of fields, source and receiver; "Not sent" list; conditions; state; "Started", "Date moved", "Did not start" |
 | Data | REC-E09 |

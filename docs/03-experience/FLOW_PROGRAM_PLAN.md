@@ -45,12 +45,12 @@ See [Screen Inventory](SCREEN_INVENTORY.md), [Role Inventory](ROLE_INVENTORY.md)
 |---|---|---|---|
 | 1. Documentation discovery | Inventory authorities; reconcile proposed, outdated and conflicting flow docs | **PASS — discovery baseline established** | Source hierarchy and full-scope conflict recorded |
 | 2. Product and role discovery | 22 domains, 214 features, 35 roles, 27 journeys, 13 processes | **PASS — baseline inventoried** | Screen and role inventories |
-| 3. Information architecture | Reconcile 405 IDs, routes, entry/exit refs, global and cross-module navigation | **DRAFTED — 405 indexed; 22 module maps** | Destination validity and context-switch audit remain open |
+| 3. Information architecture | Reconcile 405 IDs, routes, entry/exit refs, global and cross-module navigation | **DRAFTED — 405 indexed; 22 module maps; entries and exits complete (27 Dec)** | Context-switch, permission and deep-link audit remain open |
 | 4. Role/user journeys | Convert 27 journeys to separate role-specific diagrams | **DRAFTED — 27 diagrams / 221 source steps** | Journey, role, release and screen association audit remains open |
 | 5. Module workflows | Module-level diagrams for 22 domains and nine screen groups | **DRAFTED — 22 domain maps** | Validate every edge and external/system destination |
 | 6. Individual screen flows | One interaction/decision flow per screen; decompose workflow-bearing subinterfaces | **DRAFTED — 405 screen flows** | Interaction contracts, overlay census, branch and state audit remain open |
 | 7. Cross-role/state workflows | Model 13 processes, handoffs, transitions, notification and exceptions | **DRAFTED — 13 business process flows; 136 state diagrams indexed** | Actor, transition, invalid path, notification and business-rule audit remain open |
-| 8. Consolidation | One authoritative home per subject; index and traceability | **DRAFTED — source hierarchy, indexes and traceability published** | Keep source-of-truth links current; 47 route mappings still OPEN |
+| 8. Consolidation | One authoritative home per subject; index and traceability | **DRAFTED — source hierarchy, indexes and traceability published** | Keep source-of-truth links current; route mappings resolved (UXF-001); 197 entry-declared edges to mirror (UXF-023) |
 | 9. Independent criticism | Product, UX, BA, edge-case, documentation and critical-review passes | **PARTIAL — scope/authority and initial structural checks performed** | Full six-lens critique and findings/resolutions register not yet run; see [audit](DOCUMENTATION_AUDIT.md) and [open items](FLOW_OPEN_ITEMS.md) |
 | 10. Final audit | ID/link/branch coverage, Mermaid syntax/render, permission and NFR consistency, scope check | **PARTIAL — documentation diff, IDs, relative links and Mermaid envelope checked** | Rendered diagrams, anchor fragments, full permission/interaction/state checks remain outstanding; see [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md) |
 

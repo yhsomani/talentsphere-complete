@@ -35,7 +35,7 @@ flowchart LR
 | Route | Dialog over any page; public form at `/help/report` |
 | Purpose | Report harm in under a minute and stop contact |
 | Persona and access | Everyone; public form without account |
-| Reached from / leads to | "Report" in any item menu / TRS-S02 |
+| Reached from / leads to | [any] Report in any item menu, PLT-S24 for the public form / TRS-S02 |
 | Layout | CMP-17 dialog, PAT-26: reason, details, done. Public form: LT-FORM |
 | Sections and components | Subject summary; reasons (CMP-08) with an example each; details; message picker for threads; result with reference, dates and help lines; "Block this person" |
 | Data | TRS-E01 |
@@ -62,14 +62,14 @@ flowchart LR
 | Aspect | Specification |
 | --- | --- |
 | Route | `/settings/safety` |
-| Purpose | One place for my reports, decisions about me, blocked people and support access |
+| Purpose | One place for my reports, decisions about me and support access, with a link to blocked and muted people |
 | Persona and access | Signed-in person; stays open for a suspended account |
-| Reached from / leads to | Person menu, notices / TRS-S03, TRS-S13 |
-| Layout | LT-SETTINGS with tabs: My reports, Decisions, Appeals, Blocked people, Support access |
-| Sections and components | CMP-25 rows with CMP-32 status; "Unblock" in the blocked list |
+| Reached from / leads to | [person menu], PLT-S01 notices, CAM-S07, MSG-S07, TRS-S01 / TRS-S03, TRS-S13, SOC-S02 |
+| Layout | LT-SETTINGS with tabs: My reports, Decisions, Appeals, Support access. A "Blocked and muted people" row opens SOC-S02, which owns the block list (UXF-021) |
+| Sections and components | CMP-25 rows with CMP-32 status; "Blocked and muted people" link row with the count |
 | Data | TRS-E01, TRS-E03, TRS-E04, TRS-E07, SOC-E03 |
 | Actions | TRS-P02, TRS-P04, TRS-P06, TRS-P28 |
-| Validation | Unblocking asks once |
+| Validation | — |
 | States | Empty reports: "You have not reported anything. Use Report in the menu of any item if something is wrong." Empty decisions: "There are no decisions about your content or account." |
 | Small screen | Tabs scroll |
 | Accessibility extras | Status is text, not colour |
@@ -255,7 +255,7 @@ flowchart LR
 | Route | `/help/requests`, `/help/requests/{ticketId}` |
 | Purpose | Follow and answer in one thread |
 | Persona and access | Owner |
-| Reached from / leads to | Person menu, notice / TRS-S13 |
+| Reached from / leads to | [person menu], PLT-S01 notice / TRS-S13 |
 | Layout | LT-LIST, then thread (CMP-53) |
 | Sections and components | Status and target; messages; proposed change with "Review and apply"; access requests; rating |
 | Data | TRS-E06, TRS-E07 |
@@ -347,7 +347,7 @@ flowchart LR
 | Route | staff `/access/approvals` |
 | Purpose | Second look at sensitive actions |
 | Persona and access | Any staff role; decides only with the action's permission |
-| Reached from / leads to | Notice, TRS-S21 / record concerned |
+| Reached from / leads to | PLT-S01, TRS-S21 / the record concerned: TRS-S12, TRS-S19, TRS-S16, TRS-S17, TRS-S18 or TRS-S25; [return] TRS-S21 |
 | Layout | LT-LIST; tabs To decide, Mine, Finished |
 | Sections and components | Action, requester, reason, time left, before and after (CMP-57), consulted role |
 | Data | TRS-E14 |
@@ -366,7 +366,7 @@ flowchart LR
 | Route | staff `/audit`; organization `/o/{orgHandle}/settings/audit` |
 | Purpose | Find who did what and prove completeness |
 | Persona and access | `trust.audit.read`; `trust.org_audit.read` |
-| Reached from / leads to | TRS-S21, organization settings / record |
+| Reached from / leads to | TRS-S21, ORG-S07 / the record concerned: TRS-S12, TRS-S19 or the owning screen |
 | Layout | LT-LIST with CMP-26 |
 | Sections and components | Filters: actor, action, target, period up to 90 days; entry detail; "Check chain" and last check (staff); export |
 | Data | TRS-E08 |
@@ -509,7 +509,7 @@ flowchart LR
 | Route | staff `/` |
 | Purpose | See what needs me and how the platform is doing |
 | Persona and access | `trust.dashboard.read`; sections by role |
-| Reached from / leads to | Sign-in / every staff screen |
+| Reached from / leads to | [staff sign-in] IDN-S03 on the staff host with IDN-S04 / [staff rail] by role: TRS-S04, TRS-S06, TRS-S11, TRS-S12, TRS-S14, TRS-S15, TRS-S16, TRS-S22, TRS-S25, LRN-S24, ORG-S09, CRD-S14, MNT-S17, SKL-S08, PAY-S14 to PAY-S19, PLT-S14, PLT-S27, PLT-S28, PLT-S29 |
 | Layout | LT-DASH |
 | Sections and components | Alerts; my work; sections Operations, Trust, Support, Career loop, Learning, Money; charts (CMP-54) with definition and time |
 | Data | PLT-E12 |
@@ -574,7 +574,7 @@ flowchart LR
 | Route | `/policies/grievance`, `/transparency` |
 | Purpose | Let anyone complain to a named officer and see how the platform acts |
 | Persona and access | Public |
-| Reached from / leads to | Footer / reference page |
+| Reached from / leads to | [footer] / [stay] complaint reference and transparency report on this screen; TRS-S18 for policy text |
 | Layout | LT-FORM; report: LT-DETAIL |
 | Sections and components | Officer's name, contact and answer times; form; report by period: reports, decisions, automatic holds, appeals, reversals, demands, grievances; methods and definitions |
 | Data | TRS-E13, TRS-E11 |
@@ -649,7 +649,7 @@ flowchart LR
 | Route | `/notifications`, and a panel from the header |
 | Purpose | One list of news across contexts |
 | Persona and access | Signed-in person |
-| Reached from / leads to | Bell / the item, PLT-S02 |
+| Reached from / leads to | [header] bell / the item named in the notification; PLT-S02 |
 | Layout | LT-LIST; panel shows the last 20 in groups "Waiting for you" and "Updates" |
 | Sections and components | Row: who, what, when, context, one action; filters by category and context; "Mark all as read" with undo |
 | Data | PLT-E01. Messages have their own entry in the header and are not repeated here |
@@ -668,7 +668,7 @@ flowchart LR
 | Route | `/settings/notifications` |
 | Purpose | Choose what arrives where and when |
 | Persona and access | Signed-in person; one-click unsubscribe opens a result page without sign-in |
-| Reached from / leads to | PLT-S01, email footer / — |
+| Reached from / leads to | PLT-S01, [email] footer / [stay] saved; [return] PLT-S01 |
 | Layout | LT-SETTINGS, autosave |
 | Sections and components | Table category × channel (CMP-09); locked rows with the reason; single types under "Details"; quiet hours; digest; devices with push state |
 | Data | PLT-E03, PLT-E24 |
@@ -696,7 +696,7 @@ flowchart LR
 | Route | `/home`; `/o/{orgHandle}/home`; `/teach`, `/mentor` and the other spaces |
 | Purpose | The next useful action |
 | Persona and access | Everyone in their active context |
-| Reached from / leads to | Sign-in, switcher / any task |
+| Reached from / leads to | IDN-S03 sign-in, IDN-S09 switcher / [any] the task of each home block (information architecture §5), for example JOB-S06, REC-S08, REC-S12, LRN-S06 or CAR-S04 |
 | Layout | LT-DASH; at most 6 blocks; block content by context in the information architecture |
 | Sections and components | Primary action card; blocks with up to 5 rows; menu: Snooze, Dismiss, Hide block |
 | Data | PLT-E26, PLT-E06 |
@@ -715,7 +715,7 @@ flowchart LR
 | Route | `/search?q=&type=`; field in the header |
 | Purpose | Find any permitted object |
 | Persona and access | Everyone; public results without sign-in |
-| Reached from / leads to | `/`, `Ctrl+K` / object pages |
+| Reached from / leads to | [header] search field, `/`, `Ctrl+K`, PLT-S05, PLT-S07 / JOB-S02, LRN-S03, PRO-S10, ORG-S10, SKL-S03, COM-S03, EVT-S02, MNT-S04, SOC-S05; PLT-S05 |
 | Layout | LT-LIST; suggestions under the field (CMP-35) |
 | Sections and components | Type tabs with counts; filters by type; row with title, context, match reason; "Promoted" place (CMP-55); "How results are ordered" |
 | Data | PLT-E04 |
@@ -753,7 +753,7 @@ flowchart LR
 | Route | Panel on any suggestion; settings at `/settings/privacy#suggestions` |
 | Purpose | Explain and control suggestions |
 | Persona and access | Adults; for others the settings page explains why there are none |
-| Reached from / leads to | Item menu / IDN consent centre |
+| Reached from / leads to | [any] item menu of a suggestion / IDN-S14 |
 | Layout | CMP-18 sheet; PAT-18 |
 | Sections and components | Reason; signals used; what is never used; "Not interested", "Less from this source"; switch for personal suggestions; hidden sources; "Reset" |
 | Data | PLT-E06 |
@@ -772,7 +772,7 @@ flowchart LR
 | Route | Overlay on `Ctrl+K`, `Cmd+K` or `>` |
 | Purpose | Reach an action by typing |
 | Persona and access | Signed-in person; permitted actions only |
-| Reached from / leads to | Any page / any page |
+| Reached from / leads to | [any] `Ctrl+K`, `Cmd+K` or `>` on any page / [any] the screen of the chosen action; PLT-S04 when Enter finds no action |
 | Layout | CMP-35 in a dialog, up to 12 matches in groups |
 | Sections and components | Recent, Actions, Pages, Contexts |
 | Data | None stored on the server |
@@ -791,7 +791,7 @@ flowchart LR
 | Route | Component in forms; list at `/settings/data/files` |
 | Purpose | Add a file safely; see and clear storage |
 | Persona and access | Signed-in person |
-| Reached from / leads to | Any form / PLT-S09 |
+| Reached from / leads to | [any] any form, IDN-S15 / PLT-S09 |
 | Layout | CMP-14, PAT-11; list LT-LIST |
 | Sections and components | Allowed types and size; drop area and button; progress for each file, pause, retry; "Checking file"; storage bar; list with where each file is used |
 | Data | PLT-E07 |
@@ -816,7 +816,7 @@ flowchart LR
 | Route | Player in pages; editor at `/files/{fileId}/captions` |
 | Purpose | Watch at the right quality; correct captions |
 | Persona and access | Reader with the owner's right; editor: file owner |
-| Reached from / leads to | Lesson, post, PLT-S08 / the page before |
+| Reached from / leads to | LRN-S06, SOC-S05, PLT-S08 / [return] the page before |
 | Layout | LT-PLAYER; editor: video, cue list, timeline |
 | Sections and components | CMP-52 with quality, speed, captions, transcript, sound only; editor with time, text, split, join, add language |
 | Data | PLT-E08 |
@@ -835,7 +835,7 @@ flowchart LR
 | Route | Panel beside the form that asks |
 | Purpose | Get a draft and decide what to do with it |
 | Persona and access | `platform.ai.use`; use case active |
-| Reached from / leads to | A button that names the task / the form |
+| Reached from / leads to | [any] a button that names the task on the form / [return] the form |
 | Layout | CMP-45, PAT-21 |
 | Sections and components | What will be sent; label "Made with AI"; draft with sources; differences from the current text; "Use", "Edit", "Discard" with equal weight; "Report a problem" |
 | Data | PLT-E09 |
@@ -854,7 +854,7 @@ flowchart LR
 | Route | `/settings/privacy/ai`; organization `/o/{orgHandle}/settings/ai` |
 | Purpose | See and control AI use |
 | Persona and access | Person; organization `platform.ai_policy.manage` |
-| Reached from / leads to | PLT-S10, settings / IDN consent centre |
+| Reached from / leads to | PLT-S10, [person menu] settings / IDN-S14 |
 | Layout | LT-SETTINGS |
 | Sections and components | Consent; what AI is used for and never used for; history by date with "Delete content"; organization: switch for each use case, monthly limit (money, 0 or more), use so far |
 | Data | PLT-E09, ORG-E05 |
@@ -908,7 +908,7 @@ flowchart LR
 | Route | `/settings/offline`; "Download" in the player; banner everywhere |
 | Purpose | Prepare for no connection and see what waits to be sent |
 | Persona and access | Learner; anyone with offline drafts |
-| Reached from / leads to | Player, banner / the item |
+| Reached from / leads to | LRN-S06, [any] offline banner / [return] the item |
 | Layout | LT-SETTINGS; PAT-24 |
 | Sections and components | Packs with size and end date; quality choice; waiting changes; conflict view (CMP-57); data saver switch; storage used |
 | Data | PLT-E23, PLT-E24 |
@@ -927,7 +927,7 @@ flowchart LR
 | Route | staff `/config/metrics`, `/config/metrics/{key}` |
 | Purpose | Define figures once and read them |
 | Persona and access | `platform.analytics.read`; `platform.metric.manage` |
-| Reached from / leads to | TRS-S21 / — |
+| Reached from / leads to | TRS-S21 / [stay] saved definitions; [return] TRS-S21 |
 | Layout | LT-LIST, LT-DETAIL |
 | Sections and components | Definition, owner, sources, versions, chart with table, suppressed groups marked |
 | Data | PLT-E12 |
@@ -959,7 +959,7 @@ flowchart LR
 | Route | `/settings/connections`; organization `/o/{orgHandle}/settings/connections` |
 | Purpose | See and end links to other services |
 | Persona and access | Person; organization `platform.connector.manage` |
-| Reached from / leads to | Settings / provider sign-in |
+| Reached from / leads to | [person menu] settings, ORG-S07 / [external] provider sign-in, then [return] this screen; PLT-S16 |
 | Layout | LT-SETTINGS: "Services I connected", "Apps that can read my data" |
 | Sections and components | Name, purpose, data in words, last use, end date, "Reconnect", "Remove" |
 | Data | PLT-E13, PLT-E14 authorizations |
@@ -1007,7 +1007,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/settings/connections/webhooks` |
 | Purpose | Receive events and repair gaps |
 | Persona and access | `platform.webhook.manage` |
-| Reached from / leads to | PLT-S16 / — |
+| Reached from / leads to | PLT-S16 / [stay] delivery state and repairs on this screen; [return] PLT-S16 |
 | Layout | LT-LIST, LT-DETAIL |
 | Sections and components | Endpoint state; event types; secret rotation; deliveries with payload and answer; "Send again" for one or a period |
 | Data | PLT-E15, PLT-E16 |
@@ -1026,7 +1026,7 @@ flowchart LR
 | Route | `/authorize` |
 | Purpose | Let a person decide about sharing data with an app |
 | Persona and access | Signed-in adult |
-| Reached from / leads to | Partner app / partner app |
+| Reached from / leads to | [external] partner app / [external] partner app callback with the grant or the refusal |
 | Layout | LT-FOCUS; PAT-15 |
 | Sections and components | Who asks (verified organization), purpose, each data item with a preview, end date, how to remove; "Allow" and "Refuse" with equal weight |
 | Data | PLT-E14 |
@@ -1045,7 +1045,7 @@ flowchart LR
 | Route | `/calendar`; rules at `/calendar/availability` |
 | Purpose | See appointments and set free hours |
 | Persona and access | Signed-in person |
-| Reached from / leads to | Header / PLT-S21, item |
+| Reached from / leads to | [header] calendar / PLT-S21, the item of an appointment |
 | Layout | Calendar by day, week or list; rules LT-FORM |
 | Sections and components | Entries of all contexts with their name; list view as an equal form; weekly hours, exceptions, notice, pause; private feed address with "Replace address"; connected calendar (R4) |
 | Data | PLT-E17, PLT-E18, PLT-E13 |
@@ -1075,7 +1075,7 @@ flowchart LR
 | Route | Step inside a booking or interview page |
 | Purpose | Agree on a time in the person's own zone |
 | Persona and access | Party to the booking |
-| Reached from / leads to | JOB, REC, MNT, EVT / confirmation |
+| Reached from / leads to | REC-S08, MNT-S05, EVT-S03, JOB-S06 / [stay] confirmation step; PLT-S19 |
 | Layout | CMP-50, PAT-12 |
 | Sections and components | Zone with change; days with free times; the other person's local time; hold timer 10 minutes; "None of these suits me" |
 | Data | PLT-E18, PLT-E17 |
@@ -1094,7 +1094,7 @@ flowchart LR
 | Route | `/meet/{roomId}` |
 | Purpose | Test devices, meet, leave a clean record |
 | Persona and access | Participants; host controls `platform.meeting.host` |
-| Reached from / leads to | Reminder, calendar / the owner's follow-up page |
+| Reached from / leads to | PLT-S01 reminder, PLT-S19 / the owner's follow-up page: MNT-S09, REC-S09, LRN-S16 or EVT-S06 |
 | Layout | Pre-join LT-FOCUS, room LT-PLAYER |
 | Sections and components | Name shown, camera, microphone, speaker test, recording question; room: people, chat, screen, captions, raised hand, "Sound only", host panel, recording sign, leave |
 | Data | PLT-E19 |
@@ -1113,7 +1113,7 @@ flowchart LR
 | Route | `/settings/preferences` |
 | Purpose | Set language, zone and display |
 | Persona and access | Everyone; visitors choose language in the footer |
-| Reached from / leads to | Person menu / — |
+| Reached from / leads to | [person menu] / [stay] saved on this screen |
 | Layout | LT-SETTINGS, autosave |
 | Sections and components | Fields below; sample of date, number and money |
 | Data | IDN-E01 |
@@ -1140,7 +1140,7 @@ flowchart LR
 | Route | staff `/config/translations` |
 | Purpose | Translate and review texts in context |
 | Persona and access | `platform.translation.manage` |
-| Reached from / leads to | TRS-S16 / — |
+| Reached from / leads to | TRS-S16 / [stay] saved translations; [return] TRS-S16 |
 | Layout | LT-LIST with editor |
 | Sections and components | Work list by state; source, description, screen picture, limit; translation; earlier version; completeness by language |
 | Data | PLT-E20 |
@@ -1159,7 +1159,7 @@ flowchart LR
 | Route | `/help`; panel on any page; editor at staff `/config/help` |
 | Purpose | Find an answer or a person |
 | Persona and access | Public; editor `platform.help.manage` |
-| Reached from / leads to | Header / PLT-S25, TRS-S09 |
+| Reached from / leads to | [header] help / PLT-S25, TRS-S09 |
 | Layout | Search, topics by role, contact; panel CMP-18 |
 | Sections and components | Articles for this page; tours to start again; search; "Contact support"; editor fields: title 5 to 120, body, kind, pages, roles, owner, review date within 12 months, language, up to 5 tour steps |
 | Data | PLT-E21 |
@@ -1197,7 +1197,7 @@ flowchart LR
 | Route | In the native apps |
 | Purpose | Start safely, explain permissions, handle old versions |
 | Persona and access | App users |
-| Reached from / leads to | App, link, push / the target |
+| Reached from / leads to | [external] app icon, link or push / the linked screen, or PLT-S03 |
 | Layout | LT-FOCUS |
 | Sections and components | Biometric unlock; one-sentence explanation before each system permission, with "Not now"; update notice with end date; update page with web link |
 | Data | PLT-E24 |

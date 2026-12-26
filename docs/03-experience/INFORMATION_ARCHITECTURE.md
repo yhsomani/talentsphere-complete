@@ -129,7 +129,8 @@ Always in the header, in every context and not counted as destinations: search, 
 | Settings: language, region, display | `/settings/preferences` | PLT-F12 |
 | Settings: work preferences | `/settings/work-preferences` | PRO-F07 |
 | Settings: connections | `/settings/connections` | PLT-F10, PLT-F11 |
-| Settings: blocked people and reports | `/settings/safety` | TRS-F01, TRS-F03 |
+| Settings: reports, decisions and support access | `/settings/safety` | TRS-F01, TRS-F03, TRS-F05 |
+| Settings: blocked people and contact rules | `/settings/safety/contact` | SOC-F01, SOC-F02, SOC-F08, SOC-F11 |
 | Checkout, orders, plan | `/checkout/{orderId}`, `/orders`, `/settings/plan` | PAY-F02, PAY-F04, PAY-F08, PAY-F09 |
 | My support requests | `/help/requests` | TRS-F05 |
 
@@ -204,7 +205,7 @@ The console has its own host, its own sign-in with step-up, and no link from the
 | Course review | `/course-reviews` | `staff_content_reviewer` | LRN-F12 | R2 |
 | Support | `/support`, `/support/{ticketId}` | `staff_support` | TRS-F05 | R1 |
 | People and organizations | `/accounts`, `/organizations` | `staff_support`, `staff_trust_analyst` | TRS-F08 | R1 |
-| Finance | `/finance`, `/finance/reconciliation`, `/finance/payouts`, `/finance/refunds` | `staff_finance` | PAY-F01, PAY-F06, PAY-F08, PAY-F10 | R2 |
+| Finance | `/finance` opens the finance section of the staff home (TRS-S21); `/finance/reconciliation`, `/finance/payouts`, `/finance/refunds` and the other PAY-S14 to PAY-S19 lists | `staff_finance` | PAY-F01, PAY-F06, PAY-F08, PAY-F10 | R2 |
 | Privacy | `/privacy`, `/privacy/holds`, `/privacy/grievances` | `staff_privacy` | TRS-F10 | R1 |
 | Configuration | `/config`, `/config/flags`, `/config/taxonomy`, `/config/policies` | `staff_platform_admin` | TRS-F07, SKL-F01 | R0 |
 | Access and audit | `/access`, `/audit` | `staff_security`, `staff_auditor` | TRS-F06 | R0 |

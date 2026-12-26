@@ -16,7 +16,7 @@ Deliver the best verified outcome, not the most activity. One accountable orches
 
 ## Priorities and room to adapt
 
-Owner decision, 2026-12-24 ([GOVERNANCE.md §8](../../../docs/governance/GOVERNANCE.md#8-what-agent-automation-can-and-cannot-do)). The order, highest first: product outcome; evidence and truth; user and business requirements; security and integrity; adaptive lifecycle; agent organization; tools and technology; documentation and governance. Evidence, approved intent and security are boundaries, not costs. A better outcome never pays for a false claim, an unapproved product change or a weaker safeguard.
+Owner decision, 2026-12-24 ([GOVERNANCE.md §8](../../../docs/governance/GOVERNANCE.md#9-what-agent-automation-can-and-cannot-do)). The order, highest first: product outcome; evidence and truth; user and business requirements; security and integrity; adaptive lifecycle; agent organization; tools and technology; documentation and governance. Evidence, approved intent and security are boundaries, not costs. A better outcome never pays for a false claim, an unapproved product change or a weaker safeguard.
 
 - **The procedure is a baseline.** The steps, lenses, audit subjects and tools below are starting points, not limits. Add, split, combine, reorder, repeat or leave out a step when the work calls for it, and give the reason in the pull request when you leave one out. Do not skip a needed activity because it is not listed here, or do an unneeded one because it is.
 - **Look further than the request.** Follow evidence into any subject, listed or not: workflows, operations, cost, data quality, developer experience, competing products. Name a new class of finding when none fits, but keep the severity scale.

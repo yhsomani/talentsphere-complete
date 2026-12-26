@@ -57,7 +57,7 @@ For every button, link, menu item, form submit, tab, filter, search input, sort,
 | Validation and error-message coverage | **OPEN** | Field rules are documented, but no cross-screen message/outcome audit is complete |
 | Success and failure outcomes | **OPEN** | Screen flows aggregate the action row and do not yet expand every action ID into its own branch |
 | Notification trigger/recipient/channel | **OPEN** | Must be resolved from PLT and relevant domain specifications; do not infer |
-| Navigation and external integrations | **PARTIAL** | [NAVIGATION_AUDIT.md](NAVIGATION_AUDIT.md) lists 47 text-only destination rows |
+| Navigation and external integrations | **PARTIAL** | [NAVIGATION_AUDIT.md](NAVIGATION_AUDIT.md): every row names entries and exits; `[external]` exits still need registry entries (UXF-006) |
 | Cancel/back/session/undo/retry | **PARTIAL** | Shared UX patterns exist; per-action applicability not audited |
 | Nested interface census and UIX IDs | **OPEN** | 93 keyword hits need classification into unique dialogs/drawers/wizards/confirmations or ordinary states |
 | State transitions and side effects | **OPEN** | 136 existing state diagrams indexed; transition guard/actor/side-effect review pending |
