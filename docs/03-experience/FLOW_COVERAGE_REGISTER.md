@@ -101,3 +101,44 @@ The role inventory is an index only. Permissions, scope, consent, relationship, 
 A screen flow is **VALIDATED** only when: entry and direct access are checked; role/scope/ownership/consent are checked against Access Control; each control has its interaction contract; all applicable loading/empty/error/offline/timeout/cancel/back/session paths are complete; all branch destinations resolve; governing business-rule and requirement IDs are cited; state transitions and side effects are verified; cross-role handoffs/notifications are explicit; and Mermaid syntax/render passes.
 
 A domain/module/role/process flow is validated only when all included screen flows and handoffs pass, with open policy decisions clearly marked. Presence of a diagram, number of created files, static link or generated matrix alone does not satisfy a quality gate.
+
+
+## 7. Flow-first master architecture increment — 26 December 2026
+
+The new flow-first branch adds a parent graph and reconciles existing journey/screen inventories without treating draft artifacts as approved behavior.
+
+| Measure | Identified / mapped | Drafted | Validated | Rendered | Approved |
+|---|---:|---:|---:|---:|---:|
+| Master ecosystem parent flow | 1 | 1 | 0 | 0 | 0 |
+| Parent child-flow index | 15 | 15 | 0 | 0 | 0 |
+| Human user-type/persona lifecycle mappings | 42 | 42 | 0 action-level validation | n/a | 0 |
+| Organization-type lifecycle mappings | 12 | 12 | 0 | n/a | 0 |
+| Organization-role lifecycle mappings | 22 | 22 | 0 permission validation | n/a | 0 |
+| Platform staff-role lifecycle mappings | 15 | 15 | 0 permission validation | n/a | 0 |
+| System-principal lifecycle mappings | 14 | 14 | 0 security validation | n/a | 0 |
+| Canonical UJ journeys mapped to parent flows | 27 | 27 | 0 step-level validation | n/a | 0 |
+| Proposed JRN process journeys mapped to parent flows | 50 | 50 | 0 step-level validation | n/a | 0 |
+| BRD processes mapped to parent flows | 13 | 13 | 0 handoff validation | n/a | 0 |
+| Explicit screen-to-screen candidate edges | 428 | 428 IDs assigned | 0 | n/a | 0 |
+| Detailed transition contract examples | 26 | 26 draft contracts | 0 | n/a | 0 |
+| Text-only destination mappings | 47 | 0 closed | 0 | n/a | 0 |
+| Explicit cross-role swimlane scenarios | 12 | 12 | 0 | 0 | 0 |
+
+**Counting notes:** 428 is the total of screen-ID references parsed from the exit half of 405 existing screen inventory path rows. It is not a count of fully specified transitions. 26 critical transitions are expanded as draft contracts; the remaining edges only have stable IDs and copied source access context. The 47 text-only destinations remain in NAVIGATION_AUDIT and are not converted into guessed routes. User/persona, organization and role records are different taxonomy categories and must not be summed as unique human users.
+
+### New flow-first documents
+
+- [Master ecosystem flow](MASTER_ECOSYSTEM_FLOW.md) — one product-level graph and 15 child-flow IDs.
+- [Master screen transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) — 428 candidate edge IDs and 26 detailed draft contracts.
+- [Cross-role handoff and swimlane register](CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md) — 12 actor-separated workflows and BP crosswalk.
+- [User-type lifecycle crosswalk](../01-product/USER_TYPE_LIFECYCLE_CROSSWALK.md) — actor/role lifecycle route for each catalogue record.
+- [Journey reconciliation crosswalk](../01-product/JOURNEY_RECONCILIATION_CROSSWALK.md) — UJ/JRN/BP to parent-flow links.
+
+### Reconciliation and quality caveats
+
+- The old role inventory's 35 formal capabilities/roles and seven organization types do not reconcile one-to-one with the new catalogue's 22 organization roles, 15 staff roles and 12 organization types. This remains an explicit taxonomy conflict.
+- The universal 20-stage lifecycle contract is defined, but a per-actor Y/C/N/A/BLOCKED applicability matrix is not complete.
+- The 47 text-only route rows, 1,284 operation-ID values, 1,769 field-ID values, 93 overlay keyword hits and 136 lifecycle diagrams remain open for detailed audit.
+- The UJ/JRN/BP maps connect records to parent flow domains. They do not prove every step/action/decision/permission/notification/test is traced.
+- Mermaid blocks in the newly added documents have not been rendered. No independent user, legal, accessibility, security or specialist validation is claimed.
+- No greenfield flow is marked validated or approved. Existing canonical documents and owner decisions remain authoritative.
