@@ -34,16 +34,16 @@ No hypothesis becomes a market fact because it appears in this document. The res
 
 ## 3. Intended outcomes
 
-| ID | Outcome | Primary beneficiary | Evidence of success |
-|---|---|---|---|
-| TS-OUT-01 | A person can maintain a source-labelled, current and portable record of skills and work | Individual | Provenance, correction, export and consent tests pass; people can explain what each evidence item means |
-| TS-OUT-02 | A person can turn a career goal into an actionable learning/practice plan | Learner / professional | Gap-to-action completion and demonstrated capability change, not just content consumption |
-| TS-OUT-03 | An employer can identify and evaluate relevant candidates using attributable evidence | Employer and candidate | Human reviewers can trace every material signal; candidate receives accurate status and appeal route |
-| TS-OUT-04 | An institution can support learners and report outcomes without taking ownership of personal records | Institution and learner | Data minimization, scoped access, cohort outcome and learner control acceptance tests |
-| TS-OUT-05 | An organization can develop and redeploy talent against changing skill needs | Employer and employee | Skill demand, pathways, internal opportunities and workforce analytics are linked |
-| TS-OUT-06 | Experts and creators can publish useful work under transparent rights and economics | Instructor / creator | Content provenance, licensing, quality, settlement and complaint controls |
-| TS-OUT-07 | The platform can prevent, detect, investigate and remedy abuse | Every participant | Measurable detection, response, appeals, audit and incident exercises |
-| TS-OUT-08 | The business can operate sustainably without selling access to jobs, private data or credibility | Owner and customers | Validated willingness to pay, gross contribution by stream, cost-to-serve and trust guardrails |
+| ID        | Outcome                                                                                              | Primary beneficiary     | Evidence of success                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| TS-OUT-01 | A person can maintain a source-labelled, current and portable record of skills and work              | Individual              | Provenance, correction, export and consent tests pass; people can explain what each evidence item means |
+| TS-OUT-02 | A person can turn a career goal into an actionable learning/practice plan                            | Learner / professional  | Gap-to-action completion and demonstrated capability change, not just content consumption               |
+| TS-OUT-03 | An employer can identify and evaluate relevant candidates using attributable evidence                | Employer and candidate  | Human reviewers can trace every material signal; candidate receives accurate status and appeal route    |
+| TS-OUT-04 | An institution can support learners and report outcomes without taking ownership of personal records | Institution and learner | Data minimization, scoped access, cohort outcome and learner control acceptance tests                   |
+| TS-OUT-05 | An organization can develop and redeploy talent against changing skill needs                         | Employer and employee   | Skill demand, pathways, internal opportunities and workforce analytics are linked                       |
+| TS-OUT-06 | Experts and creators can publish useful work under transparent rights and economics                  | Instructor / creator    | Content provenance, licensing, quality, settlement and complaint controls                               |
+| TS-OUT-07 | The platform can prevent, detect, investigate and remedy abuse                                       | Every participant       | Measurable detection, response, appeals, audit and incident exercises                                   |
+| TS-OUT-08 | The business can operate sustainably without selling access to jobs, private data or credibility     | Owner and customers     | Validated willingness to pay, gross contribution by stream, cost-to-serve and trust guardrails          |
 
 ## 4. Product principles and non-negotiable invariants
 
@@ -129,20 +129,20 @@ No provider is selected by this proposal.
 
 The domain map is a discovery model, not a promise to build every domain as a separate service. Detailed capability classification is in [ECOSYSTEM_CAPABILITY_MAP.md](../../docs/01-product/ECOSYSTEM_CAPABILITY_MAP.md).
 
-| Domain family | Required capability groups |
-|---|---|
-| Person foundation | Identity, account lifecycle, consent, privacy, profile, preferences, context switching |
-| Evidence foundation | Skills taxonomy, evidence ledger, verification, correction, dispute, credential wallet, portable credentials |
-| Learn and practise | Learning discovery, LMS/course orchestration, authoring, cohorts, practice, assignments, assessment, simulations |
-| Build and demonstrate | Projects, work samples, portfolio, collaboration, peer review, contribution attribution |
-| Career and opportunity | Career planning, opportunity discovery, job/internship, application, interview, offer, onboarding, mobility |
-| Organization ecosystem | Employer, institution, provider, community, partner, tenant and delegated administration |
-| Workforce development | Skills demand, capability planning, learning programmes, internal mobility, outcome reporting |
-| Expert economy | Instructor, mentor, reviewer, creator, consultant and freelance capability; marketplace gates apply |
-| Trust and support | Verification, fraud controls, content/job quality, moderation, disputes, appeals, customer support |
-| Commerce | Plans, entitlements, orders, invoices, refunds, settlement, payouts, tax and reconciliation |
-| Intelligence | Search, matching, recommendations, analytics, experimentation, AI assistance and governance |
-| Platform foundation | Integrations, developer platform, notifications, audit, policy, localization, accessibility, operations |
+| Domain family          | Required capability groups                                                                                       |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Person foundation      | Identity, account lifecycle, consent, privacy, profile, preferences, context switching                           |
+| Evidence foundation    | Skills taxonomy, evidence ledger, verification, correction, dispute, credential wallet, portable credentials     |
+| Learn and practise     | Learning discovery, LMS/course orchestration, authoring, cohorts, practice, assignments, assessment, simulations |
+| Build and demonstrate  | Projects, work samples, portfolio, collaboration, peer review, contribution attribution                          |
+| Career and opportunity | Career planning, opportunity discovery, job/internship, application, interview, offer, onboarding, mobility      |
+| Organization ecosystem | Employer, institution, provider, community, partner, tenant and delegated administration                         |
+| Workforce development  | Skills demand, capability planning, learning programmes, internal mobility, outcome reporting                    |
+| Expert economy         | Instructor, mentor, reviewer, creator, consultant and freelance capability; marketplace gates apply              |
+| Trust and support      | Verification, fraud controls, content/job quality, moderation, disputes, appeals, customer support               |
+| Commerce               | Plans, entitlements, orders, invoices, refunds, settlement, payouts, tax and reconciliation                      |
+| Intelligence           | Search, matching, recommendations, analytics, experimentation, AI assistance and governance                      |
+| Platform foundation    | Integrations, developer platform, notifications, audit, policy, localization, accessibility, operations          |
 
 ## 7. User and organization model
 
