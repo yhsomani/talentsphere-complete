@@ -1,0 +1,838 @@
+# Master Screen Transition Catalogue
+
+**Document ID:** DOC-NAV-TRANS-001  
+**Status:** DRAFT — source-derived navigation edges plus detailed critical-path contracts; full transition validation remains open  
+**Owner:** Experience Architecture with Identity/Access, Product and domain owners  
+**Parent:** [Master Ecosystem Flow](MASTER_ECOSYSTEM_FLOW.md)  
+**Canonical screen source:** [Screen Inventory](SCREEN_INVENTORY.md) and the nine domain screen specifications  
+**Navigation audit:** [Navigation Audit](NAVIGATION_AUDIT.md)
+
+## 1. Purpose and counting rules
+
+This catalogue gives every identified screen-to-screen exit edge a stable transition identifier and separates an identified edge from a complete transition contract.
+
+The source inventory has 405 unique first-class screen IDs and one Path / From-to entry for each. The exit half of those entries names 428 source-to-destination screen-ID references. This document assigns unique `NAV-GF-####` identifiers to those 428 edges. The 428 are **candidate edges**, not 428 fully specified or validated transitions.
+
+The screen-navigation audit separately records 47 text-only destination rows. These may be a dynamic queue, next-item state, parent return, external provider, terminal state or an unresolved route; they are not automatically broken links and must not be converted to guessed screen IDs.
+
+Definitions:
+
+- **Screen:** a first-class user-facing screen with a stable canonical screen ID.
+- **Transition edge:** a source screen's documented exit reference to another known screen ID.
+- **Transition contract:** the complete rule that allows a specific actor/action to move from source state to destination state, including trigger, permission, preconditions, input, validation, data changes, side effects, success, failure and recovery.
+- **External destination:** a named provider, email/calendar/video/issuer page or other non-TalentSphere destination with its own auth, consent and return contract.
+- **Terminal result:** a documented end state, not an unexplained dash.
+
+## 2. Inventory evidence
+
+| Measure | Count | Meaning |
+|---|---:|---|
+| Canonical first-class screens | 405 | Unique screen IDs in the nine screen specifications |
+| Source Path / From-to rows | 405 | One screen navigation reference per screen |
+| Source rows with explicit screen-ID references somewhere in the path | 358 | Entry or exit wording names at least one known screen |
+| Candidate screen-to-screen exit edges | 428 | Explicit screen IDs parsed from the exit half |
+| Unique candidate edges | 428 | No duplicate source → destination pair in this extraction |
+| Text-only destination rows | 47 | Require destination-type classification |
+| Fully validated transition contracts | 0 | None is validated by edge extraction alone |
+
+The 47 text-only rows are owned by [Navigation Audit](NAVIGATION_AUDIT.md). The exact source wording and role/access context remain in the originating screen specification; this catalogue does not replace those sources.
+
+### 2.1 Candidate edge counts by source domain
+
+| Source domain | Candidate edges |
+|---|---:|
+| ASM | 28 |
+| CAR | 16 |
+| COM | 17 |
+| CRD | 13 |
+| EVT | 21 |
+| IDN | 31 |
+| JOB | 27 |
+| LRN | 56 |
+| MNT | 23 |
+| MSG | 8 |
+| ORG | 16 |
+| PAY | 20 |
+| PLT | 12 |
+| PRJ | 18 |
+| PRO | 23 |
+| REC | 35 |
+| SKL | 15 |
+| SOC | 20 |
+| TRS | 29 |
+| **Total** | **428** |
+
+## 3. Transition contract required before validation
+
+Every `NAV-GF` row must eventually carry:
+
+1. Source and destination screen IDs, names, route/surface and parent Flow ID.
+2. Unique triggering action/event ID and initiator.
+3. Human/system actor, role/capability, active context and purpose.
+4. Required permission on the destination resource/action; source screen visibility is not authorization.
+5. Preconditions: account, membership, assignment, consent, policy, release, entitlement, ownership and object state.
+6. Input/data passed, source of truth, version/snapshot, privacy classification and fields explicitly excluded.
+7. Field and business validation with exact BR/FR/FRD acceptance references.
+8. System behavior, transaction boundary, idempotency/concurrency rules and synchronous/asynchronous/scheduled semantics.
+9. Success state, next task/notification, audit event and analytics event where consent/purpose allows.
+10. Each failure branch, user-visible message, rollback/compensation, retry rule, manual intervention, appeal and terminal state.
+11. Back/close/deep-link/session-expiry behavior and safe return to the source.
+12. Test scenario, owner, evidence and review status.
+
+A transition moves from `EDGE-IDENTIFIED` to `DRAFT-CONTRACT` only when these fields are written. It moves to `VALIDATED` only after its role/permission, branch, data, state, notification, recovery and rendered-diagram checks pass. Static inventory extraction is not validation.
+
+## 4. Stable edge register
+
+The rows below are generated from the explicit exit half of the existing screen inventory. `Source access context` is copied from the source screen; it is not a grant to the destination. The destination's own access rules must be rechecked. For detailed contracts on selected critical transitions, see §5.
+
+| Transition ID | Source screen | Destination screen | Source domain | Release | Feature references | Source access context | Status |
+|---|---|---|---|---|---|---|---|
+| NAV-GF-0001 | ASM-S01 | ASM-S02 | ASM | R2 | ASM-F01, ASM-F13 | assessment.question.read; create with assessment.question.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0002 | ASM-S01 | ASM-S03 | ASM | R2 | ASM-F01, ASM-F13 | assessment.question.read; create with assessment.question.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0003 | ASM-S01 | ASM-S06 | ASM | R2 | ASM-F01, ASM-F13 | assessment.question.read; create with assessment.question.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0004 | ASM-S02 | ASM-S03 | ASM | R2 | ASM-F01 | assessment.question.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0005 | ASM-S05 | ASM-S04 | ASM | R2 | ASM-F04 | Public; progress when signed in | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0006 | ASM-S05 | ASM-S16 | ASM | R2 | ASM-F04 | Public; progress when signed in | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0007 | ASM-S05 | ASM-S17 | ASM | R2 | ASM-F04 | Public; progress when signed in | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0008 | ASM-S06 | ASM-S07 | ASM | R2 | ASM-F05 | assessment.definition.manage; publish assessment.definition.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0009 | ASM-S07 | ASM-S14 | ASM | R2 | ASM-F05, ASM-F07 | assessment.assignment.create; results assessment.attempt.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0010 | ASM-S08 | ASM-S09 | ASM | R2 | ASM-F06, ASM-F08 | The assigned person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0011 | ASM-S08 | ASM-S22 | ASM | R2 | ASM-F06, ASM-F08 | The assigned person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0012 | ASM-S08 | CRD-S11 | ASM | R2 | ASM-F06, ASM-F08 | The assigned person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0013 | ASM-S09 | ASM-S10 | ASM | R2, R3 | ASM-F06, ASM-F02, ASM-F10 | The assigned person, one live session | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0014 | ASM-S10 | CRD-S02 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0015 | ASM-S10 | SKL-S02 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0016 | ASM-S10 | ASM-S05 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0017 | ASM-S11 | ASM-S12 | ASM | R2 | ASM-F07 | assessment.attempt.grade | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0018 | ASM-S13 | ASM-S08 | ASM | R2 | ASM-F08 | Public to read; adults book | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0019 | ASM-S13 | CRD-S11 | ASM | R2 | ASM-F08 | Public to read; adults book | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0020 | ASM-S15 | ASM-S10 | ASM | R2 | ASM-F09 | The person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0021 | ASM-S16 | ASM-S10 | ASM | R3 | ASM-F10 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0022 | ASM-S17 | ASM-S18 | ASM | R3 | ASM-F11 | Adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0023 | ASM-S18 | ASM-S17 | ASM | R3 | ASM-F11 | Participants | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0024 | ASM-S20 | ASM-S08 | ASM | R2 | ASM-F13, ASM-F06 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0025 | ASM-S20 | ASM-S10 | ASM | R2 | ASM-F13, ASM-F06 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0026 | ASM-S20 | ASM-S13 | ASM | R2 | ASM-F13, ASM-F06 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0027 | ASM-S20 | ASM-S22 | ASM | R2 | ASM-F13, ASM-F06 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0028 | ASM-S21 | ASM-S02 | ASM | R2 | ASM-F13 | assessment.analytics.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0029 | CAR-S01 | CAR-S02 | CAR | R1 | CAR-F01 | Any signed-in person; own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0030 | CAR-S01 | CAR-S03 | CAR | R1 | CAR-F01 | Any signed-in person; own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0031 | CAR-S01 | CAR-S04 | CAR | R1 | CAR-F01 | Any signed-in person; own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0032 | CAR-S01 | CAR-S05 | CAR | R1 | CAR-F01 | Any signed-in person; own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0033 | CAR-S01 | CAR-S07 | CAR | R1 | CAR-F01 | Any signed-in person; own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0034 | CAR-S01 | CAR-S11 | CAR | R1 | CAR-F01 | Any signed-in person; own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0035 | CAR-S02 | CAR-S01 | CAR | R1 | CAR-F01 | Owner; under 18 only "Exploring" | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0036 | CAR-S02 | CAR-S03 | CAR | R1 | CAR-F01 | Owner; under 18 only "Exploring" | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0037 | CAR-S03 | CAR-S04 | CAR | R2 | CAR-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0038 | CAR-S03 | PRJ-S02 | CAR | R2 | CAR-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0039 | CAR-S05 | CAR-S06 | CAR | R3 | CAR-F04 | Everyone; under 18 without job links and pay | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0040 | CAR-S05 | CAR-S02 | CAR | R3 | CAR-F04 | Everyone; under 18 without job links and pay | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0041 | CAR-S06 | CAR-S02 | CAR | R3 | CAR-F04 | As CAR-S05 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0042 | CAR-S08 | CAR-S09 | CAR | R3 | CAR-F06 | Owner, 18 or older | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0043 | CAR-S11 | CAR-S04 | CAR | R3 | CAR-F08 | 18 or older with consent | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0044 | CAR-S12 | CAR-S01 | CAR | R3 | CAR-F09 | Owner, 18 or older; turning off works from the message without sign-in | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0045 | COM-S01 | COM-S03 | COM | R3 | COM-F01 | Everyone; ages 13 to 17 see those of their institution and courses only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0046 | COM-S01 | COM-S02 | COM | R3 | COM-F01 | Everyone; ages 13 to 17 see those of their institution and courses only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0047 | COM-S02 | COM-S03 | COM | R3 | COM-F01 | community.community.create | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0048 | COM-S03 | COM-S04 | COM | R3 | COM-F01, COM-F02 | By type | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0049 | COM-S03 | COM-S07 | COM | R3 | COM-F01, COM-F02 | By type | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0050 | COM-S03 | COM-S08 | COM | R3 | COM-F01, COM-F02 | By type | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0051 | COM-S03 | COM-S09 | COM | R3 | COM-F01, COM-F02 | By type | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0052 | COM-S03 | COM-S10 | COM | R3 | COM-F01, COM-F02 | By type | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0053 | COM-S03 | COM-S11 | COM | R3 | COM-F01, COM-F02 | By type | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0054 | COM-S04 | COM-S05 | COM | R3 | COM-F02, COM-F03 | As the community | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0055 | COM-S04 | COM-S06 | COM | R3 | COM-F02, COM-F03 | As the community | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0056 | COM-S05 | COM-S07 | COM | R3 | COM-F02, COM-F03, COM-F05 | As the community | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0057 | COM-S06 | COM-S05 | COM | R3 | COM-F02, COM-F03 | Members, by the space's rule | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0058 | COM-S08 | COM-S05 | COM | R3 | COM-F05 | community.content.moderate | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0059 | COM-S09 | COM-S10 | COM | R3, R4, R5 | COM-F01, COM-F02, COM-F06, COM-F07 | community.community.manage; plan community.plan.manage; transfer and archive: owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0060 | COM-S10 | MSG-S04 | COM | R3, R4 | COM-F01, COM-F06 | Members; requests and roles with community.member.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0061 | COM-S11 | COM-S03 | COM | R5 | COM-F07 | Adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0062 | CRD-S01 | CRD-S02 | CRD | R1 | CRD-F01, CRD-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0063 | CRD-S01 | CRD-S03 | CRD | R1 | CRD-F01, CRD-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0064 | CRD-S01 | CRD-S08 | CRD | R1 | CRD-F01, CRD-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0065 | CRD-S02 | CRD-S07 | CRD | R1, R2, R4 | CRD-F01, CRD-F02, CRD-F07 | Holder | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0066 | CRD-S02 | CRD-S12 | CRD | R1, R2, R4 | CRD-F01, CRD-F02, CRD-F07 | Holder | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0067 | CRD-S03 | CRD-S02 | CRD | R1, R4 | CRD-F01, CRD-F07 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0068 | CRD-S04 | CRD-S05 | CRD | R2 | CRD-F02 | credentials.template.read, credentials.template.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0069 | CRD-S05 | CRD-S06 | CRD | R2 | CRD-F02 | credentials.credential.issue with step-up | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0070 | CRD-S06 | CRD-S13 | CRD | R2 | CRD-F06 | credentials.credential.read; change credentials.credential.revoke | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0071 | CRD-S07 | CRD-S02 | CRD | R2 | CRD-F03 | Public, not indexed | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0072 | CRD-S08 | CRD-S01 | CRD | R1 | CRD-F04 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0073 | CRD-S08 | CRD-S12 | CRD | R1 | CRD-F04 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0074 | CRD-S13 | CRD-S06 | CRD | R2 | CRD-F06 | credentials.dispute.respond; staff credentials.dispute.decide | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0075 | EVT-S01 | EVT-S02 | EVT | R3 | EVT-F01 | Everyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0076 | EVT-S02 | EVT-S03 | EVT | R3 | EVT-F01, EVT-F02 | By audience | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0077 | EVT-S02 | EVT-S13 | EVT | R3 | EVT-F01, EVT-F02 | By audience | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0078 | EVT-S03 | EVT-S04 | EVT | R3 | EVT-F02 | Signed in; ages 13 to 17 by EVT-B28 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0079 | EVT-S04 | EVT-S08 | EVT | R3 | EVT-F02, EVT-F03 | The registered person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0080 | EVT-S04 | EVT-S09 | EVT | R3 | EVT-F02, EVT-F03 | The registered person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0081 | EVT-S04 | EVT-S12 | EVT | R3 | EVT-F02, EVT-F03 | The registered person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0082 | EVT-S04 | EVT-S14 | EVT | R3 | EVT-F02, EVT-F03 | The registered person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0083 | EVT-S05 | EVT-S02 | EVT | R3 | EVT-F01, EVT-F02, EVT-F05, EVT-F06, EVT-F08 | events.event.manage; publish events.event.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0084 | EVT-S05 | EVT-S06 | EVT | R3 | EVT-F01, EVT-F02, EVT-F05, EVT-F06, EVT-F08 | events.event.manage; publish events.event.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0085 | EVT-S06 | EVT-S05 | EVT | R3 | EVT-F01, EVT-F02, EVT-F03 | events.registration.read and event roles | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0086 | EVT-S06 | EVT-S07 | EVT | R3 | EVT-F01, EVT-F02, EVT-F03 | events.registration.read and event roles | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0087 | EVT-S06 | EVT-S08 | EVT | R3 | EVT-F01, EVT-F02, EVT-F03 | events.registration.read and event roles | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0088 | EVT-S06 | EVT-S11 | EVT | R3 | EVT-F01, EVT-F02, EVT-F03 | events.registration.read and event roles | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0089 | EVT-S08 | EVT-S02 | EVT | R3 | EVT-F04 | Registered; hosts with events.session.host | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0090 | EVT-S09 | MSG-S02 | EVT | R3 | EVT-F05 | Registered participants | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0091 | EVT-S09 | EVT-S13 | EVT | R3 | EVT-F05 | Registered participants | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0092 | EVT-S10 | EVT-S13 | EVT | R3 | EVT-F05 | Accepted judges | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0093 | EVT-S11 | EVT-S13 | EVT | R3 | EVT-F05, EVT-F06 | events.result.publish; corrections events.result.change | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0094 | EVT-S12 | EVT-S13 | EVT | R3 | EVT-F06 | Registered participants; standings as the event | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0095 | EVT-S13 | SOC-S06 | EVT | R3 | EVT-F05, EVT-F06, EVT-F08 | Everyone by audience; own row in private | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0096 | IDN-S01 | IDN-S02 | IDN | R0 | IDN-F01 | Visitor; a signed-in person is sent home | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0097 | IDN-S01 | IDN-S03 | IDN | R0 | IDN-F01 | Visitor; a signed-in person is sent home | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0098 | IDN-S02 | PRO-S01 | IDN | R0 | IDN-F01 | Visitor with an open registration in this browser | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0099 | IDN-S02 | IDN-S19 | IDN | R0 | IDN-F01 | Visitor with an open registration in this browser | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0100 | IDN-S03 | IDN-S04 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0101 | IDN-S03 | IDN-S05 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0102 | IDN-S03 | IDN-S23 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0103 | IDN-S03 | IDN-S24 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0104 | IDN-S05 | IDN-S06 | IDN | R0 | IDN-F04 | Anyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0105 | IDN-S06 | IDN-S07 | IDN | R0 | IDN-F03 | Signed-in person; changes need step-up | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0106 | IDN-S06 | IDN-S08 | IDN | R0 | IDN-F03 | Signed-in person; changes need step-up | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0107 | IDN-S07 | IDN-S05 | IDN | R0 | IDN-F02, IDN-F03 | Signed-in person; one alert can be answered from a notice link without signing in | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0108 | IDN-S08 | IDN-S06 | IDN | R0 | IDN-F03 | Signed-in adult or minor with step-up | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0109 | IDN-S10 | IDN-S11 | IDN | R0 | IDN-F06 | Permission identity.role.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0110 | IDN-S10 | IDN-S12 | IDN | R0 | IDN-F06 | Permission identity.role.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0111 | IDN-S11 | IDN-S10 | IDN | R0 | IDN-F06 | identity.role.manage with step-up; others read only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0112 | IDN-S12 | IDN-S11 | IDN | R0 | IDN-F06 | identity.grant.read; changes identity.grant.manage; delegations identity.delegation.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0113 | IDN-S14 | IDN-S15 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0114 | IDN-S14 | PRO-S08 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0115 | IDN-S15 | IDN-S16 | IDN | R0 | IDN-F08 | Signed-in person with step-up for new requests | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0116 | IDN-S16 | IDN-S24 | IDN | R0 | IDN-F08 | Signed-in person with step-up | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0117 | IDN-S17 | IDN-S01 | IDN | R3 | IDN-F09 | Holder of an invitation; deciding needs sign-in, two steps and an adult check | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0118 | IDN-S17 | IDN-S03 | IDN | R3 | IDN-F09 | Holder of an invitation; deciding needs sign-in, two steps and an adult check | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0119 | IDN-S17 | IDN-S18 | IDN | R3 | IDN-F09 | Holder of an invitation; deciding needs sign-in, two steps and an adult check | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0120 | IDN-S18 | IDN-S17 | IDN | R3 | IDN-F09 | Capability guardian, own links only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0121 | IDN-S19 | PRO-S01 | IDN | R3 | IDN-F09 | Account awaiting_guardian, or restricted after a withdrawal | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0122 | IDN-S20 | PRO-S08 | IDN | R3 | IDN-F09 | Account with adult_review_due | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0123 | IDN-S21 | IDN-S22 | IDN | R4 | IDN-F10 | identity.sso.manage with step-up; a second owner or administrator approves | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0124 | IDN-S23 | IDN-S06 | IDN | R4 | IDN-F10 | Person sent back by an identity system | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0125 | IDN-S24 | IDN-S05 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0126 | IDN-S24 | IDN-S15 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0127 | JOB-S01 | JOB-S02 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0128 | JOB-S01 | JOB-S03 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0129 | JOB-S02 | JOB-S04 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0130 | JOB-S02 | JOB-S08 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0131 | JOB-S02 | JOB-S10 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0132 | JOB-S02 | JOB-S11 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0133 | JOB-S03 | JOB-S02 | JOB | R1 | JOB-F04 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0134 | JOB-S04 | JOB-S06 | JOB | R1 | JOB-F05 | Signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0135 | JOB-S05 | JOB-S06 | JOB | R1 | JOB-F06 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0136 | JOB-S05 | REC-S08 | JOB | R1 | JOB-F06 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0137 | JOB-S05 | REC-S12 | JOB | R1 | JOB-F06 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0138 | JOB-S06 | REC-S08 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0139 | JOB-S06 | REC-S12 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0140 | JOB-S07 | JOB-S02 | JOB | R2 | JOB-F07 | Signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0141 | JOB-S08 | JOB-S09 | JOB | R4 | JOB-F08 | Everyone; reply with jobs.employer_review.respond | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0142 | JOB-S09 | JOB-S08 | JOB | R4 | JOB-F08 | Signed-in, eligible people | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0143 | JOB-S10 | JOB-S01 | JOB | R4 | JOB-F09 | Everyone; adding pay needs sign-in | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0144 | JOB-S11 | JOB-S04 | JOB | R4 | JOB-F11 | Signed-in adults; giving needs membership of the employer | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0145 | JOB-S12 | JOB-S13 | JOB | R1 | JOB-F01 | jobs.posting.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0146 | JOB-S12 | JOB-S14 | JOB | R1 | JOB-F01 | jobs.posting.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0147 | JOB-S12 | REC-S03 | JOB | R1 | JOB-F01 | jobs.posting.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0148 | JOB-S13 | JOB-S14 | JOB | R1 | JOB-F01, REC-F03 | jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0149 | JOB-S13 | REC-S03 | JOB | R1 | JOB-F01, REC-F03 | jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0150 | JOB-S14 | JOB-S15 | JOB | R1, R4 | JOB-F01, JOB-F12 | jobs.posting.read; actions by permission | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0151 | JOB-S14 | REC-S03 | JOB | R1, R4 | JOB-F01, JOB-F12 | jobs.posting.read; actions by permission | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0152 | JOB-S14 | REC-S13 | JOB | R1, R4 | JOB-F01, JOB-F12 | jobs.posting.read; actions by permission | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0153 | JOB-S16 | JOB-S13 | JOB | R4 | JOB-F12 | jobs.distribution.manage with step-up | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0154 | LRN-S01 | LRN-S02 | LRN | R2 | LRN-F01, LRN-F07 | Learner, visitor; PUB | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0155 | LRN-S01 | LRN-S03 | LRN | R2 | LRN-F01, LRN-F07 | Learner, visitor; PUB | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0156 | LRN-S01 | LRN-S11 | LRN | R2 | LRN-F01, LRN-F07 | Learner, visitor; PUB | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0157 | LRN-S02 | LRN-S03 | LRN | R2 | LRN-F01 | Learner; PUB | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0158 | LRN-S03 | LRN-S04 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0159 | LRN-S03 | LRN-S06 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0160 | LRN-S03 | LRN-S26 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0161 | LRN-S03 | LRN-S38 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0162 | LRN-S04 | LRN-S06 | LRN | R2 | LRN-F02 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0163 | LRN-S05 | LRN-S06 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0164 | LRN-S05 | LRN-S13 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0165 | LRN-S05 | LRN-S30 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0166 | LRN-S05 | LRN-S31 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0167 | LRN-S05 | LRN-S34 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0168 | LRN-S05 | LRN-S37 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0169 | LRN-S06 | LRN-S07 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0170 | LRN-S06 | LRN-S08 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0171 | LRN-S06 | LRN-S10 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0172 | LRN-S06 | LRN-S17 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0173 | LRN-S06 | LRN-S30 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0174 | LRN-S08 | LRN-S09 | LRN | R2 | LRN-F05 | Learner; learning.submission.create | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0175 | LRN-S10 | LRN-S30 | LRN | R2 | LRN-F06 | Learner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0176 | LRN-S11 | LRN-S03 | LRN | R2 | LRN-F07 | PUB; own route USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0177 | LRN-S11 | LRN-S06 | LRN | R2 | LRN-F07 | PUB; own route USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0178 | LRN-S12 | LRN-S11 | LRN | R2 | LRN-F07 | learning.path.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0179 | LRN-S13 | LRN-S06 | LRN | R3 | LRN-F08 | Members and staff | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0180 | LRN-S13 | LRN-S15 | LRN | R3 | LRN-F08 | Members and staff | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0181 | LRN-S14 | LRN-S16 | LRN | R3 | LRN-F08 | learning.cohort.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0182 | LRN-S14 | LRN-S32 | LRN | R3 | LRN-F08 | learning.cohort.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0183 | LRN-S16 | LRN-S15 | LRN | R3 | LRN-F09 | learning.live_session.host | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0184 | LRN-S19 | LRN-S20 | LRN | R2 | LRN-F11, LRN-F12 | learning.course.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0185 | LRN-S19 | LRN-S12 | LRN | R2 | LRN-F11, LRN-F12 | learning.course.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0186 | LRN-S19 | LRN-S14 | LRN | R2 | LRN-F11, LRN-F12 | learning.course.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0187 | LRN-S19 | LRN-S32 | LRN | R2 | LRN-F11, LRN-F12 | learning.course.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0188 | LRN-S19 | LRN-S35 | LRN | R2 | LRN-F11, LRN-F12 | learning.course.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0189 | LRN-S20 | LRN-S21 | LRN | R2 | LRN-F11 | learning.course.update | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0190 | LRN-S20 | LRN-S22 | LRN | R2 | LRN-F11 | learning.course.update | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0191 | LRN-S20 | LRN-S23 | LRN | R2 | LRN-F11 | learning.course.update | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0192 | LRN-S21 | LRN-S22 | LRN | R2 | LRN-F11, LRN-F05, LRN-F06 | learning.course.update | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0193 | LRN-S22 | LRN-S06 | LRN | R2 | LRN-F11, LRN-F12 | learning.course.submit, learning.course.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0194 | LRN-S22 | LRN-S20 | LRN | R2 | LRN-F11, LRN-F12 | learning.course.submit, learning.course.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0195 | LRN-S23 | LRN-S20 | LRN | R2 | LRN-F11 | Course owner; each author for their own part | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0196 | LRN-S24 | LRN-S25 | LRN | R2 | LRN-F12 | staff_content_reviewer; learning.quality_review.decide | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0197 | LRN-S26 | LRN-S03 | LRN | R2 | LRN-F13 | PUB; edit by the owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0198 | LRN-S27 | LRN-S28 | LRN | R2 | LRN-F13, LRN-F16 | Instructor, faculty | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0199 | LRN-S27 | LRN-S17 | LRN | R2 | LRN-F13, LRN-F16 | Instructor, faculty | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0200 | LRN-S27 | LRN-S19 | LRN | R2 | LRN-F13, LRN-F16 | Instructor, faculty | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0201 | LRN-S27 | LRN-S32 | LRN | R2 | LRN-F13, LRN-F16 | Instructor, faculty | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0202 | LRN-S29 | LRN-S03 | LRN | R2 | LRN-F14 | Learner with at least 25% done | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0203 | LRN-S30 | LRN-S29 | LRN | R2 | LRN-F15 | Learner, also after access ended | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0204 | LRN-S31 | LRN-S06 | LRN | R2 | LRN-F16 | Learner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0205 | LRN-S32 | LRN-S20 | LRN | R2 | LRN-F16, LRN-F13, LRN-F14 | learning.analytics.read; names need learning.learner.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0206 | LRN-S33 | LRN-S14 | LRN | R4 | LRN-F17 | learning.programme.manage; credit: learning.credit.approve | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0207 | LRN-S35 | LRN-S20 | LRN | R4 | LRN-F18 | learning.course.update | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0208 | LRN-S36 | LRN-S21 | LRN | R4 | LRN-F18 | learning.interop.manage, step-up | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0209 | LRN-S38 | LRN-S05 | LRN | R3 | LRN-F20 | PUB to read; USR of 18 or older to apply | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0210 | MNT-S01 | MNT-S02 | MNT | R3 | MNT-F01 | Adult with a public profile | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0211 | MNT-S02 | MNT-S16 | MNT | R3 | MNT-F01, MNT-F03 | mentorship.offering.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0212 | MNT-S03 | MNT-S04 | MNT | R3 | MNT-F02 | Everyone of 18 or older | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0213 | MNT-S03 | MNT-S15 | MNT | R3 | MNT-F02 | Everyone of 18 or older | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0214 | MNT-S04 | MNT-S05 | MNT | R3 | MNT-F02, MNT-F07 | As MNT-S03 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0215 | MNT-S05 | MNT-S07 | MNT | R3, R4 | MNT-F03, MNT-F06 | Adult mentee, or party of a programme match | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0216 | MNT-S06 | MNT-S07 | MNT | R3 | MNT-F03 | Own bookings by side | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0217 | MNT-S07 | MNT-S08 | MNT | R3 | MNT-F03, MNT-F04, MNT-F07 | Parties; supervisor reads times | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0218 | MNT-S08 | MNT-S09 | MNT | R3, R4 | MNT-F04, MNT-F05, MNT-F06 | Parties; named supervisor for a minor | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0219 | MNT-S08 | MNT-S11 | MNT | R3, R4 | MNT-F04, MNT-F05, MNT-F06 | Parties; named supervisor for a minor | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0220 | MNT-S09 | CAR-S04 | MNT | R3 | MNT-F04 | Parties; supervisor reads shared notes | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0221 | MNT-S09 | MNT-S05 | MNT | R3 | MNT-F04 | Parties; supervisor reads shared notes | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0222 | MNT-S10 | MNT-S02 | MNT | R3 | MNT-F01, MNT-F07 | Approved mentor | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0223 | MNT-S10 | MNT-S06 | MNT | R3 | MNT-F01, MNT-F07 | Approved mentor | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0224 | MNT-S10 | MNT-S16 | MNT | R3 | MNT-F01, MNT-F07 | Approved mentor | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0225 | MNT-S11 | MNT-S06 | MNT | R3 | MNT-F07 | Mentee of a completed booking, 14 days | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0226 | MNT-S12 | MNT-S13 | MNT | R4 | MNT-F05 | ORG:mentorship.programme.manage; report: mentorship.report.read; supervisor: sessions tab | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0227 | MNT-S13 | MNT-S12 | MNT | R4 | MNT-F05 | ORG:mentorship.match.decide | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0228 | MNT-S14 | MNT-S05 | MNT | R4 | MNT-F05 | Participant or invited person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0229 | MNT-S14 | MNT-S06 | MNT | R4 | MNT-F05 | Participant or invited person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0230 | MNT-S15 | MNT-S05 | MNT | R4 | MNT-F06 | Everyone of 18 or older | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0231 | MNT-S15 | MNT-S08 | MNT | R4 | MNT-F06 | Everyone of 18 or older | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0232 | MNT-S16 | MNT-S15 | MNT | R4 | MNT-F06 | Approved mentor | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0233 | MSG-S01 | MSG-S02 | MSG | R1 | MSG-F01, MSG-F03 | Everyone; organization side with messaging.org_thread.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0234 | MSG-S01 | MSG-S03 | MSG | R1 | MSG-F01, MSG-F03 | Everyone; organization side with messaging.org_thread.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0235 | MSG-S01 | MSG-S04 | MSG | R1 | MSG-F01, MSG-F03 | Everyone; organization side with messaging.org_thread.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0236 | MSG-S01 | MSG-S05 | MSG | R1 | MSG-F01, MSG-F03 | Everyone; organization side with messaging.org_thread.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0237 | MSG-S02 | MSG-S06 | MSG | R1, R3 | MSG-F01, MSG-F03, MSG-F04, MSG-F05 | Participants | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0238 | MSG-S02 | MSG-S07 | MSG | R1, R3 | MSG-F01, MSG-F03, MSG-F04, MSG-F05 | Participants | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0239 | MSG-S03 | MSG-S02 | MSG | R1 | MSG-F02 | Adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0240 | MSG-S04 | MSG-S02 | MSG | R1, R3 | MSG-F01, MSG-F02, MSG-F04 | Adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0241 | ORG-S01 | ORG-S02 | ORG | R0 | ORG-F01 | Adult with verified email and second factor; others are taken there first and return | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0242 | ORG-S03 | ORG-S05 | ORG | R0 | ORG-F02 | organizations.member.read; invite needs organizations.member.invite | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0243 | ORG-S04 | ORG-S02 | ORG | R0 | ORG-F02 | Anyone with the link; accepting needs sign-in with the invited address | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0244 | ORG-S05 | IDN-S12 | ORG | R0 | ORG-F02 | organizations.member.read; each action by its permission; own record: the member | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0245 | ORG-S06 | ORG-S03 | ORG | R4 | ORG-F03 | organizations.unit.manage; reading with organizations.settings.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0246 | ORG-S07 | ORG-S08 | ORG | R1 | ORG-F04 | organizations.settings.read; changes by organizations.settings.manage or organizations.policy.manage with PAT… | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0247 | ORG-S08 | ORG-S02 | ORG | R1 | ORG-F05 | organizations.verification.submit, sending with PAT-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0248 | ORG-S11 | ORG-S10 | ORG | R1 | ORG-F06 | organizations.page.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0249 | ORG-S12 | ORG-S13 | ORG | R3 | ORG-F07 | organizations.student.read; changes organizations.program.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0250 | ORG-S12 | ORG-S14 | ORG | R3 | ORG-F07 | organizations.student.read; changes organizations.program.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0251 | ORG-S13 | ORG-S14 | ORG | R3 | ORG-F07 | organizations.student.read in scope; changes organizations.student.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0252 | ORG-S14 | ORG-S13 | ORG | R3, R4 | ORG-F07, ORG-F09 | organizations.student.import or organizations.workforce.manage, PAT-16 at the start | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0253 | ORG-S16 | ORG-S17 | ORG | R4 | ORG-F08 | organizations.training.assign | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0254 | ORG-S16 | PAY-S07 | ORG | R4 | ORG-F08 | organizations.training.assign | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0255 | ORG-S19 | ORG-S14 | ORG | R4 | ORG-F09 | organizations.workforce.read; line manager for direct reports; changes organizations.workforce.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0256 | ORG-S19 | ORG-S22 | ORG | R4 | ORG-F09 | organizations.workforce.read; line manager for direct reports; changes organizations.workforce.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0257 | PAY-S01 | PAY-S02 | PAY | R2 | PAY-F01, PAY-F04 | Everyone; people under 18 see free features only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0258 | PAY-S01 | PAY-S06 | PAY | R2 | PAY-F01, PAY-F04 | Everyone; people under 18 see free features only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0259 | PAY-S02 | PAY-S03 | PAY | R2 | PAY-F02, PAY-F03 | The buyer, adult; organization buyer with payments.order.create | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0260 | PAY-S03 | PAY-S04 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0261 | PAY-S04 | PAY-S05 | PAY | R2 | PAY-F02, PAY-F08, PAY-F09 | The buyer | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0262 | PAY-S05 | PAY-S04 | PAY | R2 | PAY-F08 | The buyer; organizations payments.refund.request | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0263 | PAY-S06 | PAY-S01 | PAY | R2 | PAY-F04 | The person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0264 | PAY-S06 | PAY-S02 | PAY | R2 | PAY-F04 | The person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0265 | PAY-S07 | PAY-S02 | PAY | R2, R4 | PAY-F04, PAY-F05 | payments.billing.read; seats payments.seat.assign; plan payments.subscription.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0266 | PAY-S07 | PAY-S08 | PAY | R2, R4 | PAY-F04, PAY-F05 | payments.billing.read; seats payments.seat.assign; plan payments.subscription.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0267 | PAY-S07 | PAY-S09 | PAY | R2, R4 | PAY-F04, PAY-F05 | payments.billing.read; seats payments.seat.assign; plan payments.subscription.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0268 | PAY-S08 | PAY-S02 | PAY | R2, R4 | PAY-F05, PAY-F09 | payments.billing.read; approval and credit payments.billing.manage with PAT-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0269 | PAY-S10 | PAY-S09 | PAY | R2 | PAY-F06 | Adult seller, or payments.seller_account.manage; PAT-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0270 | PAY-S10 | PAY-S11 | PAY | R2 | PAY-F06 | Adult seller, or payments.seller_account.manage; PAT-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0271 | PAY-S11 | PAY-S10 | PAY | R2 | PAY-F06 | The seller, or payments.payout.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0272 | PAY-S11 | PAY-S12 | PAY | R2 | PAY-F06 | The seller, or payments.payout.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0273 | PAY-S12 | PAY-S02 | PAY | R2 | PAY-F03 | The seller, or payments.discount.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0274 | PAY-S13 | PAY-S02 | PAY | R5 | PAY-F07 | Parties of the contract | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0275 | PAY-S16 | PAY-S18 | PAY | R2, R5 | PAY-F07, PAY-F08 | payments.order.read; payments.refund.approve; payments.dispute.manage; payments.held_fund.release | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0276 | PAY-S19 | PAY-S18 | PAY | R2, R4 | PAY-F05, PAY-F09 | payments.tax_rule.manage; registers payments.ledger.export; credit payments.credit.decide | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0277 | PLT-S01 | PLT-S02 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0278 | PLT-S05 | PLT-S04 | PLT | R1 | PLT-F03 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0279 | PLT-S08 | PLT-S09 | PLT | R0 | PLT-F06 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0280 | PLT-S12 | TRS-S14 | PLT | R2 | PLT-F07 | platform.ai_policy.manage, platform.ai_model.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0281 | PLT-S16 | PLT-S17 | PLT | R4 | PLT-F10 | platform.api_client.manage; staff platform.partner.approve | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0282 | PLT-S19 | PLT-S21 | PLT | R1 | PLT-F11 | Signed-in person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0283 | PLT-S24 | PLT-S25 | PLT | R1 | PLT-F13 | Public; editor platform.help.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0284 | PLT-S24 | TRS-S09 | PLT | R1 | PLT-F13 | Public; editor platform.help.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0285 | PLT-S25 | TRS-S09 | PLT | R1 | PLT-F13 | Public | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0286 | PLT-S27 | TRS-S14 | PLT | R0 | PLT-F01 | platform.health.read, platform.template.manage, platform.broadcast.send | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0287 | PLT-S28 | TRS-S14 | PLT | R1 | PLT-F03 | platform.health.read; platform.search.reindex | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0288 | PLT-S29 | TRS-S14 | PLT | R0, R1 | PLT-F01, TRS-F09 | platform.health.read; platform.event.replay; platform.job.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0289 | PRJ-S01 | PRJ-S02 | PRJ | R1, R2 | PRJ-F01, PRJ-F02, PRJ-F04 | Any signed-in person; own records | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0290 | PRJ-S01 | PRJ-S03 | PRJ | R1, R2 | PRJ-F01, PRJ-F02, PRJ-F04 | Any signed-in person; own records | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0291 | PRJ-S01 | PRJ-S04 | PRJ | R1, R2 | PRJ-F01, PRJ-F02, PRJ-F04 | Any signed-in person; own records | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0292 | PRJ-S01 | PRJ-S07 | PRJ | R1, R2 | PRJ-F01, PRJ-F02, PRJ-F04 | Any signed-in person; own records | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0293 | PRJ-S02 | PRJ-S03 | PRJ | R1, R2 | PRJ-F01, PRJ-F03, PRJ-F04 | Owner; contributor with edit for content | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0294 | PRJ-S02 | PRJ-S06 | PRJ | R1, R2 | PRJ-F01, PRJ-F03, PRJ-F04 | Owner; contributor with edit for content | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0295 | PRJ-S03 | PRJ-S07 | PRJ | R1, R2, R3 | PRJ-F01, PRJ-F03, PRJ-F04, PRJ-F06 | By visibility; public when published publicly | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0296 | PRJ-S03 | PRJ-S08 | PRJ | R1, R2, R3 | PRJ-F01, PRJ-F03, PRJ-F04, PRJ-F06 | By visibility; public when published publicly | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0297 | PRJ-S03 | PRJ-S09 | PRJ | R1, R2, R3 | PRJ-F01, PRJ-F03, PRJ-F04, PRJ-F06 | By visibility; public when published publicly | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0298 | PRJ-S04 | PRJ-S05 | PRJ | R2 | PRJ-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0299 | PRJ-S05 | PRJ-S03 | PRJ | R2 | PRJ-F02 | Public, or holder of a link | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0300 | PRJ-S07 | PRJ-S03 | PRJ | R1 | PRJ-F04 | The named person or confirmer | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0301 | PRJ-S08 | PRJ-S02 | PRJ | R3 | PRJ-F05 | Owner and accepted members | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0302 | PRJ-S09 | CAR-S04 | PRJ | R3 | PRJ-F06 | Owner; invited reviewer | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0303 | PRJ-S10 | PRJ-S11 | PRJ | R4 | PRJ-F07 | Signed in, 18 or older | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0304 | PRJ-S10 | PRJ-S12 | PRJ | R4 | PRJ-F07 | Signed in, 18 or older | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0305 | PRJ-S11 | PRJ-S08 | PRJ | R4 | PRJ-F07 | Signed in, 18 or older; poster sees interests | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0306 | PRJ-S12 | PRJ-S11 | PRJ | R4 | PRJ-F07 | Adult poster; organization with projects.opportunity.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0307 | PRO-S02 | PRO-S03 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0308 | PRO-S02 | PRO-S04 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0309 | PRO-S02 | PRO-S08 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0310 | PRO-S02 | PRO-S11 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0311 | PRO-S02 | PRO-S13 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0312 | PRO-S02 | PRO-S15 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0313 | PRO-S02 | PRO-S16 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0314 | PRO-S03 | PRO-S02 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0315 | PRO-S04 | PRO-S05 | PRO | R1 | PRO-F03 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0316 | PRO-S05 | PRO-S02 | PRO | R1 | PRO-F03 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0317 | PRO-S06 | PRO-S07 | PRO | R1 | PRO-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0318 | PRO-S06 | PRO-S04 | PRO | R1 | PRO-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0319 | PRO-S07 | PRO-S06 | PRO | R1 | PRO-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0320 | PRO-S08 | PRO-S09 | PRO | R1 | PRO-F05 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0321 | PRO-S08 | PRO-S11 | PRO | R1 | PRO-F05 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0322 | PRO-S10 | PRO-S14 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0323 | PRO-S11 | PRO-S10 | PRO | R1 | PRO-F06 | Adult owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0324 | PRO-S12 | PRO-S09 | PRO | R1 | PRO-F07 | Adult owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0325 | PRO-S12 | IDN-S14 | PRO | R1 | PRO-F07 | Adult owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0326 | PRO-S13 | PRO-S14 | PRO | R3 | PRO-F08 | Adult | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0327 | PRO-S14 | PRO-S13 | PRO | R3 | PRO-F08 | Connected adult writer | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0328 | PRO-S15 | PRO-S08 | PRO | R3 | PRO-F09 | Adult owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0329 | PRO-S16 | PRO-S09 | PRO | R5 | PRO-F10 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0330 | REC-S01 | REC-S03 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0331 | REC-S01 | REC-S09 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0332 | REC-S01 | REC-S11 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0333 | REC-S01 | REC-S13 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0334 | REC-S02 | JOB-S13 | REC | R4 | REC-F01 | recruitment.requisition.read; edit, approve and team by permission; UJ-15 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0335 | REC-S03 | REC-S04 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0336 | REC-S03 | REC-S05 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0337 | REC-S03 | REC-S13 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0338 | REC-S04 | REC-S06 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0339 | REC-S04 | REC-S07 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0340 | REC-S04 | REC-S10 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0341 | REC-S04 | REC-S11 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0342 | REC-S05 | REC-S04 | REC | R1 | REC-F03 | recruitment.candidate.move; rejecting needs recruitment.candidate.reject | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0343 | REC-S05 | REC-S10 | REC | R1 | REC-F03 | recruitment.candidate.move; rejecting needs recruitment.candidate.reject | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0344 | REC-S06 | REC-S04 | REC | R2 | REC-F04 | recruitment.assessment.assign | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0345 | REC-S07 | REC-S04 | REC | R1 | REC-F05 | recruitment.interview.schedule | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0346 | REC-S07 | REC-S09 | REC | R1 | REC-F05 | recruitment.interview.schedule | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0347 | REC-S09 | REC-S10 | REC | R1 | REC-F05, REC-F06 | recruitment.interview.conduct, recruitment.scorecard.submit; assigned people | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0348 | REC-S10 | REC-S11 | REC | R1 | REC-F06 | recruitment.decision.record; reject with recruitment.candidate.reject | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0349 | REC-S10 | REC-S13 | REC | R1 | REC-F06 | recruitment.decision.record; reject with recruitment.candidate.reject | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0350 | REC-S11 | REC-S12 | REC | R1 | REC-F07 | recruitment.offer.read and recruitment.candidate.read_pay; prepare, approve, send and withdraw by permission | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0351 | REC-S11 | REC-S21 | REC | R1 | REC-F07 | recruitment.offer.read and recruitment.candidate.read_pay; prepare, approve, send and withdraw by permission | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0352 | REC-S12 | JOB-S06 | REC | R1 | REC-F07 | The candidate | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0353 | REC-S13 | REC-S04 | REC | R1 | REC-F08 | recruitment.candidate.read, recruitment.message.send | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0354 | REC-S13 | REC-S10 | REC | R1 | REC-F08 | recruitment.candidate.read, recruitment.message.send | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0355 | REC-S14 | REC-S15 | REC | R2 | REC-F09 | recruitment.search.use, plan with search | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0356 | REC-S15 | REC-S04 | REC | R2 | REC-F10 | recruitment.pool.manage, recruitment.outreach.send | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0357 | REC-S16 | JOB-S02 | REC | R2 | REC-F09, REC-F10 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0358 | REC-S16 | REC-S20 | REC | R2 | REC-F09, REC-F10 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0359 | REC-S17 | REC-S03 | REC | R1, R4 | REC-F11, REC-F08 | recruitment.workflow.manage; messages with recruitment.template.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0360 | REC-S18 | REC-S13 | REC | R2 | REC-F12 | recruitment.analytics.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0361 | REC-S18 | JOB-S12 | REC | R2 | REC-F12 | recruitment.analytics.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0362 | REC-S19 | REC-S03 | REC | R4 | REC-F13 | recruitment.client.manage, recruitment.submission.create; UJ-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0363 | REC-S19 | JOB-S13 | REC | R4 | REC-F13 | recruitment.client.manage, recruitment.submission.create; UJ-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0364 | REC-S20 | JOB-S04 | REC | R1, R4 | REC-F13, REC-F02 | The named person, 18 or over | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0365 | SKL-S01 | SKL-S02 | SKL | R1, R3 | SKL-F02, SKL-F05, SKL-F01 | Any signed-in person, own record | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0366 | SKL-S01 | SKL-S05 | SKL | R1, R3 | SKL-F02, SKL-F05, SKL-F01 | Any signed-in person, own record | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0367 | SKL-S01 | ASM-S13 | SKL | R1, R3 | SKL-F02, SKL-F05, SKL-F01 | Any signed-in person, own record | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0368 | SKL-S02 | SKL-S05 | SKL | R1, R3 | SKL-F03, SKL-F05, SKL-F04 | Owner. Others see evidence in the profile part of PRO | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0369 | SKL-S02 | CRD-S12 | SKL | R1, R3 | SKL-F03, SKL-F05, SKL-F04 | Owner. Others see evidence in the profile part of PRO | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0370 | SKL-S02 | ASM-S10 | SKL | R1, R3 | SKL-F03, SKL-F05, SKL-F04 | Owner. Others see evidence in the profile part of PRO | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0371 | SKL-S02 | ASM-S13 | SKL | R1, R3 | SKL-F03, SKL-F05, SKL-F04 | Owner. Others see evidence in the profile part of PRO | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0372 | SKL-S03 | SKL-S04 | SKL | R1 | SKL-F01 | Public | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0373 | SKL-S03 | SKL-S01 | SKL | R1 | SKL-F01 | Public | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0374 | SKL-S03 | ASM-S05 | SKL | R1 | SKL-F01 | Public | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0375 | SKL-S03 | ASM-S13 | SKL | R1 | SKL-F01 | Public | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0376 | SKL-S04 | SKL-S01 | SKL | R1 | SKL-F06 | Public; comparison for the signed-in person only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0377 | SKL-S05 | SKL-S02 | SKL | R3 | SKL-F04 | Connected adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0378 | SKL-S07 | SKL-S03 | SKL | R4 | SKL-F07 | Public summary; filters after sign-in; CSV by plan | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0379 | SKL-S08 | SKL-S09 | SKL | R1 | SKL-F01 | skills.taxonomy.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0380 | SOC-S01 | MSG-S04 | SOC | R3, R4 | SOC-F01, SOC-F11 | Signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0381 | SOC-S01 | SOC-S15 | SOC | R3, R4 | SOC-F01, SOC-F11 | Signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0382 | SOC-S03 | SOC-S04 | SOC | R3 | SOC-F02, SOC-F04 | Signed in; ages 13 to 17 see "Latest" from followed organizations only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0383 | SOC-S03 | SOC-S05 | SOC | R3 | SOC-F02, SOC-F04 | Signed in; ages 13 to 17 see "Latest" from followed organizations only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0384 | SOC-S03 | SOC-S08 | SOC | R3 | SOC-F02, SOC-F04 | Signed in; ages 13 to 17 see "Latest" from followed organizations only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0385 | SOC-S03 | SOC-S11 | SOC | R3 | SOC-F02, SOC-F04 | Signed in; ages 13 to 17 see "Latest" from followed organizations only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0386 | SOC-S04 | SOC-S05 | SOC | R3, R4 | SOC-F03, SOC-F04, SOC-F08, SOC-F09, SOC-F10 | Adults; organization editors from SOC-S12 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0387 | SOC-S05 | SOC-S11 | SOC | R3 | SOC-F03, SOC-F04, SOC-F05, SOC-F08 | Anyone in the audience; public posts without sign-in | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0388 | SOC-S06 | SOC-S05 | SOC | R3 | SOC-F05 | The adult who holds the result | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0389 | SOC-S07 | SOC-S08 | SOC | R3, R4 | SOC-F06, SOC-F10 | Adults who write; organization editors | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0390 | SOC-S08 | SOC-S10 | SOC | R3, R4 | SOC-F06, SOC-F04, SOC-F07 | Public or members, by audience | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0391 | SOC-S08 | SOC-S11 | SOC | R3, R4 | SOC-F06, SOC-F04, SOC-F07 | Public or members, by audience | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0392 | SOC-S09 | SOC-S07 | SOC | R4 | SOC-F07 | social.newsletter.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0393 | SOC-S09 | SOC-S10 | SOC | R4 | SOC-F07 | social.newsletter.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0394 | SOC-S12 | SOC-S04 | SOC | R3 | SOC-F09 | social.org_update.manage; publishing social.org_update.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0395 | SOC-S12 | SOC-S13 | SOC | R3 | SOC-F09 | social.org_update.manage; publishing social.org_update.publish | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0396 | SOC-S13 | SOC-S05 | SOC | R3 | SOC-F09 | Everyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0397 | SOC-S14 | SOC-S07 | SOC | R4 | SOC-F10 | creator capability | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0398 | SOC-S14 | SOC-S09 | SOC | R4 | SOC-F10 | creator capability | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0399 | SOC-S15 | MSG-S02 | SOC | R4 | SOC-F11 | Adults; the three people concerned | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0400 | TRS-S01 | TRS-S02 | TRS | R1 | TRS-F01 | Everyone; public form without account | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0401 | TRS-S02 | TRS-S03 | TRS | R1 | TRS-F01, TRS-F03, TRS-F05 | Signed-in person; stays open for a suspended account | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0402 | TRS-S02 | TRS-S13 | TRS | R1 | TRS-F01, TRS-F03, TRS-F05 | Signed-in person; stays open for a suspended account | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0403 | TRS-S03 | TRS-S09 | TRS | R1 | TRS-F02, TRS-F03 | Affected person; organization member with trust.appeal.create | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0404 | TRS-S04 | TRS-S05 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0405 | TRS-S05 | TRS-S12 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read; decision needs trust.case.decide; no conflict of interest | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0406 | TRS-S05 | TRS-S19 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read; decision needs trust.case.decide; no conflict of interest | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0407 | TRS-S05 | TRS-S14 | TRS | R1 | TRS-F02, TRS-F04 | trust.case.read; decision needs trust.case.decide; no conflict of interest | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0408 | TRS-S06 | TRS-S05 | TRS | R1 | TRS-F03 | trust.appeal.decide, no part in the case | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0409 | TRS-S07 | TRS-S05 | TRS | R1 | TRS-F02 | Quality tab trust.quality.review; "My limits" for every moderator | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0410 | TRS-S08 | TRS-S05 | TRS | R1 | TRS-F04 | trust.signal.read; rules trust.rule.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0411 | TRS-S08 | TRS-S12 | TRS | R1 | TRS-F04 | trust.signal.read; rules trust.rule.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0412 | TRS-S08 | TRS-S19 | TRS | R1 | TRS-F04 | trust.signal.read; rules trust.rule.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0413 | TRS-S09 | TRS-S10 | TRS | R1 | TRS-F05, PLT-F13 | Everyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0414 | TRS-S10 | TRS-S13 | TRS | R1 | TRS-F05 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0415 | TRS-S11 | TRS-S12 | TRS | R1 | TRS-F05 | trust.ticket.read, trust.ticket.reply | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0416 | TRS-S11 | TRS-S20 | TRS | R1 | TRS-F05 | trust.ticket.read, trust.ticket.reply | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0417 | TRS-S12 | TRS-S20 | TRS | R1 | TRS-F08, TRS-F05 | identity.account.read; each action by its own permission | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0418 | TRS-S13 | TRS-S02 | TRS | R1 | TRS-F05 | Account owner; step-up to agree | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0419 | TRS-S16 | TRS-S14 | TRS | R0 | TRS-F07 | trust.config.read; change trust.config.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0420 | TRS-S17 | TRS-S14 | TRS | R0 | TRS-F07 | trust.config.read; trust.flag.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0421 | TRS-S18 | TRS-S14 | TRS | R0 | TRS-F07 | trust.policy.publish; public reading | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0422 | TRS-S19 | TRS-S14 | TRS | R1 | TRS-F08 | organizations.organization.read; actions by their permission | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0423 | TRS-S20 | TRS-S14 | TRS | R1 | TRS-F08 | Person with both accounts and step-up; staff identity.account.merge | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0424 | TRS-S22 | TRS-S14 | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0425 | TRS-S22 | TRS-S23 | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0426 | TRS-S23 | TRS-S05 | TRS | R1 | TRS-F10 | trust.grievance.handle | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0427 | TRS-S23 | TRS-S14 | TRS | R1 | TRS-F10 | trust.grievance.handle | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0428 | TRS-S25 | TRS-S14 | TRS | R0 | TRS-F06 | identity.staff_role.manage; read trust.audit.read | EDGE-IDENTIFIED; contract OPEN |
+
+## 5. Critical-path transition contracts
+
+The following transitions are expanded beyond edge discovery. They are still DRAFT because their exact FR/BR acceptance links, negative authorization tests, notification delivery semantics, analytics identifiers and rendered review must be joined before validation.
+
+### NAV-GF-0096 — IDN-S01 → IDN-S02
+
+- **Actor:** Visitor.
+- **Preconditions / permission:** No authenticated permission; registration route is public. The registration transaction must bind a short-lived browser/session reference and apply the current account-age and jurisdiction gate.
+- **Trigger and validation:** Submit the join form. Validate required contact format, policy acknowledgements and eligibility before creating a pending account; do not disclose whether the contact already belongs to another account.
+- **System response and data:** Create a pending registration and route to contact confirmation. Store only fields needed to complete registration; do not activate protected capabilities yet.
+- **Failure and recovery:** Duplicate contact, invalid input, age/policy block, rate limit or network failure leaves no active account. Preserve safe input, use neutral duplicate messaging, offer sign-in/recovery or public help.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0098 — IDN-S02 → PRO-S01
+
+- **Actor:** Person with a pending registration.
+- **Preconditions / permission:** Require a valid, unexpired contact-verification challenge tied to the same registration and browser/session; do not accept a token for another account.
+- **Trigger and validation:** The user submits the one-time verification value or follows a bound link. Validate expiry, single-use, recipient match and attempt limits.
+- **System response and data:** Confirm the contact and continue to profile setup/onboarding; retain a clear link to the original intended destination.
+- **Failure and recovery:** Expired/incorrect/replayed challenge remains unverified; allow bounded resend, cancel or return to sign-in/help. Never auto-create an active profile on an unverified claim.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0100 — IDN-S03 → IDN-S04
+
+- **Actor:** Person who passed the first authentication step.
+- **Preconditions / permission:** The challenge must match the account, device/session and authentication transaction. Require the step-up method permitted by account policy.
+- **Trigger and validation:** User completes the requested second factor. Validate challenge expiry, replay, binding and retry limit.
+- **System response and data:** Complete authentication only after successful verification, then resume the requested destination after rechecking access.
+- **Failure and recovery:** Failure/expired factor returns to challenge/recovery; suspected compromise revokes or limits the session and routes to account recovery. Never replay a sensitive pending action automatically.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0101 — IDN-S03 → IDN-S05
+
+- **Actor:** Account holder or unauthenticated recovery requester.
+- **Preconditions / permission:** Public recovery request. Use risk-based proof of account control; do not reveal whether an account exists.
+- **Trigger and validation:** Requester provides the minimum recovery contact/claim. Validate rate limits and recovery policy; verify recovery token separately.
+- **System response and data:** Create a recovery request and show neutral confirmation; on proof, rotate/revoke affected credentials and restore access through the security flow.
+- **Failure and recovery:** Unknown contact, failed proof, expired token or rate limit uses the same neutral response; allow retry or support. Do not expose account existence or permit support to bypass proof.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0241 — ORG-S01 → ORG-S02
+
+- **Actor:** Adult individual creating an organization.
+- **Preconditions / permission:** Source screen requires verified email and second factor. Organization context remains pending/limited until independent verification and member grants are complete.
+- **Trigger and validation:** Submit organization type, legal/public identity and accountable representative. Validate required identifiers and uniqueness where applicable; capture authority attestation.
+- **System response and data:** Create organization draft and owner membership with narrowly scoped setup permissions; route to setup overview and verification tasks.
+- **Failure and recovery:** Invalid or duplicate claims remain draft/needs-correction; do not imply verification. Allow correction, save/resume, withdraw or request verification support.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0155 — LRN-S01 → LRN-S03
+
+- **Actor:** Visitor or learner.
+- **Preconditions / permission:** Public catalogue read is allowed; private/sponsored content and personalized data require the appropriate context.
+- **Trigger and validation:** Select a course/path result or open a direct public link. Validate publication, region/age eligibility, freshness and visibility before rendering.
+- **System response and data:** Load public course detail, provider, learning outcome, prerequisites, price/entitlement disclosure and credential issuer status.
+- **Failure and recovery:** Unpublished, withdrawn, restricted or unavailable content renders a neutral unavailable state and related alternatives; never leak private course/cohort data.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0158 — LRN-S03 → LRN-S04
+
+- **Actor:** Eligible learner.
+- **Preconditions / permission:** Learner capability and enrollment eligibility required. Organization-course enrollment also requires valid membership/assignment and the course's policy scope.
+- **Trigger and validation:** Choose enroll and confirm terms. Validate prerequisites, seat/availability, cohort, accessibility accommodation path, license and duplicate enrollment.
+- **System response and data:** Create a pending enrollment intent and route to final entitlement check; if paid, hand off to PAY checkout. Preserve source course/version and terms snapshot.
+- **Failure and recovery:** If blocked, explain the exact user-actionable reason (prerequisite, closed cohort, capacity, region, license or policy); waitlist/save/ask-support route where configured.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0162 — LRN-S04 → LRN-S06
+
+- **Actor:** Learner with valid free, sponsored or already-paid entitlement.
+- **Preconditions / permission:** The learner must pass access checks and the enrollment/entitlement transaction must be definitive. Paid purchase uses PAY-S02/PAY-S03 before access.
+- **Trigger and validation:** Confirm enrollment when eligibility and entitlement checks pass. Verify the course version, cohort access window and duplicate status.
+- **System response and data:** Create/activate enrollment, initialize progress and route to the lesson player at the first permitted item.
+- **Failure and recovery:** If entitlement or enrollment is unknown, show pending and reconcile; if denied, remain at enrollment with recovery. Never expose lesson content because the browser claims payment success.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0169 — LRN-S06 → LRN-S07
+
+- **Actor:** Enrolled learner with access to the lesson and assessment.
+- **Preconditions / permission:** Open enrollment, lesson, assessment version, attempt limit and assessment window must be valid; accommodation/extension rules apply.
+- **Trigger and validation:** Select the quiz/test control and confirm start where required. Validate remaining attempts, time window, version and any required acknowledgement.
+- **System response and data:** Create or resume the bound attempt, persist checkpoints according to policy and render the assessment surface.
+- **Failure and recovery:** On interruption, recover only from a valid checkpoint. For expired/voided attempts show result/reason and the allowed retake, reschedule or appeal path.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0170 — LRN-S06 → LRN-S08
+
+- **Actor:** Enrolled learner.
+- **Preconditions / permission:** Assignment belongs to the current course version and enrollment; deadline, allowed submissions, license and accessibility format are enforced.
+- **Trigger and validation:** Open the assignment, save draft or submit. Validate required artifacts, file type/size, deadline, authorship declaration and malware scan.
+- **System response and data:** Save a resumable draft or create a submission version with immutable timestamp and receipt; route to feedback/review status.
+- **Failure and recovery:** Upload/network failure preserves draft and supports retry; after deadline, apply the configured late/closed rule and provide an appeal or instructor-contact route if allowed.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0174 — LRN-S08 → LRN-S09
+
+- **Actor:** Assigned peer reviewer or learner assigned a review task.
+- **Preconditions / permission:** Peer-review assignment must exist, be active, conflict-free and scoped to an allowed anonymization policy. The learner must not gain access to unassigned work.
+- **Trigger and validation:** Open the assigned review from the task queue or notification and submit rubric feedback. Validate due date, required rubric fields and forbidden identifying disclosure.
+- **System response and data:** Record reviewer response and move the review to submitted; reveal feedback only at the configured release point.
+- **Failure and recovery:** Missing assignment, conflict or withdrawn submission denies access; reassign to another reviewer or return to the course task queue. Failed submission remains draft.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0010 — ASM-S08 → ASM-S09
+
+- **Actor:** The person assigned to the assessment.
+- **Preconditions / permission:** Assignment must be active, within the attempt window, not already consumed beyond the limit, and the person's identity/session must satisfy exam policy.
+- **Trigger and validation:** Select start/resume. Validate assignment ownership, exam window, accommodation, integrity notice and required secure-session preconditions.
+- **System response and data:** Create/resume one attempt, record start/version and launch the assessment. A retry must resolve the original attempt state rather than create a duplicate.
+- **Failure and recovery:** If runtime/proctoring/network fails, record outage/checkpoint evidence and route to resume, reschedule, void or appeal according to the assessment rule; do not mark complete.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0013 — ASM-S09 → ASM-S10
+
+- **Actor:** The assigned test taker.
+- **Preconditions / permission:** Attempt belongs to the current user; submission is allowed by state/time/attempt policy. Result may be pending rather than final.
+- **Trigger and validation:** Submit answers or reach an enforced expiry. Validate completeness where required, save final answer snapshot and apply submission idempotency.
+- **System response and data:** Show a receipt/result state; distinguish submitted, auto-scored, awaiting manual grading, integrity review and final result.
+- **Failure and recovery:** Unknown submission outcome is reconciled by attempt ID before retry. Failed submission remains resumable if policy permits; a void/integrity hold routes to explanation/appeal.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0015 — ASM-S10 → SKL-S02
+
+- **Actor:** Evidence owner viewing an assessment result.
+- **Preconditions / permission:** Only an authorized, finalized result with a governed mapping to a skill can become skill evidence; raw score is not automatically a verified capability claim.
+- **Trigger and validation:** Open the skill/evidence relation from the result. Validate issuer, rubric/version, identity match, validity, consent and evidence dispute/revocation state.
+- **System response and data:** Attach an attributable evidence reference to the skill record; preserve result source and status; allow the owner to inspect/correct/share under policy.
+- **Failure and recovery:** Pending, appealed, voided, invalid or unmapped results remain separate from verified skill evidence; show why no evidence is attached and a correction/dispute route.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0127 — JOB-S01 → JOB-S02
+
+- **Actor:** Visitor or adult candidate.
+- **Preconditions / permission:** Public job detail must be active and visible. Candidate-only insights require an authenticated eligible adult context.
+- **Trigger and validation:** Open a search result or direct job link. Validate publication/expiry, region and moderation visibility.
+- **System response and data:** Render employer identity/verification status, responsibilities, pay/location/terms, process, required skills and report route.
+- **Failure and recovery:** Expired, withdrawn, hidden or restricted jobs show a neutral unavailable state; preserve saved-search context and offer related opportunities.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0129 — JOB-S02 → JOB-S04
+
+- **Actor:** Eligible adult candidate.
+- **Preconditions / permission:** Candidate must be signed in, satisfy job-specific eligibility and consent to the employer's stated use of selected evidence. Job must still accept applications.
+- **Trigger and validation:** Select apply and review application data/evidence before submission. Validate deadline, duplicate application, required fields, attachments and consent scope.
+- **System response and data:** Create a pending application draft or application submission flow; build a purpose-bound evidence snapshot and move to candidate confirmation.
+- **Failure and recovery:** If sign-in is required, return to the same job after authentication. If closed/ineligible, explain reason; do not silently discard entered data or disclose other candidates.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0134 — JOB-S04 → JOB-S06
+
+- **Actor:** Applicant / candidate.
+- **Preconditions / permission:** Submission must be accepted, deduplicated and bound to the job/version; application detail is owner-only for the candidate and scoped to hiring team for staff.
+- **Trigger and validation:** Confirm submit. Validate idempotency key, eligibility, deadline, required disclosure and consent at commit time.
+- **System response and data:** Create the application, snapshot chosen evidence, record submission receipt, emit the candidate/recruiter notification events and route to the candidate's own application detail.
+- **Failure and recovery:** Timeout is reconciled by application idempotency key before retry. Duplicate returns existing application; failure preserves draft. Candidate can withdraw through the canonical status workflow.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0335 — REC-S03 → REC-S04
+
+- **Actor:** Recruiter or hiring-team member.
+- **Preconditions / permission:** Must have recruitment.candidate.read for this organization/requisition and candidate stage; interviewer view is further minimized.
+- **Trigger and validation:** Select a candidate card/row. Revalidate requisition access, candidate relationship, data purpose and current pipeline stage.
+- **System response and data:** Load candidate detail with only the authorized evidence packet, application history and actions for the current stage.
+- **Failure and recovery:** Revoked role, closed requisition or stale stage blocks access and returns to queue; inaccessible candidate identity is not confirmed. Log purpose and access.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0340 — REC-S04 → REC-S10
+
+- **Actor:** Authorized hiring decision participant.
+- **Preconditions / permission:** Decision requires recruitment.decision.record; rejection additionally requires recruitment.candidate.reject. Decision-maker must not be conflicted and must review the stated criteria and available human evidence.
+- **Trigger and validation:** Open the decision action from candidate detail and enter outcome plus reason. Validate process stage, authority, required scorecards/approvals and candidate communication terms.
+- **System response and data:** Create a draft or recorded decision with actor, reason and timestamp; send only after any required approval; update pipeline state and notification task.
+- **Failure and recovery:** Missing evidence, conflicted actor, stale stage or denied permission prevents mutation. Route back to candidate/review queue, request missing scorecards or escalate; never auto-reject.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0347 — REC-S09 → REC-S10
+
+- **Actor:** Hiring manager or authorized decision participant.
+- **Preconditions / permission:** The interview must be complete; required scorecards must be independently submitted; decision permission and separation-of-duties checks apply.
+- **Trigger and validation:** Open decision after the final required scorecard. Validate scorecard completeness, interviewer conflicts, interview status and reason code.
+- **System response and data:** Make a human decision record, then route to the decision/offer workflow; keep each scorecard's author and visibility rules intact.
+- **Failure and recovery:** No-show, incomplete scorecard, conflict or technical failure returns to interview queue/reschedule/appeal; no incomplete panel silently becomes a final rejection.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0348 — REC-S10 → REC-S11
+
+- **Actor:** Authorized recruiter / approver.
+- **Preconditions / permission:** A positive human decision must exist. Offer prepare/send/approve permissions are separate; offer approver must satisfy separation of duties and any policy threshold.
+- **Trigger and validation:** Choose prepare offer and enter terms; validate approved range, pay transparency, currency, jurisdiction, expiry and signer authority.
+- **System response and data:** Create versioned offer draft, route to required approver, then send immutable offer version to candidate when approved.
+- **Failure and recovery:** Approval rejection returns editable draft with reason; stale or unauthorized terms cannot be sent; candidate sees a secure offer state and negotiate/decline/accept/expiry routes.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0259 — PAY-S02 → PAY-S03
+
+- **Actor:** Adult buyer or organization buyer with payments.order.create.
+- **Preconditions / permission:** Order and price snapshot must be valid; buyer/context, currency, tax and payment method are authorized. Do not trust redirect parameters alone.
+- **Trigger and validation:** Provider returns or user resumes checkout. Validate signed provider status, order reference, amount, currency and idempotency.
+- **System response and data:** Record definitive provider result and ledger reference; show succeeded, failed, pending or action-required distinctly; fulfillment is a separate next step.
+- **Failure and recovery:** Timeout/unknown outcome triggers provider reconciliation, not a second charge. Signature/amount mismatch is quarantined for finance; retry only after authoritative status.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0260 — PAY-S03 → PAY-S04
+
+- **Actor:** Buyer / authorized billing viewer.
+- **Preconditions / permission:** Buyer may read own order; organization billing viewers require scoped billing permission. Order result must be reconciled, not browser-asserted.
+- **Trigger and validation:** Open order receipt/history. Validate ownership/tenant and current ledger/order state.
+- **System response and data:** Display receipt, invoice, fulfillment, refund and dispute status with a clear next action; do not equate payment with service delivery.
+- **Failure and recovery:** If provider/order records disagree, show pending reconciliation and route to support; never present an invoice or fulfilled entitlement until recorded.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0261 — PAY-S04 → PAY-S05
+
+- **Actor:** Buyer; organization requests additionally require payments.refund.request.
+- **Preconditions / permission:** Order must be owned by requester or organization scope; refund window, product usage, policy, dispute state and amount bounds are checked.
+- **Trigger and validation:** Submit a refund request with reason and optional evidence. Validate duplicate requests, remaining refundable amount and authority.
+- **System response and data:** Create a refund case linked to order/ledger and show pending review; approved refund later updates ledger, entitlement and provider state.
+- **Failure and recovery:** Ineligible requests receive reason and dispute/support route. Provider timeout stays pending and is reconciled; do not optimistically restore money or access.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0413 — TRS-S09 → TRS-S10
+
+- **Actor:** Any person submitting a support request.
+- **Preconditions / permission:** Public or signed-in contact path according to case category; signed-in history is owner-only. Attachments are scanned and access minimized.
+- **Trigger and validation:** Submit category, issue description, urgency and safe attachments. Validate required fields, prohibited data prompts, file safety and duplicate-case policy.
+- **System response and data:** Create ticket with reference, permitted contact channel and SLA category; show it in the requester's support list and notify the assigned queue.
+- **Failure and recovery:** Upload failure permits safe retry/cancel; abusive/illegal content is handled under policy. If creation outcome is unknown, reconcile by request reference before resubmission.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### NAV-GF-0415 — TRS-S11 → TRS-S12
+
+- **Actor:** Assigned support agent with ticket/account scope.
+- **Preconditions / permission:** Source access requires trust.ticket.read/reply. Account lookup must be justified by the active ticket and any additional identity.account.read grant; no general record browsing.
+- **Trigger and validation:** Open the related account from the support ticket. Validate assignment, case-purpose and scope; redact unrelated evidence/private messages.
+- **System response and data:** Load only account fields needed to resolve this ticket and expose separately permissioned actions with audit reasons.
+- **Failure and recovery:** If access is overbroad or purpose is missing, deny and escalate. A support agent cannot change trust/finance/identity state without the distinct permission and approval workflow.
+- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
+- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+## 6. Text-only destination resolution
+
+The source audit identifies 47 destination rows without an explicit destination screen ID. Use the existing rows and original wording in [Navigation Audit](NAVIGATION_AUDIT.md); do not copy text-only wording into fabricated screen edges.
+
+Each must be assigned one of these destination types:
+
+| Type | Required record |
+|---|---|
+| Canonical screen | Exact screen ID, route and permission check |
+| Dynamic queue / next item | Parent queue screen, item-selection rule, ordering, empty/next behavior and assignment permission |
+| Parent return | Source screen/state, browser-history policy, unsaved-change handling and focus restoration |
+| External destination | `EXT-###` ID, provider owner, URL/allowlist, data scope, consent, authentication, callback/return, timeout and deauthorization |
+| Terminal result | Terminal-state ID, retained/changed data, notification, audit, reopen/appeal and next independent task |
+| Open decision | Existing Decision Register / risk ID, accountable decision owner and decision deadline |
+
+## 7. Required cross-screen decision branches
+
+The edge register is not a substitute for the decision catalogue. The following branches must be made explicit wherever applicable:
+
+- **Identity:** signed-out, existing account, unverified contact, expired challenge, MFA/step-up, suspected takeover, disabled/restricted account and session expiry.
+- **Context/access:** personal vs organization context, valid vs revoked membership, role scope, resource ownership, consent state, delegated action, separation of duties and entitlement.
+- **Learning:** public vs private course, prerequisite, seat/waitlist, free vs sponsored vs paid, duplicate enrollment, entitlement expiry, offline conflict, assessment retake and withdrawal.
+- **Assessment/evidence:** assigned vs unassigned attempt, attempt limit, accommodation, outage, pending/manual grade, integrity hold, appeal, evidence mapping, correction and revocation.
+- **Recruitment:** active vs expired job, application eligibility, duplicate application, candidate withdrawal, recruiter conflict, incomplete scorecard, human decision, offer approval, negotiation and expiry.
+- **Commerce:** provider success/failure/pending/unknown, duplicate callback, partial/full refund, dispute, payout hold, expired plan and entitlement grace.
+- **Trust/support:** report intake, severity/SLA, conflict check, evidence minimization, escalation, moderation outcome, appeal, reversal, reopen and account restriction.
+- **External systems:** redirect failure, callback signature/state mismatch, replay, rate limit, degraded provider, data reconciliation and partner exit.
+
+Each branch needs a `DEC-GF-####` identifier or a reference to the existing canonical business decision. A branch without an identified source rule is OPEN, not assumed behavior.
+
+## 8. Validation and gap status
+
+| Check | Current result | Required closure evidence |
+|---|---|---|
+| Screen ID uniqueness | 405 unique IDs in source census | Repeat uniqueness scan after any ID change |
+| Explicit screen-to-screen edge extraction | 428 unique candidate edges | Compare source Path text to this register after updates |
+| Transition ID uniqueness | 428 generated IDs in this document | Global duplicate-ID scan against repository |
+| Source permission captured | Source access context copied for every candidate edge | Recheck destination authorization and action permission |
+| Trigger/action IDs | OPEN except source wording in critical-path contracts | Assign stable action ID and exact trigger per branch |
+| Preconditions/data/validation | PARTIAL for 26 critical-path transitions; OPEN for remainder | Contract fields above and source evidence |
+| Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
+| Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
+| External destination registry | OPEN | Classify all text-only and external endpoints with return paths |
+| Mermaid render/accessibility | NOT RUN | Renderer/version, successful render and visual/a11y review |
+| Owner approval | NOT GRANTED | Decision Register update and SSOT acceptance |
+
+## 9. Immediate work queue
+
+1. Complete the remaining transition contracts, grouped by domain, starting with identity, money, assessment, recruitment, trust and privacy.
+2. Resolve all 47 text-only destinations without guessing.
+3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
+4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
+5. Join every transition to the parent/child `FLOW-GF`, canonical UJ/JRN/BP, feature, FR/BR, data, INT/EVT, TC and release.
+6. Re-run navigation, ID, local-link, anchor and Mermaid rendering checks after synchronized changes.
+
+**Status:** PARTIAL — unique IDs exist for all 428 identified screen-to-screen exit edges, but only the critical-path examples have draft contracts and none is yet reported as validated.
