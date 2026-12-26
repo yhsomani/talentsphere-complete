@@ -5,6 +5,8 @@ on:
   pull_request:
     paths:
       - "docs/**"
+      - "AGENTS.md"
+      - ".claude/rules/70-documentation-governance.md"
       - "docs/governance/**"
       - "docs/registries/**"
       - "docs/experience/JOURNEY_REGISTRY.md"
@@ -20,6 +22,8 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "AGENTS.md"
+      - ".claude/rules/70-documentation-governance.md"
       - "scripts/documentation_integrity.py"
       - "scripts/tests/test_documentation_integrity.py"
       - "docs/governance/**"
@@ -59,7 +63,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -p "test_documentation_integrity.py" -v
 
       - name: Validate document registry and report local Markdown links
-        run: python3 scripts/documentation_integrity.py --json docs-integrity-report.json
+        run: python3 scripts/documentation_integrity.py --strict-links --json docs-integrity-report.json
 
       - name: Upload derived governance report
         if: always() && hashFiles('docs-governance-report.json') != ''

@@ -30,7 +30,7 @@ Ask one focused question only when authorization or missing facts change correct
 
 ## Before coding
 
-Read relevant sections through docs/INDEX.md: SSOT/feature specification, architecture/decisions, security, testing, standards, operations, risks and roadmap. The blueprint is the target, not evidence of code; verify code.
+Read root authority first; for docs/** also read docs/AGENTS.md before canonical sources in docs/INDEX.md. The blueprint is intent, not code evidence; verify code.
 
 Reproduce bugs and root causes before fixing; add a failing regression test when feasible. Do not create duplicate systems.
 

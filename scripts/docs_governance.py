@@ -18,6 +18,9 @@ SOURCES = {
     "catalogue": "docs/01-product/FEATURE_CATALOG.md",
     "traceability": "docs/05-project-management/REQUIREMENTS_TRACEABILITY.md",
     "risks": "docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md",
+    "general_rules": "docs/01-product/BUSINESS_RULES.md",
+    "glossary": "docs/GLOSSARY.md",
+    "document_registry": "docs/00-governance/DOCUMENT_REGISTRY.md",
 }
 # Each family is defined once, in the files of its owner. The pattern matches a
 # definition (a heading or the first cell of a row), never a mention.
@@ -25,6 +28,7 @@ FAMILIES = {
     "features": ("docs/01-product/FEATURE_CATALOG.md", r"^\| ([A-Z]{3}-F\d{2}) \|"),
     "specifications": ("docs/01-product/features/*.md", r"^### ([A-Z]{3}-F\d{2})\b"),
     "domain_rules": ("docs/01-product/features/*.md", r"^\| ([A-Z]{3}-B\d{2}) \|"),
+    "general_rules": (SOURCES["general_rules"], r"^\| (GEN-B\d{2}) \|"),
     "entities": ("docs/02-architecture/data/*.md", r"^### ([A-Z]{3}-E\d{2})\b"),
     "operations": ("docs/02-architecture/api/*.md", r"^\| ([A-Z]{3}-P\d{2}) \|"),
     "screens": ("docs/03-experience/screens/*.md", r"^### ([A-Z]{3}-S\d{2})\b"),
@@ -35,7 +39,7 @@ FAMILIES = {
 # Removing the last IDs of a series leaves no hole in it, so the totals are
 # pinned. Change a number here in the same change that adds an ID.
 EXPECTED_COUNTS = {
-    "features": 214, "specifications": 214, "domain_rules": 620, "entities": 286,
+    "features": 214, "specifications": 214, "domain_rules": 620, "general_rules": 51, "entities": 286,
     "operations": 1298, "screens": 405, "tasks": 670, "risks": 35,
     "open_decisions": 44,
 }
@@ -152,6 +156,119 @@ def release_inversions(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
     })
 
 
+
+def glossary_terms(markdown: str) -> list[str]:
+    """Read only canonical terms from the glossary's Term / Meaning table."""
+    terms: list[str] = []
+    active = False
+    for line in markdown.splitlines():
+        if line.strip() == "| Term | Meaning |":
+            active = True
+            continue
+        if not active:
+            continue
+        if not line.startswith("|"):
+            break
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0].lower() != "term" and not set(cells[0]) <= {"-", " "}:
+            terms.append(cells[0])
+    return terms
+
+
+def missing_controlled_terms(markdown: str) -> list[str]:
+    """Ensure both sides of every controlled distinction are defined in the glossary."""
+    known = {re.sub(r"\s+", " ", term.casefold()).strip() for term in glossary_terms(markdown)}
+    marker = "## Controlled terminology"
+    start = markdown.find(marker)
+    if start < 0:
+        return [f"missing section: {marker}"]
+    missing: set[str] = set()
+    for line in markdown[start + len(marker):].splitlines():
+        if line.startswith("## ") or line.startswith("### "):
+            break
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if (len(cells) < 2 or cells[0].lower().startswith("concepts that")
+                or not set(cells[0]) - {"-", " "}):
+            continue
+        for term in re.split(r"\s*/\s*", cells[0]):
+            normalized = re.sub(r"\s+", " ", term.casefold()).strip()
+            if normalized and normalized not in known:
+                missing.add(term)
+    return sorted(missing, key=str.casefold)
+
+
+def business_rule_definitions(root: Path) -> list[tuple[str, str, str]]:
+    """Return (ID, normalized rule text, source path) from canonical rule owners."""
+    paths = [root / SOURCES["general_rules"], *sorted((root / "docs/01-product/features").glob("*.md"))]
+    definitions: list[tuple[str, str, str]] = []
+    pattern = re.compile(r"^\|\s*((?:GEN|[A-Z]{3})-B\d{2})\s*\|\s*([^|]+?)\s*\|", re.M)
+    for path in paths:
+        if not path.is_file():
+            continue
+        for match in pattern.finditer(path.read_text(encoding="utf-8")):
+            rule_text = re.sub(r"\s+", " ", match.group(2).strip().casefold())
+            rule_text = re.sub(r"[^\w ]+", "", rule_text).strip()
+            definitions.append((match.group(1), rule_text, path.relative_to(root).as_posix()))
+    return definitions
+
+
+def duplicate_rule_text_candidates(definitions: list[tuple[str, str, str]]) -> list[dict[str, Any]]:
+    """Find exact normalized duplicate rule text; humans decide semantic equivalence."""
+    by_text: dict[str, list[dict[str, str]]] = {}
+    for identifier, text, source in definitions:
+        if text:
+            by_text.setdefault(text, []).append({"id": identifier, "source": source})
+    return [
+        {"text": text, "definitions": entries}
+        for text, entries in sorted(by_text.items())
+        if len(entries) > 1
+    ]
+
+
+def requirement_completeness(root: Path) -> dict[str, Any]:
+    """Screen feature specs for a requirement, acceptance row and linked test per feature."""
+    findings: list[dict[str, str]] = []
+    totals = {"features": 0, "with_requirements": 0, "with_acceptance": 0, "with_test_links": 0}
+    heading = re.compile(r"^### ([A-Z]{3}-F\d{2})\b", re.M)
+    for path in sorted((root / "docs/01-product/features").glob("*.md")):
+        try:
+            content = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        matches = list(heading.finditer(content))
+        for index, match in enumerate(matches):
+            feature_id = match.group(1)
+            end = matches[index + 1].start() if index + 1 < len(matches) else len(content)
+            section_text = content[match.start():end]
+            totals["features"] += 1
+            requirements = re.findall(rf"^\|\s*{re.escape(feature_id)}\.R\d+\s*\|", section_text, re.M)
+            acceptance_rows = [
+                line for line in section_text.splitlines()
+                if re.match(rf"^\|\s*{re.escape(feature_id)}\.A\d+\s*\|", line)
+            ]
+            if requirements:
+                totals["with_requirements"] += 1
+            else:
+                findings.append({"feature": feature_id, "issue": "no feature requirement (.R) rows"})
+            if acceptance_rows:
+                totals["with_acceptance"] += 1
+            else:
+                findings.append({"feature": feature_id, "issue": "no acceptance criterion (.A) rows"})
+            missing_tests = [
+                line.strip() for line in acceptance_rows
+                if not re.search(rf"\b{re.escape(feature_id)}\.T\d+\b", line)
+            ]
+            if acceptance_rows and not missing_tests:
+                totals["with_test_links"] += 1
+            for line in missing_tests:
+                findings.append({
+                    "feature": feature_id,
+                    "issue": f"acceptance criterion has no feature test reference: {line[:180]}",
+                })
+    return {"counts": totals, "findings": findings}
+
 def git_head(root: Path) -> str:
     try:
         return subprocess.run(
@@ -189,12 +306,40 @@ def audit(root: Path) -> dict[str, Any]:
     for name, values in inventories.items():
         if repeated := duplicates(values):
             errors.append(f"duplicate IDs in {name}: {repeated}")
-        if holes := missing_numbers(values):
-            errors.append(f"IDs missing from {name}: {holes}")
+        # General rule IDs are intentionally grouped by topic, so numeric gaps
+        # do not imply a deleted rule in that family.
+        if name != "general_rules":
+            if holes := missing_numbers(values):
+                errors.append(f"IDs missing from {name}: {holes}")
         if counts[name] != EXPECTED_COUNTS[name]:
             errors.append(
                 f"{name} count changed: expected {EXPECTED_COUNTS[name]}, got {counts[name]}"
             )
+
+    warnings: list[str] = []
+    rule_definitions = business_rule_definitions(root)
+    rule_ids = [item[0] for item in rule_definitions]
+    if repeated := duplicates(rule_ids):
+        errors.append(f"duplicate business rule definitions across canonical owners: {repeated}")
+    duplicate_rule_texts = duplicate_rule_text_candidates(rule_definitions)
+    for candidate in duplicate_rule_texts:
+        warnings.append(
+            "exact duplicate business-rule wording requires human review: "
+            + ", ".join(item["id"] for item in candidate["definitions"])
+        )
+
+    terms = glossary_terms(docs["glossary"])
+    normalized_terms = [re.sub(r"\s+", " ", term.casefold()).strip() for term in terms]
+    glossary_term_duplicates = duplicates(normalized_terms)
+    if glossary_term_duplicates:
+        errors.append(f"duplicate canonical glossary terms: {glossary_term_duplicates}")
+    missing_terms = missing_controlled_terms(docs["glossary"])
+    if missing_terms:
+        errors.append(f"controlled terminology references terms missing from glossary: {missing_terms}")
+
+    requirement_quality = requirement_completeness(root)
+    for finding in requirement_quality["findings"]:
+        warnings.append(f"{finding['feature']}: {finding['issue']}")
 
     features = set(inventories["features"])
     specified = set(inventories["specifications"])
@@ -245,13 +390,26 @@ def audit(root: Path) -> dict[str, Any]:
         errors.append("docs/INDEX.md does not link SSOT.md")
 
     return {
-        "schema_version": 2, "source_commit": git_head(root),
-        "scope": "read-only inventory of the blueprint; proves nothing about software",
+        "schema_version": 3, "source_commit": git_head(root),
+        "scope": (
+            "read-only inventory of the blueprint: owned IDs, feature mapping, dependency graph, "
+            "business-rule duplication candidates, glossary terminology and requirement/acceptance/test "
+            "structure; proves nothing about software or semantic completeness"
+        ),
         "counts": counts,
         "feature_graph": {
             "unknown_dependencies": unknown, "cycles": cycles,
             "release_inversions": inversions,
         },
+        "documentation_quality": {
+            "business_rule_definitions": len(rule_definitions),
+            "duplicate_rule_text_candidates": duplicate_rule_texts,
+            "glossary_terms": len(terms),
+            "glossary_term_duplicates": glossary_term_duplicates,
+            "controlled_terms_missing_from_glossary": missing_terms,
+            "requirement_completeness": requirement_quality,
+        },
+        "warnings": warnings,
         "errors": errors,
     }
 

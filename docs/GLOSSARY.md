@@ -59,3 +59,36 @@ One meaning for each term, in documents, in the product and in code.
 | Unit | A part of an organization: department, campus, team or client |
 | Verification | An accountable party confirms or declines a claim |
 | Verified career outcome | A job, internship, promotion, paid contract or recognized qualification confirmed by the other party. The measure is defined in the [BRD](01-product/BRD.md) |
+| Job verification | A review of the job posting and its terms; it is separate from verifying the employer's legal entity. |
+| Organization verification | A review of the organization's identity and representative authority; it does not certify every related posting or transaction. |
+| Person | A human being who may hold one or more accounts, capabilities and organization memberships over time. |
+| Persona | A user-research or experience-design model of needs and context; it is not an account type or permission. |
+| Quiz | An assessment used inside a course, generally for practice or knowledge checking; not every assessment is a quiz. |
+| Subscription | A commercial agreement for a plan, period, seats or usage; it is not an authorization permission. |
+| User type | A catalogue category for an actor/persona and its primary product intent; it is not a role or permission. |
+
+
+## Controlled terminology
+
+The glossary is the single authority for term meanings. Use the listed canonical spelling and definition. A term may have a qualified subtype, but do not use the concepts below as interchangeable synonyms.
+
+| Concepts that must remain distinct | Required distinction |
+| --- | --- |
+| Person / account | A person is the human actor; an account is the platform identity associated with that person. |
+| Persona / user type / role | A persona describes user needs; a user type describes an actor category; a role is a permission bundle in one acting context. |
+| Capability / role / permission | A capability is a personal product function; a role is a contextual permission bundle; a permission authorizes one action on a resource. |
+| Subscription / entitlement / permission | A subscription is a commercial agreement; an entitlement is a use limit or access benefit from a plan, order or grant; a permission is an authorization decision. |
+| Claim / evidence / credential | A claim is an assertion; evidence is source-backed proof; a credential is an issuer's signed statement. |
+| Assessment / quiz | An assessment is the general governed evaluation; a quiz is one assessment type used within learning. |
+| Organization verification / job verification | Verifying an organization does not verify or guarantee every job, recruiter, member or transaction associated with it. |
+| Recommendation | Qualify whether this is a human-written reference or a system-generated suggestion. |
+
+### Terminology change process
+
+1. Search the glossary and canonical owner documents before introducing a term.
+2. Add or revise a term only with an accountable domain owner, concise definition, neighboring concepts it must not be confused with, preferred wording and affected-document list.
+3. Check all occurrences and links. Do not globally replace a word where it has a different domain meaning.
+4. Ask the owner to resolve ambiguous or conflicting usage. Record unresolved conflicts in Risks and Open Decisions.
+5. Update this glossary and all affected canonical documents in the same PR. Automated duplicate-label checks are necessary but not sufficient; context-sensitive terminology review remains human-owned.
+
+A glossary term being present does not authorize every use of it. Terms with materially different meanings must be qualified in user-facing copy and requirements.
