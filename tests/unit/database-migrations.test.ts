@@ -1235,10 +1235,12 @@ describe('Generic per-migration RLS rule (GAP-085)', () => {
     expect(files.length).toBeGreaterThanOrEqual(68);
 
     const unitTestDir = path.resolve('tests/unit');
-    const testSources = fs
-      .readdirSync(unitTestDir, { recursive: true })
-      .filter((filename) => filename.endsWith('.test.ts'))
-      .map((filename) => fs.readFileSync(path.join(unitTestDir, filename), 'utf8'));
+    const testFiles = fs
+      .readdirSync(unitTestDir, { recursive: true, encoding: 'utf8' })
+      .filter((filename) => filename.endsWith('.test.ts'));
+    const testSources = testFiles.map((filename) =>
+      fs.readFileSync(path.join(unitTestDir, filename), 'utf8')
+    );
     const testSource = testSources.join('\n');
     const unnamed = files.filter((filename) => !testSource.includes(filename));
     expect(unnamed).toEqual([]);
