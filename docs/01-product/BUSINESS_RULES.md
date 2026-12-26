@@ -10,7 +10,7 @@ This file owns the rules that bind every domain. Rules for one domain (`LRN-B01`
 | GEN-B02 | An organization never owns a personal account. When membership ends, access to organization data ends at once and personal data stays with the person | A career outlasts a job |
 | GEN-B03 | Personal data is used only for a stated purpose. A new purpose needs a new notice and, where it rests on consent, a new choice | Trust and law |
 | GEN-B04 | Refusing optional consent never blocks an unrelated feature | Consent must be free |
-| GEN-B05 | Withdrawal of consent stops further use within 24 hours (config). It does not undo what was lawful before, and the person is told what stays and why | Clear effect |
+| GEN-B05 | Withdrawal of consent stops further downstream/processor use within 24 hours (config), while search and visibility hiding apply within 60 seconds (`NFR-PERF-08`). It does not undo what was lawful before, and the person is told what stays and why | Clear effect |
 | GEN-B06 | Until R3, an account needs an age of 18 or more. From R3, 13 to 17 need verified guardian consent. Under 13 is refused | Protection of children |
 | GEN-B07 | A person under 18 has a private profile, is not in people search, is not recruited, gets no behavioural recommendations and cannot be written to by adults outside a shared institution, course or supervised booking | Protection of children |
 | GEN-B08 | Blocking works in both directions, at once and in every domain, except where a legal or contractual duty needs a neutral channel | Safety |

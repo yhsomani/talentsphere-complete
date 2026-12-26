@@ -6,7 +6,7 @@ The entry point for the product is [SSOT.md](../SSOT.md). It says what each blue
 
 | Area | Documents |
 | --- | --- |
-| Governance | [Decision register](00-governance/DECISION_REGISTER.md); [Values register](00-governance/VALUES_REGISTER.md); [Audit pack (2026-12-25)](06-audit/2026-12-25/FINAL_AUDIT_REPORT.md) |
+| Governance | [Decision register](00-governance/DECISION_REGISTER.md); [Risk register](00-governance/RISK_REGISTER.md); [Values register](00-governance/VALUES_REGISTER.md); [Audit pack (2026-12-25)](06-audit/2026-12-25/FINAL_AUDIT_REPORT.md) |
 | Product | [BRD](01-product/BRD.md); [competitive strategy](01-product/COMPETITIVE_STRATEGY.md); [business model](01-product/BUSINESS_MODEL.md); [PRD](01-product/PRD.md); [feature catalogue](01-product/FEATURE_CATALOG.md); [FRD](01-product/FRD.md); [NFR](01-product/NFR.md); [user journeys](01-product/USER_JOURNEYS.md); [business rules](01-product/BUSINESS_RULES.md) |
 | Architecture | [System](02-architecture/SYSTEM_ARCHITECTURE.md); [domains](02-architecture/DOMAIN_ARCHITECTURE.md); [data](02-architecture/DATA_ARCHITECTURE.md); [data dictionary](02-architecture/DATA_DICTIONARY.md); [API](02-architecture/API_SPECIFICATION.md); [integrations](02-architecture/INTEGRATION_SPECIFICATION.md); [access control](02-architecture/ACCESS_CONTROL.md); [security](02-architecture/SECURITY_SPECIFICATION.md) |
 | Experience | [Information architecture](03-experience/INFORMATION_ARCHITECTURE.md); [UX](03-experience/UX_SPECIFICATION.md); [screens](03-experience/SCREEN_SPECIFICATIONS.md); [design system](03-experience/DESIGN_SYSTEM.md); [accessibility](03-experience/ACCESSIBILITY.md) |
@@ -64,5 +64,4 @@ These four files come from before the blueprint. They stay only because automate
 | Tool settings | [Claude](../.claude/settings.json); [Gemini](../.gemini/settings.json) |
 | Workflows | [agent governance](../.github/workflows/agent-governance.yml); [review gate](../.github/workflows/agent-review-gate.yml), which runs from the default branch on `workflow_run`; [Codex review](../.github/workflows/codex-review.yml); [Claude fallback](../.github/workflows/claude-fallback-review.yml); [Gateway fallback](../.github/workflows/gateway-fallback-review.yml); [ready after CI](../.github/workflows/ready-after-ci.yml) |
 | Checks | [agent governance validator](../scripts/validate-agent-governance.mjs); [fallback artifact check](../scripts/verify-claude-fallback-artifact.sh) |
-
 | Rules for documents and reviews | [governance](governance/GOVERNANCE.md); [review method](engineering/CODE_REVIEW_SPEC.md) |

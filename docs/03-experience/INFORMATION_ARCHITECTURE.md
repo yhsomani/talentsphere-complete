@@ -4,7 +4,7 @@ This file owns where things are: the site map, navigation, contexts, homes, addr
 
 ## 1. Principles
 
-1. **Organize by what a person is trying to do, not by our domains.** Twenty-one domains become at most five destinations in any context.
+1. **Organize by what a person is trying to do, not by our domains.** Twenty-two domains become at most five destinations in any context.
 2. **One context at a time.** Personal and organization work never mix on a screen. The active context is always visible.
 3. **Every object has one address.** A job, skill, course, person, credential or event has one page. Other screens link to it instead of copying it.
 4. **Nothing appears before it is useful.** A destination is shown when the person has a reason to use it and the release contains it.

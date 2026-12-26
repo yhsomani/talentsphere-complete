@@ -1,6 +1,9 @@
 # TalentSphere — Documentation Index
 
-**Authority:** Master Architect · **Status:** Authoritative Blueprint (v1.0) · **Scope:** Documentation-only greenfield product blueprint.
+> [!WARNING]
+> **Deprecated legacy index.** The canonical entry point for TalentSphere is [SSOT.md](../SSOT.md) and [docs/INDEX.md](INDEX.md) (`01-product/`, `02-architecture/`, `03-experience/`, `04-engineering/`, `05-project-management/`). This file is retained only for historical reference to the earlier 12-document layout.
+
+**Authority:** Master Architect · **Status:** Deprecated (superseded by [SSOT.md](../SSOT.md)) · **Scope:** Legacy 12-document product blueprint.
 
 This index is the single entry point for the 12-document TalentSphere product blueprint. Supporting diagrams, matrices, and tables live inside their owning documents.
 

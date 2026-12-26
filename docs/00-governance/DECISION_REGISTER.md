@@ -25,5 +25,5 @@ Tracks formal project decisions (`DEC`), engineering documentation decisions, an
 Full options, evidence, and consequences are in [Solution and Decision Register](../06-audit/2026-12-25/SOLUTION_AND_DECISION_REGISTER.md).
 
 - **Top Remaining Owner Decisions:** `OD-A04` (Launch slice + staffing budget), `OD-A05` (SSOT acceptance record + pricing authority).
-- **Remaining Owner Decisions:** `OD-A06`…`OD-A15` (ICP/languages, load statement, SLO/DR stage, reset/sessions/self-grant, abandonment/pivots, generators/CR rename, vendors).
+- **Remaining Owner Decisions:** `OD-A06`…`OD-A11`, `OD-A15` (ICP/languages, load statement, SLO/DR stage, reset/sessions/self-grant, abandonment/pivots, generators/CR rename, vendors).
 - **Counsel / Assessor Decisions:** `OD-A12`…`OD-A14` (Lawful basis, legal clocks, data classification, PCI scope, minors/guardian method).

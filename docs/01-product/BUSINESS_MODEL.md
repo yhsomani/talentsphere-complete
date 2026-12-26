@@ -81,7 +81,7 @@ Plans bundle limits and tools. The numbers are (config). "Same rule" means that 
 | Search of people who chose to be found | No | 100 full profiles opened a month | 400 a month | By contract |
 | Talent pools | No | 3 | 20 | By contract |
 | Contact limits that protect people | Same rule | Same rule | Same rule | Same rule |
-| Assessment credits each month | 5 for each organization, once | 10 | 40 | By contract |
+| Assessment credits each month | Available from R2 (5 for each organization, once) | 10 | 40 | By contract |
 | Recruitment analytics | Own counts for each post | Speed and conversion | Adds source and fairness view above the privacy floor | Adds units and export |
 | Second factor for the team | Included | Included | Included | Included |
 | Enterprise sign-in and user sync | No | No | Available as an addition from R4 | Included |

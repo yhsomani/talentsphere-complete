@@ -23,7 +23,7 @@ This file owns how the platform is watched: signals, log fields, proposed servic
 | Traces | Finding the slow or failing step | 14 days. All errors and slow requests, all payment and application traces, 5% of the rest |
 | Logs of the application | Reason of a single failure | 30 days for quick search, 12 months in cheaper storage |
 | Security logs | Investigation, legal duty | 12 months, with a copy in India in the separate log account |
-| Audit entries (TRS-E08) | Proof of who did what. Part of the product, not of logging | RT-AUD |
+| Audit entries (TRS-E08) | Proof of who did what. Part of the product, not of logging | `RT-AUD` (audit retention class, [Data architecture](../02-architecture/DATA_ARCHITECTURE.md)) |
 | Error reports | Grouped faults of front end and back end with version | 90 days |
 | Field measurements | Real speed in browsers by route group, device class, connection class and country | 13 months, only totals |
 | Synthetic checks | Journeys at night and in places with little traffic | 13 months |
@@ -45,13 +45,13 @@ Logs are structured. A field that is not registered is dropped by the logging li
 | `account_id`, `org_id` | IDs only. In exported or shared logs they are replaced by a keyed hash |
 | `context_type` | personal, organization, staff, partner, system |
 | `result`, `error_code`, `status`, `duration_ms`, `attempt` | Outcome |
-| `subject_type`, `subject_id` | Record concerned, unless its existence is P3; then only the type |
+| `subject_type`, `subject_id` | Record concerned, unless its existence is P3 (restricted personal data); then only the type |
 | `provider`, `provider_ref` | Outside call |
 | `address_class` | Country and network type. The full address is kept only in security logs |
 
 **Never in any log, trace, metric label or error report:** passwords, codes, tokens, cookies, keys, request or response bodies, names, e-mail addresses, phone numbers, message or post text, résumé or document content, search words, answers, scores, pay, reports, reasons for adjustments, card or bank data, prompts and answers of AI.
 
-Protection has four layers: a list of allowed fields in the library, types in code that refuse to be printed for P3 and P4 values, a pattern filter in the collector, and a daily scan of stored logs with a planted sample that must be found. A leak in logs is handled by RB-11 or RB-06.
+Protection has four layers: a list of allowed fields in the library, types in code that refuse to be printed for P3 and P4 (restricted/sensitive) values, a pattern filter in the collector, and a daily scan of stored logs with a planted sample that must be found. A leak in logs is handled by runbook RB-11 or RB-06 ([Deployment and operations](DEPLOYMENT_AND_OPERATIONS.md)).
 
 ### Tracing
 

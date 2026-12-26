@@ -1,6 +1,6 @@
 # Data architecture
 
-This file owns how data is stored, separated, kept correct, protected, moved and removed. The logical model and its conventions are in the [data dictionary](DATA_DICTIONARY.md). Which domain owns which entity is in the [domain architecture](DOMAIN_ARCHITECTURE.md#4-entity-ownership-register). Process roles and products are in the [system architecture](SYSTEM_ARCHITECTURE.md). Everything here is target design. Values marked (config) are starting assumptions.
+This file owns how data is stored, separated, kept correct, protected, moved and removed. The logical model and its conventions are in the [data dictionary](DATA_DICTIONARY.md). Which domain owns which entity is in the [domain architecture](DOMAIN_ARCHITECTURE.md#4-entity-ownership-register). Process roles and products are in the [system architecture](SYSTEM_ARCHITECTURE.md). Everything here is target design (the current R1 `apps/api/src/storage/core-store.ts` hydrates an in-process `Map` read model at boot as a single-writer process). Values marked (config) are starting assumptions.
 
 ## 1. Stores
 

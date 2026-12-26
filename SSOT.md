@@ -6,7 +6,7 @@ Start here. This page says what TalentSphere is, which current design defaults g
 
 ## Authority, Precedence, and Acceptance Record
 
-- **Precedence ladder:** Owner decision > `SSOT.md` acceptance record > [AGENTS.md](AGENTS.md) risk rules (`CR-0`…`CR-4`) > `.claude/rules/` topic rules > skills.
+- **Precedence ladder:** Owner decision > `SSOT.md` acceptance record > [AGENTS.md](AGENTS.md) risk rules (`R0`–`R4`) > `.claude/rules/` topic rules > skills.
 - **Stricter-side rule:** Where two documents disagree and no ladder level resolves it, build to the stricter side wherever a value protects people (safety, privacy, security, accessibility), record the conflict in [Risks and open decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md), and escalate. Never silently choose.
 - **Acceptance record:** Owner approved `OD-A01` (full `R1`–`R5` committed scope), `OD-A02` (broad Indian final-year student + startup launch), and `OD-A03` (in-pilot real payment test with one primary stream) on `2026-12-25`. Pending owner decisions `OD-A04`…`OD-A15` and `OD-01`…`OD-43` are tracked in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Solution and Decision Register](docs/06-audit/2026-12-25/SOLUTION_AND_DECISION_REGISTER.md).
 
@@ -18,7 +18,7 @@ TalentSphere is one connected platform for learning, proving, showing and using 
 
 ## Current design defaults
 
-The rows below are the current normative design defaults used to keep the blueprint coherent. They are **not evidence of project-owner approval**. The blueprint takes effect only when the owner accepts it. Formal project decisions are recorded only in [Risks and open decisions §6](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md#6-decisions-taken), with a date, a named decision-maker and the documents changed. A working assumption marked `Accepted` in the open-decision table is not an approved decision unless it also appears in §6. The formal decision register is currently empty; no owner approval is claimed here.
+The rows below are the current normative design defaults used to keep the blueprint coherent. They are **not evidence of project-owner approval** beyond the items recorded in the Acceptance Record above. The blueprint takes effect only when the owner accepts it. Formal project decisions are recorded in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Risks and open decisions §6](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md#6-decisions-taken), with a date, a named decision-maker and the documents changed. A working assumption marked `Accepted` in the open-decision table is not an approved decision unless it also appears in §6 or the Decision Register.
 
 | Subject | Current design default | Owner document |
 | --- | --- | --- |
@@ -34,6 +34,15 @@ The rows below are the current normative design defaults used to keep the bluepr
 | Never sold | Verification results, credibility, fit, reviews, personal data | [Business model](docs/01-product/BUSINESS_MODEL.md) |
 
 ## Documents and what each one owns
+
+### Governance
+
+| Document | Owns |
+| --- | --- |
+| [Decision register](docs/00-governance/DECISION_REGISTER.md) | Recorded owner and counsel decisions (`OD-A*`) |
+| [Risk register](docs/00-governance/RISK_REGISTER.md) | Top-level governance risks and mitigations |
+| [Values register](docs/00-governance/VALUES_REGISTER.md) | Non-negotiable product values and ethical boundaries |
+| [Documentation governance](docs/governance/GOVERNANCE.md) | Authority, deduplication, and hand-authoring rules |
 
 ### Product
 
