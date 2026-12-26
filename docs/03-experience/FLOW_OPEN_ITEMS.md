@@ -24,6 +24,10 @@
 | UXF-016 | Verify cross-role handoffs and receiver responsibilities | [Cross-role handoff and swimlane register](CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md): 12 new actor-separated scenarios mapped to 12 existing BP records; 0 validated | Validate sender, receiver/queue, assignment, permission, event/notification, SLA, accept/reject, timeout, reassignment, terminal and appeal | OPEN |
 | UXF-017 | Join critical transitions and process branches to exact requirements | Master transition catalogue details 26 high-impact paths but exact FR/BR/TC references remain open | Join each critical transition to canonical FR/BR, permission, data owner, integration/event, acceptance criterion and test ID | OPEN |
 
+| UXF-018 | Resolve product decision contracts to canonical rule and requirement IDs | [Decision Point Catalogue](DECISION_POINT_CATALOGUE.md): 28 DEC-GF decision contracts and four draft decision diagrams | Join each guard/outcome to an authoritative FR/BR, permission, data/integration contract, notification and acceptance test; record owner decision where policy is unresolved | OPEN |
+| UXF-019 | Audit state transitions and recovery across business objects | [State and Recovery Audit Register](STATE_AND_RECOVERY_AUDIT_REGISTER.md): 33 object lifecycle audit records; existing [State Transition Index](STATE_TRANSITION_INDEX.md) contains 136 diagram blocks | Verify valid/invalid transitions, trigger, actor, guard, side effects, timeout, retry, compensation, terminal/reopen, notification and appeal for every source state machine | OPEN |
+| UXF-020 | Validate parent-flow end-to-end traceability | [Flow Traceability Crosswalk](FLOW_TRACEABILITY_CROSSWALK.md): 15 parent flow rows and 15 proposed TC-GF scenarios | Resolve exact actor/role/screen/action/decision/requirement/rule/data/integration/test/release links; run each test only in an authorized future validation phase | OPEN |
+
 ## Formal owner decisions that remain controlling
 
 Do not convert these into assumptions or close them through a user-flow diagram:
