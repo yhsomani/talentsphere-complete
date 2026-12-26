@@ -70,3 +70,23 @@ Static checks performed on the 22 changed documents: all inspected Markdown code
 ## 6. Release-readiness statement
 
 **Not ready for implementation handoff or public launch.** This is a structured first-pass blueprint proposal. Readiness requires owner acceptance, canonical requirement synchronization, closure or explicit acceptance of critical/high gaps, professional sign-offs, customer evidence, operating readiness and release-specific acceptance evidence.
+
+
+## 7. CI findings and remediation — 2026-12-26
+
+GitHub Actions initially reported two documentation/formatting failures on PR #526:
+
+| Check | Observed cause | Remediation | Verification status |
+|---|---|---|---|
+| `docs-governance` local Markdown links | 48 missing heading anchors: 27 UJ links + 13 BP links in the flow crosswalk, 4 feature-section links in the state-transition index, and 4 résumé screen links | Corrected all 48 destinations to match the repository's heading-anchor algorithm and source headings; the link checker was not weakened | Final rerun pending |
+| `CI` Prettier | Four new Spec Kit Markdown files were not table-formatted to repository Prettier rules | Normalized Markdown table column widths in plan, research, spec and tasks files | Prettier passed in an interim run |
+
+Additional interim CI evidence:
+- GitHub Actions workflow YAML validation passed.
+- actionlint passed.
+- TypeScript typecheck passed.
+- Dependency audit passed.
+- The same CI attempt was cancelled after typecheck while later tests were pending. Unit/integration/security tests, coverage, build, migrations, persistence tests, browser E2E, accessibility and performance checks are therefore not counted as passed.
+- Agent-governance validation passed. A separate agent-review gate was reported failed on an earlier attempt; that gate and its latest result require re-check against the updated PR head.
+
+This section records observed CI facts and remediation. It does not claim the latest commit has passed the complete CI suite.
