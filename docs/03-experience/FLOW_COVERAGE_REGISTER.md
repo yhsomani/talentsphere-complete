@@ -1,65 +1,92 @@
 # TalentSphere — User-Flow Coverage Register
 
-**Status:** Discovery baseline and batch tracking · no completion claim. Updated from `main` `32c0b5ef` (26 December 2026).
+**Status:** Documentation production baseline · updated 26 December 2026 on branch `docs/full-product-user-flow-architecture-2026-12-26`.  
+**No completion claim:** All generated flow diagrams remain DRAFT; Mermaid rendering and independent interaction/state audits have not passed.
 
-## 1. Baseline coverage
+## 1. Evidence-backed inventory and diagram counts
 
-| Measure | Identified | Existing / drafted | Validated | Render-checked | Approved |
+| Measure | Identified | Documented / drafted | Validated | Render-checked | Approved |
 |---|---:|---:|---:|---:|---:|
-| Product domains | 22 | 22 in catalogue | 0 end-to-end audits | 0 | 0 |
-| Features | 214 | 214 catalogued | 0 fully flow-traced | 0 | 0 |
-| First-class screens | 405 | 405 screen specs | 0 screen-by-screen flow audits | 0 | 0 |
+| Product domains | 22 | 22 in feature catalogue and module maps | 0 | 0 | 0 |
+| Catalogued features | 214 | 214 mapped to at least one screen in the generated inventory crosswalk | 0 end-to-end audits | 0 | 0 |
+| First-class screen specifications | 405 | 405 canonical specs | 0 | 0 | 0 |
 | Unique screen IDs | 405 | 405 | 405 unique at discovery | n/a | n/a |
-| User journeys | 27 | 27 narrative journeys | 0 role-diagram audits | 0 | 0 |
-| Business processes | 13 | 13 BRD process definitions | 0 consolidated diagram audits | 0 | 0 |
-| Formal roles/capabilities | 35 | 35 in Access Control | 0 full role-to-screen audits | n/a | 0 |
-| Workflow-bearing nested interfaces | Not counted | Embedded in parent specs | 0 | 0 | 0 |
-| Individual screen-flow diagrams | 405 expected | 0 at discovery baseline | 0 | 0 | 0 |
-| Role-journey diagrams | 27 expected | 5 diagrams in proposed wedge flow set only | 0 | 0 | 0 |
-| Cross-role business-process diagrams | 13 expected | No full-product consolidated set | 0 | 0 | 0 |
-| State-transition models | To derive from domain specs | 2 proposed wedge state tables only | 0 full-product audits | 0 | 0 |
+| Individual screen-flow diagrams | 405 expected | **405 DRAFT** | 0 | 0 | 0 |
+| Module-level diagrams | 22 domain maps expected | **22 DRAFT** | 0 | 0 | 0 |
+| Platform-level overview diagrams | 1 overview expected | **3 DRAFT maps** (platform flow, IA context map, personal navigation map) | 0 | 0 | 0 |
+| Narrative user journeys | 27 | 27 canonical narrative journeys | 0 | 0 | 0 |
+| Role/journey diagrams | 27 expected | **27 DRAFT** | 0 | 0 | 0 |
+| Journey steps diagrammed | 221 source table rows | 221 in journey diagrams | 0 | 0 | 0 |
+| BRD business processes | 13 | 13 canonical process descriptions | 0 | 0 | 0 |
+| Cross-role process diagrams | 13 expected | **13 DRAFT** (7 reused from BRD, 6 diagrammed from BRD step tables) | 0 | 0 | 0 |
+| Feature-specific state diagrams | 132 | 132 indexed at source | 0 transition audits | 0 | 0 |
+| Shared FRD state diagrams | 4 | 4 indexed at source | 0 transition audits | 0 | 0 |
+| Total state diagram blocks | 136 | 136 inventoried | 0 | 0 | 0 |
+| Workflow-bearing nested interfaces | Not yet counted | Embedded in parent screen specs; separate census pending | 0 | 0 | 0 |
+| Independently audited interaction contracts | To be audited per screen/action | Source action IDs and field tables exist; generated flow metadata exists | 0 | 0 | 0 |
 
-## 2. Feature and screen baseline
+**Generated flow-diagram arithmetic:** 405 screen + 22 module + 27 journey + 13 cross-role process + 3 platform = **470 diagram blocks** across the new flow documents. (The platform page has 3 diagrams; the journey page includes 27 journey diagrams plus one shared platform-lanes sketch, therefore there are 28 Mermaid blocks in the journey page; the full flow-document total is **471**.) The 136 state diagrams are pre-existing authoritative lifecycle diagrams indexed separately, not counted as newly authored flow diagrams.
 
-| Domain | Features | Screen specifications |
-|---|---:|---:|
-| ASM | 13 | 23 |
-| CAM | 10 | 28 |
-| CAR | 9 | 12 |
-| COM | 7 | 11 |
-| CRD | 7 | 14 |
-| EVT | 8 | 15 |
-| FRL | 8 | 19 |
-| IDN | 10 | 24 |
-| JOB | 12 | 17 |
-| LRN | 20 | 39 |
-| MNT | 7 | 17 |
-| MSG | 5 | 7 |
-| ORG | 11 | 23 |
-| PAY | 10 | 19 |
-| PLT | 14 | 29 |
-| PRJ | 7 | 12 |
-| PRO | 10 | 16 |
-| REC | 14 | 21 |
-| SKL | 7 | 9 |
-| SOC | 11 | 15 |
-| TRS | 10 | 25 |
-| VEN | 4 | 10 |
-| **Total** | **214** | **405** |
+## 2. Domain coverage
 
-Release distribution: R0 14 · R1 50 · R2 51 · R3 50 · R4 34 · R5 15.
+| Domain group | Screen specs / flows | Module maps | Flow file |
+|---|---:|---:|---|
+| CAM / FRL / VEN | 57 / 57 | 3 | [Flows](flows/campus-freelance-ventures.md) |
+| IDN / PRO | 40 / 40 | 2 | [Flows](flows/identity-profile.md) |
+| JOB / REC | 38 / 38 | 2 | [Flows](flows/jobs-recruitment.md) |
+| LRN | 39 / 39 | 1 | [Flows](flows/learning.md) |
+| ORG / PAY | 42 / 42 | 2 | [Flows](flows/organizations-commerce.md) |
+| PRJ / CAR / MNT | 41 / 41 | 3 | [Flows](flows/portfolio-career-mentorship.md) |
+| SKL / ASM / CRD | 46 / 46 | 3 | [Flows](flows/skills-assessment-credentials.md) |
+| SOC / MSG / COM / EVT | 48 / 48 | 4 | [Flows](flows/social-community-events.md) |
+| TRS / PLT | 54 / 54 | 2 | [Flows](flows/trust-platform.md) |
+| **Total** | **405 / 405** | **22** | **9 flow files** |
 
-## 3. Known gaps and next work
+Feature allocation by release: R0 14 · R1 50 · R2 51 · R3 50 · R4 34 · R5 15.
 
-- The wedge flow set is PROPOSED and does not override OD-A01 full-product scope. Launch slice and ICP details remain open under OD-A04/05/06.
-- R3 access for people aged 13–17 is gated by OD-A14 and legal/guardian/safeguarding review.
-- Auth/recovery, launch languages, vendor use, consent and payment custody use canonical Decision Register/Risks IDs; proposed `OD-UF-` notes are not owner approvals.
-- Features without a dedicated screen must be checked against IA §2.7 and feature specs before creating a screen.
-- Existing screen specs contain field/action/access/state/route information, but this does not prove that every action has an audited interaction contract.
-- Nested dialogs, drawers, tab views, confirmations and wizards have not yet been separately inventoried.
-- Every flow destination must resolve to a screen ID, named external destination, parent return or explicit OPEN decision.
-- No diagram is validated until branches, permission and state transitions, linked business rules, handoffs and render are checked.
+## 3. Role coverage
 
-## 4. Validation gate
+- 8 personal capabilities.
+- 17 organization roles.
+- 10 staff roles.
+- 5 account types and 7 organization types.
+- 27 narrative user journeys and 27 draft journey diagrams.
 
-A row is **VALIDATED** only when entry and direct-access checks, allowed/denied role-scope checks, every action's trigger/precondition/validation/success/failure/navigation, applicable loading/empty/error/timeout/cancel/back/session paths, state transitions, destinations, business-rule references, cross-role notifications and diagram syntax/render have been checked. Inventory count or existence of a chart alone is insufficient.
+The role inventory is an index only. Permissions, scope, consent, relationship, delegation and staff access are governed by [Access Control](../02-architecture/ACCESS_CONTROL.md). Screen access labels are not independent grants.
+
+## 4. Batch status and evidence
+
+| Batch | Output | State | Evidence / outstanding |
+|---|---|---|---|
+| Discovery and authority reconciliation | Source hierarchy and scope conflict analysis | **PASS — discovery baseline** | Full product R1–R5 remains approved under OD-A01; wedge set stays PROPOSED |
+| Role inventory | Account and role index | **DRAFTED** | [ROLE_INVENTORY.md](ROLE_INVENTORY.md); permissions remain canonical in Access Control |
+| Screen inventory | 405 unique screens and reverse feature-to-screen register | **DRAFTED** | [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) |
+| Platform overview | 3 context/navigation diagrams | **DRAFTED** | [Platform overview](flows/platform-overview.md) |
+| Module maps | 22 maps across 9 domain groups | **DRAFTED** | Nine flow companions |
+| Individual screen flows | 405 diagrams | **DRAFTED** | Nine flow companions; no action-level audit passed |
+| Role-based journeys | 27 diagrams / 221 steps | **DRAFTED** | [Role-based journeys](flows/role-based-journeys.md); feature-to-screen associations indexed |
+| Cross-role processes | 13 diagrams | **DRAFTED** | [Cross-role processes](flows/cross-role-business-processes.md); control failure branches often remain OPEN |
+| State architecture | 136 source diagrams indexed | **DISCOVERED** | [State transition index](STATE_TRANSITION_INDEX.md); transitions not audited |
+| Traceability | Feature→screen→flow and journey/process crosswalk | **DRAFTED** | [Flow traceability matrix](FLOW_TRACEABILITY_MATRIX.md) joins to existing requirements matrix |
+| Documentation navigation | Index links and proposed-wedge scope warning | **UPDATED** | [docs index](../INDEX.md), [flow index](flows/README.md), [legacy proposed set warning](user-flows/README.md) |
+| Nested overlays and interaction contracts | Dialog/drawer/wizard/confirmation census | **OPEN** | Each parent screen must be decomposed; no count claimed |
+| Detailed state transition audit | Trigger, guard, actor, side effects, terminal/recovery state | **OPEN** | 136 life-cycle diagrams require rule/permission/actor audit |
+| Mermaid static syntax and rendered check | All 471 newly authored flow diagrams | **NOT RUN** | Mermaid CLI/module not present in working environment; syntax/render gate remains open |
+| Independent critical review | Six sequential review lenses | **PARTIAL / NOT RUN END-TO-END** | Specialist passes still required |
+| Documentation-only diff audit | Changed file paths and PR review | **PENDING** | Branch diff and PR review required |
+
+## 5. Known gaps and unresolved decisions
+
+- The approved target scope is multi-release R1–R5 (OD-A01); exact public launch slice and ICP/languages are open under OD-A04/OD-A05/OD-A06.
+- Under-18 access in R3 remains gated by OD-A14 and legal/guardian/safeguarding review.
+- Legal basis, legal classification, payment custody, split settlement, payment compliance, vendor selection, recovery/session policy and launch coverage remain subject to their owner decisions.
+- The 405 count excludes workflow-bearing nested dialogs, drawers, tab-specific views, wizards, inline confirmations and contextual overlays until a separate census assigns UIX IDs.
+- The 132 feature-specific state diagrams and four FRD shared state diagrams have been inventoried, not transition-audited. Verify invalid transitions, triggers, actors, preconditions, postconditions, notifications, retries, terminal states and ownership.
+- A feature-to-screen edge indicates source specification association; it does not prove every feature action is reachable from that screen.
+- The proposed wedge user-flow set remains preserved as a pilot-slice artifact only; it does not define or narrow full product scope.
+
+## 6. Quality gates
+
+A screen flow is **VALIDATED** only when: entry and direct access are checked; role/scope/ownership/consent are checked against Access Control; each control has its interaction contract; all applicable loading/empty/error/offline/timeout/cancel/back/session paths are complete; all branch destinations resolve; governing business-rule and requirement IDs are cited; state transitions and side effects are verified; cross-role handoffs/notifications are explicit; and Mermaid syntax/render passes.
+
+A domain/module/role/process flow is validated only when all included screen flows and handoffs pass, with open policy decisions clearly marked. Presence of a diagram, number of created files, static link or generated matrix alone does not satisfy a quality gate.
