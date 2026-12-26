@@ -18,7 +18,11 @@ from docs_governance import (  # noqa: E402
     defined_ids,
     dependency_cycles,
     duplicates,
+    duplicate_rule_text_candidates,
     feature_rows,
+    glossary_terms,
+    missing_controlled_terms,
+    requirement_completeness,
     missing_numbers,
     release_inversions,
     section,
@@ -71,6 +75,63 @@ class HelperTests(unittest.TestCase):
         )
         self.assertEqual(release_inversions(rows), [("IDN-F01", "IDN-F02")])
         self.assertEqual(unknown_dependencies(rows), [("IDN-F01", "IDN-F09")])
+
+
+    def test_glossary_inventory_and_controlled_terms(self):
+        markdown = (
+            "| Term | Meaning |\\n| --- | --- |\\n"
+            "| Account | An identity |\\n| Person | A human |\\n"
+            "## Controlled terminology\\n"
+            "| Concepts that must remain distinct | Required distinction |\\n"
+            "| --- | --- |\\n"
+            "| Person / account | Different concepts |\\n"
+        )
+        self.assertEqual(glossary_terms(markdown), ["Account", "Person"])
+        self.assertEqual(missing_controlled_terms(markdown), [])
+
+    def test_duplicate_controlled_term_is_missing_until_defined(self):
+        markdown = (
+            "| Term | Meaning |\\n| --- | --- |\\n| Account | One identity |\\n"
+            "## Controlled terminology\\n"
+            "| Concepts that must remain distinct | Required distinction |\\n"
+            "| --- | --- |\\n| Person / account | Different concepts |\\n"
+        )
+        self.assertEqual(missing_controlled_terms(markdown), ["Person"])
+
+    def test_duplicate_rule_wording_is_reported_as_a_review_candidate(self):
+        definitions = [
+            ("GEN-B01", "same normalized rule text", "docs/01-product/BUSINESS_RULES.md"),
+            ("LRN-B02", "same normalized rule text", "docs/01-product/features/learning.md"),
+            ("JOB-B03", "different rule text", "docs/01-product/features/jobs-recruitment.md"),
+        ]
+        candidates = duplicate_rule_text_candidates(definitions)
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(
+            [row["id"] for row in candidates[0]["definitions"]],
+            ["GEN-B01", "LRN-B02"],
+        )
+
+    def test_requirement_completeness_reports_missing_acceptance_test_links(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feature_dir = root / "docs/01-product/features"
+            feature_dir.mkdir(parents=True)
+            (feature_dir / "sample.md").write_text(
+                "### LRN-F01 Complete\\n"
+                "| ID | Requirement |\\n| --- | --- |\\n| LRN-F01.R1 | Must work |\\n"
+                "| LRN-F01.A1 | Given X, when Y, then Z | LRN-F01.T1 | unit |\\n"
+                "### LRN-F02 Incomplete\\n"
+                "| ID | Requirement |\\n| --- | --- |\\n| LRN-F02.R1 | Must work |\\n"
+                "| LRN-F02.A1 | Given X, when Y, then Z | — | unit |\\n",
+                encoding="utf-8",
+            )
+            report = requirement_completeness(root)
+        self.assertEqual(report["counts"]["features"], 2)
+        self.assertEqual(report["counts"]["with_requirements"], 2)
+        self.assertEqual(report["counts"]["with_acceptance"], 2)
+        self.assertEqual(report["counts"]["with_test_links"], 1)
+        self.assertEqual(len(report["findings"]), 1)
+        self.assertIn("no feature test reference", report["findings"][0]["issue"])
 
 
 class RepositoryTests(unittest.TestCase):
