@@ -64,7 +64,8 @@ Domains may be combined or split during technical design, but ownership invarian
 
 ## 5. Cross-domain backbone
 
-@@flowchart LR
+```mermaid
+flowchart LR
   P[Person and account] --> C[Consent and context]
   C --> E[Evidence and skills]
   E --> D[Development plan]
@@ -85,7 +86,9 @@ Domains may be combined or split during technical design, but ownership invarian
   F[Finance and commerce] --> L
   F --> X
   G[Governance and audit] -. governs .-> P
-  G -. governs .-> I@@.replace("@@",String.fromCharCode(96))
+  G -. governs .-> I
+  G -. governs .-> F
+```
 
 ## 6. Decision boundaries and high-risk commands
 
