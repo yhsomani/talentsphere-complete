@@ -103,12 +103,12 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0007 | ASM-S05 | ASM-S17 | ASM | R2 | ASM-F04 | Public; progress when signed in | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0008 | ASM-S06 | ASM-S07 | ASM | R2 | ASM-F05 | assessment.definition.manage; publish assessment.definition.publish | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0009 | ASM-S07 | ASM-S14 | ASM | R2 | ASM-F05, ASM-F07 | assessment.assignment.create; results assessment.attempt.read | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0010 | ASM-S08 | ASM-S09 | ASM | R2 | ASM-F06, ASM-F08 | The assigned person | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0011 | ASM-S08 | ASM-S22 | ASM | R2 | ASM-F06, ASM-F08 | The assigned person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0010 | ASM-S08 | ASM-S09 | ASM | R2 | ASM-F06, ASM-F08 | The assigned person | DRAFT-CONTRACT, all §3 fields (§5.2) |
+| NAV-GF-0011 | ASM-S08 | ASM-S22 | ASM | R2 | ASM-F06, ASM-F08 | The assigned person | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0012 | ASM-S08 | CRD-S11 | ASM | R2 | ASM-F06, ASM-F08 | The assigned person | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0013 | ASM-S09 | ASM-S10 | ASM | R2, R3 | ASM-F06, ASM-F02, ASM-F10 | The assigned person, one live session | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0014 | ASM-S10 | CRD-S02 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0015 | ASM-S10 | SKL-S02 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0013 | ASM-S09 | ASM-S10 | ASM | R2, R3 | ASM-F06, ASM-F02, ASM-F10 | The assigned person, one live session | DRAFT-CONTRACT, all §3 fields (§5.2) |
+| NAV-GF-0014 | ASM-S10 | CRD-S02 | ASM | R2 | ASM-F07, ASM-F08 | The person | DRAFT-CONTRACT, all §3 fields (§5.2) |
+| NAV-GF-0015 | ASM-S10 | SKL-S02 | ASM | R2 | ASM-F07, ASM-F08 | The person | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0016 | ASM-S10 | ASM-S05 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0017 | ASM-S11 | ASM-S12 | ASM | R2 | ASM-F07 | assessment.attempt.grade | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0018 | ASM-S13 | ASM-S08 | ASM | R2 | ASM-F08 | Public to read; adults book | EDGE-IDENTIFIED; contract OPEN |
@@ -220,19 +220,19 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0124 | IDN-S23 | IDN-S06 | IDN | R4 | IDN-F10 | Person sent back by an identity system | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0125 | IDN-S24 | IDN-S05 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0126 | IDN-S24 | IDN-S15 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0127 | JOB-S01 | JOB-S02 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0127 | JOB-S01 | JOB-S02 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0128 | JOB-S01 | JOB-S03 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0129 | JOB-S02 | JOB-S04 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0129 | JOB-S02 | JOB-S04 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0130 | JOB-S02 | JOB-S08 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0131 | JOB-S02 | JOB-S10 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0132 | JOB-S02 | JOB-S11 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0133 | JOB-S03 | JOB-S02 | JOB | R1 | JOB-F04 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0134 | JOB-S04 | JOB-S06 | JOB | R1 | JOB-F05 | Signed-in adults | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0134 | JOB-S04 | JOB-S06 | JOB | R1 | JOB-F05 | Signed-in adults | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0135 | JOB-S05 | JOB-S06 | JOB | R1 | JOB-F06 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0136 | JOB-S05 | REC-S08 | JOB | R1 | JOB-F06 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0137 | JOB-S05 | REC-S12 | JOB | R1 | JOB-F06 | Signed-in adults, own data | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0138 | JOB-S06 | REC-S08 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0139 | JOB-S06 | REC-S12 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0138 | JOB-S06 | REC-S08 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | DRAFT-CONTRACT, all §3 fields (§5.2) |
+| NAV-GF-0139 | JOB-S06 | REC-S12 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0140 | JOB-S07 | JOB-S02 | JOB | R2 | JOB-F07 | Signed-in adults | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0141 | JOB-S08 | JOB-S09 | JOB | R4 | JOB-F08 | Everyone; reply with jobs.employer_review.respond | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0142 | JOB-S09 | JOB-S08 | JOB | R4 | JOB-F08 | Signed-in, eligible people | EDGE-IDENTIFIED; contract OPEN |
@@ -428,24 +428,24 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0332 | REC-S01 | REC-S11 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0333 | REC-S01 | REC-S13 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0334 | REC-S02 | JOB-S13 | REC | R4 | REC-F01 | recruitment.requisition.read; edit, approve and team by permission; UJ-15 | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0335 | REC-S03 | REC-S04 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0335 | REC-S03 | REC-S04 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0336 | REC-S03 | REC-S05 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0337 | REC-S03 | REC-S13 | REC | R1 | REC-F02, REC-F03 | Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16 | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0338 | REC-S04 | REC-S06 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0339 | REC-S04 | REC-S07 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0340 | REC-S04 | REC-S10 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0340 | REC-S04 | REC-S10 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0341 | REC-S04 | REC-S11 | REC | R1, R2 | REC-F02, REC-F03, REC-F04, REC-F08 | Hiring team; interviewers see the pack only | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0342 | REC-S05 | REC-S04 | REC | R1 | REC-F03 | recruitment.candidate.move; rejecting needs recruitment.candidate.reject | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0343 | REC-S05 | REC-S10 | REC | R1 | REC-F03 | recruitment.candidate.move; rejecting needs recruitment.candidate.reject | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0344 | REC-S06 | REC-S04 | REC | R2 | REC-F04 | recruitment.assessment.assign | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0345 | REC-S07 | REC-S04 | REC | R1 | REC-F05 | recruitment.interview.schedule | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0346 | REC-S07 | REC-S09 | REC | R1 | REC-F05 | recruitment.interview.schedule | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0347 | REC-S09 | REC-S10 | REC | R1 | REC-F05, REC-F06 | recruitment.interview.conduct, recruitment.scorecard.submit; assigned people | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0348 | REC-S10 | REC-S11 | REC | R1 | REC-F06 | recruitment.decision.record; reject with recruitment.candidate.reject | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0347 | REC-S09 | REC-S10 | REC | R1 | REC-F05, REC-F06 | recruitment.interview.conduct, recruitment.scorecard.submit; assigned people | DRAFT-CONTRACT, all §3 fields (§5.2) |
+| NAV-GF-0348 | REC-S10 | REC-S11 | REC | R1 | REC-F06 | recruitment.decision.record; reject with recruitment.candidate.reject | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0349 | REC-S10 | REC-S13 | REC | R1 | REC-F06 | recruitment.decision.record; reject with recruitment.candidate.reject | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0350 | REC-S11 | REC-S12 | REC | R1 | REC-F07 | recruitment.offer.read and recruitment.candidate.read_pay; prepare, approve, send and withdraw by permission | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0350 | REC-S11 | REC-S12 | REC | R1 | REC-F07 | recruitment.offer.read and recruitment.candidate.read_pay; prepare, approve, send and withdraw by permission | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0351 | REC-S11 | REC-S21 | REC | R1 | REC-F07 | recruitment.offer.read and recruitment.candidate.read_pay; prepare, approve, send and withdraw by permission | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0352 | REC-S12 | JOB-S06 | REC | R1 | REC-F07 | The candidate | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0352 | REC-S12 | JOB-S06 | REC | R1 | REC-F07 | The candidate | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0353 | REC-S13 | REC-S04 | REC | R1 | REC-F08 | recruitment.candidate.read, recruitment.message.send | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0354 | REC-S13 | REC-S10 | REC | R1 | REC-F08 | recruitment.candidate.read, recruitment.message.send | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0355 | REC-S14 | REC-S15 | REC | R2 | REC-F09 | recruitment.search.use, plan with search | EDGE-IDENTIFIED; contract OPEN |
@@ -506,12 +506,12 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0410 | TRS-S08 | TRS-S05 | TRS | R1 | TRS-F04 | trust.signal.read; rules trust.rule.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0411 | TRS-S08 | TRS-S12 | TRS | R1 | TRS-F04 | trust.signal.read; rules trust.rule.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0412 | TRS-S08 | TRS-S19 | TRS | R1 | TRS-F04 | trust.signal.read; rules trust.rule.manage | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0413 | TRS-S09 | TRS-S10 | TRS | R1 | TRS-F05, PLT-F13 | Everyone | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0414 | TRS-S10 | TRS-S13 | TRS | R1 | TRS-F05 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0415 | TRS-S11 | TRS-S12 | TRS | R1 | TRS-F05 | trust.ticket.read, trust.ticket.reply | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0413 | TRS-S09 | TRS-S10 | TRS | R1 | TRS-F05, PLT-F13 | Everyone | DRAFT-CONTRACT, all §3 fields (§5.2) |
+| NAV-GF-0414 | TRS-S10 | TRS-S13 | TRS | R1 | TRS-F05 | Owner | DRAFT-CONTRACT, all §3 fields (§5.2) |
+| NAV-GF-0415 | TRS-S11 | TRS-S12 | TRS | R1 | TRS-F05 | trust.ticket.read, trust.ticket.reply | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0416 | TRS-S11 | TRS-S20 | TRS | R1 | TRS-F05 | trust.ticket.read, trust.ticket.reply | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0417 | TRS-S12 | TRS-S20 | TRS | R1 | TRS-F08, TRS-F05 | identity.account.read; each action by its own permission | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0418 | TRS-S13 | TRS-S02 | TRS | R1 | TRS-F05 | Account owner; step-up to agree | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0418 | TRS-S13 | TRS-S02 | TRS | R1 | TRS-F05 | Account owner; step-up to agree | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0419 | TRS-S16 | TRS-S14 | TRS | R0 | TRS-F07 | trust.config.read; change trust.config.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0420 | TRS-S17 | TRS-S14 | TRS | R0 | TRS-F07 | trust.config.read; trust.flag.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0421 | TRS-S18 | TRS-S14 | TRS | R0 | TRS-F07 | trust.policy.publish; public reading | EDGE-IDENTIFIED; contract OPEN |
@@ -814,8 +814,8 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0718 | VEN-S09 | VEN-S10 | VEN | R5 | VEN-F04 | ventures.showcase.share | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0719 | VEN-S10 | MSG-S04 | VEN | R5 | VEN-F04 | by audience | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0720 | ASM-S06 | ASM-S21 | ASM | R2 | ASM-F05 | assessment.definition.manage; publish assessment.definition.publish | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0721 | ASM-S09 | ASM-S04 | ASM | R2, R3 | ASM-F06, ASM-F02, ASM-F10 | The assigned person, one live session | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0722 | ASM-S10 | ASM-S15 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
+| NAV-GF-0721 | ASM-S09 | ASM-S04 | ASM | R2, R3 | ASM-F06, ASM-F02, ASM-F10 | The assigned person, one live session | DRAFT-CONTRACT, all §3 fields (§5.2) |
+| NAV-GF-0722 | ASM-S10 | ASM-S15 | ASM | R2 | ASM-F07, ASM-F08 | The person | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0723 | ASM-S10 | SOC-S06 | ASM | R2 | ASM-F07, ASM-F08 | The person | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0724 | ASM-S13 | ASM-S22 | ASM | R2 | ASM-F08 | Public to read; adults book | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0725 | CAM-S04 | CAM-S23 | CAM | R3, R4 | CAM-F02, CAM-F03, CAM-F09 | the intern; named supervisor; campus.placement.read | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
@@ -1014,7 +1014,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0918 | COM-S03 | EVT-S02 | COM | R3 | COM-F01, COM-F02 | By type | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0919 | CRD-S02 | PRO-S02 | CRD | R1, R2, R4 | CRD-F01, CRD-F02, CRD-F07 | Holder | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0920 | EVT-S02 | ORG-S10 | EVT | R3 | EVT-F01, EVT-F02 | By audience | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0921 | JOB-S06 | ASM-S08 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0921 | JOB-S06 | ASM-S08 | JOB | R1, R2 | JOB-F06, REC-F05, REC-F12 | The candidate | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0922 | MNT-S07 | PAY-S04 | MNT | R3 | MNT-F03, MNT-F04, MNT-F07 | Parties; supervisor reads times | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0923 | PRJ-S08 | MSG-S02 | PRJ | R3 | PRJ-F05 | Owner and accepted members | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0924 | VEN-S06 | MSG-S02 | VEN | R5 | VEN-F02 | ventures.match.use, preference on | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
@@ -1024,7 +1024,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 
 ## 5. Critical-path transition contracts
 
-The transitions directly below were expanded on 26 December 2026 and still lack exact FR/BR/TC links. §5.1 holds the sign-in and payment path contracts written on 27 December 2026 with every §3 field; the seven identity and payment contracts that used to sit here were replaced by their fuller versions there. All are still DRAFT: none has a run test or a permission review.
+The transitions directly below were expanded on 26 December 2026 and still lack exact FR/BR/TC links. §5.1 holds the sign-in and payment path contracts and §5.2 the assessment, hiring and support path contracts, both written on 27 December 2026 with every §3 field. The 19 identity, payment, assessment, jobs, recruitment and support contracts that used to sit here were replaced by their fuller versions there; the seven left here cover organizations and learning. All are still DRAFT: none has a run test or a permission review.
 
 ### NAV-GF-0241 — ORG-S01 → ORG-S02
 
@@ -1093,126 +1093,6 @@ The transitions directly below were expanded on 26 December 2026 and still lack 
 - **Trigger and validation:** Open the assigned review from the task queue or notification and submit rubric feedback. Validate due date, required rubric fields and forbidden identifying disclosure.
 - **System response and data:** Record reviewer response and move the review to submitted; reveal feedback only at the configured release point.
 - **Failure and recovery:** Missing assignment, conflict or withdrawn submission denies access; reassign to another reviewer or return to the course task queue. Failed submission remains draft.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0010 — ASM-S08 → ASM-S09
-
-- **Actor:** The person assigned to the assessment.
-- **Preconditions / permission:** Assignment must be active, within the attempt window, not already consumed beyond the limit, and the person's identity/session must satisfy exam policy.
-- **Trigger and validation:** Select start/resume. Validate assignment ownership, exam window, accommodation, integrity notice and required secure-session preconditions.
-- **System response and data:** Create/resume one attempt, record start/version and launch the assessment. A retry must resolve the original attempt state rather than create a duplicate.
-- **Failure and recovery:** If runtime/proctoring/network fails, record outage/checkpoint evidence and route to resume, reschedule, void or appeal according to the assessment rule; do not mark complete.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0013 — ASM-S09 → ASM-S10
-
-- **Actor:** The assigned test taker.
-- **Preconditions / permission:** Attempt belongs to the current user; submission is allowed by state/time/attempt policy. Result may be pending rather than final.
-- **Trigger and validation:** Submit answers or reach an enforced expiry. Validate completeness where required, save final answer snapshot and apply submission idempotency.
-- **System response and data:** Show a receipt/result state; distinguish submitted, auto-scored, awaiting manual grading, integrity review and final result.
-- **Failure and recovery:** Unknown submission outcome is reconciled by attempt ID before retry. Failed submission remains resumable if policy permits; a void/integrity hold routes to explanation/appeal.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0015 — ASM-S10 → SKL-S02
-
-- **Actor:** Evidence owner viewing an assessment result.
-- **Preconditions / permission:** Only an authorized, finalized result with a governed mapping to a skill can become skill evidence; raw score is not automatically a verified capability claim.
-- **Trigger and validation:** Open the skill/evidence relation from the result. Validate issuer, rubric/version, identity match, validity, consent and evidence dispute/revocation state.
-- **System response and data:** Attach an attributable evidence reference to the skill record; preserve result source and status; allow the owner to inspect/correct/share under policy.
-- **Failure and recovery:** Pending, appealed, voided, invalid or unmapped results remain separate from verified skill evidence; show why no evidence is attached and a correction/dispute route.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0127 — JOB-S01 → JOB-S02
-
-- **Actor:** Visitor or adult candidate.
-- **Preconditions / permission:** Public job detail must be active and visible. Candidate-only insights require an authenticated eligible adult context.
-- **Trigger and validation:** Open a search result or direct job link. Validate publication/expiry, region and moderation visibility.
-- **System response and data:** Render employer identity/verification status, responsibilities, pay/location/terms, process, required skills and report route.
-- **Failure and recovery:** Expired, withdrawn, hidden or restricted jobs show a neutral unavailable state; preserve saved-search context and offer related opportunities.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0129 — JOB-S02 → JOB-S04
-
-- **Actor:** Eligible adult candidate.
-- **Preconditions / permission:** Candidate must be signed in, satisfy job-specific eligibility and consent to the employer's stated use of selected evidence. Job must still accept applications.
-- **Trigger and validation:** Select apply and review application data/evidence before submission. Validate deadline, duplicate application, required fields, attachments and consent scope.
-- **System response and data:** Create a pending application draft or application submission flow; build a purpose-bound evidence snapshot and move to candidate confirmation.
-- **Failure and recovery:** If sign-in is required, return to the same job after authentication. If closed/ineligible, explain reason; do not silently discard entered data or disclose other candidates.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0134 — JOB-S04 → JOB-S06
-
-- **Actor:** Applicant / candidate.
-- **Preconditions / permission:** Submission must be accepted, deduplicated and bound to the job/version; application detail is owner-only for the candidate and scoped to hiring team for staff.
-- **Trigger and validation:** Confirm submit. Validate idempotency key, eligibility, deadline, required disclosure and consent at commit time.
-- **System response and data:** Create the application, snapshot chosen evidence, record submission receipt, emit the candidate/recruiter notification events and route to the candidate's own application detail.
-- **Failure and recovery:** Timeout is reconciled by application idempotency key before retry. Duplicate returns existing application; failure preserves draft. Candidate can withdraw through the canonical status workflow.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0335 — REC-S03 → REC-S04
-
-- **Actor:** Recruiter or hiring-team member.
-- **Preconditions / permission:** Must have recruitment.candidate.read for this organization/requisition and candidate stage; interviewer view is further minimized.
-- **Trigger and validation:** Select a candidate card/row. Revalidate requisition access, candidate relationship, data purpose and current pipeline stage.
-- **System response and data:** Load candidate detail with only the authorized evidence packet, application history and actions for the current stage.
-- **Failure and recovery:** Revoked role, closed requisition or stale stage blocks access and returns to queue; inaccessible candidate identity is not confirmed. Log purpose and access.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0340 — REC-S04 → REC-S10
-
-- **Actor:** Authorized hiring decision participant.
-- **Preconditions / permission:** Decision requires recruitment.decision.record; rejection additionally requires recruitment.candidate.reject. Decision-maker must not be conflicted and must review the stated criteria and available human evidence.
-- **Trigger and validation:** Open the decision action from candidate detail and enter outcome plus reason. Validate process stage, authority, required scorecards/approvals and candidate communication terms.
-- **System response and data:** Create a draft or recorded decision with actor, reason and timestamp; send only after any required approval; update pipeline state and notification task.
-- **Failure and recovery:** Missing evidence, conflicted actor, stale stage or denied permission prevents mutation. Route back to candidate/review queue, request missing scorecards or escalate; never auto-reject.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0347 — REC-S09 → REC-S10
-
-- **Actor:** Hiring manager or authorized decision participant.
-- **Preconditions / permission:** The interview must be complete; required scorecards must be independently submitted; decision permission and separation-of-duties checks apply.
-- **Trigger and validation:** Open decision after the final required scorecard. Validate scorecard completeness, interviewer conflicts, interview status and reason code.
-- **System response and data:** Make a human decision record, then route to the decision/offer workflow; keep each scorecard's author and visibility rules intact.
-- **Failure and recovery:** No-show, incomplete scorecard, conflict or technical failure returns to interview queue/reschedule/appeal; no incomplete panel silently becomes a final rejection.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0348 — REC-S10 → REC-S11
-
-- **Actor:** Authorized recruiter / approver.
-- **Preconditions / permission:** A positive human decision must exist. Offer prepare/send/approve permissions are separate; offer approver must satisfy separation of duties and any policy threshold.
-- **Trigger and validation:** Choose prepare offer and enter terms; validate approved range, pay transparency, currency, jurisdiction, expiry and signer authority.
-- **System response and data:** Create versioned offer draft, route to required approver, then send immutable offer version to candidate when approved.
-- **Failure and recovery:** Approval rejection returns editable draft with reason; stale or unauthorized terms cannot be sent; candidate sees a secure offer state and negotiate/decline/accept/expiry routes.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0413 — TRS-S09 → TRS-S10
-
-- **Actor:** Any person submitting a support request.
-- **Preconditions / permission:** Public or signed-in contact path according to case category; signed-in history is owner-only. Attachments are scanned and access minimized.
-- **Trigger and validation:** Submit category, issue description, urgency and safe attachments. Validate required fields, prohibited data prompts, file safety and duplicate-case policy.
-- **System response and data:** Create ticket with reference, permitted contact channel and SLA category; show it in the requester's support list and notify the assigned queue.
-- **Failure and recovery:** Upload failure permits safe retry/cancel; abusive/illegal content is handled under policy. If creation outcome is unknown, reconcile by request reference before resubmission.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0415 — TRS-S11 → TRS-S12
-
-- **Actor:** Assigned support agent with ticket/account scope.
-- **Preconditions / permission:** Source access requires trust.ticket.read/reply. Account lookup must be justified by the active ticket and any additional identity.account.read grant; no general record browsing.
-- **Trigger and validation:** Open the related account from the support ticket. Validate assignment, case-purpose and scope; redact unrelated evidence/private messages.
-- **System response and data:** Load only account fields needed to resolve this ticket and expose separately permissioned actions with audit reasons.
-- **Failure and recovery:** If access is overbroad or purpose is missing, deny and escalate. A support agent cannot change trust/finance/identity state without the distinct permission and approval workflow.
 - **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
 - **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
 
@@ -1582,6 +1462,357 @@ Shared facts for the sign-in contracts: answers never reveal whether an account 
 | Back, deep link, session | Back to PAY-S12 |
 | Requirements and tests | OPEN: join to PAY-F03 and PAY-F05 acceptance criteria |
 
+### 5.2 Assessment, hiring and support path contracts
+
+These 23 transitions carry every field of §3, in the same form as §5.1. Each field is taken from the owning feature specification, its API operations and the screen specification, and names the requirement (`.R`), acceptance (`.A`) and test (`.T`) IDs that exist there. A field the sources do not settle says OPEN. **Status of every contract below: DRAFT CONTRACT — all §3 fields written and joined to canonical IDs; not validated, because no test has run and no permission review has been done.**
+
+Shared facts for the assessment contracts: the server sets the deadline (ASM-F06.R1); answer keys and hidden tests never reach the browser (ASM-F06.R9); adjustments leave no trace that organizers, graders or employers can read (ASM-F06.R7). Shared facts for the hiring contracts: the employer receives a snapshot, never the live profile (JOB-F05 permissions); the candidate sees only the wording of the candidate status table (JOB-F06.R1); fit and scorecards never produce a total, percentage or rank (JOB-F03.R4, REC-F06.R2). Shared facts for the support contracts: an agent sees account data only through an active grant for that person, area and ticket (TRS-F05.R2), and no function opens a session as another person (TRS-F05.R5).
+
+#### NAV-GF-0010 — ASM-S08 Test lobby → ASM-S09 Test
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Start" in the lobby after accepting the conditions; ASM-P28 `action=accept`, then ASM-P29 starts the clock |
+| Actor and context | The assigned test taker: learner, candidate, student or contest participant |
+| Permission and preconditions | `assessment.attempt.take` on the own assignment; assignment open; conditions accepted; identity check passed for controlled mode (ASM-F06 preconditions) |
+| Data | Conditions version, client capability report; the server creates the attempt and its deadline. Answer keys and hidden tests are never sent (ASM-F06.R9) |
+| Validation and rules | ASM-B09–B13, ASM-B16, ASM-B19, ASM-B22, ASM-B27. The lobby lists the conditions of ASM-B13 and checks browser, connection and, if needed, microphone |
+| System behaviour | Synchronous start; deadline = start + duration + approved adjustment + credited incident time (ASM-F06.R1) |
+| Success | ASM-S09 with the first section and the remaining time |
+| Failure and recovery | Not open yet: date in the person's own zone and "Add to calendar". Closed: who to contact. Browser lacks a function: the lobby says so before the clock starts (ASM-F06 edge cases). Declining a hiring test: the employer sees "Declined" without a reason |
+| Back, deep link, session | OPEN: back behaviour before the start is not specified. A second device opening the attempt asks "This test is open on another device. Continue here?" (ASM-F06.R4) |
+| Requirements and tests | ASM-F06.R1, R4, R9; ASM-F06.A1/T1 |
+
+#### NAV-GF-0011 — ASM-S08 Test lobby → ASM-S22 Adjustments
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Ask for adjustments" in the lobby; ASM-P49 |
+| Actor and context | The assigned test taker |
+| Permission and preconditions | Own assignment, before the clock starts. Decisions: `assessment.adjustment.manage`; for hiring tests only platform staff decide, so the employer never learns of the request (ASM-F06 permissions) |
+| Data | Needs and optional request text; kept out of every recruitment response (REC-F04.R5) |
+| Validation and rules | ASM-B22 (OPEN: limits of the request text not stated on this screen) |
+| System behaviour | Extra time of 25% or 50% is given at once (ASM-S22 empty state); other needs wait for a decision (ASM-P51, ASM-P52) |
+| Success | [return] ASM-S08 with the approved adjustment counted in the stated duration |
+| Failure and recovery | OPEN: the message when a request is refused or not decided before the window closes |
+| Back, deep link, session | [return] the screen that opened it (ASM-S22 path) |
+| Requirements and tests | ASM-F06.R7; ASM-F06.A5/T5; REC-F04.A3/T3 |
+
+#### NAV-GF-0013 — ASM-S09 Test → ASM-S10 Result
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Submit" after the summary, or the deadline passes; ASM-P33 |
+| Actor and context | Test taker; the system when time ends |
+| Permission and preconditions | Own live attempt, one live session |
+| Data | Saved answers with sequence numbers; optional AI-use statement; receipt with time and number of answers |
+| Validation and rules | Answer shape and size per type; an older sequence number is ignored (ASM-F06 validation); ASM-B16 for release |
+| System behaviour | One submission per attempt however often it is sent (ASM-F06.R8); saves are accepted until 30 seconds after the deadline, then the last saved answers are submitted within 60 seconds (ASM-F06.R3); ASM-V01 starts grading (ASM-F07) |
+| Success | Receipt, then ASM-S10 when the result is released, or its waiting state: "Example Ltd will release this by 12 March at the latest." |
+| Failure and recovery | Not saved: "Not saved yet. We keep trying; you can go on". Time over: "Time is over. Your last saved answers were submitted at 10:45". Late save: refused with `attempt_closed` (ASM-F06.A3). Platform incident: the lost time is added and shown. Integrity review open: "Result on hold" with the reason and ASM-S15 (ASM-F07.A5) |
+| Back, deep link, session | Connection lost: work continues on loaded questions for up to 5 minutes (ASM-F06.R5); device lost: continue elsewhere and the earlier screen becomes read-only (ASM-F06.R4) |
+| Requirements and tests | ASM-F06.R2–R5, R8; ASM-F06.A2/T2, A3/T3, A4/T4; ASM-F07.A5/T5 |
+
+#### NAV-GF-0721 — ASM-S09 Test → ASM-S04 Coding workspace
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Opening a coding question inside the test; run ASM-P10–P12, save ASM-P15, submit ASM-P16 |
+| Actor and context | Test taker inside a live attempt |
+| Permission and preconditions | Live attempt; the item is of coding type |
+| Data | Code and run results; hidden tests are never sent (ASM-F06.R9) |
+| Validation and rules | ASM-F02, ASM-F03 |
+| System behaviour | Runs are queued and executed in isolation (ASM-F03); the attempt clock keeps running |
+| Success | The workspace embedded in ASM-S09; [return] ASM-S09 |
+| Failure and recovery | Waiting: "Your code is in the queue." Platform fault: "We could not run this. Your code is saved." Offline: Run disabled. A code job ending in `platform_error` holds the score and repeats the job (ASM-F07 edge cases) |
+| Back, deep link, session | Same session rule as ASM-S09 |
+| Requirements and tests | ASM-F06.R9; OPEN: join to ASM-F02 and ASM-F03 acceptance criteria |
+
+#### NAV-GF-0015 — ASM-S10 Result → SKL-S02 Skill and its evidence
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "See this skill" on a passed result; SKL-P10, SKL-P11 read the skill |
+| Actor and context | The person whose result it is |
+| Permission and preconditions | Evaluation final and released; no open integrity review (ASM-F07.R5) |
+| Data | ASM-V02 has created or updated evidence in SKL; for a hiring result, keeping it as evidence is the person's choice (ASM-P65) |
+| Validation and rules | ASM-B16 |
+| System behaviour | Navigation; evidence already exists. A newer evaluation stays current even if events arrive out of order (ASM-F07.A6) |
+| Success | SKL-S02 with the attempt listed as proof |
+| Failure and recovery | Upheld integrity case: ASM-V03 revokes the evidence and badge (ASM-F09.A2); the skill page no longer lists it |
+| Back, deep link, session | Back to ASM-S10 |
+| Requirements and tests | ASM-F07.R5, R6; ASM-F07.A6/T6; ASM-F09.A2/T2 |
+
+#### NAV-GF-0014 — ASM-S10 Result → CRD-S02 Credential
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "See your credential" when the result created one |
+| Actor and context | Holder |
+| Permission and preconditions | Passed, released evaluation that the exam grants a credential for |
+| Data | Credential created from ASM-V02 |
+| Validation and rules | CRD rules; name confirmation before signing ("It can't be changed after signing without a new certificate") |
+| System behaviour | Navigation |
+| Success | CRD-S02 |
+| Failure and recovery | A regrade that crosses the pass mark upwards creates evidence and credentials, and the earlier result stays in the history (ASM-F07 edge cases). Revoked: reason, date and "Contest this" |
+| Back, deep link, session | Back to ASM-S10 |
+| Requirements and tests | OPEN: join to the CRD issuing feature's acceptance criteria |
+
+#### NAV-GF-0722 — ASM-S10 Result → ASM-S15 Your explanation
+
+| Field | Contract |
+|---|---|
+| Trigger and action | The link on a held result, or the notice of a review; ASM-P48 reads the case, ASM-P46 and ASM-P47 answer it |
+| Actor and context | The person whose attempt is under review |
+| Permission and preconditions | An integrity review open on the own attempt; `assessment.appeal.create` for an appeal |
+| Data | The points noticed in plain words; explanation up to 3,000 characters and 5 files (ASM-F09 validation) |
+| Validation and rules | ASM-B19, ASM-B20, ASM-B21, ASM-B25 |
+| System behaviour | The person is told within 1 working day what was noticed and by when (ASM-F09.R3); 7 days to explain, decision within 10 working days after (ASM-F09.R4) |
+| Success | Opening text: "We noticed something we would like to understand. This is not a finding against you." Cleared: the result is released (ASM-F09.A5) |
+| Failure and recovery | No explanation in 7 days: the reviewer decides on what exists, and silence is not an admission. Upheld: one appeal within 14 days to a different reviewer (ASM-F09.R7, A3) |
+| Back, deep link, session | [return] ASM-S10. Can also be answered through the help desk by voice |
+| Requirements and tests | ASM-F09.R2–R4, R7; ASM-F09.A1/T1, A3/T3, A5/T5 |
+
+#### NAV-GF-0127 — JOB-S01 Job search → JOB-S02 Job page
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Opening a result in search; JOB-P12 lists, JOB-P13 reads the page |
+| Actor and context | Visitor or signed-in person |
+| Permission and preconditions | Public. Hidden employers and applied jobs need sign-in (JOB-F02 permissions) |
+| Data | Post ID and slug; active filters kept for Back |
+| Validation and rules | JOB-B03, JOB-B19, JOB-B20, JOB-B22; only `open` posts whose closing date has not passed are returned (JOB-F02.R2) |
+| System behaviour | Navigation; fit is computed only for the signed-in person with `career_guidance` consent (JOB-F03 permissions) |
+| Success | JOB-S02 showing pay or its reason, place and mode, skills, selection steps, reply time, closing date and the hiring organization (JOB-F03.R1) |
+| Failure and recovery | Search down: a plain list of recent posts with a notice. Post closed since the list loaded: the page says when it closed and offers similar open jobs (JOB-F03.A5) |
+| Back, deep link, session | OPEN: restoring the list position is not specified; active filters stay as removable chips (JOB-F02.R4) |
+| Requirements and tests | JOB-F02.R2; JOB-F02.A3/T3; JOB-F03.R1, R6; JOB-F03.A5/T5 |
+
+#### NAV-GF-0129 — JOB-S02 Job page → JOB-S04 Apply
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Apply"; JOB-P22 starts or resumes the draft |
+| Actor and context | Signed-in person aged 18 or over |
+| Permission and preconditions | `jobs.application.submit`; post open; no active application for it; no waiting period running (JOB-F05 preconditions) |
+| Data | Posting ID, source, optional referral ID; one draft per person and post (JOB-F05.R1) |
+| Validation and rules | JOB-B08, JOB-B13–B18, JOB-B27 |
+| System behaviour | Synchronous; an existing draft is resumed |
+| Success | JOB-S04 with contact details, the preferred résumé version and the post's questions; no evidence pre-selected (JOB-F05.R3) |
+| Failure and recovery | Already applied: "You already applied on 12 January. Open your application." Waiting period: the first possible date (JOB-F05.A4). Aged 17: 403 and nothing stored (JOB-F05.A5). Account restricted: drafts stay, submission blocked with the appeal link |
+| Back, deep link, session | OPEN: the sign-in return for a signed-out visitor is not specified for jobs |
+| Requirements and tests | JOB-F05.R1, R3, R5; JOB-F05.A4/T4, A5/T5 |
+
+#### NAV-GF-0134 — JOB-S04 Apply → JOB-S06 Application detail
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Confirm the sharing notice and submit; JOB-P26 preview, JOB-P27 submit with `preview_hash` |
+| Actor and context | Applicant |
+| Permission and preconditions | Own draft; post still open; notice confirmed |
+| Data | Snapshot of name, chosen contacts, chosen sections, résumé version and hash, chosen evidence, answers, post version, notice version and time. Never sex, date of birth, photo, religion, caste, marital status, pay expectation, private notes, fit or platform activity (JOB-F05 snapshot) |
+| Validation and rules | Required answers present, files scanned clean, one contact channel, confirmed notice (JOB-F05 validation); no question about protected characteristics or current pay (JOB-F05.R9) |
+| System behaviour | Application, snapshot, consent reference and JOB-V03 in one transaction (JOB-F05.R4); concurrent submits give one application (JOB-F05.R5, A2); REC creates exactly one candidate within 60 seconds (REC-F02.R1) |
+| Success | JOB-S06 with what happens next, by when, and how to ask for adjustments; status "Received" until a team member opens it (JOB-F06.R2) |
+| Failure and recovery | Post closed while drafting: refused with the reason, and the draft can be used for a similar job. Post changed: changes shown before the preview. Evidence revoked between preview and submit: confirm again without it. Unsafe file: refused, other content kept |
+| Back, deep link, session | Leaving early keeps the draft 30 days. Double click or lost connection: the idempotency key returns the first result |
+| Requirements and tests | JOB-F05.R2, R4, R5, R9; JOB-F05.A1/T1, A2/T2, A3/T3, A6/T6; JOB-F06.A1/T1; REC-F02.A1/T1 |
+
+#### NAV-GF-0921 — JOB-S06 Application detail → ASM-S08 Test lobby
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Take the test" after the employer sent one with REC-P15 |
+| Actor and context | Candidate |
+| Permission and preconditions | Active application; a test assigned to the candidate |
+| Data | Assignment ID; length, purpose, rules and how to ask for adjustments are shown before acceptance (REC-F04.R1) |
+| Validation and rules | REC-B03, REC-B10, REC-B11 |
+| System behaviour | Navigation |
+| Success | ASM-S08 for that assignment |
+| Failure and recovery | Candidate withdraws first: open tests close (JOB-F06.R4) and no result is readable in REC (REC-F04.A4) |
+| Back, deep link, session | The invitation notice links to the same lobby |
+| Requirements and tests | REC-F04.R1, R5; REC-F04.A4/T4; JOB-F06.R4 |
+
+#### NAV-GF-0138 — JOB-S06 Application detail → REC-S08 Choose interview time
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Choose a time" when the team offered interview times; REC-P24 reads, REC-P25 chooses, proposes, moves or cancels |
+| Actor and context | Candidate as a participant |
+| Permission and preconditions | Active application; interview offered with 1 to 10 times (REC-F05 main flow) |
+| Data | Times in UTC with the chosen zone; each participant sees their own zone by name and offset (REC-F05.R1); adjustment request through REC-P17 |
+| Validation and rules | REC-B11–B14; at least 24 hours of notice unless the candidate agrees |
+| System behaviour | A slot is booked for all participants or none (REC-F05.R2) |
+| Success | Calendar entry with place or room, names, roles and length for everyone |
+| Failure and recovery | Slot taken meanwhile: free alternatives are shown (REC-F05.A2). None suits: propose up to 3 times. Unanswered: reminders after 2 and 4 days, then `expired` with no decision taken by itself (REC-F05.R4) |
+| Back, deep link, session | [return] JOB-S06 |
+| Requirements and tests | REC-F05.R1, R2, R4; REC-F05.A1/T1, A2/T2, A5/T5 |
+
+#### NAV-GF-0139 — JOB-S06 Application detail → REC-S12 Offer to the candidate
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Read your offer" after the employer sent one; REC-P37 |
+| Actor and context | Candidate |
+| Permission and preconditions | Active application; a sent offer version |
+| Data | All terms of the open version; differences from the post in words (REC-F07.R5) |
+| Validation and rules | REC-B17–B21 |
+| System behaviour | Navigation; no countdown on the page |
+| Success | REC-S12 with the pay table and the answer date |
+| Failure and recovery | Expired: "This offer ended on 4 March. You can ask the employer to renew it." Withdrawn while reading: the reason and the employer contact |
+| Back, deep link, session | Notification links to the same offer |
+| Requirements and tests | REC-F07.R5, R8 |
+
+#### NAV-GF-0335 — REC-S03 Pipeline → REC-S04 Candidate
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Opening a candidate card or row; REC-P09 |
+| Actor and context | `recruiter`, `hiring_manager` or `agency_recruiter` in the hiring team |
+| Permission and preconditions | `recruitment.candidate.read`; membership of the job's hiring team. An organization owner outside the team gets 404 (REC-F02.A5) |
+| Data | Snapshot, answers, evidence, history and notes; never the live profile |
+| Validation and rules | REC-B01–B03, REC-B05, REC-B07, REC-B16, REC-B27 |
+| System behaviour | The first opening by a team member sends status `in_review` (REC-F02.R5); every opening is logged with person and reason (REC-F02.R8) |
+| Success | REC-S04 with "What was sent" in headings per section |
+| Failure and recovery | Candidate withdrawn: résumé and contact details hidden within 60 seconds (REC-F02.R7) |
+| Back, deep link, session | Keys J and K move between candidates and can be turned off |
+| Requirements and tests | REC-F02.R5, R7, R8; REC-F02.A5/T5; JOB-F06.A1/T1 |
+
+#### NAV-GF-0340 — REC-S04 Candidate → REC-S10 Decision
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Decide" on the candidate; REC-P26 reads scorecards, REC-P29 records the decision |
+| Actor and context | Hiring manager |
+| Permission and preconditions | `recruitment.decision.record`; interview held, or a decision without one explained (REC-F06 preconditions) |
+| Data | Topics side by side with gaps and disagreement; no average, total or ranking (REC-F06.R2) |
+| Validation and rules | REC-B03–B05, REC-B14–B16; reason code; note of at least 20 characters for `other` |
+| System behaviour | Synchronous record; candidate message and REC-V05 wait for the undo period (REC-F06.R5) |
+| Success | REC-S10 |
+| Failure and recovery | Missing card without explanation: 422 with REC-B15 (REC-F06.A2). Decider with a declared tie, a service account or an AI feature: refused (REC-F06.R4, A4) |
+| Back, deep link, session | Back to REC-S04 with nothing recorded |
+| Requirements and tests | REC-F06.R2–R5; REC-F06.A2/T2, A4/T4 |
+
+#### NAV-GF-0347 — REC-S09 Interviews and scorecard → REC-S10 Decision
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Submit the own scorecard; REC-P27 saves, REC-P28 submits |
+| Actor and context | Interviewer |
+| Permission and preconditions | `recruitment.scorecard.submit`; named interviewer of a held interview |
+| Data | Rating on a 4-step scale or "Not assessed" per topic, with an observation of at least 20 characters |
+| Validation and rules | REC-B03, REC-B04, REC-B14, REC-B15; protected topics in notes are warned and the warning stored (REC-F06.R6) |
+| System behaviour | Other people's cards open only after the own one is submitted (REC-F06.R1) |
+| Success | REC-S10 with the submitted cards |
+| Failure and recovery | Opening others too early: "Submit your own scorecard first. This keeps feedback independent." Missing card: reminders after 1 and 2 working days, or waived with a reason |
+| Back, deep link, session | Draft kept; amendment keeps the first text visible |
+| Requirements and tests | REC-F06.R1, R6; REC-F06.A1/T1 |
+
+#### NAV-GF-0348 — REC-S10 Decision → REC-S11 Offer
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Prepare offer"; REC-P29 `type=prepare_offer`, then REC-P31 creates the draft |
+| Actor and context | Hiring manager, then recruiter |
+| Permission and preconditions | `recruitment.decision.record`; `recruitment.offer.prepare` |
+| Data | Pay, components, start date, place, type, probation, benefits, conditions, answer date and letter; pay hidden from people without `recruitment.candidate.read_pay` (REC-F07.R6) |
+| Validation and rules | REC-B17–B21; pay not below the post version's lower bound unless the candidate agreed in writing; answer date 3 to 60 days ahead; no fee or deposit for the candidate |
+| System behaviour | The decision waits for the undo period (REC-F06.R5); the offer stays a draft until approved |
+| Success | REC-S11 with differences from the post marked |
+| Failure and recovery | Openings already filled: the sender is warned before sending |
+| Back, deep link, session | Undo within the period returns the candidate to the earlier state with no message (REC-F06.A3) |
+| Requirements and tests | REC-F06.R5; REC-F06.A3/T3; REC-F07.R5, R6 |
+
+#### NAV-GF-0350 — REC-S11 Offer → REC-S12 Offer to the candidate
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Approve and send; REC-P33 asks for approval, REC-P34 approves with step-up, REC-P35 sends |
+| Actor and context | Approver, then sender; the candidate receives it |
+| Permission and preconditions | `recruitment.offer.approve`, `recruitment.offer.send`; the approver did not prepare or last change the offer (REC-F07.R1) |
+| Data | The approved version, never changed after sending (REC-F07.R2) |
+| Validation and rules | REC-B17–B21 |
+| System behaviour | A changed term returns an approved offer to `draft`; send with step-up when there is no second approver |
+| Success | Candidate notified; REC-S12 opens on the new version |
+| Failure and recovery | Preparer approves: 422 with REC-B17 (REC-F07.A2). Earlier answer date set after sending: 422 with REC-B19 (REC-F07.A6) |
+| Back, deep link, session | — |
+| Requirements and tests | REC-F07.R1, R2; REC-F07.A2/T2, A6/T6 |
+
+#### NAV-GF-0352 — REC-S12 Offer to the candidate → JOB-S06 Application detail
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Accept with step-up, decline, ask for a change, or go back; REC-P38 |
+| Actor and context | Candidate in their own session |
+| Permission and preconditions | `recruitment.offer.accept`; only the open version; a recruiter session gets 404 (REC-F07.A5) |
+| Data | Version number and answer |
+| Validation and rules | REC-B17–B21; campus one-offer policy (INT-24) |
+| System behaviour | Exactly one of accept, decline, withdraw, expire or replace succeeds for a version (REC-F07.R4); REC-V04 published once on acceptance |
+| Success | JOB-S06 shows "Offer accepted" and both sides have the copy (REC-F07.A1) |
+| Failure and recovery | Accept and withdraw together: one wins and the other gets 409 with the result (REC-F07.A3). Older version: 409 and the current version shown (REC-F07.A4). Second acceptance under a campus policy: refused with that policy |
+| Back, deep link, session | Change of mind after acceptance: the candidate ends it with an optional reason |
+| Requirements and tests | REC-F07.R3, R4; REC-F07.A1/T1, A3/T3, A4/T4, A5/T5 |
+
+#### NAV-GF-0413 — TRS-S09 Contact support → TRS-S10 My support requests
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Send the request; TRS-P20 (signed out through the public form) |
+| Actor and context | Any person, from any account state, including signed out (TRS-F05.R1) |
+| Permission and preconditions | `trust.ticket.create` |
+| Data | Category, subject 5–120 characters, description; card numbers, passwords and identity numbers typed in are hidden and the writer warned (TRS-F05.R6) |
+| Validation and rules | TRS-B12, TRS-B15–B18 |
+| System behaviour | The ticket gets a reference, category, priority and target time; matching help articles are offered and can be skipped |
+| Success | "We have your request HD-4T8P1C. A person will answer by 18:00 today." then TRS-S10 |
+| Failure and recovery | Cannot sign in: the ticket is limited to recovery and no account fact is confirmed in the thread; recovery runs through IDN-F04 |
+| Back, deep link, session | Without sign-in, an email with a code opens a ticket limited to recovery (TRS-F05 alternative flow b) |
+| Requirements and tests | TRS-F05.R1, R6; TRS-F05.A6/T6 |
+
+#### NAV-GF-0414 — TRS-S10 My support requests → TRS-S13 Support access
+
+| Field | Contract |
+|---|---|
+| Trigger and action | The agent's access request arrives as a push or in the thread; the person answers with TRS-P27 after step-up |
+| Actor and context | The person who opened the ticket |
+| Permission and preconditions | An open ticket; an agent request for named areas for 15, 30 or 60 minutes with a reason |
+| Data | Areas from a closed list; messages, assessment answers, payout numbers, identity documents and secrets are never in it (TRS-F05 validation) |
+| Validation and rules | TRS-B12, TRS-B15–B18 |
+| System behaviour | The grant ends within 10 seconds when its time passes, the ticket is solved, the person ends it or the agent's role changes (TRS-F05.R3); every page opened under it is recorded (TRS-F05.R4) |
+| Success | Agreed: the agent sees the approved areas read-only, and nothing else (TRS-F05.A2) |
+| Failure and recovery | Refused or not answered: "We will help you without access." The ticket stays open and its target is unchanged (TRS-F05.A5) |
+| Back, deep link, session | Back to the ticket |
+| Requirements and tests | TRS-F05.R2–R4; TRS-F05.A1/T1, A2/T2, A5/T5 |
+
+#### NAV-GF-0418 — TRS-S13 Support access → TRS-S02 Safety centre
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Stop access" or Back after reviewing who looked; TRS-P29 ends, TRS-P28 lists |
+| Actor and context | Account owner |
+| Permission and preconditions | Signed in |
+| Data | Who looked, when, why and at what, in plain words (TRS-F05.R4) |
+| Validation and rules | TRS-B15–B17 |
+| System behaviour | Stopping makes the agent's requests fail within 10 seconds (TRS-F05.A3) |
+| Success | TRS-S02 with the support-access section updated. Empty: "Nobody from our staff has looked at your account." |
+| Failure and recovery | Emergency access taken by two staff: the person is told when it ends and a privacy review task exists (TRS-F05.A4) |
+| Back, deep link, session | — |
+| Requirements and tests | TRS-F05.R3, R4; TRS-F05.A3/T3, A4/T4 |
+
+#### NAV-GF-0415 — TRS-S11 Support desk → TRS-S12 Account (staff)
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Open account" from a ticket; TRS-P30 search, TRS-P31 account state |
+| Actor and context | Support agent on the separate staff host (TRS-F06 main flow) |
+| Permission and preconditions | `identity.account.read`; a ticket or case reference; an active grant for account data beyond the ticket-safe fields (TRS-F05.R2) |
+| Data | Status, creation date, country, roles and open cases; contact details masked and revealed one at a time with a reason written to the audit log (TRS-F08.R1) |
+| Validation and rules | TRS-B07, TRS-B17, TRS-B22, TRS-B26; reason and reference required; name-only search refused |
+| System behaviour | Each read of P3 or P4 data is logged with the ticket reference (TRS-F06.R7); the audit entry is written in the same transaction as any change (TRS-F06.R1) |
+| Success | TRS-S12 with actions allowed by policy |
+| Failure and recovery | No grant: only ticket-safe fields return and the attempt is logged (TRS-F05.A1). Name-only search: refused with the second detail needed (TRS-F08.A5). No result: "No account matches. Check the spelling or use the account ID." |
+| Back, deep link, session | Staff sessions end after 30 minutes without activity and after 8 hours (TRS-F06.R8) |
+| Requirements and tests | TRS-F05.R2, A1/T1; TRS-F06.R1, R7, R8; TRS-F08.R1, R7; TRS-F08.A5/T5, A6/T6 |
+
 ## 6. Text-only destination resolution
 
 **Status:** RESOLVED at the navigation-row level on 27 December 2026 (UXF-001). Every one of the 405 navigation rows now names a screen ID or a defined tag in both halves. The tag vocabulary and the per-row resolution are in [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags).
@@ -1622,8 +1853,8 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Entry/exit completeness | 405 / 405 rows name a screen ID or defined tag in both halves | Repeat after any screen change |
 | Entry/exit reciprocity | Every entry-declared edge is now in its source's exit row, except the 33 from the PLT-S01 rule; 400 exit edges are not echoed in the destination's entry, which is expected because an entry names the main ways in | RESOLVED (UXF-023) |
 | Source permission captured | Source access context copied for every candidate edge | Recheck destination authorization and action permission |
-| Trigger/action IDs | Written with API operation IDs for the 24 transitions in §5.1; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
-| Preconditions/data/validation | COMPLETE-DRAFT for the 24 sign-in and payment transitions in §5.1; PARTIAL for 19 earlier critical-path transitions; OPEN for the remainder | Contract fields above and source evidence |
+| Trigger/action IDs | Written with API operation IDs for the 47 transitions in §5.1 and §5.2; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
+| Preconditions/data/validation | COMPLETE-DRAFT for 47 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2); PARTIAL for 7 earlier organization and learning transitions; OPEN for the remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
 | External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in has no contract yet (UXF-024) | Contract for consumer sign-in providers; owner review |
@@ -1632,7 +1863,7 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 
 ## 9. Immediate work queue
 
-1. Complete the remaining transition contracts, grouped by domain. Sign-in and payment are drafted in §5.1; next are assessment, recruitment, trust and privacy.
+1. Complete the remaining transition contracts, grouped by domain. Sign-in and payment are drafted in §5.1, and the main assessment, hiring and support paths in §5.2; next are learning, organizations, privacy requests and the remaining hiring links.
 2. Write the consumer sign-in provider contract that IDN-F01 cites but INT-48 does not cover (UXF-024).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).

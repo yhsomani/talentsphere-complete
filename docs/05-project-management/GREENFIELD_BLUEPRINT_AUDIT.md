@@ -108,7 +108,7 @@ A follow-on documentation branch, `docs/flow-first-master-architecture-2026-12-2
 
 ### 8.2 Important limitations
 
-These counts are inventory and mapping measures, not product completeness scores. The 927 edges are not validated transitions. Only 43 have draft contracts; 24 of them, on the sign-in and payment paths, carry every contract field and exact requirement and test IDs. The 1,284 operation-ID values and 1,769 field-ID values still lack complete per-control audits; 93 overlay search hits remain unclassified; 136 lifecycle diagrams still need trigger/guard/actor/side-effect/expiry/recovery validation. The former 47 text-only destinations are classified (UXF-001), and the one-sided edges are mirrored (UXF-023). New Mermaid diagrams have not been rendered. No user testing, independent specialist review, qualified legal opinion, external security assessment, or assistive-technology evaluation is claimed. The blueprint remains proposed and unaccepted in `SSOT.md`.
+These counts are inventory and mapping measures, not product completeness scores. The 927 edges are not validated transitions. Only 54 have draft contracts; 47 of them, on the sign-in, payment, assessment, hiring and support paths, carry every contract field and exact requirement and test IDs. The 1,284 operation-ID values and 1,769 field-ID values still lack complete per-control audits; 93 overlay search hits remain unclassified; 136 lifecycle diagrams still need trigger/guard/actor/side-effect/expiry/recovery validation. The former 47 text-only destinations are classified (UXF-001), and the one-sided edges are mirrored (UXF-023). New Mermaid diagrams have not been rendered. No user testing, independent specialist review, qualified legal opinion, external security assessment, or assistive-technology evaluation is claimed. The blueprint remains proposed and unaccepted in `SSOT.md`.
 
 ### 8.3 CI correction for the prior documentation PR
 
@@ -142,7 +142,7 @@ The following counts are taken from the current documentation on the base revisi
 | Parent ecosystem flows | 15 | Parent and child flow index in [Master Ecosystem Flow](../03-experience/MASTER_ECOSYSTEM_FLOW.md) |
 | First-class screen IDs | 405 | Unique IDs across the nine canonical screen-specification files; [Screen Inventory](../03-experience/SCREEN_INVENTORY.md) |
 | Candidate directed screen edges | 927 | Extracted from both halves of all three navigation row forms (27 Dec re-extraction); not all have full contracts; [Master Screen Transition Catalogue](../03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
-| Detailed transition contracts | 43 draft (24 with every field) / 0 validated | [Master Screen Transition Catalogue](../03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
+| Detailed transition contracts | 54 draft (47 with every field) / 0 validated | [Master Screen Transition Catalogue](../03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
 | Text-only destination mappings | 0 open (47 resolved, 27 Dec) / 0 unknown explicit screen IDs | [Navigation Audit](../03-experience/NAVIGATION_AUDIT.md); these are not automatically broken links |
 | Journey diagrams | 27 draft / 0 validated | [Flow Coverage Register](../03-experience/FLOW_COVERAGE_REGISTER.md) |
 | Module flow maps | 22 draft / 0 validated | [Flow Coverage Register](../03-experience/FLOW_COVERAGE_REGISTER.md) |
