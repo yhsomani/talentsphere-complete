@@ -90,3 +90,6 @@ Additional interim CI evidence:
 - Agent-governance validation passed. A separate agent-review gate was reported failed on an earlier attempt; that gate and its latest result require re-check against the updated PR head.
 
 This section records observed CI facts and remediation. It does not claim the latest commit has passed the complete CI suite.
+
+
+Follow-up to the 4-link run: the source heading is `PRO-S06 Résumés` (plural). Both remaining references now target the exact plural Unicode heading slug; this correction awaits a fresh documentation-governance run.
