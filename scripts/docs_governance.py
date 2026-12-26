@@ -330,8 +330,9 @@ def audit(root: Path) -> dict[str, Any]:
 
     terms = glossary_terms(docs["glossary"])
     normalized_terms = [re.sub(r"\s+", " ", term.casefold()).strip() for term in terms]
-    if repeated := duplicates(normalized_terms):
-        errors.append(f"duplicate canonical glossary terms: {repeated}")
+    glossary_term_duplicates = duplicates(normalized_terms)
+    if glossary_term_duplicates:
+        errors.append(f"duplicate canonical glossary terms: {glossary_term_duplicates}")
     missing_terms = missing_controlled_terms(docs["glossary"])
     if missing_terms:
         errors.append(f"controlled terminology references terms missing from glossary: {missing_terms}")
