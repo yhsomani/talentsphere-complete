@@ -1,0 +1,12 @@
+# Values Register
+
+Single authoritative home for numeric thresholds, limits, and safety/security/SLA values. Other documents must link here rather than restating numbers. Where a value is `PROPOSED`, it awaits owner/counsel approval.
+
+| ID | Domain | Parameter | Value | Status | Owner |
+| --- | --- | --- | --- | --- | --- |
+| VAL-001 | Age & Safeguarding | Minimum account age (R0–R2) | 18 years (under-18 off until R3 guardian/safeguarding gates pass) | PROPOSED | Security & Privacy |
+| VAL-002 | Privacy & Analytics | Minimum analytics group size | ≥ 10 individuals + differencing controls | PROPOSED | Privacy |
+| VAL-003 | Security | `Sens.4` step-up / recovery | SMS prohibited; phishing-resistant or hardware-bound factor required | PROPOSED | Security |
+| VAL-004 | UX & Accessibility | Minimum viewport width | 320 px at 200% text zoom | PROPOSED | UX & Accessibility |
+| VAL-005 | Reliability | Incident clock start | Starts at incident declaration; supplier delay logged as defect | PROPOSED | Reliability & Ops |
+| VAL-006 | Governance | Agent reading budget | `< 8 KB` for root rules; load `SSOT.md` + `AGENTS.md` + owning anchors | DECIDED (Eng) | Governance |

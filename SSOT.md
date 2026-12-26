@@ -4,6 +4,12 @@ Start here. This page says what TalentSphere is, which current design defaults g
 
 **Status.** This is the target blueprint for a product planned from zero. It states what should be built. It takes effect when the owner accepts it, and it does not by itself approve any work. It is not a description of any software and says nothing about progress.
 
+## Authority, Precedence, and Acceptance Record
+
+- **Precedence ladder:** Owner decision > `SSOT.md` acceptance record > [AGENTS.md](AGENTS.md) risk rules (`CR-0`…`CR-4`) > `.claude/rules/` topic rules > skills.
+- **Stricter-side rule:** Where two documents disagree and no ladder level resolves it, build to the stricter side wherever a value protects people (safety, privacy, security, accessibility), record the conflict in [Risks and open decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md), and escalate. Never silently choose.
+- **Acceptance record:** Owner approved `OD-A01` (full `R1`–`R5` committed scope), `OD-A02` (broad Indian final-year student + startup launch), and `OD-A03` (in-pilot real payment test with one primary stream) on `2026-12-25`. Pending owner decisions `OD-A04`…`OD-A15` and `OD-01`…`OD-43` are tracked in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Solution and Decision Register](docs/06-audit/2026-12-25/SOLUTION_AND_DECISION_REGISTER.md).
+
 ## The product in one paragraph
 
 TalentSphere is one connected platform for learning, proving, showing and using skills. A person has one identity and one body of evidence. Courses, assessments, projects, internships, communities and work add to it. Employers, institutions and clients see what the person chooses to share, with its source and strength, and act on it. People who teach, mentor, organize or work independently earn through the same platform.
