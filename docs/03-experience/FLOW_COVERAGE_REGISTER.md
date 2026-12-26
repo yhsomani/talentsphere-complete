@@ -23,7 +23,14 @@
 | Shared FRD state diagrams | 4 | 4 indexed at source | 0 transition audits | 0 | 0 |
 | Total state diagram blocks | 136 | 136 inventoried | 0 | 0 | 0 |
 | Workflow-bearing nested interfaces | Not yet counted | Embedded in parent screen specs; separate census pending | 0 | 0 | 0 |
+| Distinct operation-ID values (summed per source file) | 1,284 | 1,284 inventoried | 0 contracts audited | n/a | 0 |
+| Distinct field-ID values (summed per source file) | 1,769 | 1,769 inventoried | 0 field/control audits | n/a | 0 |
 | Independently audited interaction contracts | To be audited per screen/action | Source action IDs and field tables exist; generated flow metadata exists | 0 | 0 | 0 |
+| Path / From-to rows | 405 | 405 inventoried | 0 reachability audits | n/a | 0 |
+| Path rows with an explicit screen ID | 405 expected | 358 contain screen IDs | 0 full route audits | n/a | 0 |
+| Path rows without an explicit screen ID | 0 target | **47 OPEN mappings** | 0 | n/a | 0 |
+| Unknown screen IDs in source Path rows | 0 | **0 found** | Static reference check | n/a | n/a |
+| Overlay keyword hits | To classify | 93 search hits; not unique interface count | 0 overlay census | 0 | 0 |
 
 **Generated flow-diagram arithmetic:** 405 screen + 22 module + 27 journey + 13 cross-role process + 3 platform = **470 diagram blocks** across the new flow documents. (The platform page has 3 diagrams; the journey page includes 27 journey diagrams plus one shared platform-lanes sketch, therefore there are 28 Mermaid blocks in the journey page; the full flow-document total is **471**.) The 136 state diagrams are pre-existing authoritative lifecycle diagrams indexed separately, not counted as newly authored flow diagrams.
 
