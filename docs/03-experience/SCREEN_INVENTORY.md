@@ -364,8 +364,8 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | PRO-S03 | Entry form | PRO | R1 | PRO-F02 | Owner | /profile/{section}/new, /profile/{section}/{entryId} | PRO-S02, PRO-S01, a suggestion / PRO-S02 | [Spec](screens/identity-profile.md#pro-s03-entry-form) |
 | PRO-S04 | Import a file | PRO | R1 | PRO-F03 | Owner | /profile/import | PRO-S01, PRO-S02, PRO-S06 / PRO-S05 | [Spec](screens/identity-profile.md#pro-s04-import-a-file) |
 | PRO-S05 | Review import | PRO | R1 | PRO-F03 | Owner | /profile/import/{importId} | PRO-S04, notice / PRO-S02 | [Spec](screens/identity-profile.md#pro-s05-review-import) |
-| PRO-S06 | Résumés | PRO | R1 | PRO-F04 | Owner | /resumes | Me, application form (JOB) / PRO-S07, PRO-S04 | [Spec](screens/identity-profile.md#pro-s06-r-sum-s) |
-| PRO-S07 | Résumé editor | PRO | R1 | PRO-F04 | Owner | /resumes/{resumeId} | PRO-S06, application / PRO-S06, application | [Spec](screens/identity-profile.md#pro-s07-r-sum-editor) |
+| PRO-S06 | Résumés | PRO | R1 | PRO-F04 | Owner | /resumes | Me, application form (JOB) / PRO-S07, PRO-S04 | [Spec](screens/identity-profile.md#pro-s06-résumé) |
+| PRO-S07 | Résumé editor | PRO | R1 | PRO-F04 | Owner | /resumes/{resumeId} | PRO-S06, application / PRO-S06, application | [Spec](screens/identity-profile.md#pro-s07-résumé-editor) |
 | PRO-S08 | Visibility | PRO | R1 | PRO-F05 | Owner | /profile/visibility | PRO-S02, IDN-S14, PRO-S12 / PRO-S09, PRO-S11 | [Spec](screens/identity-profile.md#pro-s08-visibility) |
 | PRO-S09 | View as | PRO | R1 | PRO-F05 | Owner | /profile/preview?as= | PRO-S08, PRO-S11, PRO-S12 / back | [Spec](screens/identity-profile.md#pro-s09-view-as) |
 | PRO-S10 | Person page | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | /people/{handle} | Shared link, search, feed / projects, credential check, connect, message, PRO-S14 | [Spec](screens/identity-profile.md#pro-s10-person-page) |
