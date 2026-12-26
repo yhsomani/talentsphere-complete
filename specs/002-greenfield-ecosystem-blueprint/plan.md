@@ -13,18 +13,18 @@ No external or internal specialist agent is claimed to have executed work unless
 
 ## 2. Work packages and exit criteria
 
-| Package | Scope | Deliverables | Exit criteria |
-|---|---|---|---|
-| WP-00 Authority | Decision hierarchy, document owners, ID rules, approval boundary | Product decision model, index and spec links | No competing authority; proposal and owner approvals clearly separated |
-| WP-01 Discovery | Segments, actor/system taxonomy, unmet needs, capability discovery | User/role catalogue, capability map, research questions | Every major ecosystem actor and domain family accounted for; gaps registered |
-| WP-02 Product strategy | Product thesis, build/integrate/defer/reject, commercial logic | Master spec, capability map, competitive evidence | Every significant capability has a problem, beneficiary, rationale and priority |
-| WP-03 Journey architecture | Lifecycle, alternate/failure/recovery and cross-role handoffs | Journey architecture and traceability | No high-value process terminates without a defined outcome or named open gap |
-| WP-04 Logical architecture | Domain ownership, data and integration boundaries | Logical architecture, data/interoperability blueprint | One proposed owner for each canonical entity and interface |
-| WP-05 Experience architecture | Surfaces, navigation, contexts, screen-state contract | Navigation/context model and screen discovery rules | No implicit permission blending; screen universe derives from journeys |
-| WP-06 Trust and intelligence | AI, safety, privacy, accessibility and assurance | AI governance; quality and gate crosswalk | High-risk actions have accountable human review, audit and appeal controls |
-| WP-07 Commercial and operating model | Monetization, support, finance, operations, global readiness | Roadmap and gate model; research hypotheses | Commercial streams have unit-economics evidence requirements; operational owners named |
-| WP-08 Adversarial review | Founder, user, buyer, UX, architecture, security, data, QA, compliance and operations critiques | Findings and resolution records | No undocumented critical/high issue; unresolved blockers have owners and gates |
-| WP-09 Synchronization | Canonical docs, matrices, indexes, release traceability | Updated docs and audit report | Relative links, IDs, cross-references and docs-only boundary checked |
+| Package                              | Scope                                                                                           | Deliverables                                            | Exit criteria                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| WP-00 Authority                      | Decision hierarchy, document owners, ID rules, approval boundary                                | Product decision model, index and spec links            | No competing authority; proposal and owner approvals clearly separated                 |
+| WP-01 Discovery                      | Segments, actor/system taxonomy, unmet needs, capability discovery                              | User/role catalogue, capability map, research questions | Every major ecosystem actor and domain family accounted for; gaps registered           |
+| WP-02 Product strategy               | Product thesis, build/integrate/defer/reject, commercial logic                                  | Master spec, capability map, competitive evidence       | Every significant capability has a problem, beneficiary, rationale and priority        |
+| WP-03 Journey architecture           | Lifecycle, alternate/failure/recovery and cross-role handoffs                                   | Journey architecture and traceability                   | No high-value process terminates without a defined outcome or named open gap           |
+| WP-04 Logical architecture           | Domain ownership, data and integration boundaries                                               | Logical architecture, data/interoperability blueprint   | One proposed owner for each canonical entity and interface                             |
+| WP-05 Experience architecture        | Surfaces, navigation, contexts, screen-state contract                                           | Navigation/context model and screen discovery rules     | No implicit permission blending; screen universe derives from journeys                 |
+| WP-06 Trust and intelligence         | AI, safety, privacy, accessibility and assurance                                                | AI governance; quality and gate crosswalk               | High-risk actions have accountable human review, audit and appeal controls             |
+| WP-07 Commercial and operating model | Monetization, support, finance, operations, global readiness                                    | Roadmap and gate model; research hypotheses             | Commercial streams have unit-economics evidence requirements; operational owners named |
+| WP-08 Adversarial review             | Founder, user, buyer, UX, architecture, security, data, QA, compliance and operations critiques | Findings and resolution records                         | No undocumented critical/high issue; unresolved blockers have owners and gates         |
+| WP-09 Synchronization                | Canonical docs, matrices, indexes, release traceability                                         | Updated docs and audit report                           | Relative links, IDs, cross-references and docs-only boundary checked                   |
 
 ## 3. Review lenses
 
