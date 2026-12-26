@@ -142,3 +142,18 @@ The new flow-first branch adds a parent graph and reconciles existing journey/sc
 - The UJ/JRN/BP maps connect records to parent flow domains. They do not prove every step/action/decision/permission/notification/test is traced.
 - Mermaid blocks in the newly added documents have not been rendered. No independent user, legal, accessibility, security or specialist validation is claimed.
 - No greenfield flow is marked validated or approved. Existing canonical documents and owner decisions remain authoritative.
+
+
+## 8. Decisions, state objects and end-to-end traceability — 26 December 2026
+
+| Artifact | Identified / drafted | Validated | Status |
+|---|---:|---:|---|
+| Critical decision contracts | 28 DEC-GF records | 0 | DRAFT; exact FR/BR/permission/test joins OPEN |
+| Decision-flow diagrams | 4 | 0 rendered | DRAFT |
+| Cross-domain object lifecycle audit items | 33 STATE-GF records | 0 transition audits | DRAFT; canonical domain state machines remain authoritative |
+| Parent-flow traceability rows | 15 | 0 end-to-end validated | MAPPED; detail links OPEN |
+| Proposed end-to-end test scenarios | 15 TC-GF records | 0 executed | Test-design candidates only |
+
+Links: [Decision Point Catalogue](DECISION_POINT_CATALOGUE.md) · [State and Recovery Audit Register](STATE_AND_RECOVERY_AUDIT_REGISTER.md) · [Flow Traceability Crosswalk](FLOW_TRACEABILITY_CROSSWALK.md).
+
+These artifacts do not add validated product requirements or mark owner decisions complete. The 28 decision contracts describe proposed conditions and branch outcomes; the 33 state audit records identify object lifecycles and their source owners; the 15 TC-GF items are scenario definitions, not executed tests. The existing 136 domain/FRD state diagrams remain the authoritative domain-level lifecycle source until each transition is audited.
