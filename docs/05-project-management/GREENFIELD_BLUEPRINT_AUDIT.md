@@ -96,3 +96,24 @@ Follow-up to the 4-link run: the source heading is `PRO-S06 Résumés` (plural).
 
 
 The final `documentation_integrity.py` run found zero local-link issues but required direct index links for the flow corpus. `docs/INDEX.md` now directly links 12 flow diagram files and 10 retained earlier user-flow files. This addresses the unindexed-document finding; a fresh governance run is required to verify closure.
+
+
+## 8. Flow-first architecture increment — 2026-12-26
+
+A follow-on documentation branch, `docs/flow-first-master-architecture-2026-12-26`, adds the missing parent-flow and reconciliation layer. The branch is based on the merged main commit `77ba9b134790dc38214556f0e508652a8ccc7f62`.
+
+### 8.1 New artifacts and observed coverage
+
+- `docs/03-experience/MASTER_ECOSYSTEM_FLOW.md`: one draft parent ecosystem flow and 15 child-flow IDs.
+- `docs/03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md`: 428 unique candidate directed screen edges parsed from the 405 canonical screen path rows; 26 critical-path draft contracts; 47 text-only destination rows remain unresolved in the existing navigation audit.
+- `docs/03-experience/CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md`: 12 actor-separated workflows; existing 13 BP definitions cross-linked, 12 receive a swimlane supplement and BP-13 remains blocked pending minor/guardian decisions.
+- `docs/01-product/USER_TYPE_LIFECYCLE_CROSSWALK.md`: all 42 human/persona, 12 organization-type, 22 organization-role, 15 platform staff-role and 14 system-principal catalogue records receive lifecycle/parent-flow mapping. The per-actor 20-stage applicability matrix and exact action permission matrix remain open.
+- `docs/01-product/JOURNEY_RECONCILIATION_CROSSWALK.md`: 27 UJ, 50 JRN and 13 BP identifiers map to the parent flows. Step-level traceability remains open.
+
+### 8.2 Important limitations
+
+These counts are inventory and mapping measures, not product completeness scores. The 428 edges are not validated transitions. Only 26 have draft contracts. The 1,284 operation-ID values and 1,769 field-ID values still lack complete per-control audits; 93 overlay search hits remain unclassified; 136 lifecycle diagrams still need trigger/guard/actor/side-effect/expiry/recovery validation. The 47 text-only destinations need explicit classification. New Mermaid diagrams have not been rendered. No user testing, independent specialist review, qualified legal opinion, external security assessment, or assistive-technology evaluation is claimed. The blueprint remains proposed and unaccepted in `SSOT.md`.
+
+### 8.3 CI correction for the prior documentation PR
+
+PR #526 merged as commit `77ba9b134790dc38214556f0e508652a8ccc7f62`. Its final CI run completed successfully: Prettier, workflow YAML validation, actionlint, TypeScript typecheck, unit/integration/security tests, coverage, migration checks, real-PostgreSQL persistence checks, browser bundle scan, end-to-end/accessibility/performance checks and dependency audit passed. Documentation governance and agent-governance validation also passed. This verifies the repository checks on the PR head; it does **not** validate the future-state product journeys, screen interactions, legal model or usability.
