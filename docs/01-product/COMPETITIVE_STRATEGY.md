@@ -109,7 +109,7 @@ A mark covers all text in the cell before it, back to the previous mark. Release
 | Exercism | Feedback from people [O] | Depends on volunteers; shortages were reported in the past [F* L51] | Make reviewing a contribution that builds the reviewer's own record [R] |
 | Stack Overflow and Stack Internal | Lasting, searchable form [O] | New questions fell sharply; monthly figures differ from about 300 to about 1,300 by source [F* L52, W15] | Do not build an open question site. Use questions inside courses, cohorts and communities [R] |
 | Kaggle | Reputation based on performance [O] | One field; ranking skill differs from job skill [O] | Bring repeatable proof to other fields [R] |
-| Codility | Compliance [O] | Single sign-on and links are held back for the top tier [O] | Do not charge small customers extra for safe sign-in [R] |
+| Codility | Compliance [O] | Single sign-on and links are held back for the top tier [O] | Passkeys/MFA are free for all; SAML/SCIM is an R4 add-on [R] |
 
 ## 4. Early careers in India and comparable markets
 

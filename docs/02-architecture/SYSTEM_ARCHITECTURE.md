@@ -1,6 +1,6 @@
 # System architecture
 
-This file owns the shape of the system: its deployable parts, the modules inside them, how they talk, the technology chosen for each layer and the conditions that would change a choice. Everything here is target design; nothing is built.
+This file owns the shape of the system: its deployable parts, the modules inside them, how they talk, the technology chosen for each layer and the conditions that would change a choice. Everything here is target design; the current R1 codebase runs `apps/api` (including `admin-routes.ts`), `apps/worker`, and `apps/web` rather than the separate `staffapi`, `stream`, `relay`, and `sched` roles below.
 
 Related owners: domain boundaries, entities and events are in the [domain architecture](DOMAIN_ARCHITECTURE.md); storage, tenancy and data life cycle in the [data architecture](DATA_ARCHITECTURE.md); contracts in the [API specification](API_SPECIFICATION.md) and the [integration specification](INTEGRATION_SPECIFICATION.md); threats and controls in the [security specification](SECURITY_SPECIFICATION.md); numeric service targets in the [non-functional requirements](../01-product/NFR.md); operation in [deployment and operations](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md).
 

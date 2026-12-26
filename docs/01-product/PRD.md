@@ -126,7 +126,7 @@ One search box covers people, skills, jobs, courses, organizations, events, comm
 
 ### 6.5 Recommendations and fit
 
-A fit explanation has four parts: what matches (with evidence level), what is missing, what is unknown, and what the person or recruiter can do. It has no total. Order in a list is explained by named factors. Fit is advice in both directions, and its rules are open to challenge under JOB-B and REC-B rules and [TRS-F03](features/trust-platform.md).
+A fit explanation has four parts: what matches (with evidence level), what is missing, what is unknown, and what the person or recruiter can do. It has no total. Order in a discovery list for seekers is explained by named factors; applicant/candidate lists for recruiters are never sorted by computed fit (`FR-15`). Fit is advice in both directions, and its rules are open to challenge under JOB-B and REC-B rules and [TRS-F03](features/trust-platform.md).
 
 ### 6.6 Notifications
 

@@ -13,7 +13,7 @@ A specification is not permission to build. The owner approves scope, R3 work an
 
 ### Creating documents
 
-Change an existing document before creating one. A new file needs its own lasting subject and reader, a line in the SSOT and in the [index](../INDEX.md). Progress notes, summaries, dated reports and archives are not kept in the repository. Diagrams are Mermaid blocks in the document they explain.
+Change an existing document before creating one. A new file needs its own lasting subject and reader, a line in the SSOT and in the [index](../INDEX.md). Progress notes, summaries, dated reports and archives are not kept in the repository (except owner-authorized audit packs under `docs/06-audit/<date>/`). Diagrams are Mermaid blocks in the document they explain.
 
 ### Manual semantic deduplication (required)
 
