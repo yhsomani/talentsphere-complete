@@ -57,7 +57,7 @@ Personas are in the [BRD](BRD.md), and their journeys in [user journeys](USER_JO
 
 | Audience | Needs from the product | Main domains |
 | --- | --- | --- |
-| School students aged 13 to 17 | Explore safely, without being recruited or profiled | CAR, LRN, CAM |
+| School students aged 13 to 17 (R3 only; disabled until legal, guardian-consent, staffed safeguarding, and independent-review gates pass) | Explore safely, without being recruited, profiled, or exposed to adult networking | CAR, LRN, CAM |
 | College and university students | Practical proof, internships, placement | LRN, ASM, PRJ, CAM |
 | Fresh graduates and job seekers | Be seen on ability, know their status | PRO, SKL, JOB |
 | Working professionals | Stay current, move up, keep proof when leaving an employer | PRO, LRN, CAR, SOC |
@@ -166,7 +166,7 @@ Work order, tasks and exit conditions are in the [roadmap](../05-project-managem
 | Release | Promise | Acceptance |
 | --- | --- | --- |
 | R0 Foundation | Staff can operate a safe, multi-tenant platform | Registration to deletion works end to end; tenant isolation, audit, restore and rollback are demonstrated |
-| R1 Verified career loop | A graduate shows checked evidence, applies and is hired by a verified small employer | UJ-03 and UJ-14 pass end to end on a phone, by keyboard and with a screen reader; every applicant gets an answer or a reminder is sent; reports are handled within target |
+| R1 Verified career loop | A graduate shares source-checked evidence available from R1 producers, applies, and receives an accountable outcome from a verified small employer | UJ-03 and UJ-14 pass end to end on a phone, by keyboard and with a screen reader; every evidence item shows its own source, date, level, and status; a source confirmation proves only the specific claim or contribution it confirms and is not presented as a controlled skill assessment; E3/E4 assessment-backed skill evidence is claimed only when its producing feature is in the release; every applicant gets an answer or a reminder is sent; reports are handled within the approved operating target |
 | R2 Learn and prove | A person closes a gap by learning, proves it and uses that proof in an application | UJ-04, UJ-06 and UJ-08 pass; a revoked result disappears from every view; money reconciles to zero difference |
 | R3 Network and campus | A college runs a placement season; students, mentors and communities take part safely | UJ-02, UJ-09, UJ-10, UJ-17, UJ-20, UJ-21 and UJ-22 pass; protection of minors is independently reviewed |
 | R4 Enterprise | A large employer runs hiring and learning with its own identity system and policies | UJ-15, UJ-16 and UJ-19 pass; an external party has tested tenant isolation |

@@ -1,12 +1,12 @@
 # Documentation index
 
-The entry point for the product is [SSOT.md](../SSOT.md). It says what each blueprint document owns and in which order to read. This page exists because agent instructions and checks read this path. It lists the documents and the files that guide agents.
+The entry point for the product is [SSOT.md](../SSOT.md). It says what each blueprint document owns and in which order to read. This page exists because agent instructions and checks read this path. It lists the documents and the files that guide agents. The legacy [documentation index entry point](00_DOCUMENTATION_INDEX.md) redirects to this page.
 
 ## Blueprint
 
 | Area | Documents |
 | --- | --- |
-| Governance | [Decision register](00-governance/DECISION_REGISTER.md); [Risk register](00-governance/RISK_REGISTER.md); [Values register](00-governance/VALUES_REGISTER.md); [Audit pack (2026-12-25)](06-audit/2026-12-25/FINAL_AUDIT_REPORT.md) |
+| Governance | [Decision register](00-governance/DECISION_REGISTER.md); [Risk register](00-governance/RISK_REGISTER.md); [Values register](00-governance/VALUES_REGISTER.md) |
 | Product | [BRD](01-product/BRD.md); [competitive strategy](01-product/COMPETITIVE_STRATEGY.md); [business model](01-product/BUSINESS_MODEL.md); [PRD](01-product/PRD.md); [feature catalogue](01-product/FEATURE_CATALOG.md); [FRD](01-product/FRD.md); [NFR](01-product/NFR.md); [user journeys](01-product/USER_JOURNEYS.md); [business rules](01-product/BUSINESS_RULES.md) |
 | Architecture | [System](02-architecture/SYSTEM_ARCHITECTURE.md); [domains](02-architecture/DOMAIN_ARCHITECTURE.md); [data](02-architecture/DATA_ARCHITECTURE.md); [data dictionary](02-architecture/DATA_DICTIONARY.md); [API](02-architecture/API_SPECIFICATION.md); [integrations](02-architecture/INTEGRATION_SPECIFICATION.md); [access control](02-architecture/ACCESS_CONTROL.md); [security](02-architecture/SECURITY_SPECIFICATION.md) |
 | Experience | [Information architecture](03-experience/INFORMATION_ARCHITECTURE.md); [UX](03-experience/UX_SPECIFICATION.md); [screens](03-experience/SCREEN_SPECIFICATIONS.md); [design system](03-experience/DESIGN_SYSTEM.md); [accessibility](03-experience/ACCESSIBILITY.md) |
@@ -28,11 +28,26 @@ Five subjects are split into the same nine domain groups. The conventions are in
 | Organizations and commerce | [features](01-product/features/organizations-commerce.md) | [data](02-architecture/data/organizations-commerce.md) | [API](02-architecture/api/organizations-commerce.md) | [screens](03-experience/screens/organizations-commerce.md) | [backlog](05-project-management/backlog/organizations-commerce.md) |
 | Trust and platform | [features](01-product/features/trust-platform.md) | [data](02-architecture/data/trust-platform.md) | [API](02-architecture/api/trust-platform.md) | [screens](03-experience/screens/trust-platform.md) | [backlog](05-project-management/backlog/trust-platform.md) |
 
+## Spec-Driven Development
+
+The project uses [GitHub Spec Kit](https://github.com/github/spec-kit) for specification-first planning. Start with the [Spec Kit operating guide](../.specify/README.md) and [TalentSphere Constitution](../.specify/memory/constitution.md).
+
+| Artifact | Purpose |
+|---|---|
+| [Platform specification](../specs/001-talent-sphere-platform/spec.md) | Cross-domain product outcomes and acceptance scenarios |
+| [Platform plan](../specs/001-talent-sphere-platform/plan.md) | Target solution design and decision gates |
+| [Platform tasks](../specs/001-talent-sphere-platform/tasks.md) | Documentation-only completeness work; no implementation authorization |
+| [Research and evidence](../specs/001-talent-sphere-platform/research.md) | Business hypotheses, evidence status, and validation rules |
+| [Conceptual data model](../specs/001-talent-sphere-platform/data-model.md) | Cross-domain entity concepts and invariants |
+| [Requirements checklist](../specs/001-talent-sphere-platform/checklists/requirements.md) | Reviewer-owned requirements-quality checks |
+
+Detailed feature behaviour remains in the nine canonical files under [01-product/features/](01-product/features/). Future bounded feature changes should receive their own numbered `specs/NNN-feature-name/` folder and update the canonical owning documents in the same change.
+
 ## Task context paths
 
 | Task | Read |
 | --- | --- |
-| Change a feature | Its specification, then the data, API, screen and backlog parts of its group, then its row in the traceability matrix |
+| Change a feature | Its Spec Kit `spec.md`/plan/tasks, then the canonical feature, data, API, screen and backlog owners, then its row in the traceability matrix |
 | Change access, consent, money or anything about minors | The above, with access control, security and business rules |
 | Connect two domains | Domain architecture, integration specification, [system architecture §26](02-architecture/SYSTEM_ARCHITECTURE.md#26-product-specific-integration-invariants), [cross-domain test scenarios](04-engineering/TEST_STRATEGY.md#product-specific-cross-domain-scenarios) |
 | Change a screen | Its specification, the UX patterns, the design system and accessibility |

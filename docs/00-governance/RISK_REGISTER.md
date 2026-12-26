@@ -1,6 +1,6 @@
 # Risk Register
 
-Canonical governance home for project risks. Full audit risk analysis (`R-01`…`R-20`) is in [Audit Risk Register](../06-audit/2026-12-25/RISK_REGISTER.md); domain-level risks and open decisions are in [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md).
+Canonical summary of elevated governance risks. The complete current risk, dependency, decision, and conflict register is [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md). Formal owner decisions are recorded only in the [Decision Register](DECISION_REGISTER.md).
 
 ## Elevated Risks from Owner Scope Decisions (`2026-12-25`)
 

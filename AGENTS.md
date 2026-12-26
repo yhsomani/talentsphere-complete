@@ -20,10 +20,10 @@ Ask one focused question only when authorization or missing facts change correct
 
 - apps/web: React 19/Vite browser app; UI visibility is not authorization.
 - apps/api: Fastify; one process per database; core read model is process-local.
-- apps/worker: PostgreSQL jobs; inspect src/claim.ts and src/loop.ts.
+- apps/worker: PostgreSQL jobs.
 - packages/contracts: shared Zod request/response contracts.
 - packages/domain: business rules; auth.ts narrowly reads TOKEN_SECRET and the password work factor from process.env.
-- packages/ui: design tokens; do not assume shared UI components exist.
+- packages/ui: design tokens.
 - packages/{config,observability,testing}: shared support code.
 - supabase/migrations: immutable, checksummed SQL; every new migration is R3.
 - tests: unit, integration, security, browser E2E and PostgreSQL suites.
@@ -44,7 +44,7 @@ Reproduce bugs and root causes before fixing; add a failing regression test when
 - Bound timeouts/retries; make retried side effects idempotent; support cancellation and safe shutdown. Process-local state is non-durable and cannot coordinate replicas.
 - Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
-- Write docs by hand from verified code, never via scripts or templates (GOVERNANCE.md §2); cite file+symbol, never line numbers; prefer existing canonical documentation. Create new documents only when justified; index them. PRD §8 owns scope. During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs; prioritize defects/release evidence. Trace tests; docs do not prove implementation.
+- For product intent, follow SSOT.md and the Spec Kit workflow in docs/governance/GOVERNANCE.md. In a greenfield spec task, do not inspect or use source code as requirements evidence. Spec Kit templates structure drafts; human review owns meaning; prefer existing canonical documentation. Create new documents only when justified and index them. PRD §8 owns scope. During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs. Code changes require explicit authorization. Trace tests; docs do not prove implementation.
 - One implementation owner per area; others may review but must not edit the same paths.
 - Follow docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 
@@ -62,7 +62,7 @@ Report exact commands/results. Run only relevant checks:
 - Release preflight (read-only): run one mode at a time: `node scripts/release-preflight.mjs --mode=<schema|operational|pre-00043>`. Each connects to the configured DB; use only an owner-authorized target.
 - pnpm format writes files; scope formatting narrowly.
 
-Inspect effects before installs, builds, migrations, seeds, deploys or target-DB checks.
+Inspect side effects before builds, migrations, seeds, deploys or DB checks.
 
 ## Code review rules
 
@@ -87,4 +87,4 @@ Report files, behavior, commands/results, security/migration impacts, documentat
 
 ## Browser verification
 
-For changed web flows, obtain authorized browser evidence; Reticle is optional (.claude/commands/reticle.md). Do not silently change setup, dependencies or credentials.
+Capture authorized browser evidence for changed web flows; Reticle is optional.

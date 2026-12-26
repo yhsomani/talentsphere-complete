@@ -94,7 +94,7 @@ class RepositoryTests(unittest.TestCase):
     def test_damage_to_the_blueprint_is_reported(self):
         for relative, old, new, expected in (
             (SOURCES["catalogue"], "\n| IDN-F01 |", "\n| gone |", "IDs missing from features"),
-            (SOURCES["risks"], "\n| OD-43 |", "\n| gone |", "open_decisions count changed"),
+            (SOURCES["risks"], "\n| OD-43 |", "\n| gone |", "IDs missing from open_decisions"),
             (SOURCES["traceability"], "IDN-F01", "gone", "traceability matrix differ"),
             (SOURCES["ssot"], "does not by itself approve any work", "is approved",
              "SSOT.md missing policy marker"),

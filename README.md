@@ -5,6 +5,8 @@ One connected platform for learning, proving, showing and using skills.
 ## Start here
 
 - [SSOT.md](SSOT.md): what the product is, which decisions are fixed and which document owns each subject.
+- [Spec Kit guide](.specify/README.md): specification-first workflow and project templates.
+- [Platform product specification](specs/001-talent-sphere-platform/spec.md): cross-domain product outcomes and acceptance criteria.
 - [Documentation index](docs/INDEX.md): all documents, and what to read for each kind of task.
 - [AGENTS.md](AGENTS.md): rules for agents, risk classes and merging.
 - [ONBOARDING.md](ONBOARDING.md): first steps for a new contributor.
@@ -54,8 +56,6 @@ build). What must be tested, and how, is in the
 [test strategy](docs/04-engineering/TEST_STRATEGY.md).
 
 Keep domain rules in `packages/domain`, request validation in `packages/contracts`,
-and persistence/provider code behind the API or worker boundaries. Update the
-owning document by hand and the relevant tests when behavior changes; no script
-may generate or rewrite documentation ([GOVERNANCE.md §2](docs/governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)). UI changes require
+and persistence/provider code behind the API or worker boundaries. Update the owning document and relevant tests when behavior changes. Spec Kit may structure drafts, but humans approve requirement semantics; no script or CI job may automatically rewrite canonical requirements ([GOVERNANCE.md §2](docs/governance/GOVERNANCE.md#human-owned-specifications-with-spec-kit-support)). UI changes require
 real browser evidence using any available authorized browser tool; Reticle is optional (see [.claude/commands/reticle.md](.claude/commands/reticle.md)). Never promote documented,
 implemented, verified and production-ready to equivalent statuses.

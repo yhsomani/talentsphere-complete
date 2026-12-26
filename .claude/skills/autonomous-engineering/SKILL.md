@@ -23,7 +23,7 @@ Owner decision, 2026-12-24 ([GOVERNANCE.md §8](../../../docs/governance/GOVERNA
 - **Propose freely, build what is approved.** Anyone may propose a feature or a different architecture. Judge it by user value, business value, feasibility, risk, cost, complexity and fit, and compare it with doing nothing. Label it as a verified requirement, a recommendation, an experiment or an owner decision. A proposal goes where [PRD §8](../../../docs/01-product/PRD.md#8-releases) and [open decisions](../../../docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md) put it, and does not enter the release scope by being written down.
 - **Decide what is reversible.** Make low-risk, reversible engineering choices without asking. Ask the owner about business rules, product direction, commitments to users, pricing, privacy or retention, breaking compatibility, destructive data work, production, security exposure, spending and legal duties. Carry on with independent work while you wait.
 - **Improve the procedure.** At the end of substantial work, ask what was missed, repeated, slow or not worth doing. Propose a change to this skill when the evidence supports it, as its own pull request.
-- **What stays fixed.** The rules of AGENTS.md, including R3 and R4 approval and the merge gates; authorized, non-destructive security testing; documents written by hand; one owner for each subject; and never claiming an action that the available tools could not do.
+- **What stays fixed.** The rules of AGENTS.md, including R3 and R4 approval and the merge gates; authorized, non-destructive security testing; human-owned documentation semantics; one owner for each subject; and never claiming an action that the available tools could not do.
 
 ## Authority and context
 
@@ -116,7 +116,7 @@ Execution checklist:
 
 Never use similarity scores, embeddings, fuzzy matching, MinHash, Jaccard or thresholds to determine equivalence. Never implement semantic matching, rewriting or deletion in code, generators, CI or validators. Structural tools remain structural. Preserve deliberate host mirrors, adapters, generated views, templates, contextual summaries, snapshots, archives and proposals. Do not delete a file merely because it was mapped or appears redundant; require authorized removal and a verified preservation/dependency review.
 
-Write and maintain documentation by hand ([GOVERNANCE.md §2](../../../docs/governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)): understand the change, read the affected code and every affected document, verify each claim against the implementation or a cited authoritative source, then edit the canonical document yourself. Never add or run a script, template or CI job that generates, rewrites or synchronizes documentation; scripts may only inspect, test and validate.
+Keep documentation semantics human-owned ([GOVERNANCE.md §2](../../../docs/governance/GOVERNANCE.md#human-owned-specifications-with-spec-kit-support)): read affected code and canonical documents, verify each claim against implementation or an authoritative source, and review every Spec Kit draft before acceptance. Spec Kit templates may structure drafts; never add scripts or CI jobs that automatically rewrite or synchronize canonical requirements. Validators may inspect and report but do not decide meaning.
 
 ## Knowledge and handoff
 

@@ -13,7 +13,7 @@ A specification is not permission to build. The owner approves scope, R3 work an
 
 ### Creating documents
 
-Change an existing document before creating one. A new file needs its own lasting subject and reader, a line in the SSOT and in the [index](../INDEX.md). Progress notes, summaries, dated reports and archives are not kept in the repository (except owner-authorized audit packs under `docs/06-audit/<date>/`). Diagrams are Mermaid blocks in the document they explain.
+Change an existing canonical document before creating one. A new file needs its own lasting subject and reader, a line in the SSOT and in the [index](../INDEX.md). Do not retain progress notes, dated audit packs, changelogs, or superseded document sets as current documentation; Git preserves revision history. Keep only current, useful requirements and their active SDD artifacts. Diagrams are Mermaid blocks in the document they explain.
 
 ### Manual semantic deduplication (required)
 
@@ -29,9 +29,9 @@ A person or agent who reads both passages decides whether they mean the same. A 
 
 Before removing a text, find the links, headings, identifiers and tools that depend on it and change them in the same change. A tool that cannot be changed in that change is named in the pull request. Removed text stays readable in Git.
 
-### Documentation is authored by hand (no generators)
+### Human-owned specifications with Spec Kit support
 
-Someone who understands the subject writes every document. No script, template or job generates, rewrites or synchronizes one. Read-only checks and searches are allowed, and so are editing tools that apply text an agent has written.
+A person accountable for the subject owns every requirement and approves its meaning. GitHub Spec Kit may structure drafts, guide clarification, create plans/tasks/checklists, and run read-only cross-artifact analysis. Template or agent output is a draft, never an authority: reviewers must verify facts, decisions, identifiers, links, and acceptance criteria against the canonical owners. Do not mechanically invent, rewrite, or synchronize requirement semantics. Read-only checks and searches are allowed. Any generated index or matrix requires owner approval, deterministic traceability to human-authored sources, and a documented validation path. Run implementation and convergence commands only when implementation is separately authorized and has actually occurred.
 
 ### Code references (no line numbers)
 
@@ -57,9 +57,9 @@ Specified, built, verified and released are four different states, and none impl
 
 A change that alters behaviour changes its specification in the same change. An agent instruction file and its mirrors change together: `.agents/skills/` and `.claude/skills/` stay identical, and AGENTS.md stays under 8 KB.
 
-## 7. Earlier documents
+## 7. Compatibility artifacts
 
-Documents from before the blueprint were removed on 2026-12-25 on the owner's instruction. Four of them stay as inputs of tests and are listed in the [index](../INDEX.md#files-that-tests-read). They have no authority. Commit `4ed434a` on `main` is the last that holds them all.
+A legacy file may remain only when a named consumer still depends on its path. It is not a source of product truth, must be labelled non-authoritative, and must have an owner and a removal condition. When that consumer can be updated safely, remove the compatibility artifact in the same reviewed change. Do not retain obsolete product specifications merely as an archive.
 
 ## 8. What agent automation can and cannot do
 

@@ -185,10 +185,7 @@ These follow the same rules as section 4 but touch fewer files. A question that 
 
 ## 6. Decisions taken
 
-An answered decision keeps its ID and moves here with the date, the person who decided and the files that changed. This register is the sole record of formal project-owner decisions. It is empty as of 2026-12-26; working assumptions and current design defaults elsewhere are not approvals.
-
-| ID | Decision | Date | Decided by | Files changed |
-| --- | --- | --- | --- | --- |
+Formal project-owner decisions are recorded only in the [Decision Register](../00-governance/DECISION_REGISTER.md). This section intentionally does not maintain a second completed-decision table. Open decision IDs remain here until the owner or qualified professional resolves them; working assumptions and current design defaults are not approvals.
 
 ## 7. Conflicts between documents and unresolved source items
 

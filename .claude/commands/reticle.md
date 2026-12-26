@@ -10,7 +10,7 @@ Use only when the task changes a user-visible web flow and Reticle tools are ava
 
 - Read the authoritative [repository-root AGENTS.md](../../AGENTS.md); its risk-based permission policy controls this procedure.
 - Do not run reticle init if it would modify entrypoints, build configuration, dependencies, workflows or other R2/R3 files without required authorization.
-- Never let `reticle init` or `reticle heal` write a managed block into `AGENTS.md`, `CLAUDE.md` or any other document: documentation is written by hand ([GOVERNANCE.md §2](../../docs/governance/GOVERNANCE.md#documentation-is-authored-by-hand-no-generators)).
+- Never let `reticle init` or `reticle heal` write a managed block into `AGENTS.md`, `CLAUDE.md` or any other document: documentation is written by hand ([GOVERNANCE.md §2](../../docs/governance/GOVERNANCE.md#human-owned-specifications-with-spec-kit-support)).
 - Do not install packages, start/stop/restart services or open browser sessions without checking the environment and respecting host permission prompts.
 - Never kill a process you did not start.
 - Never write a license key or credential to a project-local .env file by default. Use an approved secret manager or ask the owner to configure a secure mechanism.
