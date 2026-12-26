@@ -459,7 +459,7 @@ The next required work is:
 
 1. Reconcile the 42-user-type catalogue with the older role/capability inventory and map each user type to one or more lifecycle flows and role contexts.
 2. Reconcile UJ-01…27 with JRN-001…050 as complementary person journeys and reusable service workflows; select one authoritative identifier for each actual user outcome.
-3. Complete the 916 source-to-destination screen edges in the companion transition catalogue with trigger, actor, required destination permission, preconditions, data, validation, success/failure and recovery.
+3. Complete the 924 source-to-destination screen edges in the companion transition catalogue with trigger, actor, required destination permission, preconditions, data, validation, success/failure and recovery.
 4. ~~Classify the 47 text-only navigation destinations.~~ Done 27 December 2026 (UXF-001): every navigation row names a screen ID or a defined destination tag; see the [Navigation Audit](NAVIGATION_AUDIT.md).
 5. Expand meaningful controls/overlays into action contracts; resolve UIX decomposition from the current discovery audit.
 6. Audit all 136 state-machine diagrams and cross-role handoffs; verify notification, expiry, timeout, rejection and appeal branches.

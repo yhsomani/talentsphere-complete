@@ -69,7 +69,7 @@ flowchart LR
 | Route | `/skills/{skillSlug}` |
 | Purpose | Explain a skill and lead to roles, learning, tests and jobs |
 | Access | Public |
-| From / to | PLT-S04, [any] skill chips / SKL-S04, SKL-S01, ASM-S05, ASM-S13 |
+| From / to | PLT-S04, [any] skill chips / SKL-S04, SKL-S01, ASM-S05, ASM-S13, COM-S01, SKL-S07, SOC-S11 |
 | Layout | LT-DETAIL |
 | Sections | Description, four levels, own evidence when signed in, roles, ways to prove it, courses, jobs, related skills, source and licence note |
 | Data | SKL-E01, SKL-E02 |
@@ -361,7 +361,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/assessments/{assessmentId}/edit`; list at `/o/{orgHandle}/assessments` |
 | Purpose | Compose, check and publish a test |
 | Access | `assessment.definition.manage`; publish `assessment.definition.publish` |
-| From / to | ASM-S01, JOB-S13, LRN-S20 / ASM-S07 |
+| From / to | ASM-S01, JOB-S13, LRN-S20 / ASM-S07, ASM-S21 |
 | Layout | LT-FORM, **autosave**, summary with length, skills, warnings |
 | Sections | Basics; sections and questions; rules; results; checks; trial |
 | Data | ASM-E03, ASM-E04 |
@@ -443,7 +443,7 @@ flowchart LR
 | Route | `/attempts/{attemptId}` |
 | Purpose | Answer without distraction or loss |
 | Access | The assigned person, one live session |
-| From / to | ASM-S08 / receipt, ASM-S10 |
+| From / to | ASM-S08 / [stay] receipt, ASM-S10, ASM-S04 |
 | Layout | LT-PLAYER without navigation; timer bar (CMP-58) |
 | Sections | Question; answer area by type; outline with answered, open and flagged; saved time; summary before submitting; receipt |
 | Data | ASM-E06, ASM-E07 |
@@ -462,7 +462,7 @@ flowchart LR
 | Route | `/attempts/{attemptId}/result` |
 | Purpose | Explain the result and the next step |
 | Access | The person |
-| From / to | Notice, ASM-S20 / CRD-S02, SKL-S02, ASM-S05 |
+| From / to | Notice, ASM-S20 / CRD-S02, SKL-S02, ASM-S05, ASM-S15, SOC-S06 |
 | Layout | LT-DETAIL |
 | Sections | Outcome, sections, comments, answers if allowed; conditions; badge; "Keep as evidence?" for hiring; "Ask for a check" |
 | Data | ASM-E09 |
@@ -523,7 +523,7 @@ flowchart LR
 | Route | `/tests/exams`, `/tests/exams/{assessmentId}` |
 | Purpose | Choose and book a skill exam |
 | Access | Public to read; adults book |
-| From / to | SKL-S03, CAR-S04 / PAY-S02, ASM-S08, CRD-S11 |
+| From / to | SKL-S03, CAR-S04 / PAY-S02, ASM-S08, CRD-S11, ASM-S22 |
 | Layout | LT-LIST, then LT-DETAIL |
 | Sections | Outline with weights; comparison of standard and controlled form (PAT-13); price; badge preview; own next date |
 | Data | ASM-E03, ASM-E04 |
@@ -782,7 +782,7 @@ flowchart LR
 | Route | `/credentials/{credentialId}` |
 | Purpose | Understand, show, share and export one credential |
 | Access | Holder |
-| From / to | CRD-S01 / CRD-S07, CRD-S12, profile |
+| From / to | CRD-S01 / CRD-S07, CRD-S12, PRO-S02 profile, SOC-S06 |
 | Layout | LT-DETAIL |
 | Sections | Credential view; criteria and conditions; skills and evidence level; history with reasons; show on profile; links with open counts; PDF; export with field preview; "Something is wrong" |
 | Data | CRD-E02, CRD-E03, CRD-E07 |
@@ -916,7 +916,7 @@ flowchart LR
 | Route | `/verify`, `/verify/{code}` |
 | Purpose | Answer "is this valid today?" to anyone |
 | Access | Public, not indexed |
-| From / to | [link] QR code or link, [footer] / CRD-S02 for the holder |
+| From / to | [link] QR code or link, [footer] / CRD-S02 for the holder, ORG-S10 |
 | Layout | LT-FOCUS |
 | Sections | Code field; status in words; name, title, issuer, dates, criteria, conditions, evidence level explained; "Compare the name with the document"; genuine address note; "Report a problem" |
 | Data | CRD-E02, CRD-E07 |

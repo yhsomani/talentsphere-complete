@@ -108,7 +108,7 @@ A follow-on documentation branch, `docs/flow-first-master-architecture-2026-12-2
 
 ### 8.2 Important limitations
 
-These counts are inventory and mapping measures, not product completeness scores. The 916 edges are not validated transitions. Only 26 have draft contracts. The 1,284 operation-ID values and 1,769 field-ID values still lack complete per-control audits; 93 overlay search hits remain unclassified; 136 lifecycle diagrams still need trigger/guard/actor/side-effect/expiry/recovery validation. The former 47 text-only destinations are classified (UXF-001), but 197 entry-declared edges still need mirroring in their source rows (UXF-023). New Mermaid diagrams have not been rendered. No user testing, independent specialist review, qualified legal opinion, external security assessment, or assistive-technology evaluation is claimed. The blueprint remains proposed and unaccepted in `SSOT.md`.
+These counts are inventory and mapping measures, not product completeness scores. The 924 edges are not validated transitions. Only 26 have draft contracts. The 1,284 operation-ID values and 1,769 field-ID values still lack complete per-control audits; 93 overlay search hits remain unclassified; 136 lifecycle diagrams still need trigger/guard/actor/side-effect/expiry/recovery validation. The former 47 text-only destinations are classified (UXF-001), and the one-sided edges are mirrored (UXF-023). New Mermaid diagrams have not been rendered. No user testing, independent specialist review, qualified legal opinion, external security assessment, or assistive-technology evaluation is claimed. The blueprint remains proposed and unaccepted in `SSOT.md`.
 
 ### 8.3 CI correction for the prior documentation PR
 
@@ -141,7 +141,7 @@ The following counts are taken from the current documentation on the base revisi
 | Narrative journeys / journey records / business processes | 27 / 50 / 13 | Mapped by [Journey Reconciliation Crosswalk](../01-product/JOURNEY_RECONCILIATION_CROSSWALK.md) to 15 proposed parent flows |
 | Parent ecosystem flows | 15 | Parent and child flow index in [Master Ecosystem Flow](../03-experience/MASTER_ECOSYSTEM_FLOW.md) |
 | First-class screen IDs | 405 | Unique IDs across the nine canonical screen-specification files; [Screen Inventory](../03-experience/SCREEN_INVENTORY.md) |
-| Candidate directed screen edges | 916 | Extracted from both halves of all three navigation row forms (27 Dec re-extraction); not all have full contracts; [Master Screen Transition Catalogue](../03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
+| Candidate directed screen edges | 924 | Extracted from both halves of all three navigation row forms (27 Dec re-extraction); not all have full contracts; [Master Screen Transition Catalogue](../03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
 | Detailed transition contracts | 26 draft / 0 validated | [Master Screen Transition Catalogue](../03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
 | Text-only destination mappings | 0 open (47 resolved, 27 Dec) / 0 unknown explicit screen IDs | [Navigation Audit](../03-experience/NAVIGATION_AUDIT.md); these are not automatically broken links |
 | Journey diagrams | 27 draft / 0 validated | [Flow Coverage Register](../03-experience/FLOW_COVERAGE_REGISTER.md) |
@@ -189,7 +189,7 @@ The next execution increments remain the open items already tracked in [UX Flow 
 - UXF-007 / UXF-013 / UXF-015: reconcile actor taxonomies, complete per-actor lifecycle-stage applicability and verify role × screen × action authorization.
 - UXF-008: render and visually review diagrams; static Mermaid envelope checks are not rendering evidence.
 - UXF-009 / UXF-017 / UXF-018 / UXF-020: join every important branch to canonical requirements, rules, permissions, data/integration contracts and tests.
-- UXF-010 / UXF-011 / UXF-012: finish notification, deep-link/back/recovery and all 916 screen transition contracts.
+- UXF-010 / UXF-011 / UXF-012: finish notification, deep-link/back/recovery and all 924 screen transition contracts.
 - Product gaps and formal owner decisions in [Gap Register](../01-product/GAP_REGISTER.md), [Decision Register](../00-governance/DECISION_REGISTER.md) and [Risks and Open Decisions](RISKS_AND_OPEN_DECISIONS.md) remain controlling.
 
 **Current verdict: PARTIAL.** The repository contains a broad, interconnected draft architecture with measurable inventory and traceability. It is not yet an approved, fully validated product blueprint and is not an implementation or launch authorization.
