@@ -11,7 +11,27 @@ Establish a traceability method that links users and outcomes to implementation-
 
 ## 2. Required traceability chain
 
-@@USER → PERSONA → ACCOUNT → ROLE → PERMISSION → JOURNEY → SCREEN → ACTION → FEATURE → FR/NFR → BR → DATA → INT/EVT → ANALYTIC → TC → RELEASE@@
+The mandatory goal-to-verification path is:
+
+`Business objective (BO) → stakeholder requirement (SR) → product feature/functional requirement (domain-Fxx.Rx / FR) → user type and role (USER/ROLE) → user journey (UJ) → screen (domain-Sxx) → user/system action or operation (explicit action record / domain-Pxx) → business rule (GEN-Bxx or domain-Bxx) and permission → acceptance criterion (domain-Fxx.Ax) → test case (domain-Fxx.Tx / E2E / TSP) → release gate`.
+
+A requirement may connect to multiple journeys, screens, rules and tests. A screen may serve multiple journeys. Preserve these explicit edges; do not flatten them into one feature-level claim. Where a requirement is system-only or has no human screen, map it to the initiating system/partner actor, event/operation, operational queue or observable outcome instead of inventing a screen.
+
+For every requirement, the minimum trace record is:
+
+| Field | Required evidence |
+| --- | --- |
+| Requirement ID and owner | Stable canonical ID, one accountable owner, source and status |
+| Business reason | BO and SR IDs, or a documented reason the requirement is operational/legal/security-only |
+| Actor and context | USER/ROLE/SYS actor, organization context, permission and scope where relevant |
+| Journey | UJ ID and step, or named system/operational flow |
+| Interface/action | Screen ID plus action/operation ID; explicit system operation for headless work |
+| Policy constraints | Canonical GEN-B/domain-B rule, permission and DEC/SEC/NFR constraints; use none only with a reason |
+| Acceptance | One or more observable, testable Given/When/Then acceptance IDs |
+| Verification | Test ID(s), test level, positive/negative/failure-path coverage and release gate |
+| Dependencies/status | DATA/INT/EVT references and NOT DISCOVERED / DISCOVERED / SPECIFIED / SYNCHRONIZED / REVIEWED / VERIFIED / BLOCKED / DEFERRED / REJECTED status |
+
+**Completeness rule:** a requirement is not complete for delivery when its acceptance criterion or test reference is missing. A feature row that names a generic test range does not prove every requirement is tested. Each criterion must point to a real test identifier and each test must identify what criterion it verifies. Record unresolved paths as gaps and block the affected release gate where material.
 
 Additional relationships include:
 - DEC constrains FR, BR, NFR, capability and release.
@@ -22,13 +42,16 @@ Additional relationships include:
 
 ## 3. Relationship rules
 
-1. Every user type has one or more lifecycle journeys.
+1. Every business objective has one or more stakeholder requirements or an explicit explanation for why it is not decomposed.
+2. Every product requirement has a reason to exist, one accountable owner, a status and acceptance criteria.
+3. Every product requirement traces to a business objective and stakeholder requirement, or names its mandatory operational, legal, security or quality source.
+4. Every user type has one or more lifecycle journeys.
 2. Every role has a scope, permission set, purpose boundary and tests.
 3. Every journey step maps to a screen or a named system/actor operation.
 4. Every screen maps to at least one journey and has an explicit entry and exit.
-5. Every actionable control has an ACTION-ID and expected result.
-6. Every functional requirement has acceptance criteria and one or more TC references.
-7. Every business rule has one canonical definition and tests at each enforcement boundary.
+5. Every actionable control has a stable action/operation reference and an expected result; do not invent an unregistered ID family.
+6. Every functional requirement has acceptance criteria and one or more TC references; each criterion resolves to a real test.
+7. Every business rule has one canonical definition and tests at each relevant enforcement boundary. Exact duplicate IDs are errors; identical/similar prose is a human-review candidate, not an auto-merge.
 8. Every protected action maps to a permission and negative authorization test.
 9. Every data entity has owner, sensitivity, retention, deletion and audit rules.
 10. Every integration has contract, data purpose, failure/retry, security and exit behavior.
@@ -53,22 +76,27 @@ A count of screens, features, journeys or diagrams is not a coverage percentage.
 
 ## 5. Matrix templates
 
-### 5.1 Requirement-to-test
+### 5.1 Goal-to-requirement-to-test
+
+| BO-ID | SR-ID | Requirement ID | Owner / status | USER/ROLE/SYS | UJ-ID / step | SCR-ID / action | BR-ID / permission | AC-ID | TC-ID / level | Release gate |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+### 5.2 Requirement-to-test
 
 | FR-ID | User/role | Journey | Screen/action | BR-ID | Permission | DATA/INT | Acceptance criteria | TC-ID | Status |
 |---|---|---|---|---|---|---|---|---|---|
 
-### 5.2 Screen-to-action
+### 5.3 Screen-to-action
 
 | SCR-ID | Journey | Entry | Permission/context | ACTION-ID | Input/data | Success | Failure/recovery | Exit | WCAG/locale | TC-ID |
 |---|---|---|---|---|---|---|---|---|---|---|
 
-### 5.3 Integration-to-operation
+### 5.4 Integration-to-operation
 
 | INT-ID | Owner domain | External system | Data/purpose | Permission/consent | Contract/version | Failure/retry | Monitoring | Exit/data return | TC-ID |
 |---|---|---|---|---|---|---|---|---|---|
 
-### 5.4 Gap closure
+### 5.5 Gap closure
 
 | GAP-ID | Severity | Affected IDs | Root cause | Decision | Canonical docs synchronized | Reviewer | Acceptance/test evidence | Status |
 |---|---|---|---|---|---|---|---|---|
@@ -86,7 +114,13 @@ Before the greenfield inventory can be called complete, reconcile:
 - Existing integrations and event contracts with the proposed logical domains.
 - Requirement-to-test and release acceptance references.
 
-## 7. Audit evidence
+## 7. Automated and human validation
+
+The documentation validator must fail on broken local links/anchors in strict mode, unindexed canonical documents, duplicate identifiers in owned registries, missing feature-to-specification/traceability joins, unknown or cyclic dependencies and malformed core trace rows. It reports, and does not automatically rewrite, exact duplicate business-rule wording, repeated glossary labels and incomplete requirement/acceptance/test structures. Semantic duplicates, contradictory policy, terminology use in context and requirement sufficiency require an accountable human reviewer.
+
+A requirement completeness review checks whether each requirement has an objective/source, actor, journey or system flow, applicable screen/action or headless operation, rule/permission, acceptance criterion, test and release status. It also checks branch coverage for invalid input, unauthorized access, external failure, retry/recovery and terminal outcomes where relevant. A static row-presence check is a screening aid, not evidence that a test passed.
+
+## 8. Audit evidence
 
 A final audit records: base and head commit; changed paths; documentation-only file classification; number of inventory rows by status; broken links and anchor check; duplicate/missing ID scan; diagram syntax/render checks; cross-document consistency findings; unowned requirements; untested critical rules; review findings; open/blocked gaps; and owner approval status.
 
