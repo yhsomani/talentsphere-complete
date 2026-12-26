@@ -74,25 +74,42 @@ Static checks performed on the 22 changed documents: all inspected Markdown code
 
 ## 7. CI findings and remediation — 2026-12-26
 
-GitHub Actions initially reported two documentation/formatting failures on PR #526:
+GitHub Actions initially reported documentation-governance and formatting failures on PR #526. The observed causes and final outcomes were:
 
-| Check | Observed cause | Remediation | Verification status |
+| Check | Observed cause | Remediation | Final verification |
 |---|---|---|---|
-| `docs-governance` local Markdown links | 48 missing heading anchors: 27 UJ links + 13 BP links in the flow crosswalk, 4 feature-section links in the state-transition index, and 4 résumé screen links | Corrected all 48 destinations to match the repository's heading-anchor algorithm and source headings; the link checker was not weakened | Final rerun pending |
-| `CI` Prettier | Four new Spec Kit Markdown files were not table-formatted to repository Prettier rules | Normalized Markdown table column widths in plan, research, spec and tasks files | Prettier passed in an interim run |
+| `docs-governance` local Markdown links | 48 missing heading anchors: 27 UJ links, 13 BP links, 4 feature-section links in the state-transition index and 4 résumé screen links | Corrected destinations to match exact source heading slugs; checker was not weakened | **PASS** — final docs-governance run #482 reported zero local-link issues, zero warnings and no errors |
+| Documentation index audit | 12 flow files and 10 retained earlier user-flow files were not directly indexed | Added direct links to all 22 files in `docs/INDEX.md` and explained the earlier corpus is retained for reconciliation, not competing truth | **PASS** — final docs-governance validation passed |
+| CI Prettier | Four new Spec Kit Markdown files were not normalized to repository table formatting | Reformatted table columns in plan, research, spec and tasks files | **PASS** — final PR-head CI Prettier step passed |
+| Workflow validation and actionlint | No final defect after link/formatting fixes | Existing workflows were left unchanged | **PASS** — YAML syntax and actionlint passed |
+| Build/test/security/E2E | Earlier attempts were cancelled during reruns and did not constitute complete evidence | Re-ran complete CI on the final PR head | **PASS** — typecheck, unit/integration/security, coverage, migration checks, PostgreSQL persistence, browser bundle scan, end-to-end/accessibility/performance and dependency audit completed successfully |
+| Agent governance / Codex review request | Interim runs were not final evidence | Rechecked on the final PR head | **PASS** — agent-governance validation and Codex review-request workflow completed successfully |
 
-Additional interim CI evidence:
-- GitHub Actions workflow YAML validation passed.
-- actionlint passed.
-- TypeScript typecheck passed.
-- Dependency audit passed.
-- The same CI attempt was cancelled after typecheck while later tests were pending. Unit/integration/security tests, coverage, build, migrations, persistence tests, browser E2E, accessibility and performance checks are therefore not counted as passed.
-- Agent-governance validation passed. A separate agent-review gate was reported failed on an earlier attempt; that gate and its latest result require re-check against the updated PR head.
+Evidence:
+- [Final CI run #1595](https://github.com/yhsomani/talentsphere-complete/actions/runs/51953443169) — success.
+- [Final documentation-governance run #482](https://github.com/yhsomani/talentsphere-complete/actions/runs/51953443113) — success; `local_link_issue_count: 0`, warnings: 0, errors: [].
+- [Agent governance validation](https://github.com/yhsomani/talentsphere-complete/actions/runs/51953525012) — success.
+- [Dependency audit](https://github.com/yhsomani/talentsphere-complete/actions/runs/51953443169) — dependency audit job succeeded within the CI run.
+- [PR #526](https://github.com/yhsomani/talentsphere-complete/pull/526) merged at commit `77ba9b134790dc38214556f0e508652a8ccc7f62`.
 
-This section records observed CI facts and remediation. It does not claim the latest commit has passed the complete CI suite.
+CI success validates repository checks on that documentation PR head. It does not validate the future-state product journeys, user experience, policy decisions or release readiness.
 
+## 8. Flow-first architecture increment — 2026-12-26
 
-Follow-up to the 4-link run: the source heading is `PRO-S06 Résumés` (plural). Both remaining references now target the exact plural Unicode heading slug; this correction awaits a fresh documentation-governance run.
+A follow-on documentation branch, `docs/flow-first-master-architecture-2026-12-26`, adds the missing parent-flow and reconciliation layer. The branch is based on the merged main commit `77ba9b134790dc38214556f0e508652a8ccc7f62`.
 
+### 8.1 New artifacts and observed coverage
 
-The final `documentation_integrity.py` run found zero local-link issues but required direct index links for the flow corpus. `docs/INDEX.md` now directly links 12 flow diagram files and 10 retained earlier user-flow files. This addresses the unindexed-document finding; a fresh governance run is required to verify closure.
+- `docs/03-experience/MASTER_ECOSYSTEM_FLOW.md`: one draft parent ecosystem flow and 15 child-flow IDs.
+- `docs/03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md`: 428 unique candidate directed screen edges parsed from the 405 canonical screen path rows; 26 critical-path draft contracts; 47 text-only destination rows remain unresolved in the existing navigation audit.
+- `docs/03-experience/CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md`: 12 actor-separated workflows; existing 13 BP definitions cross-linked, 12 receive a swimlane supplement and BP-13 remains blocked pending minor/guardian decisions.
+- `docs/01-product/USER_TYPE_LIFECYCLE_CROSSWALK.md`: all 42 human/persona, 12 organization-type, 22 organization-role, 15 platform staff-role and 14 system-principal catalogue records receive lifecycle/parent-flow mapping. The per-actor 20-stage applicability matrix and exact action permission matrix remain open.
+- `docs/01-product/JOURNEY_RECONCILIATION_CROSSWALK.md`: 27 UJ, 50 JRN and 13 BP identifiers map to the parent flows. Step-level traceability remains open.
+
+### 8.2 Important limitations
+
+These counts are inventory and mapping measures, not product completeness scores. The 428 edges are not validated transitions. Only 26 have draft contracts. The 1,284 operation-ID values and 1,769 field-ID values still lack complete per-control audits; 93 overlay search hits remain unclassified; 136 lifecycle diagrams still need trigger/guard/actor/side-effect/expiry/recovery validation. The 47 text-only destinations need explicit classification. New Mermaid diagrams have not been rendered. No user testing, independent specialist review, qualified legal opinion, external security assessment, or assistive-technology evaluation is claimed. The blueprint remains proposed and unaccepted in `SSOT.md`.
+
+### 8.3 CI correction for the prior documentation PR
+
+PR #526 merged as commit `77ba9b134790dc38214556f0e508652a8ccc7f62`. Its final CI run completed successfully: Prettier, workflow YAML validation, actionlint, TypeScript typecheck, unit/integration/security tests, coverage, migration checks, real-PostgreSQL persistence checks, browser bundle scan, end-to-end/accessibility/performance checks and dependency audit passed. Documentation governance and agent-governance validation also passed. This verifies the repository checks on the PR head; it does **not** validate the future-state product journeys, screen interactions, legal model or usability.
