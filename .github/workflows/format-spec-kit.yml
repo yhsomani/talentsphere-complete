@@ -1,0 +1,63 @@
+name: Format Spec Kit Markdown
+
+on:
+  push:
+    branches: [docs/spec-kit-sdd]
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: docs/spec-kit-sdd
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        with:
+          version: 11.29.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Format only the six files reported by CI
+        run: |
+          pnpm exec prettier --write \
+            .specify/templates/plan-template.md \
+            .specify/templates/spec-template.md \
+            specs/001-talent-sphere-platform/data-model.md \
+            specs/001-talent-sphere-platform/plan.md \
+            specs/001-talent-sphere-platform/research.md \
+            specs/001-talent-sphere-platform/spec.md
+      - name: Verify formatter scope and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- \
+            .specify/templates/plan-template.md \
+            .specify/templates/spec-template.md \
+            specs/001-talent-sphere-platform/data-model.md \
+            specs/001-talent-sphere-platform/plan.md \
+            specs/001-talent-sphere-platform/research.md \
+            specs/001-talent-sphere-platform/spec.md
+          git rm .github/workflows/format-spec-kit.yml
+          changed="$(git diff --cached --name-only | sort)"
+          expected="$(printf '%s\n' \
+            .github/workflows/format-spec-kit.yml \
+            .specify/templates/plan-template.md \
+            .specify/templates/spec-template.md \
+            specs/001-talent-sphere-platform/data-model.md \
+            specs/001-talent-sphere-platform/plan.md \
+            specs/001-talent-sphere-platform/research.md \
+            specs/001-talent-sphere-platform/spec.md | sort)"
+          test "$changed" = "$expected"
+          git diff --cached --check
+          git commit -m "style: format Spec Kit Markdown with Prettier"
+          git push origin HEAD:refs/heads/docs/spec-kit-sdd

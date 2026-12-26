@@ -1,6 +1,6 @@
 # Tasks: [FEATURE NAME]
 
-**Inputs:** `spec.md`, `plan.md`, research, data model, and contracts  
+**Inputs:** [spec.md](./spec.md), [plan.md](./plan.md), research, data model, contracts  
 **Task mode:** Specification-only | Implementation-authorized  
 **Authorization:** [Decision / issue / explicit approval]  
 **Rule:** In specification-only mode, tasks may change documentation artifacts only. Do not add code, configuration, tests, migrations, workflows, dependencies, or deployment tasks.

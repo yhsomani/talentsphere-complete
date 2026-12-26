@@ -1,6 +1,6 @@
 # Documentation index
 
-The entry point for the product is [SSOT.md](../SSOT.md). It says what each blueprint document owns and in which order to read. This page exists because agent instructions and checks read this path. It lists the documents and the files that guide agents.
+The entry point for the product is [SSOT.md](../SSOT.md). It says what each blueprint document owns and in which order to read. This page exists because agent instructions and checks read this path. It lists the documents and the files that guide agents. The legacy [documentation index entry point](00_DOCUMENTATION_INDEX.md) redirects to this page.
 
 ## Blueprint
 

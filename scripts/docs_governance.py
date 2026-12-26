@@ -36,15 +36,15 @@ FAMILIES = {
 # pinned. Change a number here in the same change that adds an ID.
 EXPECTED_COUNTS = {
     "features": 214, "specifications": 214, "domain_rules": 620, "entities": 286,
-    "operations": 1298, "screens": 405, "tasks": 670, "risks": 34,
-    "open_decisions": 43,
+    "operations": 1298, "screens": 405, "tasks": 670, "risks": 35,
+    "open_decisions": 44,
 }
 POLICY_MARKERS = (
     "A specification is not permission to build",
     "The owner approves scope, R3 work and release",
     "A number is never reused or renumbered",
     "Specified, built, verified and released are four different states",
-    "Documentation is authored by hand (no generators)",
+    "Human-owned specifications with Spec Kit support",
 )
 SSOT_MARKERS = (
     "It is not a description of any software",
