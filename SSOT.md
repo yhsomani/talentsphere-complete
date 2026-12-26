@@ -8,7 +8,7 @@ Start here. This page says what TalentSphere is, which current design defaults g
 
 - **Precedence ladder:** Applicable law and binding obligations > formal owner decision (which cannot waive law or safety) > `SSOT.md` acceptance record and document-ownership map > the subject's canonical owner document > derivative/supporting documents. For agent execution authority, root [AGENTS.md](AGENTS.md) and the nearest scoped AGENTS.md govern; host adapters and skills are subordinate.
 - **Stricter-side rule:** Where two documents disagree and no ladder level resolves it, build to the stricter side wherever a value protects people (safety, privacy, security, accessibility), record the conflict in [Risks and open decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md), and escalate. Never silently choose.
-- **Acceptance record:** Owner approved `OD-A01` (full `R1`–`R5` committed scope), `OD-A02` (broad Indian final-year student + startup launch), and `OD-A03` (in-pilot real payment test with one primary stream) on `2026-12-25`. Pending owner decisions `OD-A04`…`OD-A15` and `OD-01`…`OD-43` are tracked in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Risks and Open Decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md).
+- **Acceptance record:** Owner approved `OD-A01` (full `R1`–`R5` committed scope), `OD-A02` (broad Indian final-year student + startup launch), and `OD-A03` (in-pilot real payment test with one primary stream) on `2026-12-25`. Pending owner decisions `OD-A04`…`OD-A15` and `OD-01`…`OD-44` are tracked in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Risks and Open Decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md).
 
 ## The product in one paragraph
 
@@ -53,6 +53,7 @@ The Spec Kit platform specification is a cross-domain layer. The canonical docum
 
 | Document | Owns |
 | --- | --- |
+| [Documentation entry point](docs/README.md) | Deterministic reading order and architecture of the documentation ecosystem; no product authority |
 | [Decision register](docs/00-governance/DECISION_REGISTER.md) | Recorded owner and counsel decisions (`OD-A*`) |
 | [Risk register](docs/00-governance/RISK_REGISTER.md) | Top-level governance risks and mitigations |
 | [Values register](docs/00-governance/VALUES_REGISTER.md) | Non-negotiable product values and ethical boundaries |
@@ -118,7 +119,7 @@ The Spec Kit platform specification is a cross-domain layer. The canonical docum
 
 ## How to read it
 
-For agent and contributor reading order, first read [root AGENTS.md](AGENTS.md), then the nearest scoped policy (including [docs/AGENTS.md](docs/AGENTS.md) for documentation work). Next read this SSOT, [docs/INDEX.md](docs/INDEX.md) and the [Document Registry](docs/00-governance/DOCUMENT_REGISTRY.md), then the exact subject owner and its dependencies. The scoped policy defines task-specific sequences.
+For agent and contributor reading order, first read [root AGENTS.md](AGENTS.md), then [docs/README.md](docs/README.md) for the documentation map. For docs work, also read [docs/AGENTS.md](docs/AGENTS.md) and [Documentation Governance](docs/governance/GOVERNANCE.md). Then read this SSOT, [docs/INDEX.md](docs/INDEX.md) for navigation, and the [Document Registry](docs/00-governance/DOCUMENT_REGISTRY.md) for owner, authority and lifecycle. Finally read the exact subject owner, its dependencies and relevant decision/risk records. The scoped policy defines task-specific sequences.
 
 | You are | Read in this order |
 | --- | --- |

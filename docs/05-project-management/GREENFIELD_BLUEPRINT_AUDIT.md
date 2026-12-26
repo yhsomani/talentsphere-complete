@@ -1,17 +1,17 @@
 # Greenfield Blueprint Documentation Audit
 
 **Document ID:** DOC-AUDIT-002  
-**Status:** DRAFT — current repository-side reconciliation; product acceptance remains open  
+**Status:** DRAFT — initial repository-side audit  
 **Owner:** Documentation Governance  
-**Branch:** docs/master-blueprint-research-reconciliation-2026-12-27  
-**Audit date:** 2026-12-27  
+**Branch:** docs/greenfield-ecosystem-blueprint-2026-12-26  
+**Audit date:** 2026-12-26  
 **Boundary:** Documentation-only changes; no implementation validation is claimed.
 
 ## 1. Executive status
 
-The repository's proposed greenfield ecosystem architecture and discovery registers are now reconciled against the Deep Research response requested on 2026-12-27. This update records what that response contributes, what the repository already specifies, and what remains unvalidated. It does not claim TalentSphere is fully specified, market validated, legally approved, staffed, funded, built or ready to launch.
+This branch establishes a proposed greenfield ecosystem architecture and related discovery registers. It does not claim TalentSphere is fully specified, market validated, legally approved, staffed, funded, built or ready to launch.
 
-The proposal remains additive: the current SSOT, Decision Register and canonical product/architecture documents remain authoritative until the owner accepts a change. This audit does not create a competing product specification, promote a research example into policy, or silently redefine approved direction.
+The proposal is additive: the current SSOT, Decision Register and canonical product/architecture documents remain authoritative until the owner accepts a change. New documents expose unresolved issues rather than silently redefining approved direction.
 
 ## 2. Deliverables added in this pass
 
@@ -113,83 +113,3 @@ These counts are inventory and mapping measures, not product completeness scores
 ### 8.3 CI correction for the prior documentation PR
 
 PR #526 merged as commit `77ba9b134790dc38214556f0e508652a8ccc7f62`. Its final CI run completed successfully: Prettier, workflow YAML validation, actionlint, TypeScript typecheck, unit/integration/security tests, coverage, migration checks, real-PostgreSQL persistence checks, browser bundle scan, end-to-end/accessibility/performance checks and dependency audit passed. Documentation governance and agent-governance validation also passed. This verifies the repository checks on the PR head; it does **not** validate the future-state product journeys, screen interactions, legal model or usability.
-
-
-## 9. Deep Research reconciliation — 2026-12-27
-
-### 9.1 Assessment of the research response
-
-The Deep Research response is a useful high-level checklist of the domains already called for in the original brief. It is **not** a completed master blueprint or an implementation-ready specification. The response does not deliver an independently traceable screen inventory, a complete transition catalogue, per-actor lifecycle applicability matrices, full action contracts, validated state machines, a complete role-to-action authorization matrix, or tested end-to-end scenarios.
-
-The response therefore supplements the repository's existing artifacts; it does not replace them. No duplicate master flow, screen inventory, role catalogue or requirements hierarchy is created by this reconciliation.
-
-### 9.2 Repository evidence snapshot
-
-The following counts are taken from the current documentation on the base revision for this branch, `main` at `94d5cfa649036bd310ebcc27dea6fc6e577564b6`. They are inventory and drafting counts, not completeness or approval scores.
-
-| Measure | Current documented count | Interpretation / authoritative evidence |
-|---|---:|---|
-| Product domains | 22 | Domain coverage in [Flow Coverage Register](../03-experience/FLOW_COVERAGE_REGISTER.md) |
-| Feature IDs | 214 | Feature-to-screen coverage baseline in [Documentation Audit](../03-experience/DOCUMENTATION_AUDIT.md) |
-| Human user/persona records | 42 | Proposed USER-001…USER-042 taxonomy in [User Type and Role Catalogue](../01-product/USER_TYPE_AND_ROLE_CATALOG.md) |
-| Organization types | 12 | Proposed ORG-001…ORG-012 taxonomy in the actor catalogue |
-| Organization role records | 22 | Proposed ROLE-ORG-001…ROLE-ORG-022 taxonomy in the actor catalogue |
-| Platform staff role records | 15 | Proposed ROLE-STAFF-001…ROLE-STAFF-015 taxonomy in the actor catalogue |
-| System/machine principals | 14 | Proposed SYS-001…SYS-014 taxonomy in the actor catalogue |
-| Legacy formal capabilities/roles | 35 | Separate Access Control / [Role Inventory](../03-experience/ROLE_INVENTORY.md) baseline: 8 personal capabilities + 17 organization roles + 10 staff roles |
-| Legacy organization types | 7 | Separate legacy Role Inventory baseline; not interchangeable with the 12 proposed organization types |
-| Narrative journeys / journey records / business processes | 27 / 50 / 13 | Mapped by [Journey Reconciliation Crosswalk](../01-product/JOURNEY_RECONCILIATION_CROSSWALK.md) to 15 proposed parent flows |
-| Parent ecosystem flows | 15 | Parent and child flow index in [Master Ecosystem Flow](../03-experience/MASTER_ECOSYSTEM_FLOW.md) |
-| First-class screen IDs | 405 | Unique IDs across the nine canonical screen-specification files; [Screen Inventory](../03-experience/SCREEN_INVENTORY.md) |
-| Candidate directed screen edges | 428 | Extracted from screen Path / From-to references; not all have full contracts; [Master Screen Transition Catalogue](../03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
-| Detailed transition contracts | 26 draft / 0 validated | [Master Screen Transition Catalogue](../03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
-| Text-only destination mappings | 47 open / 0 unknown explicit screen IDs | [Navigation Audit](../03-experience/NAVIGATION_AUDIT.md); these are not automatically broken links |
-| Journey diagrams | 27 draft / 0 validated | [Flow Coverage Register](../03-experience/FLOW_COVERAGE_REGISTER.md) |
-| Module flow maps | 22 draft / 0 validated | [Flow Coverage Register](../03-experience/FLOW_COVERAGE_REGISTER.md) |
-| Cross-role process diagrams | 13 draft / 0 validated | [Flow Coverage Register](../03-experience/FLOW_COVERAGE_REGISTER.md) |
-| Actor-separated handoff supplements | 12 draft / 0 validated | [Cross-role Handoff and Swimlane Register](../03-experience/CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md) |
-| Lifecycle diagram blocks | 136 indexed / 0 independently transition-verified | [State Transition Index](../03-experience/STATE_TRANSITION_INDEX.md) |
-| Cross-domain lifecycle audit items | 33 identified / 0 independently transition-verified | [State and Recovery Audit Register](../03-experience/STATE_AND_RECOVERY_AUDIT_REGISTER.md) |
-| Critical decision contracts | 28 draft / 0 validated | [Decision Point Catalogue](../03-experience/DECISION_POINT_CATALOGUE.md) |
-| Decision flow diagrams | 4 draft / 0 validated | [Decision Point Catalogue](../03-experience/DECISION_POINT_CATALOGUE.md) |
-| Operation-ID values | 1,284 document-local distinct values | [Interaction Audit](../03-experience/INTERACTION_AUDIT.md); not a globally de-duplicated action count |
-| Field-ID values | 1,769 document-local distinct values | [Interaction Audit](../03-experience/INTERACTION_AUDIT.md); not a globally de-duplicated field count |
-| Nested-interface keyword hits | 93 | Search hits only; not a unique modal/drawer/wizard count |
-| Mermaid static envelope checks | 471 blocks checked | Static structure only; rendered/visual validation remains open |
-
-**Taxonomy caveat:** the proposed greenfield catalogue (42 USER records, 12 organization types, 22 organization roles, 15 staff roles and 14 system principals) is not the same taxonomy as the currently authoritative Access Control / Role Inventory baseline (35 capabilities/roles and seven organization types). These totals must not be added, silently substituted or presented as a resolved role count. [UXF-013](../03-experience/FLOW_OPEN_ITEMS.md) remains open pending the semantic crosswalk and owner decision.
-
-### 9.3 Research examples that must not become policy
-
-The Deep Research response used the following as generic examples, without a TalentSphere source rule or owner decision:
-
-- A refund window of 14 days with less than 20% course completion.
-- Automatic subscription renewal when the payment method is valid and the customer has not cancelled.
-- Notifying an instructor when a candidate is marked hired.
-
-These examples are **not approved TalentSphere policy** and are not added as business rules by this PR. The canonical [Decision Point Catalogue](../03-experience/DECISION_POINT_CATALOGUE.md) keeps refund eligibility (`DEC-GF-0020`) and subscription/entitlement access (`DEC-GF-0022`) open pending exact canonical rules, commercial terms and the required owner/finance/legal decisions. Hiring-related disclosure must continue to follow the applicable permission, purpose, data-minimization and consent requirements; an instructor is not an implied recipient of recruitment outcomes.
-
-### 9.4 Product and documentation decisions in this reconciliation
-
-1. Retain [Master Ecosystem Flow](../03-experience/MASTER_ECOSYSTEM_FLOW.md) as the parent flow and the existing feature, journey, screen, access-control, data, integration and requirements documents as their respective authorities.
-2. Treat the Deep Research response as a secondary checklist, not a new source of truth.
-3. Do not add new role, screen, transition, state, feature, refund, renewal or notification policy IDs from the generic response alone.
-4. Keep the blueprint status **PARTIAL / DRAFT**. Draft diagrams and indexed edges are not validated flows.
-5. Keep the original documentation-only boundary: this change does not modify application source, APIs, database schemas, migrations, tests, configuration, dependencies or deployments.
-6. No specialist-agent collaboration, independent human review, legal opinion, customer research, assistive-technology evaluation or rendered Mermaid review is claimed in this update.
-
-### 9.5 Remaining acceptance blockers
-
-The next execution increments remain the open items already tracked in [UX Flow Open Items](../03-experience/FLOW_OPEN_ITEMS.md), including:
-
-- UXF-001: classify and reconcile the 47 text-only destination mappings against their owning screen specifications.
-- UXF-002 / UXF-003: complete per-control contracts and unique nested-interface discovery.
-- UXF-004 / UXF-019: validate all 136 indexed state diagrams and the 33 cross-domain lifecycle audit items, including invalid transitions and recovery.
-- UXF-005 / UXF-016: verify sender/receiver responsibilities, queues, rejection, timeout, reassignment and appeal for cross-role handoffs.
-- UXF-007 / UXF-013 / UXF-015: reconcile actor taxonomies, complete per-actor lifecycle-stage applicability and verify role × screen × action authorization.
-- UXF-008: render and visually review diagrams; static Mermaid envelope checks are not rendering evidence.
-- UXF-009 / UXF-017 / UXF-018 / UXF-020: join every important branch to canonical requirements, rules, permissions, data/integration contracts and tests.
-- UXF-010 / UXF-011 / UXF-012: finish notification, deep-link/back/recovery and all 428 screen transition contracts.
-- Product gaps and formal owner decisions in [Gap Register](../01-product/GAP_REGISTER.md), [Decision Register](../00-governance/DECISION_REGISTER.md) and [Risks and Open Decisions](RISKS_AND_OPEN_DECISIONS.md) remain controlling.
-
-**Current verdict: PARTIAL.** The repository contains a broad, interconnected draft architecture with measurable inventory and traceability. It is not yet an approved, fully validated product blueprint and is not an implementation or launch authorization.

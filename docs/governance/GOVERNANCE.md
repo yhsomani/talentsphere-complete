@@ -1,6 +1,6 @@
 # Documentation and change governance
 
-This page owns the rules that agents and checks need about authority and documents. [AGENTS.md](../../AGENTS.md) owns what an agent may do, risk classes R0 to R4 and merging. [CODE_REVIEW_SPEC.md](../engineering/CODE_REVIEW_SPEC.md) owns how a change is reviewed. [Engineering standards](../04-engineering/ENGINEERING_STANDARDS.md) own how the product is built.
+This page owns document lifecycle, creation, deduplication and change control. [docs/README.md](../README.md) is the documentation entry point; [docs/INDEX.md](../INDEX.md) is navigation; the [Document Registry](../00-governance/DOCUMENT_REGISTRY.md) owns document metadata and authority class. [AGENTS.md](../../AGENTS.md) owns agent permissions, risk classes R0 to R4 and merging. [CODE_REVIEW_SPEC.md](../engineering/CODE_REVIEW_SPEC.md) owns review method. [Engineering standards](../04-engineering/ENGINEERING_STANDARDS.md) own how software is built.
 
 ## 1. Authority
 
@@ -13,7 +13,7 @@ A specification is not permission to build. The owner approves scope, R3 work an
 
 ### Deterministic agent reading order
 
-The root [AGENTS.md](../../AGENTS.md) defines agent authority. Documentation changes also require [docs/AGENTS.md](../AGENTS.md). Contributors then read [SSOT.md](../../SSOT.md), [docs/INDEX.md](../INDEX.md) and the [Document Registry](../00-governance/DOCUMENT_REGISTRY.md), followed by the canonical owner document and only the affected dependencies. The scoped policy provides task-specific reading sequences. Do not treat a search excerpt, generated summary or stale crosswalk as an owner document.
+The deterministic sequence is: root [AGENTS.md](../../AGENTS.md) → [docs/README.md](../README.md) → scoped [docs/AGENTS.md](../AGENTS.md) and this Governance page → [SSOT.md](../../SSOT.md) → [docs/INDEX.md](../INDEX.md) and the [Document Registry](../00-governance/DOCUMENT_REGISTRY.md) → exact canonical owner → only affected dependencies. The README explains the hierarchy; the Index locates documents; the Registry records ownership, authority class and lifecycle. Do not treat a search excerpt, generated summary or stale crosswalk as an owner document.
 
 The precedence of product truth is: applicable law and binding obligations; formal owner decisions in the Decision Register (which cannot waive law or safety); accepted SSOT direction and ownership map; the canonical owner document; derivative flow/crosswalk/index documents; then proposed and draft material. Root and scoped AGENTS files govern agent execution, not product meaning. Host adapters and skills cannot override them.
 
@@ -67,7 +67,7 @@ Specified, built, verified and released are four different states, and none impl
 
 A change that alters behaviour changes its specification in the same change. Before editing, prepare an impact set: owner documents, identifiers, inbound/outbound links, journey and screen references, rules/permissions, acceptance criteria, tests, decisions, risks and integrations. Make all compatible updates in the same PR. Where an owner decision or professional input is missing, leave the affected status blocked and record the exact question.
 
-When document ownership, path or lifecycle changes, update [SSOT.md](../../SSOT.md), [Document Registry](../00-governance/DOCUMENT_REGISTRY.md) and [docs/INDEX.md](../INDEX.md) together. A new canonical document must have a named accountable function, authority/status, update trigger and validation route. A document status change needs evidence; merge, formatting or link validation does not mean product approval.
+When document ownership, path or lifecycle changes, update [SSOT.md](../../SSOT.md), [Document Registry](../00-governance/DOCUMENT_REGISTRY.md) and [docs/INDEX.md](../INDEX.md) together. Update [docs/README.md](../README.md) only when the hierarchy, reading order or source-authority boundaries change. A new canonical document must have a named accountable function, authority/status, update trigger and validation route. A document status change needs evidence; merge, formatting or link validation does not mean product approval.
 
 An agent instruction file and its mirrors change together: `.agents/skills/` and `.claude/skills/` stay identical, and AGENTS.md stays under 8 KB.
 

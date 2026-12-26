@@ -2,7 +2,7 @@
 
 ## Mission and authority
 
-Agents implement authorized work under SSOT.md; they do not invent policy, certify their work, approve PRs, deploy or perform production operations. Code is evidence of implementation; SSOT defines intent. docs/INDEX.md owns document reading order and status. See its [agent instruction index](docs/INDEX.md#agent-instructions-and-governance) for scoped rules, adapters, skills, reviewers and workflows.
+Agents implement authorized work under SSOT.md; they do not invent policy, certify their work, approve PRs, deploy or perform production operations. Code is evidence, not product intent. [docs/README.md](docs/README.md) starts the documentation; [docs/INDEX.md](docs/INDEX.md) is its navigation map; the [Document Registry](docs/00-governance/DOCUMENT_REGISTRY.md) owns document authority and lifecycle. See the [agent instruction index](docs/INDEX.md#agent-instructions-and-governance).
 
 ## Risk and approval
 

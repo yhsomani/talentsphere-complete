@@ -1,6 +1,6 @@
 # Documentation index
 
-The entry point for the product is [SSOT.md](../SSOT.md). It says what each blueprint document owns and in which order to read. This page exists because agent instructions and checks read this path. It lists the documents and the files that guide agents. The legacy [documentation index entry point](00_DOCUMENTATION_INDEX.md) redirects to this page.
+Start with the [documentation entry point](README.md) for the deterministic reading order and architecture. [SSOT.md](../SSOT.md) owns product intent, precedence and the subject-owner map. This page is the complete navigation index; it does not own document status. The [Document Registry](00-governance/DOCUMENT_REGISTRY.md) owns document authority class, lifecycle, ownership and update triggers. The legacy [documentation index entry point](00_DOCUMENTATION_INDEX.md) redirects to this page.
 
 ## Blueprint
 

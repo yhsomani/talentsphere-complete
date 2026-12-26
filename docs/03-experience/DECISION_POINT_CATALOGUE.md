@@ -172,15 +172,3 @@ A decision is VALIDATED only after:
 8. The flow is rendered and reviewed by an authorized product/domain owner.
 
 **Current result:** 28 proposed critical decision contracts and four decision flow diagrams are drafted. Exact canonical BR/FR/test linkage, owner approval, negative tests and rendered validation remain open. None is counted as validated.
-
-
-## 9. Research-source guardrail — 2026-12-27
-
-The Deep Research response used a 14-day / less-than-20%-course-completion refund threshold and automatic subscription renewal as generic examples. Neither example is an approved TalentSphere business rule, default, promise, acceptance criterion or authorization to implement a charge/refund. Do not copy either threshold or renewal behavior into requirements, screens, notifications or tests.
-
-- `DEC-GF-0020` (refund eligibility) remains **OPEN** until it is joined to an owner-approved commercial/refund policy, applicable product and usage rules, canonical FR/BR requirements, finance/legal review where applicable, and positive/negative tests.
-- `DEC-GF-0022` (subscription and entitlement access) remains **OPEN** until plan terms, renewal/cancellation timing, grace behavior, notices, access impact, applicable law and approved business rules are specified and tested.
-- A candidate becoming hired does not create an implied notification to an instructor, mentor or other prior contact. Any such disclosure requires an explicit product purpose, authorized recipient relationship, data-minimization rule, applicable consent/legal basis, notice and test.
-- Unknown or unapproved policy values must remain unresolved decisions; teams must not invent a numeric threshold to make a diagram appear complete.
-
-This guardrail records the status of illustrative research examples. It does not replace the [formal Decision Register](../00-governance/DECISION_REGISTER.md), [Business Rules](../01-product/BUSINESS_RULES.md), or the relevant domain requirements.

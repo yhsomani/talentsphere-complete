@@ -10,16 +10,17 @@ These instructions add documentation-specific workflow. They do not grant implem
 
 ## Required agent reading order
 
-Read in this order. Do not substitute search results, a generated summary or a stale memory for the canonical owner.
+Read in this order. Do not substitute search results, a generated summary or stale memory for the canonical owner.
 
-1. **Repository authority:** read the root `AGENTS.md` for permitted actions, R0–R4 risk classification, security boundaries, review and merge rules.
-2. **Scoped authority:** read this file for documentation-only rules and impact checks. For files outside `docs/`, read the nearest nested `AGENTS.md` as well.
-3. **Product truth and precedence:** read `SSOT.md`, including its acceptance record and "Documents and what each one owns" map.
-4. **Find the owner:** read `docs/INDEX.md` and `docs/00-governance/DOCUMENT_REGISTRY.md`. Identify the single document that owns the subject and check its status.
-5. **Read the authoritative source:** read the complete relevant owner document and only the related sections of dependent documents. Do not read every file indiscriminately.
-6. **Read cross-cutting constraints where relevant:** business rules, access control, security/privacy, data, integration, NFR, accessibility and test strategy.
-7. **Read verification and impact records:** requirements traceability, flow/coverage registers, decision and risk registers, and affected test scenarios.
-8. **Before editing:** record affected identifiers, owners, downstream documents, validation commands and any unresolved conflict. Do not make changes until the owner and precedence are clear.
+1. **Repository authority:** read the root AGENTS.md for permitted actions, R0–R4 risk classification, security boundaries, review and merge rules.
+2. **Documentation entry point:** read [docs/README.md](README.md) for the structure, authority model and current completeness boundaries.
+3. **Documentation process:** read this scoped policy and [Documentation Governance](governance/GOVERNANCE.md). This file defines agent-specific docs workflow; Governance defines document lifecycle, deduplication and change management.
+4. **Product intent and precedence:** read [SSOT.md](../SSOT.md), including its acceptance record and subject-owner map. The Decision Register is the sole formal record of project-owner approvals.
+5. **Find the canonical owner:** use [docs/INDEX.md](INDEX.md) to locate the task domain, then the [Document Registry](00-governance/DOCUMENT_REGISTRY.md) to confirm authority class, lifecycle, accountable owner, dependencies and update trigger.
+6. **Read the source:** read the complete relevant owner document and only the dependent sections required for the task. Check the relevant decision, risk, gap and glossary entries.
+7. **Apply cross-cutting constraints:** where relevant, read business rules, access control, security/privacy, data, integration, NFR, accessibility and test strategy. Implementation-derived references and quarantined legacy test fixtures are not product authority.
+8. **Before editing:** record affected identifiers, owners, downstream documents, validation commands and unresolved conflicts. Do not proceed where the intended owner or precedence remains unclear.
+9. **After editing:** update affected canonical owners and their supporting crosswalks; validate links, references, traceability and the relevant documentation checks. Report anything not run as NOT RUN.
 
 ### Task-specific read sequence
 
