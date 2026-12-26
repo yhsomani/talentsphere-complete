@@ -109,9 +109,9 @@ The state audit is not passed until every transition has a verified trigger, act
 
 GitHub compare result against `main` at the time of audit:
 
-- 36 commits ahead, 0 behind.
-- 28 changed files.
-- 28/28 changed paths are under `docs/`.
+- The current branch comparison is ahead of `main` and has no behind commits.
+- 29 changed files.
+- 29/29 changed paths are under `docs/`.
 - No application source, database schema/migration, runtime configuration, test, build or deployment file was changed.
 
 The branch was prepared for a pull request because repository rules reject direct commits to `main`.
