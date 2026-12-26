@@ -5,6 +5,11 @@
 
 ## Start here
 
+- [Platform overview](platform-overview.md)
+- [Role-based journeys — 27 flows](role-based-journeys.md)
+- [Cross-role business processes — 13 flows](cross-role-business-processes.md)
+- [State transition architecture index — 136 source diagrams](../STATE_TRANSITION_INDEX.md)
+- [Flow traceability matrix](../FLOW_TRACEABILITY_MATRIX.md)
 - [Flow programme plan](../FLOW_PROGRAM_PLAN.md)
 - [Complete 405-screen inventory](../SCREEN_INVENTORY.md)
 - [Role and account inventory](../ROLE_INVENTORY.md)
@@ -40,9 +45,11 @@
 
 ## Journey, module and cross-role levels
 
-- Role journeys: [27 journeys in USER_JOURNEYS.md](../../01-product/USER_JOURNEYS.md). Narrative is canonical; individual diagrams and screen traceability remain to be completed.
-- Platform navigation: [Information architecture](../INFORMATION_ARCHITECTURE.md), covering public pages, personal context, professional spaces, organization contexts, staff console and feature placement.
-- Cross-role process sources: [BRD §13](../../01-product/BRD.md#13-business-processes). Thirteen narratives are canonical; diagram handoffs, states and exceptions remain to be completed.
+- Platform overview: [platform-overview.md](platform-overview.md), derived from the canonical [Information Architecture](../INFORMATION_ARCHITECTURE.md).
+- Role journeys: [27 narrative journeys](../../01-product/USER_JOURNEYS.md) and [27 draft diagrams](role-based-journeys.md); traceability maps journey feature IDs to screen IDs.
+- Cross-role business processes: [BRD §13](../../01-product/BRD.md#13-business-processes) and [13 draft diagrams](cross-role-business-processes.md). Control failures and unspecified handoffs remain OPEN.
+- State architecture: [136 existing state diagrams indexed](../STATE_TRANSITION_INDEX.md) in the nine feature specs and shared FRD; source diagrams remain authoritative.
+- Flow links: [feature→screen→flow and journey/process crosswalk](../FLOW_TRACEABILITY_MATRIX.md).
 - State and interaction contracts: relevant domain screen/feature spec, [UX spec](../UX_SPECIFICATION.md), [screen standards](../SCREEN_SPECIFICATIONS.md), [Access Control](../../02-architecture/ACCESS_CONTROL.md).
 
 ## Legacy proposed wedge flow set
