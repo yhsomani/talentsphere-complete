@@ -1,6 +1,6 @@
 # Screen Navigation Reference Audit
 
-**Status:** Source-reference audit · documentation-only · first pass 26 December 2026; entry/exit closure pass 27 December 2026.  
+**Status:** Source-reference audit · documentation-only · first pass 26 December 2026; entry/exit closure and reciprocity passes 27 December 2026.  
 **Authority:** Nine screen-specification files own the navigation rows (`Reached from / leads to`, `From / to` or `Path`). This audit records how they were checked and changed; it does not replace them.
 
 ## Results
@@ -10,14 +10,14 @@
 | Canonical screen specifications checked | 405 | 405 |
 | Navigation row forms parsed | 2 of 3 (`Path` rows of CAM, FRL and VEN were missed) | 3 of 3 |
 | Rows with no screen ID anywhere in the row | 47 | **0** |
-| Rows with no screen ID in the exit half | not measured (93) | **0 without an ID or a defined tag**; 14 exit by tag only |
+| Rows with no screen ID in the exit half | not measured (93) | **0 without an ID or a defined tag**; 12 exit by tag only |
 | Rows with no screen ID in the entry half | not measured (158) | **0 without an ID or a defined tag** |
 | Screens no other row names as a source or destination | not measured (93) | **20**, each entered from a tagged global surface (header, footer, any page, switcher, external app) |
 | Unknown screen IDs in any navigation row | 0 | **0** |
-| Screen-to-screen candidate edges | 428 | **916** (719 exit-declared, 197 entry-declared only), registered in the [transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
+| Screen-to-screen candidate edges | 428 | **924** (891 exit-declared, 33 through the PLT-S01 notification rule), registered in the [transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
 | Exact duplicate full-page routes | not measured | 1 found (`/settings/safety` on SOC-S02 and TRS-S02) and resolved (UXF-021) |
 
-**What changed on 27 December 2026.** The first pass counted only rows with no screen ID anywhere, so it reported 47. Measured per half and across all three row forms, 93 rows had no screen ID in their exit and 158 none in their entry, and 93 screens were named by no other row. 150 screens had a missing exit or no incoming reference; 53 more were reachable but named their entry only in words ("Navigation", "Person menu"). All 203 rows were rewritten in their owning screen file. No screen ID that a row named before was removed; a scripted comparison against `main` at `49139f9` found none lost.
+**What changed on 27 December 2026.** The first pass counted only rows with no screen ID anywhere, so it reported 47. Measured per half and across all three row forms, 93 rows had no screen ID in their exit and 158 none in their entry, and 93 screens were named by no other row. 150 screens had a missing exit or no incoming reference; 53 more were reachable but named their entry only in words ("Navigation", "Person menu"). All 203 rows were rewritten in their owning screen file. A second pass the same day (increment 2, UXF-023) added 164 edges that only the destination named to 83 source exit rows, and replaced leftover words such as "checkout" and "thread" with screen IDs. No screen ID that a row named before was removed; a scripted comparison against `main` at `49139f9` found none lost.
 
 ## Destination and entry tags
 
@@ -93,13 +93,12 @@ A navigation half that is not one fixed screen uses one of these tags. A tag is 
 
 ## Exits with no fixed screen
 
-These 14 rows exit by tag only. Each is a deliberate return, terminal, queue or external exit, not a dead end.
+These 12 rows exit by tag only. Each is a deliberate return, terminal, queue or external exit, not a dead end.
 
 | Screen ID | Exit | Why no fixed screen |
 |---|---|---|
 | IDN-S13 | [return] the previous page | returns to the opener |
 | PRO-S09 | [return] the screen that opened it | returns to the opener |
-| ORG-S21 | [stay] the own interests tab of this screen | terminal result on the same screen |
 | PAY-S18 | [stay] the chain view of one payment on this screen | terminal result on the same screen |
 | ASM-S22 | [return] the screen that opened it | returns to the opener |
 | CRD-S09 | [next] next request, or the empty inbox when none waits | next item of a queue |
@@ -107,7 +106,6 @@ These 14 rows exit by tag only. Each is a deliberate return, terminal, queue or 
 | CRD-S12 | [stay] the dispute and its state on this screen | terminal result on the same screen |
 | CRD-S14 | [next] next item, or the desk when none waits | next item of a queue |
 | PLT-S09 | [return] the page before | returns to the opener |
-| PLT-S10 | [return] the form | returns to the opener |
 | PLT-S13 | [return] the item | returns to the opener |
 | PLT-S18 | [external] partner app callback with the grant or the refusal | leaves TalentSphere with a stated return |
 | PLT-S22 | [stay] saved on this screen | terminal result on the same screen |
@@ -118,7 +116,7 @@ These 14 rows exit by tag only. Each is a deliberate return, terminal, queue or 
 |---|---|---|---|
 | UXF-021 | SOC-S02 and TRS-S02 both claimed `/settings/safety`, and both listed blocked people; TRS-S02's "Unblock" had no action ID | SOC-S02 moved to `/settings/safety/contact` and owns the block list; TRS-S02 links to it. Information architecture §2.3 updated | PROPOSED — owner review |
 | UXF-022 | PAY-S14 to PAY-S19 were reached from a "Finance home" that no screen owned; the information architecture listed `/finance` with no screen | `/finance` opens the finance section of TRS-S21; the six PAY rows name TRS-S21. Information architecture §2.6 updated | PROPOSED — owner review |
-| UXF-023 | 197 edges are named only in the destination's entry half | Registered as `entry-declared` edges in the transition catalogue; source exit rows not yet updated | OPEN |
+| UXF-023 | 197 edges were named only in the destination's entry half | 164 added to their source exit rows in increment 2; the other 33 leave PLT-S01 and are covered by its notification rule | RESOLVED |
 
 ## Method
 

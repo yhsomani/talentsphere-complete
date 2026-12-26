@@ -79,7 +79,7 @@ flowchart LR
 | Route | `/feed` |
 | Purpose | Read a bounded list of professional updates |
 | Persona and access | Signed in; ages 13 to 17 see "Latest" from followed organizations only |
-| Reached from / leads to | [rail] Network, Feed / SOC-S04, SOC-S05, SOC-S08, SOC-S11 |
+| Reached from / leads to | [rail] Network, Feed / SOC-S04, SOC-S05, SOC-S08, SOC-S11, PRO-S10 |
 | Layout | LT-DETAIL; list in the main column, followed topics in the side column |
 | Sections and components | Order switch "Relevant / Latest"; post cards (CMP-24) with reason line, AI label, "Edited", audience; promoted job with CMP-55; end card |
 | Data | SOC-E04, SOC-E09, SOC-E14 |
@@ -135,7 +135,7 @@ flowchart LR
 | Route | `/posts/{postId}` |
 | Purpose | Read a post with its history and responses |
 | Persona and access | Anyone in the audience; public posts without sign-in |
-| Reached from / leads to | SOC-S03, [link] link, PLT-S01 / PRO-S10, SOC-S11, CRD-S07 proof page |
+| Reached from / leads to | SOC-S03, [link] link, PLT-S01 / PRO-S10, SOC-S11, CRD-S07 proof page, PLT-S09 |
 | Layout | LT-DETAIL |
 | Sections and components | Post, labels, poll, document pages, reactions, comments with one reply level, "Edited" history (CMP-57); "More from this person" |
 | Data | SOC-E04, SOC-E05, SOC-E06, SOC-E07, SOC-E08 |
@@ -307,7 +307,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/page/updates` |
 | Purpose | Prepare, approve and follow organization posts |
 | Persona and access | `social.org_update.manage`; publishing `social.org_update.publish` |
-| Reached from / leads to | [rail] Presence / SOC-S04, SOC-S13 |
+| Reached from / leads to | [rail] Presence / SOC-S04, SOC-S13, SOC-S07, SOC-S09 |
 | Layout | LT-LIST with preview |
 | Sections and components | Tabs Drafts, To approve, Scheduled, Published; each row has editor and approver; acting line (PAT-27) |
 | Data | SOC-E04 |
@@ -644,7 +644,7 @@ flowchart LR
 | Route | `/communities/{communitySlug}` |
 | Purpose | Judge a community before joining; see what is new after |
 | Persona and access | By type |
-| Reached from / leads to | COM-S01, invitation / COM-S04, COM-S07, COM-S08, COM-S09, COM-S10, COM-S11, events |
+| Reached from / leads to | COM-S01, invitation / COM-S04, COM-S07, COM-S08, COM-S09, COM-S10, COM-S11, EVT-S02 for events, EVT-S05 |
 | Layout | LT-DETAIL; before joining: purpose, rules, owner, activity; after: new threads and open questions |
 | Sections and components | Join panel with rules, space list, pinned threads, owner's check list for a draft |
 | Data | COM-E01, COM-E02, COM-E03, COM-E04 |
@@ -898,7 +898,7 @@ flowchart LR
 | Route | `/events` |
 | Purpose | Find an event by subject, date and place |
 | Persona and access | Everyone |
-| Reached from / leads to | [rail] Network, Events; PLT-S04 / EVT-S02 |
+| Reached from / leads to | [rail] Network, Events; PLT-S04 / EVT-S02, EVT-S04 |
 | Layout | LT-LIST; own events first |
 | Sections and components | Filters kind, date, online or city, language, free; cards with reader's time, price, places left when under 10 |
 | Data | EVT-E01, EVT-E02 |
@@ -917,7 +917,7 @@ flowchart LR
 | Route | `/events/{eventId}/{slug}` |
 | Purpose | Decide whether to take part |
 | Persona and access | By audience |
-| Reached from / leads to | EVT-S01, feed, community / EVT-S03, EVT-S13, organizer |
+| Reached from / leads to | EVT-S01, feed, community / EVT-S03, EVT-S13, ORG-S10 organizer, MSG-S02 |
 | Layout | LT-DETAIL; register panel in the side column |
 | Sections and components | State, times in own and local zone, agenda, speakers, access facts, price, refund rule, recording, rules, prizes, rubric |
 | Data | EVT-E01, EVT-E02, EVT-E03, EVT-E04 |
@@ -936,7 +936,7 @@ flowchart LR
 | Route | `/events/{eventId}/{slug}/register` |
 | Purpose | Get a place, free or paid |
 | Persona and access | Signed in; ages 13 to 17 by EVT-B28 |
-| Reached from / leads to | EVT-S02, offer message / PAY checkout, EVT-S04 |
+| Reached from / leads to | EVT-S02, offer message / PAY-S02 checkout, EVT-S04, PLT-S20 |
 | Layout | LT-FOCUS |
 | Sections and components | Ticket types, questions with reason, price summary, hold time (CMP-58 without alarm) |
 | Data | EVT-E03, EVT-E04 |

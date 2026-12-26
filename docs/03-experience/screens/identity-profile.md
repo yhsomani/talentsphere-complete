@@ -92,7 +92,7 @@ flowchart TD
 | Route | `/sign-in?next=` |
 | Purpose | Let the owner in |
 | Access | Everyone |
-| From / to | [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24, [return] the wanted page |
+| From / to | [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24; the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page |
 | Layout | LT-FOCUS |
 | Components | CMP-04 contact with passkey suggestion, method list, provider buttons, "I can't sign in", "Join" |
 | Data | IDN-E02, IDN-E03, IDN-E04 |
@@ -119,7 +119,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/sign-in/second-step`; as a dialog it has no address |
 | Purpose | Fresh proof (PAT-16) |
 | Access | Person who passed the first step, or a signed-in person |
-| From / to | IDN-S03, any `+SU` action / [return] the wanted page from the `next` parameter of IDN-S03, or [stay] the same action continued on the calling screen |
+| From / to | IDN-S03, any `+SU` action / [return] the wanted page from the `next` parameter of IDN-S03, or [stay] the same action continued on the calling screen; TRS-S21 after a staff sign-in |
 | Layout | LT-FOCUS or dialog CMP-17 |
 | Components | Reason line ("Confirm it's you to export your data"), best method first, "Use another way" |
 | Data | IDN-E03, IDN-E04 |
@@ -229,7 +229,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | Switcher CMP-46 in the header; page `/settings/account` |
 | Purpose | Change for whom one acts; add or end capabilities; edit account basics |
 | Access | Signed-in person |
-| From / to | [header] context switcher, [person menu] / PLT-S03 for the chosen context (REC-S01, LRN-S27, MNT-S10, FRL-S17, VEN-S01, SOC-S14 or IDN-S18 for a space); adding a capability [stay] lists its duties on this screen, then opens that space home, or MNT-S01 where MNT checks conditions first |
+| From / to | [header] context switcher, [person menu] / PLT-S03 for the chosen context (REC-S01, LRN-S27, MNT-S10, FRL-S17, VEN-S01, SOC-S14 or IDN-S18 for a space); adding a capability [stay] lists its duties on this screen, then opens that space home, or MNT-S01 where MNT checks conditions first; ORG-S01 to create an organization, ORG-S02 for an organization context, CRD-S11 when a capability needs an identity check |
 | Layout | Menu CMP-19, on the page LT-SETTINGS |
 | Components | Switcher as in the information architecture. Page: account basics, "What I do here" with state and conditions, organizations with "Leave" (ORG) |
 | Data | IDN-E01, IDN-E06, IDN-E08 |
@@ -349,7 +349,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/settings/privacy` |
 | Purpose | See and change every optional use of data |
 | Access | Signed-in person; for a minor, read with "Decided by your guardian" |
-| From / to | [person menu], [any] every consent prompt, PLT-S06, PLT-S11 / IDN-S15, PRO-S08 |
+| From / to | [person menu], [any] every consent prompt, PLT-S06, PLT-S11 / IDN-S15, PRO-S08, ORG-S20 |
 | Layout | LT-SETTINGS |
 | Components | "Your choices" CMP-47 rows with purpose, state, date, receiver; "Needed to run your account" with reasons; per-organization choices; history; links to visibility and data. The consent prompt itself (PAT-15) is a dialog with the same parts |
 | Data | IDN-E10 |
@@ -372,7 +372,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/settings/data` |
 | Purpose | Export, correct, object, name a nominee |
 | Access | Signed-in person with step-up for new requests |
-| From / to | IDN-S14 / IDN-S16 |
+| From / to | IDN-S14 / IDN-S16, PLT-S08 |
 | Layout | LT-SETTINGS |
 | Components | Export card, correction form, objection form, nominee card, list of requests with timeline CMP-41 and a line per area |
 | Data | IDN-E11 |
@@ -609,7 +609,7 @@ flowchart TD
 | Route | `/welcome` |
 | Purpose | Learn the intent and give a useful first step |
 | Access | Signed-in person, new or with open steps |
-| From / to | IDN-S02, PLT-S03 reminder / [return] the task that brought the person; otherwise the page of the first intent chosen: JOB-S01, LRN-S01, CAR-S01, PRO-S02 or ORG-S01 |
+| From / to | IDN-S02, PLT-S03 reminder / [return] the task that brought the person; otherwise the page of the first intent chosen: JOB-S01, LRN-S01, CAR-S01, PRO-S02 or ORG-S01; PRO-S03, PRO-S04 and SKL-S01 inside the steps |
 | Layout | LT-FOCUS with CMP-16, at most 6 steps |
 | Components | Intent cards, name, start (import, type, skip), skills CMP-12, audience step PAT-28, finish. "Skip" and "Leave" on every step |
 | Data | PRO-E01, PRO-E07, PRO-E11 |
@@ -637,7 +637,7 @@ flowchart TD
 | Route | `/profile` |
 | Purpose | See, complete and arrange own facts |
 | Access | Owner |
-| From / to | [rail] Me, Profile; PLT-S03 / PRO-S03, PRO-S04, PRO-S08, PRO-S11, PRO-S13, PRO-S15, PRO-S16 |
+| From / to | [rail] Me, Profile; PLT-S03 / PRO-S03, PRO-S04, PRO-S08, PRO-S11, PRO-S13, PRO-S15, PRO-S16, MNT-S01, ORG-S15, PRJ-S01, SKL-S01 |
 | Layout | LT-DETAIL; side column: audience summary, public address, suggestions |
 | Components | Basics (dialog), suggestions from finished work, summary, experience, education, skills (SKL), credentials (CRD), projects (PRJ), items. Each section: audience button, status CMP-32, add, order. Tips "What could help next" without a percentage |
 | Data | PRO-E01, PRO-E02, PRO-E03, PRO-E04, PRO-E07 |
@@ -846,7 +846,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Route | `/people/{handle}` |
 | Purpose | Present a person as they chose |
 | Access | Anyone, with the fields their audience allows |
-| From / to | [link] shared link, PLT-S04, SOC-S03 / PRJ-S03, CRD-S07, SOC-S01 to connect, MSG-S04 to message, PRO-S14 |
+| From / to | [link] shared link, PLT-S04, SOC-S03 / PRJ-S03, CRD-S07, SOC-S01 to connect, MSG-S04 to message, PRO-S14, PRJ-S05 |
 | Layout | LT-DETAIL |
 | Components | Header with name, headline, city; sections with status words and CMP-36; side: links, languages. Actions for signed-in readers where contact rules allow; menu with share, block, report (PAT-26) |
 | Data | PRO-E01, PRO-E02, PRO-E03, PRO-E04, PRO-E09 |
@@ -864,7 +864,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Route | `/profile/public-page` |
 | Purpose | Publish, name and list the page |
 | Access | Adult owner |
-| From / to | PRO-S02, PRO-S08 / PRO-S10 |
+| From / to | PRO-S02, PRO-S08 / PRO-S10, PRO-S09 |
 | Layout | LT-SETTINGS |
 | Components | Handle, publish switch, listing switch, public sections, link and QR code |
 | Data | PRO-E01 |
@@ -887,7 +887,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Route | `/settings/work-preferences` |
 | Purpose | State wishes and choose who may know |
 | Access | Adult owner |
-| From / to | [person menu] settings, JOB-S01, PLT-S01 reminder / PRO-S09, IDN-S14 |
+| From / to | [person menu] settings, JOB-S01, PLT-S01 reminder / PRO-S09, IDN-S14, PRO-S08 |
 | Layout | LT-FORM: "What I want", "Open to work", "Hidden from" |
 | Components | Fields; consent prompt PAT-15; hidden organizations list with "Current employer"; limits text; preview of what a recruiter sees |
 | Data | PRO-E08 |

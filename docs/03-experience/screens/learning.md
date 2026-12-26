@@ -98,7 +98,7 @@ flowchart LR
 | Route | `/courses/{courseId}/{slug}` |
 | Purpose | Judge a course and start it |
 | Persona and access | Everyone; PUB, members for organization courses |
-| Reached from / leads to | LRN-S01, search, plan / LRN-S04, LRN-S06, LRN-S26, LRN-S38 |
+| Reached from / leads to | LRN-S01, search, plan / LRN-S04, LRN-S06, LRN-S26, LRN-S38, LRN-S29, MSG-S02, ORG-S16 |
 | Layout | LT-DETAIL; side column with price, access, start dates and main action |
 | Sections and components | Outcomes, each with its lessons and tasks; who it is for and not for; requirements; outline with type, length and samples; "How you complete it" with weights; "What it proves" with CMP-36; instructor with CMP-56; facts with definitions; version notes; refund terms; cohorts; reviews with progress of the reviewer and a "Completed only" filter; aid link |
 | Data | LRN-E01, LRN-E02, LRN-E04, LRN-E11, LRN-E15, LRN-E24 |
@@ -116,7 +116,7 @@ flowchart LR
 | Route | `/courses/{courseId}/{slug}/enrol` |
 | Purpose | Confirm what the person will get, then enrol or pay |
 | Persona and access | Learner; USR |
-| Reached from / leads to | LRN-S03 / LRN-S06, or checkout (PAY) |
+| Reached from / leads to | LRN-S03 / LRN-S06, or PAY-S02 checkout |
 | Layout | LT-FOCUS |
 | Sections and components | Chosen format and dates; summary: version, access, effort, completion rule, certificate, who sees progress; prerequisite advice with own evidence; CMP-49 price |
 | Data | LRN-E02, LRN-E05, LRN-E11 |
@@ -140,7 +140,7 @@ flowchart LR
 | Route | `/learn` |
 | Purpose | Continue, and see what is due |
 | Persona and access | Learner; USR |
-| Reached from / leads to | [rail] Learn, My learning; PLT-S03 / LRN-S06, LRN-S13, LRN-S30, LRN-S31, LRN-S34, LRN-S37 |
+| Reached from / leads to | [rail] Learn, My learning; PLT-S03 / LRN-S06, LRN-S13, LRN-S30, LRN-S31, LRN-S34, LRN-S37, LRN-S08, LRN-S09, LRN-S18 |
 | Layout | LT-DASH |
 | Sections and components | Continue; due soon (tests, assignments, reviews to give, sessions); active, completed and ended courses; paths; practice due; version offers; aid applications |
 | Data | LRN-E05, LRN-E09, LRN-E20, LRN-E21 |
@@ -160,7 +160,7 @@ flowchart LR
 | Route | `/learn/{enrolmentId}/lessons/{lessonId}` |
 | Purpose | Learn, on any device and connection |
 | Persona and access | Learner with open access; staff in preview |
-| Reached from / leads to | LRN-S05, LRN-S03 / next lesson, LRN-S07, LRN-S08, LRN-S10, LRN-S17, LRN-S30 |
+| Reached from / leads to | LRN-S05, LRN-S03 / [next] next lesson, LRN-S07, LRN-S08, LRN-S10, LRN-S17, LRN-S30, ASM-S04, LRN-S18, PLT-S09, PLT-S13 |
 | Layout | LT-PLAYER; content, outline right, tools tabs below: Transcript, Notes, Questions, Material |
 | Sections and components | CMP-52 player (speed, quality, audio only, captions); reading view with text size; sandboxed frame for interactive, embedded and external content with the provider's name; completion line that states what is missing, for example "Watch 4 more minutes or read the transcript"; learning helper CMP-45 with source links; offline switch |
 | Data | LRN-E03, LRN-E04, LRN-E05, LRN-E06, LRN-E14 |
@@ -526,7 +526,7 @@ flowchart LR
 | Route | `/teach`; in an organization the same list is part of `/o/{orgHandle}/home` |
 | Purpose | Do what learners are waiting for |
 | Persona and access | Instructor, faculty |
-| Reached from / leads to | IDN-S09 context switch / LRN-S28, LRN-S17, LRN-S19, LRN-S32 |
+| Reached from / leads to | IDN-S09 context switch / LRN-S28, LRN-S17, LRN-S19, LRN-S32, LRN-S16 |
 | Layout | LT-DASH |
 | Sections and components | Work by due time with counts; sessions of 7 days; support list entry; courses with figures; earnings card by PAY (personal context only); set-up steps for new instructors |
 | Data | LRN-E08, LRN-E13, LRN-E16, LRN-E12 |
@@ -549,7 +549,7 @@ flowchart LR
 | Route | `{base}/courses` |
 | Purpose | See and start courses, paths and imports |
 | Persona and access | `learning.course.read` |
-| Reached from / leads to | LRN-S27 / LRN-S20, LRN-S12, LRN-S14, LRN-S32, LRN-S35 |
+| Reached from / leads to | LRN-S27 / LRN-S20, LRN-S12, LRN-S14, LRN-S32, LRN-S35, LRN-S39 |
 | Layout | LT-LIST |
 | Sections and components | CMP-26: title, version, state, role, learners, last change; tabs Courses and Paths; open invitations as co-author |
 | Data | LRN-E01, LRN-E02, LRN-E10 |
@@ -567,7 +567,7 @@ flowchart LR
 | Route | `{base}/courses/{courseId}/edit` |
 | Purpose | Build the course from its outcomes |
 | Persona and access | `learning.course.update` |
-| Reached from / leads to | LRN-S19 / LRN-S21, LRN-S22, LRN-S23 |
+| Reached from / leads to | LRN-S19 / LRN-S21, LRN-S22, LRN-S23, ASM-S06 |
 | Layout | LT-FORM; sections Basics, Outcomes, Outline, Completion, Page, Price; side column with readiness |
 | Sections and components | Outcome map: outcome by lesson and task, gaps marked; outline with move by drag or menu; computed effort; version type and affected learners; who is editing; restore points |
 | Data | LRN-E02, LRN-E03, LRN-E04 |

@@ -96,7 +96,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/campus/placements/{placementId}`; host and institution: `/o/{org}/campus/placements/{placementId}` and `/o/{org}/placement/internships/{placementId}` · LT-DETAIL |
 | Purpose, access | One place for plan, record and help · the intern; named supervisor; `campus.placement.read` |
-| Path | From campus home, CAM-S08, a notice → CAM-S05, CAM-S06, CAM-S07, CAM-S09, CAM-S10 |
+| Path | From campus home, CAM-S08, a notice → CAM-S05, CAM-S06, CAM-S07, CAM-S09, CAM-S10, CAM-S23 |
 | Sections | Header with status, dates, supervisor; "Next" card with one due item; tabs Plan (agreement, versions), Log (timeline, hours, goal progress, "Not reviewed" tag), People, Files, Result (evaluation state, record); side column "Report a problem" always visible to the intern |
 | Data · actions | CAM-E02, CAM-E03, CAM-E04, CAM-E11 · CAM-P05, CAM-P06, CAM-P07, CAM-P10, CAM-P12, CAM-P15, CAM-P16, CAM-P18 |
 | States | Empty log: "Write a few lines each week. It takes about five minutes and supports your record later." Waiting: "Example Ltd still has to confirm version 2". Ended early: last day, and "Ask the host to confirm your dates" |
@@ -249,7 +249,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | `/o/{org}/placement` · LT-DASH: today, then list |
 | Purpose, access | Run the season · `campus.drive.read`; "New drive" with `campus.drive.manage` |
-| Path | From [rail] Placement → CAM-S12, CAM-S13, CAM-S14, CAM-S18, CAM-S19, CAM-S21 |
+| Path | From [rail] Placement → CAM-S12, CAM-S13, CAM-S14, CAM-S18, CAM-S19, CAM-S21, CAM-S08 |
 | Sections | Today's rounds; needs action (appeals due, slots not given, results missing, offers to confirm); drives by status; season selector; counts seeking, opted out, undecided, placed |
 | Data · actions | CAM-E06, CAM-E13 · CAM-P24, CAM-P25, CAM-P50 |
 | States | Empty: "Publish a placement policy, then create your first drive. Students see both." with "Write policy". The dialog "Record offers you know of" adds up to 200 rows and says "These count as placed only when the student confirms" |
@@ -353,7 +353,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | `/campus` · LT-DASH |
 | Purpose, access | What is due, then what is open · `campus.drive.join` |
-| Path | From [rail] Work, Campus; PLT-S03, PLT-S01 notices → CAM-S16, CAM-S17, CAM-S04, REC-S12 for an offer |
+| Path | From [rail] Work, Campus; PLT-S03, PLT-S01 notices → CAM-S16, CAM-S17, CAM-S04, REC-S12 for an offer, CAM-S01 |
 | Sections | Due list with time left; choice banner until the student has chosen; open drives with eligibility tag (eligible, not eligible, cannot be checked yet); my drives with status; my placements; policy in three sentences with "Read all" |
 | Data · actions | CAM-E08, CAM-E13, CAM-E02 · CAM-P30, CAM-P45, CAM-P05 |
 | States | Empty: "Your placement office has no open drive now. You can still look for jobs and internships yourself." Not linked: "Connect your student record to see drives" |
@@ -551,7 +551,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | Teacher `/o/{org}/placement/explorer`; guardian: section "Explorer" in `/guardian` · LT-LIST |
 | Purpose, access | See completion only · `campus.explorer.assign`; guardian with an active link |
-| Path | From [rail] Placement for a teacher, IDN-S18 for a guardian → CAM-S25 |
+| Path | From [rail] Placement for a teacher, IDN-S18 for a guardian → CAM-S25, CAM-S24 |
 | Sections | Teacher: assign dialog (activity, class, due date), class list with finished or not. Guardian: titles and dates, and what is switched off for the child |
 | Data · actions | CAM-E17 · CAM-P69, CAM-P70, CAM-P71 |
 | States | Empty: "Set a first activity for your class" |
@@ -563,7 +563,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | `/o/{org}/campus` · LT-DASH |
 | Purpose, access | Invitations, visits, drives, programmes · `campus.drive.participate`, `campus.relationship.manage` |
-| Path | From [rail] Hiring, REC-S01 → CAM-S20, CAM-S22, REC-S03 |
+| Path | From [rail] Hiring, REC-S01 → CAM-S20, CAM-S22, REC-S03, CAM-S08 |
 | Sections | Invitations to answer; next visits; drives with counts and link to the pipeline; interns; trainee programmes; "Ask an institution" |
 | Data · actions | CAM-E06, CAM-E09, CAM-E15 · CAM-P24, CAM-P52, CAM-P53, CAM-P56 |
 | States | Empty: "Institutions that accept requests are listed here. Ask one for a campus visit." |
@@ -624,7 +624,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/services` · LT-LIST |
 | Purpose, access | Find a service · public |
-| Path | From PLT-S04, PLT-S03 → FRL-S02 |
+| Path | From PLT-S04, PLT-S03 → FRL-S02, FRL-S04 |
 | Sections | Search; filters category, skill, price, days, language; cards with price, days, evidence badge (CMP-36), reviews with count; "Promoted" label |
 | Data · actions | FRL-E01 · FRL-P01 |
 | States | No result: "No service matches. Write a brief and let freelancers come to you" with "New brief" |
@@ -801,7 +801,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `{contract}` · LT-DETAIL |
 | Purpose, access | Who must do what, by when · parties with `freelance.contract.read` |
-| Path | From FRL-S17, FRL-S19, notices → FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16 |
+| Path | From FRL-S17, FRL-S19, notices → FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16, MSG-S02, PAY-S13 |
 | Sections | "Next step" with the person and date; milestones with status, money state and due date; thread; files; terms and versions; changes; people. Freelancer before funding: "Wait before you start. The money for this milestone is not secured yet" |
 | Data · actions | FRL-E04, FRL-E05, FRL-E07 · FRL-P23, FRL-P24, FRL-P30, FRL-P31, FRL-P34, FRL-P38 |
 | States | Bank review: "The client's bank is checking this payment. The money stays held". Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thread: warning with what is lost and "Report" |
@@ -994,7 +994,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/ventures` · LT-DASH |
 | Purpose, access | Own ventures and what is next · `founder`; `ventures.venture.create` |
-| Path | From IDN-S09 context switcher → VEN-S02, VEN-S05, VEN-S07 |
+| Path | From IDN-S09 context switcher → VEN-S02, VEN-S05, VEN-S07, VEN-S06 |
 | Sections | Requests to join; programme dates; tests that run; ventures; open programmes; "New venture" dialog |
 | Data · actions | VEN-E01, VEN-E02, VEN-E05 · VEN-P01, VEN-P02, VEN-P07, VEN-P18 |
 | States | Empty: "Write down one idea and the claim that worries you most. Only you can see it." |
@@ -1101,7 +1101,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/ventures/people` · LT-LIST with tabs Find, Sent, Received, Contacts |
 | Purpose, access | Find someone by mutual interest · `ventures.match.use`, preference on |
-| Path | From VEN-S01 → thread, VEN-S04 |
+| Path | From VEN-S01 → MSG-S02 thread, VEN-S04, VEN-S05 |
 | Sections | Cards without name: brings, looks for, hours, region, reasons and unknowns (PAT-18); "I'm interested" with note; received with "Interested" and "No thanks"; contacts with names, thread, "Invite to venture", "Try a two-week project" |
 | Data · actions | VEN-E07 · VEN-P14, VEN-P15, VEN-P16, VEN-P17 |
 | States | Empty: "Nobody matches all conditions. Widening the region would show more people." Preference off: explanation and link to VEN-S05 |

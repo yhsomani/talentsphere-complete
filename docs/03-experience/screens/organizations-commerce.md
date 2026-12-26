@@ -82,7 +82,7 @@ flowchart TD
 | Route | `o/members`, `o/members?tab=invitations` |
 | Purpose | See who has access and invite people |
 | Access | `organizations.member.read`; invite needs `organizations.member.invite` |
-| From / to | [rail] People / ORG-S05 |
+| From / to | [rail] People / ORG-S05, IDN-S10, IDN-S12 |
 | Layout | LT-LIST with tabs Members and Invitations; invite form in CMP-18 |
 | Components | CMP-26 (name, position, unit, roles, state), CMP-27, PAT-06 |
 | Data | ORG-E03, ORG-E04 |
@@ -174,7 +174,7 @@ flowchart TD
 | Route | `o/settings`, `o/settings?section={group}` |
 | Purpose | Set rules once |
 | Access | `organizations.settings.read`; changes by `organizations.settings.manage` or `organizations.policy.manage` with PAT-16 |
-| From / to | [rail] Manage / ORG-S08, PLT-S15 |
+| From / to | [rail] Manage / ORG-S08, PLT-S15, IDN-S21, LRN-S36, REC-S17, TRS-S15 |
 | Layout | LT-SETTINGS: Profile, Domains, Security, Hiring, Data, Learning, AI, Close |
 | Components | Per policy: value, "Set by TalentSphere / {name} / {unit}", last change, history CMP-18; domain wizard CMP-16 |
 | Data | ORG-E01, ORG-E05 |
@@ -262,7 +262,7 @@ flowchart TD
 | Route | `/organizations/{orgHandle}` |
 | Purpose | Judge the organization |
 | Access | Everyone; unverified pages by direct link only |
-| From / to | JOB-S02, CRD-S07, PLT-S04 / JOB-S02, LRN-S03, EVT-S02, PRO-S10 |
+| From / to | JOB-S02, CRD-S07, PLT-S04 / JOB-S02, LRN-S03, EVT-S02, PRO-S10, ORG-S01, SOC-S13 |
 | Layout | LT-DETAIL: header with name and verification line; About, Jobs, Programmes, Events, People |
 | Components | CMP-31, CMP-32, fact list with "Checked by TalentSphere on {date}" or "Stated by the organization", CMP-39, CMP-40, CMP-56, Follow (R3), CMP-48 |
 | Data | ORG-E07, ORG-E01; jobs, courses and events from their domains |
@@ -302,7 +302,7 @@ flowchart TD
 | Route | `o/academics`, `o/academics/{programId}` |
 | Purpose | Keep programmes, intakes and faculty |
 | Access | `organizations.student.read`; changes `organizations.program.manage` |
-| From / to | [rail] People / ORG-S13, ORG-S14 |
+| From / to | [rail] People / ORG-S13, ORG-S14, LRN-S33 |
 | Layout | LT-LIST; programme as LT-DETAIL with a batch table |
 | Components | CMP-26, CMP-18 forms, faculty picker, "Graduate this batch" with PAT-08 |
 | Data | ORG-E08, ORG-E09 |
@@ -509,7 +509,7 @@ flowchart TD
 | Route | `o/mobility`, `o/mobility/{id}` |
 | Purpose | Find and ask for internal work in confidence |
 | Access | Active workforce record |
-| From / to | [rail] People, PLT-S01 notification with a neutral text / [stay] the own interests tab of this screen |
+| From / to | [rail] People, PLT-S01 notification with a neutral text / [stay] the own interests tab of this screen; ORG-S22 for people who manage mobility |
 | Layout | LT-LIST; opportunity as LT-DETAIL |
 | Components | CMP-38 "Only you see this", reviewer names, CMP-17 interest form, CMP-41 for own interests |
 | Data | ORG-E13, ORG-E15 |
@@ -529,7 +529,7 @@ flowchart TD
 | Route | `o/mobility/manage`, `o/mobility/manage/{id}`, `o/mobility/succession/{id}` |
 | Purpose | Publish internal work, review interest, plan key roles |
 | Access | `organizations.internal_opportunity.manage`; interest: named reviewers; succession: `organizations.succession.manage`, named, PAT-16 |
-| From / to | ORG-S21 / JOB-S13 |
+| From / to | ORG-S21 / JOB-S13, SKL-S06 |
 | Layout | LT-LIST and LT-FORM; succession as LT-DETAIL |
 | Components | CMP-12, reviewer picker, interest list, readiness groups, access list "Who can see this plan", CMP-23 confidentiality note |
 | Data | ORG-E13, ORG-E15, ORG-E16 |
@@ -630,7 +630,7 @@ flowchart TD
 | Route | `/checkout/{orderId}` |
 | Purpose | See everything, then pay once |
 | Access | The buyer, adult; organization buyer with `payments.order.create` |
-| From / to | LRN-S04, MNT-S05, EVT-S03, JOB-S15, PAY-S01 / PAY-S03 |
+| From / to | LRN-S04, MNT-S05, EVT-S03, JOB-S15, PAY-S01 / PAY-S03, PAY-S09 |
 | Layout | LT-FOCUS: what you buy; code; billing; payment |
 | Components | CMP-49 with item, discount and who gives it, tax, total, renewal date, refund rule; PAT-17; partner form in a frame or on the partner's page |
 | Data | PAY-E04, PAY-E05, PAY-E06 |
@@ -804,7 +804,7 @@ flowchart TD
 | Route | `/teach/earnings/setup`, `/mentor/earnings/setup`, `/freelance/earnings/setup`, `o/earnings/setup` |
 | Purpose | Become payable |
 | Access | Adult seller, or `payments.seller_account.manage`; PAT-16 |
-| From / to | [any] a paid offer, PAY-S11 / [external] the payment partner's onboarding page, PAY-S09, PAY-S11 |
+| From / to | [any] a paid offer, PAY-S11 / [external] the payment partner's onboarding page, PAY-S09, PAY-S11, CRD-S11 |
 | Layout | LT-FORM, PAT-04: Terms and fee, Identity, Partner checks, Tax, Ready |
 | Components | CMP-16, example calculation of one sale, CMP-41 |
 | Data | PAY-E09, PAY-E10, PAY-E18 |
