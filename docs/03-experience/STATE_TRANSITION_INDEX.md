@@ -16,9 +16,15 @@
 | Projects, career and mentorship | PRJ / CAR / MNT | 9 | [portfolio-career-mentorship.md](../01-product/features/portfolio-career-mentorship.md#prj-projects-and-portfolio) |
 | Social, messaging, communities and events | SOC / MSG / COM / EVT | 10 | [social-community-events.md](../01-product/features/social-community-events.md#soc-professional-network) |
 | Trust and platform | TRS / PLT | 30 | [trust-platform.md](../01-product/features/trust-platform.md#trs-trust-safety-and-administration) |
-| **Total** | **22 product domains** | **132** | Nine canonical feature specifications |
+| Functional requirements shared lifecycles | FRD §24.1–§24.4 | 4 | [FRD §24](../01-product/FRD.md#24-shared-state-machines) |
+| **Total feature-specific** | **22 product domains** | **132** | Nine canonical feature specifications |
+| **Total including shared FRD lifecycles** | **22 product domains + shared behaviours** | **136** | Nine feature specifications + FRD |
 
-Arithmetic: 9 + 13 + 6 + 17 + 17 + 21 + 9 + 10 + 30 = **132** state-diagram blocks.
+Arithmetic: 9 + 13 + 6 + 17 + 17 + 21 + 9 + 10 + 30 = **132** feature-specific state-diagram blocks; 132 + 4 shared FRD diagrams = **136** in total.
+
+## Shared functional lifecycle models
+
+The [FRD §24](../01-product/FRD.md#24-shared-state-machines) defines four cross-domain lifecycle models: publishable content, bookable things, requests between two parties, and payable things. They apply alongside domain-specific lifecycles, with domain exceptions explicitly overriding or extending shared rules. These four diagrams are counted in the 136 total above.
 
 ## State lifecycle themes represented
 
@@ -38,7 +44,7 @@ Arithmetic: 9 + 13 + 6 + 17 + 17 + 21 + 9 + 10 + 30 = **132** state-diagram bloc
 | Audit | Result |
 |---|---|
 | Source discovery | **PASS — 132 blocks located across nine canonical feature-specification groups** |
-| State names/transition extraction | **NOT YET AUDITED** — diagrams remain in owning feature files |
+| State names/transition extraction | **NOT YET AUDITED** — 132 domain-specific and 4 shared diagrams remain in their owning feature/FRD files |
 | Invalid-transition inventory | **OPEN** — must be checked against each domain's business rules and entity invariants |
 | Actor/permission preconditions | **OPEN** — validate every transition against Access Control and domain permissions |
 | Trigger and event attribution | **OPEN** — validate UI, scheduler, external callback and staff triggers |
