@@ -120,7 +120,7 @@ The new flow-first branch adds a parent graph and reconciles existing journey/sc
 | Proposed JRN process journeys mapped to parent flows | 50 | 50 | 0 step-level validation | n/a | 0 |
 | BRD processes mapped to parent flows | 13 | 13 | 0 handoff validation | n/a | 0 |
 | Explicit screen-to-screen candidate edges | 927 | 927 IDs assigned (894 exit-declared, 33 through the PLT-S01 notification rule) | 0 | n/a | 0 |
-| Detailed transition contracts | 54 | 54 draft contracts: 47 with every field and exact requirement/test IDs (24 sign-in and payment, 23 assessment, hiring and support; 27 Dec), 7 earlier organization and learning ones without exact IDs | 0 | n/a | 0 |
+| Detailed transition contracts | 58 | 58 draft contracts, all with every field and exact requirement/test IDs (24 sign-in and payment, 23 assessment, hiring and support, 11 learning and organizations; 27 Dec) | 0 | n/a | 0 |
 | Text-only destination mappings | 47 | 47 closed (UXF-001) | 0 | n/a | 0 |
 | Explicit cross-role swimlane scenarios | 12 | 12 | 0 | 0 | 0 |
 
@@ -129,7 +129,7 @@ The new flow-first branch adds a parent graph and reconciles existing journey/sc
 ### New flow-first documents
 
 - [Master ecosystem flow](MASTER_ECOSYSTEM_FLOW.md) — one product-level graph and 15 child-flow IDs.
-- [Master screen transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) — 927 candidate edge IDs and 54 detailed draft contracts.
+- [Master screen transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) — 927 candidate edge IDs and 58 detailed draft contracts.
 - [Cross-role handoff and swimlane register](CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md) — 12 actor-separated workflows and BP crosswalk.
 - [User-type lifecycle crosswalk](../01-product/USER_TYPE_LIFECYCLE_CROSSWALK.md) — actor/role lifecycle route for each catalogue record.
 - [Journey reconciliation crosswalk](../01-product/JOURNEY_RECONCILIATION_CROSSWALK.md) — UJ/JRN/BP to parent-flow links.
