@@ -74,29 +74,25 @@ Static checks performed on the 22 changed documents: all inspected Markdown code
 
 ## 7. CI findings and remediation — 2026-12-26
 
-GitHub Actions initially reported two documentation/formatting failures on PR #526:
+GitHub Actions initially reported documentation-governance and formatting failures on PR #526. The observed causes and final outcomes were:
 
-| Check | Observed cause | Remediation | Verification status |
+| Check | Observed cause | Remediation | Final verification |
 |---|---|---|---|
-| `docs-governance` local Markdown links | 48 missing heading anchors: 27 UJ links + 13 BP links in the flow crosswalk, 4 feature-section links in the state-transition index, and 4 résumé screen links | Corrected all 48 destinations to match the repository's heading-anchor algorithm and source headings; the link checker was not weakened | Final rerun pending |
-| `CI` Prettier | Four new Spec Kit Markdown files were not table-formatted to repository Prettier rules | Normalized Markdown table column widths in plan, research, spec and tasks files | Prettier passed in an interim run |
+| `docs-governance` local Markdown links | 48 missing heading anchors: 27 UJ links, 13 BP links, 4 feature-section links in the state-transition index and 4 résumé screen links | Corrected destinations to match exact source heading slugs; checker was not weakened | **PASS** — final docs-governance run #482 reported zero local-link issues, zero warnings and no errors |
+| Documentation index audit | 12 flow files and 10 retained earlier user-flow files were not directly indexed | Added direct links to all 22 files in `docs/INDEX.md` and explained the earlier corpus is retained for reconciliation, not competing truth | **PASS** — final docs-governance validation passed |
+| CI Prettier | Four new Spec Kit Markdown files were not normalized to repository table formatting | Reformatted table columns in plan, research, spec and tasks files | **PASS** — final PR-head CI Prettier step passed |
+| Workflow validation and actionlint | No final defect after link/formatting fixes | Existing workflows were left unchanged | **PASS** — YAML syntax and actionlint passed |
+| Build/test/security/E2E | Earlier attempts were cancelled during reruns and did not constitute complete evidence | Re-ran complete CI on the final PR head | **PASS** — typecheck, unit/integration/security, coverage, migration checks, PostgreSQL persistence, browser bundle scan, end-to-end/accessibility/performance and dependency audit completed successfully |
+| Agent governance / Codex review request | Interim runs were not final evidence | Rechecked on the final PR head | **PASS** — agent-governance validation and Codex review-request workflow completed successfully |
 
-Additional interim CI evidence:
-- GitHub Actions workflow YAML validation passed.
-- actionlint passed.
-- TypeScript typecheck passed.
-- Dependency audit passed.
-- The same CI attempt was cancelled after typecheck while later tests were pending. Unit/integration/security tests, coverage, build, migrations, persistence tests, browser E2E, accessibility and performance checks are therefore not counted as passed.
-- Agent-governance validation passed. A separate agent-review gate was reported failed on an earlier attempt; that gate and its latest result require re-check against the updated PR head.
+Evidence:
+- [Final CI run #1595](https://github.com/yhsomani/talentsphere-complete/actions/runs/51953443169) — success.
+- [Final documentation-governance run #482](https://github.com/yhsomani/talentsphere-complete/actions/runs/51953443113) — success; `local_link_issue_count: 0`, warnings: 0, errors: [].
+- [Agent governance validation](https://github.com/yhsomani/talentsphere-complete/actions/runs/51953525012) — success.
+- [Dependency audit](https://github.com/yhsomani/talentsphere-complete/actions/runs/51953443169) — dependency audit job succeeded within the CI run.
+- [PR #526](https://github.com/yhsomani/talentsphere-complete/pull/526) merged at commit `77ba9b134790dc38214556f0e508652a8ccc7f62`.
 
-This section records observed CI facts and remediation. It does not claim the latest commit has passed the complete CI suite.
-
-
-Follow-up to the 4-link run: the source heading is `PRO-S06 Résumés` (plural). Both remaining references now target the exact plural Unicode heading slug; this correction awaits a fresh documentation-governance run.
-
-
-The final `documentation_integrity.py` run found zero local-link issues but required direct index links for the flow corpus. `docs/INDEX.md` now directly links 12 flow diagram files and 10 retained earlier user-flow files. This addresses the unindexed-document finding; a fresh governance run is required to verify closure.
-
+CI success validates repository checks on that documentation PR head. It does not validate the future-state product journeys, user experience, policy decisions or release readiness.
 
 ## 8. Flow-first architecture increment — 2026-12-26
 
