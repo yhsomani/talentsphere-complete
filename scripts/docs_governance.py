@@ -405,6 +405,7 @@ def audit(root: Path) -> dict[str, Any]:
             "business_rule_definitions": len(rule_definitions),
             "duplicate_rule_text_candidates": duplicate_rule_texts,
             "glossary_terms": len(terms),
+            "glossary_term_duplicates": glossary_term_duplicates,
             "controlled_terms_missing_from_glossary": missing_terms,
             "requirement_completeness": requirement_quality,
         },
