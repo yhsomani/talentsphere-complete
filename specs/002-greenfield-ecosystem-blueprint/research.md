@@ -26,6 +26,16 @@ This is desk research based primarily on official product/vendor and standards p
 | RS-11 | [Open Badges 3.0 Conformance Guide](https://www.imsglobal.org/spec/ob/v3p0/cert/) | Final Release v3.0 certification guide dated 2026-06-15 | Evaluate credential issuing and verification against established conformance requirements | Conformance needs implementation and profile decisions; not automatic equivalence to regulated qualifications |
 | RS-12 | [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) | W3C Recommendation dated 2024-12-12 with testable accessibility criteria | Use WCAG 2.2 as a technical baseline and test with disabled people and assistive technologies | Formal WCAG conformance is not a substitute for user research and inclusive design |
 
+### 2.1 India and assessment-market observations
+
+| Ref | Source | Verified page-level observation | Strategic implication | Limitation |
+|---|---|---|---|---|
+| RS-13 | [Unstop — about](https://unstop.com/about/amp) and [job board](https://unstop.com/job-board) | Describes an India-focused student/fresher ecosystem spanning jobs, internships, competitions, courses, mentorship and employer engagement | Unstop is a direct adjacency for a broad student-to-career proposition; a narrower evidence/portfolio/hiring workflow is needed | Company-reported scale and positioning are not independently validated |
+| RS-14 | [Naukri Enterprise](https://enterprise.naukri.com/recruit/login) | Describes job posting, candidate database, sourcing, employer branding, hiring automation and AI-assisted recruiter tools | TalentSphere should not expect a generic job board or candidate database to differentiate it in India | Product/market claims on vendor page; no outcome validation |
+| RS-15 | [Apna Employer](https://employer.apna.co/) | Describes mobile-oriented recruitment, role coverage, employer subscriptions and AI-supported candidate calling/interviews | SMB hiring acquisition and recruiter workflow are already competitive; candidate consent and human accountability are differentiators to test | Vendor-reported claims and product packaging not independently verified |
+| RS-16 | [CodeSignal technical hiring](https://codesignal.com/technical-hiring/) | Describes structured skill assessment, real coding environments, standardized reports and ATS connections | Technical assessment is a specialist category; integrate where better than rebuilding broad proctoring and assessment tooling | Vendor claims about predictive validity and time saved are not independently verified |
+| RS-17 | [HackerRank developer skills platform](https://www.hackerrank.com/products/developer-skills-platform/) | Describes realistic developer tasks, interviews, AI-assisted work evaluation and integrity controls | A generic coding test is not enough; role-specific realism and candidate experience matter | Vendor claims and current positioning; no independent hands-on test |
+
 ## 3. Strategic implications
 
 1. Competing with mature course catalogues, LMS administration, HCM, professional networking and ATS workflows feature-for-feature is not a defensible initial strategy.
