@@ -50,9 +50,9 @@ See [Screen Inventory](SCREEN_INVENTORY.md), [Role Inventory](ROLE_INVENTORY.md)
 | 5. Module workflows | Module-level diagrams for 22 domains and nine screen groups | **DRAFTED — 22 domain maps** | Validate every edge and external/system destination |
 | 6. Individual screen flows | One interaction/decision flow per screen; decompose workflow-bearing subinterfaces | **DRAFTED — 405 screen flows** | Interaction contracts, overlay census, branch and state audit remain open |
 | 7. Cross-role/state workflows | Model 13 processes, handoffs, transitions, notification and exceptions | **DRAFTED — 13 business process flows; 136 state diagrams indexed** | Actor, transition, invalid path, notification and business-rule audit remain open |
-| 8. Consolidation | One authoritative home per subject; index and traceability | **IN PROGRESS** | Authority labels, links, no duplicated product rules |
-| 9. Independent criticism | Product, UX, BA, edge-case, documentation and critical-review passes | **PARTIAL — wedge/full-scope conflict reviewed** | Full six-lens critique and findings/resolutions register not yet run |
-| 10. Final audit | ID/link/branch coverage, Mermaid syntax/render, permission and NFR consistency, scope check | **NOT RUN** | Static branch/link/ID checks and rendered Mermaid evidence remain required |
+| 8. Consolidation | One authoritative home per subject; index and traceability | **DRAFTED — source hierarchy, indexes and traceability published** | Keep source-of-truth links current; 47 route mappings still OPEN |
+| 9. Independent criticism | Product, UX, BA, edge-case, documentation and critical-review passes | **PARTIAL — scope/authority and initial structural checks performed** | Full six-lens critique and findings/resolutions register not yet run; see [audit](DOCUMENTATION_AUDIT.md) and [open items](FLOW_OPEN_ITEMS.md) |
+| 10. Final audit | ID/link/branch coverage, Mermaid syntax/render, permission and NFR consistency, scope check | **PARTIAL — documentation diff, IDs, relative links and Mermaid envelope checked** | Rendered diagrams, anchor fragments, full permission/interaction/state checks remain outstanding; see [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md) |
 
 ## 5. Sequential specialist review method
 
@@ -68,7 +68,7 @@ Muse AI multi-agent orchestration is not available in this context; no separate 
 
 ## 7. Completion measurement
 
-The [coverage register](FLOW_COVERAGE_REGISTER.md) records 405 screen-flow drafts, 22 module maps, 27 journey diagrams, 13 cross-role process diagrams and 136 indexed state diagrams. It distinguishes identified, drafted, validated, rendered and approved. A generated chart is not a validated flow. No 100% claim is permitted until every required gate has verifiable evidence.
+The [coverage register](FLOW_COVERAGE_REGISTER.md) records 405 screen-flow drafts, 22 module maps, 27 journey diagrams, 13 cross-role process diagrams and 136 indexed state diagrams. It distinguishes identified, drafted, validated, rendered and approved. A generated chart is not a validated flow. No 100% claim is permitted until every required gate has verifiable evidence. The current audit outcome is PARTIAL; see [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md).
 
 ## 8. Scope protection
 
