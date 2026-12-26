@@ -29,6 +29,42 @@ Five subjects are split into the same nine domain groups. The conventions are in
 | Organizations and commerce | [features](01-product/features/organizations-commerce.md) | [data](02-architecture/data/organizations-commerce.md) | [API](02-architecture/api/organizations-commerce.md) | [screens](03-experience/screens/organizations-commerce.md) | [backlog](05-project-management/backlog/organizations-commerce.md) |
 | Trust and platform | [features](01-product/features/trust-platform.md) | [data](02-architecture/data/trust-platform.md) | [API](02-architecture/api/trust-platform.md) | [screens](03-experience/screens/trust-platform.md) | [backlog](05-project-management/backlog/trust-platform.md) |
 
+### Flow diagram corpus
+
+The flow index links to the individual diagrams below. They are draft visualizations; the canonical journey, feature and screen documents retain requirements authority.
+
+| Domain / flow | Document |
+|---|---|
+| Campus, freelance and ventures | [Campus flow diagrams](03-experience/flows/campus-freelance-ventures.md) |
+| Cross-role processes | [Cross-role business-process diagrams](03-experience/flows/cross-role-business-processes.md) |
+| Identity and profile | [Identity/profile flow diagrams](03-experience/flows/identity-profile.md) |
+| Jobs and recruitment | [Jobs/recruitment flow diagrams](03-experience/flows/jobs-recruitment.md) |
+| Learning | [Learning flow diagrams](03-experience/flows/learning.md) |
+| Organizations and commerce | [Organization/commerce flow diagrams](03-experience/flows/organizations-commerce.md) |
+| Platform overview | [Platform overview diagrams](03-experience/flows/platform-overview.md) |
+| Portfolio, career and mentorship | [Portfolio/career/mentorship flow diagrams](03-experience/flows/portfolio-career-mentorship.md) |
+| Role-based journeys | [Role-based journey diagrams](03-experience/flows/role-based-journeys.md) |
+| Skills, assessment and credentials | [Skills/assessment/credential flow diagrams](03-experience/flows/skills-assessment-credentials.md) |
+| Social, community and events | [Social/community/event flow diagrams](03-experience/flows/social-community-events.md) |
+| Trust and platform | [Trust/platform flow diagrams](03-experience/flows/trust-platform.md) |
+
+### Earlier user-flow documents retained for reconciliation
+
+These earlier screen/flow documents remain indexed until their unique content and requirements have been reconciled with the canonical screen and journey specifications. Their presence in this list does not make them a competing source of product truth.
+
+| Area | Document |
+|---|---|
+| Roles and screen inventory | [01 — Roles and screen inventory](03-experience/user-flows/01-roles-and-screen-inventory.md) |
+| Authentication | [02 — Authentication flow](03-experience/user-flows/02-authentication-flow.md) |
+| Cross-role flows and states | [03 — Cross-role flows and states](03-experience/user-flows/03-cross-role-flows-and-states.md) |
+| Screen specifications and traceability | [04 — Screen specs, traceability and coverage](03-experience/user-flows/04-screen-specs-traceability-coverage.md) |
+| Candidate screens | [05 — Candidate screens](03-experience/user-flows/05-candidate-screens.md) |
+| Employer screens | [06 — Employer screens](03-experience/user-flows/06-employer-screens.md) |
+| Verifier/admin screens | [07 — Verifier/admin screens](03-experience/user-flows/07-verifier-admin-screens.md) |
+| Auth/system screens | [08 — Auth/system screens](03-experience/user-flows/08-auth-sys-screens.md) |
+| Batch 2 coverage update | [09 — Batch 2 coverage update](03-experience/user-flows/09-batch2-coverage-update.md) |
+| Earlier user-flow index | [Earlier user-flow README](03-experience/user-flows/README.md) |
+
 ## Spec-Driven Development
 
 The project uses [GitHub Spec Kit](https://github.com/github/spec-kit) for specification-first planning. Start with the [Spec Kit operating guide](../.specify/README.md) and [TalentSphere Constitution](../.specify/memory/constitution.md).
