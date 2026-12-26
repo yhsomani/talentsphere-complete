@@ -174,7 +174,7 @@ flowchart TD
 | Route | `o/settings`, `o/settings?section={group}` |
 | Purpose | Set rules once |
 | Access | `organizations.settings.read`; changes by `organizations.settings.manage` or `organizations.policy.manage` with PAT-16 |
-| From / to | [rail] Manage / ORG-S08, PLT-S15, IDN-S21, LRN-S36, REC-S17, TRS-S15 |
+| From / to | [rail] Manage / ORG-S08, PLT-S15, IDN-S21, LRN-S36, REC-S17, TRS-S15, JOB-S16 |
 | Layout | LT-SETTINGS: Profile, Domains, Security, Hiring, Data, Learning, AI, Close |
 | Components | Per policy: value, "Set by TalentSphere / {name} / {unit}", last change, history CMP-18; domain wizard CMP-16 |
 | Data | ORG-E01, ORG-E05 |
@@ -630,7 +630,7 @@ flowchart TD
 | Route | `/checkout/{orderId}` |
 | Purpose | See everything, then pay once |
 | Access | The buyer, adult; organization buyer with `payments.order.create` |
-| From / to | LRN-S04, MNT-S05, EVT-S03, JOB-S15, PAY-S01 / PAY-S03, PAY-S09 |
+| From / to | LRN-S04, MNT-S05, EVT-S03, JOB-S15, PAY-S01 / [external] the payment partner's form or page (INT-49), then PAY-S03; PAY-S09 |
 | Layout | LT-FOCUS: what you buy; code; billing; payment |
 | Components | CMP-49 with item, discount and who gives it, tax, total, renewal date, refund rule; PAT-17; partner form in a frame or on the partner's page |
 | Data | PAY-E04, PAY-E05, PAY-E06 |

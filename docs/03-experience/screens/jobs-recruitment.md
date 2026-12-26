@@ -410,7 +410,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Route | `/o/{orgHandle}/settings/connections/jobs` |
 | Purpose | Connect channels and feeds, map fields, solve problems |
 | Persona and access | `jobs.distribution.manage` with step-up |
-| Reached from / leads to | Settings, JOB-S12 / JOB-S13 |
+| Reached from / leads to | ORG-S07 settings, JOB-S12 / JOB-S13; [external] the hiring system or board account the organization connects (INT-53) |
 | Layout | LT-SETTINGS |
 | Sections and components | Connections; mapping table; last runs with new, changed, duplicate, refused, "Needs you"; side-by-side match (PAT-13) |
 | Data | JOB-E11, PLT-E13 |

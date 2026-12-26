@@ -1045,7 +1045,7 @@ flowchart LR
 | Route | `/calendar`; rules at `/calendar/availability` |
 | Purpose | See appointments and set free hours |
 | Persona and access | Signed-in person |
-| Reached from / leads to | [header] calendar / PLT-S21, the item of an appointment, LRN-S15, MNT-S06 |
+| Reached from / leads to | [header] calendar / PLT-S21, the item of an appointment, LRN-S15, MNT-S06; PLT-S15 to connect an outside calendar (INT-50) |
 | Layout | Calendar by day, week or list; rules LT-FORM |
 | Sections and components | Entries of all contexts with their name; list view as an equal form; weekly hours, exceptions, notice, pause; private feed address with "Replace address"; connected calendar (R4) |
 | Data | PLT-E17, PLT-E18, PLT-E13 |
