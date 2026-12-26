@@ -14,6 +14,7 @@ This folder records the reconciliation of two directions:
 | `BLUEPRINT_REBUILD_RECONCILIATION.md` | Verdict and reasoning: adopt the governance skeleton, reject uniform full-depth specification and the implied course-marketplace pivot |
 | `PRODUCT_CHARTER_PROPOSED.md` | Draft charter stating product identity once: verified-evidence career platform, explicitly not a course marketplace |
 | `CONSOLIDATION_MAP_12_DOCUMENTS.md` | Every existing document mapped to the 12-document hierarchy with keep/merge/retire, domain triage, and bridge-brief sequencing |
+| `ECOSYSTEM_PROPOSAL_ADDENDUM.md` | Evaluation of the later 18-document ecosystem proposal: four improvements adopted (23-point feature template, permission matrix, state-transition specs, decision taxonomy), ecosystem scope and specify-everything-first rejected with reasons |
 
 ## What approval would mean
 
