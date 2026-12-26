@@ -60,7 +60,7 @@ flowchart LR
 | Route | `/courses`, paths under `/paths` |
 | Purpose | Find a course or path by skill and honest facts |
 | Persona and access | Learner, visitor; PUB |
-| Reached from / leads to | Navigation, search, career gap / LRN-S02, LRN-S03, LRN-S11 |
+| Reached from / leads to | [rail] Learn, Courses and paths; PLT-S04, CAR-S03 / LRN-S02, LRN-S03, LRN-S11 |
 | Layout | LT-LIST; filters left, cards right, no preview |
 | Sections and components | Reason line when opened from a gap; CMP-35 search; CMP-27 filters: skill, language, captions, level, effort, price, graded work, credit, provider, updated; CMP-40 cards with all facts of LRN-F01.R2; CMP-55 label; compare tray for 2 to 4 |
 | Data | LRN-E01, LRN-E02, LRN-E10 |
@@ -179,7 +179,7 @@ flowchart LR
 | Route | `/learn/{enrolmentId}/lessons/{lessonId}` with type quiz or test |
 | Purpose | Check understanding, or be graded, with rules known first |
 | Persona and access | Learner |
-| Reached from / leads to | LRN-S06 / ASM attempt, next lesson |
+| Reached from / leads to | LRN-S06 / ASM-S09 for a graded attempt; LRN-S06 for the next lesson |
 | Layout | LT-PLAYER; for a test LT-FOCUS |
 | Sections and components | Start card: counts or not, questions, time, attempts left, pass mark, allowed help; the ASM delivery component; result with score, explanations and lesson links |
 | Data | LRN-E04, LRN-E06; ASM-E06 through ASM |
@@ -227,7 +227,7 @@ flowchart LR
 | Route | `/learn/{enrolmentId}/reviews/{reviewId}` |
 | Purpose | Judge another learner's work fairly and usefully |
 | Persona and access | Assigned reviewer; `learning.peer_review.create` |
-| Reached from / leads to | LRN-S05, LRN-S08 / next review |
+| Reached from / leads to | LRN-S05, LRN-S08 / [next] next review, or LRN-S05 when none waits |
 | Layout | LT-PLAYER; work left, rubric right |
 | Sections and components | Progress "Practice 1 of 2" or "Review 2 of 3"; work without name; CMP-43; tips for comments; after practice, own scores beside the reference with an explanation |
 | Data | LRN-E07, LRN-E08, LRN-E09 |
@@ -314,7 +314,7 @@ flowchart LR
 | Route | `/learn/sessions/{sessionId}` |
 | Purpose | Prepare, join, and later watch |
 | Persona and access | Members and staff |
-| Reached from / leads to | LRN-S13, calendar, reminder / room (PLT), recording |
+| Reached from / leads to | LRN-S13, PLT-S19, PLT-S01 reminder / PLT-S21 room; recording in PLT-S09 |
 | Layout | LT-FOCUS before, LT-PLAYER in the room and for the recording |
 | Sections and components | Time, agenda, attendance rule; recording notice; PAT-14 device check; room with chat, hand, polls, captions, recording sign; afterwards own attendance with "Something wrong?", recording with captions and deletion date |
 | Data | LRN-E12 |
@@ -337,7 +337,7 @@ flowchart LR
 | Route | `/learn/{enrolmentId}/questions`; staff `{base}/questions` |
 | Purpose | Ask, answer and find answers |
 | Persona and access | Learners with open access; course staff |
-| Reached from / leads to | LRN-S06, LRN-S27 / lesson at its minute |
+| Reached from / leads to | LRN-S06, LRN-S27 / LRN-S06 at the lesson minute |
 | Layout | LT-LIST with preview |
 | Sections and components | Search; filters lesson, unanswered, mine; staff: held, due; CMP-53 thread; "Course staff" label; accepted answer first |
 | Data | LRN-E13 |
@@ -363,7 +363,7 @@ flowchart LR
 | Route | `/learn/notes`, and a tab in LRN-S06 |
 | Purpose | Keep and find private notes |
 | Persona and access | Owner only |
-| Reached from / leads to | LRN-S05, LRN-S06 / lesson at its minute |
+| Reached from / leads to | LRN-S05, LRN-S06 / LRN-S06 at the lesson minute |
 | Layout | LT-LIST with preview |
 | Sections and components | "Only you can see your notes"; search; by course; export; make a practice card |
 | Data | LRN-E14 |
@@ -455,7 +455,7 @@ flowchart LR
 | Route | `/learn/academic-record` |
 | Purpose | See credit, get a transcript, report an error |
 | Persona and access | Student; USR |
-| Reached from / leads to | LRN-S05 / transcript (CRD) |
+| Reached from / leads to | LRN-S05 / CRD-S02 when the transcript is issued; [stay] request and error-report states on this screen |
 | Layout | LT-DETAIL |
 | Sections and components | Awarding body first; terms with courses, credits, grades; replaced records closed below their correction; total against required; requests |
 | Data | LRN-E17, LRN-E18 |
@@ -477,7 +477,7 @@ flowchart LR
 | Route | `/learn/practice` |
 | Purpose | Recall what was learned, in a few minutes |
 | Persona and access | Owner only |
-| Reached from / leads to | LRN-S05, reminder / lesson |
+| Reached from / leads to | LRN-S05, PLT-S01 reminder / LRN-S06 at the lesson |
 | Layout | LT-FOCUS |
 | Sections and components | Card: question, "Show answer", "I knew it" and "I did not know it"; next date; proposed cards; own card; daily limit and reminder days |
 | Data | LRN-E20 |
@@ -526,7 +526,7 @@ flowchart LR
 | Route | `/teach`; in an organization the same list is part of `/o/{orgHandle}/home` |
 | Purpose | Do what learners are waiting for |
 | Persona and access | Instructor, faculty |
-| Reached from / leads to | Context switch / LRN-S28, LRN-S17, LRN-S19, LRN-S32 |
+| Reached from / leads to | IDN-S09 context switch / LRN-S28, LRN-S17, LRN-S19, LRN-S32 |
 | Layout | LT-DASH |
 | Sections and components | Work by due time with counts; sessions of 7 days; support list entry; courses with figures; earnings card by PAY (personal context only); set-up steps for new instructors |
 | Data | LRN-E08, LRN-E13, LRN-E16, LRN-E12 |
@@ -800,7 +800,7 @@ flowchart LR
 | Route | `{base}/grading`, `{base}/grading/{submissionId}` |
 | Purpose | Grade fairly and in time |
 | Persona and access | `learning.submission.grade` |
-| Reached from / leads to | LRN-S27 / next submission |
+| Reached from / leads to | LRN-S27 / [next] next submission, or LRN-S27 when none waits |
 | Layout | LT-LIST, then LT-PLAYER with work and rubric |
 | Sections and components | Queue by due time with the reason; work; CMP-43; peer reviews side by side with weights; similarity passages, learner's answer and decision; grade history; extension dialog |
 | Data | LRN-E08, LRN-E09, LRN-E07 |
@@ -878,7 +878,7 @@ flowchart LR
 | Route | Staff host `/course-reviews` |
 | Purpose | Take the next review without a conflict |
 | Persona and access | `staff_content_reviewer`; `learning.quality_review.decide` |
-| Reached from / leads to | Staff home / LRN-S25 |
+| Reached from / leads to | TRS-S21 / LRN-S25 |
 | Layout | LT-LIST |
 | Sections and components | CMP-26 by due time: title, kind, language, round, automatic result; "You have a tie to this author" where it applies |
 | Data | LRN-E16 |
@@ -894,7 +894,7 @@ flowchart LR
 | Route | Staff host `/course-reviews/{reviewId}`; organization `/o/{orgHandle}/courses/reviews/{reviewId}` |
 | Purpose | Decide on evidence, point by point |
 | Persona and access | Claimant; for organization courses `learning.course.approve` |
-| Reached from / leads to | LRN-S24 / next review |
+| Reached from / leads to | LRN-S24 / [next] next review in LRN-S24; LRN-S22 shows the decision to the authors |
 | Layout | LT-PLAYER; course as a learner sees it, checklist right |
 | Sections and components | Differences CMP-57; automatic results; the 10 items; places picked from the course; earlier rounds; decision |
 | Data | LRN-E16, LRN-E02 |
@@ -920,7 +920,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/programmes/{programmeId}` |
 | Purpose | Define credit, and record it with two people |
 | Persona and access | `learning.programme.manage`; credit: `learning.credit.approve` |
-| Reached from / leads to | Organization navigation / LRN-S14, student record (ORG) |
+| Reached from / leads to | [rail] Learning, Programmes; ORG-S12 / LRN-S14, ORG-S13 |
 | Layout | LT-FORM; tabs Structure, Batches, Credit |
 | Sections and components | "Awarding body: (institution)"; terms with courses and credits; scale; approval card; missing grades by faculty member; proposed credit with bulk approval (PAT-06); corrections; error reports with due date |
 | Data | LRN-E17, LRN-E18 |
@@ -980,7 +980,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/settings/connections/learning-tools` |
 | Purpose | Connect external tools and systems with least data |
 | Persona and access | `learning.interop.manage`, step-up |
-| Reached from / leads to | Organization settings / LRN-S21 |
+| Reached from / leads to | ORG-S07, PLT-S15 / LRN-S21 |
 | Layout | LT-SETTINGS |
 | Sections and components | Tools with state and failures; form; our addresses to copy; test launch; data that will be sent, in words |
 | Data | LRN-E23 |
@@ -1010,7 +1010,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/courses/aid`; platform programmes on the staff host `/course-aid` |
 | Purpose | Fund places and decide fairly |
 | Persona and access | `learning.aid.manage`, `learning.aid.decide` |
-| Reached from / leads to | LRN-S19 / — |
+| Reached from / leads to | LRN-S19 / [stay] decision recorded on this screen; LRN-S38 shows the answer to the applicant |
 | Layout | LT-LIST, then LT-FORM; decisions LT-DETAIL |
 | Sections and components | Programmes with places and dates; form; applications one at a time with criteria; "Hand over" for a personal tie; totals from 10 |
 | Data | LRN-E22, LRN-E19 |

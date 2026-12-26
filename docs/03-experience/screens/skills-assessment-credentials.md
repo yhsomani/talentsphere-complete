@@ -133,7 +133,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/jobs/role-profiles`, `/{roleProfileId}` |
 | Purpose | Keep reusable, short requirement lists |
 | Access | `skills.role_profile.manage` to edit; members read |
-| From / to | Job editor, internal roles / job editor |
+| From / to | JOB-S13, ORG-S22 / JOB-S13 |
 | Layout | LT-LIST, then LT-FORM |
 | Sections | List with use count; editor with requirement rows and suggestions from text |
 | Data | SKL-E03 |
@@ -179,7 +179,7 @@ flowchart LR
 | Route | Staff host `/config/taxonomy` |
 | Purpose | Handle proposals and draft changes |
 | Access | `skills.taxonomy.manage` |
-| From / to | Console home / SKL-S09 |
+| From / to | TRS-S21 / SKL-S09 |
 | Layout | LT-LIST with preview |
 | Sections | Proposals by count; skill search; change form; open draft with checks |
 | Data | SKL-E01, SKL-E02, SKL-E03, SKL-E07 |
@@ -207,7 +207,7 @@ flowchart LR
 | Route | Staff host `/config/taxonomy/releases/{releaseId}` |
 | Purpose | Judge, approve, publish and follow a release |
 | Access | Read `skills.taxonomy.manage`; decide `skills.taxonomy.publish` |
-| From / to | SKL-S08 / public notes |
+| From / to | SKL-S08 / [stay] published release with public notes on this screen; SKL-S08 |
 | Layout | LT-DETAIL |
 | Sections | Changes with counts, notes per language, checks, comments, remap progress |
 | Data | SKL-E07 |
@@ -245,7 +245,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/assessments/questions`; instructors `/teach/questions/bank` |
 | Purpose | Find, reuse and maintain questions |
 | Access | `assessment.question.read`; create with `assessment.question.manage` |
-| From / to | Tests / ASM-S02, ASM-S03, ASM-S06 |
+| From / to | [rail] Hiring, Tests / ASM-S02, ASM-S03, ASM-S06 |
 | Layout | LT-LIST with preview |
 | Sections | Filters by type, skill, difficulty, pool, state, author; rows with use, exposure and quality mark; import dialog with row report |
 | Data | ASM-E01, ASM-E02 |
@@ -306,7 +306,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/assessments/questions/review`, `/{versionId}` |
 | Purpose | Check another person's question before use |
 | Access | `assessment.question.approve`, not an editor of the version |
-| From / to | Notification, ASM-S01 / next item |
+| From / to | PLT-S01, ASM-S01 / [next] next item, or ASM-S01 when none waits |
 | Layout | LT-LIST, then LT-DETAIL |
 | Sections | "Answer it first" step with hidden key; key and tests; change view; checklist: correct, clear, fair, accessible, level |
 | Data | ASM-E02 |
@@ -324,7 +324,7 @@ flowchart LR
 | Route | `/practice/{questionId}`; embedded in ASM-S09, ASM-S19 and lessons |
 | Purpose | Read a task, write, run and submit code |
 | Access | Signed-in person; visitors can read |
-| From / to | ASM-S05, tests, lessons / next problem |
+| From / to | ASM-S05, ASM-S09, LRN-S06 / [next] next problem in ASM-S05; [return] ASM-S09, ASM-S19 or LRN-S06 when embedded |
 | Layout | LT-PLAYER: task, editor (CMP-51), result; panes can be resized |
 | Sections | Task and examples; language with version; editor; own input; run and submit; results per test; hints; solution; report a fault |
 | Data | ASM-E08, ASM-E13, ASM-E07 |
@@ -481,7 +481,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/assessments/grading`; instructors `/teach/questions/grading` |
 | Purpose | See what waits and in which order |
 | Access | `assessment.attempt.grade` |
-| From / to | Home / ASM-S12 |
+| From / to | PLT-S03 / ASM-S12 |
 | Layout | LT-LIST |
 | Sections | Groups by test and question; age; round; regrade requests |
 | Data | ASM-E09 |
@@ -497,7 +497,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/assessments/grading/{evaluationId}` |
 | Purpose | Score one answer by its rubric, without knowing whose it is |
 | Access | Assigned grader |
-| From / to | ASM-S11 / next answer |
+| From / to | ASM-S11 / [next] next answer, or ASM-S11 when none waits |
 | Layout | LT-DETAIL: answer; rubric in the side column, **autosave** |
 | Sections | Blind label; answer view by type; criteria; pinned comments; AI draft panel (CMP-45) marked as draft; "I know this person" |
 | Data | ASM-E07, ASM-E09 |
@@ -542,7 +542,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/assessments/integrity`, `/{reviewId}`; staff `/cases/{caseId}` |
 | Purpose | Decide fairly on what was noticed |
 | Access | `assessment.integrity.read`, `assessment.integrity.decide`; appeals `assessment.appeal.decide` |
-| From / to | Notification / next case |
+| From / to | PLT-S01 / [next] next case; ASM-S15 asks the test taker for an explanation |
 | Layout | LT-LIST, then LT-DETAIL |
 | Sections | Timeline of signals with connection incidents; "Other explanations" beside each; answers; similar answers side by side; recording player with access note; explanation; decision |
 | Data | ASM-E10, ASM-E11, ASM-E06 |
@@ -647,7 +647,7 @@ flowchart LR
 | Route | `/interviews/{interviewId}/room`; interviewer `/o/{orgHandle}/interviews/{interviewId}/room` |
 | Purpose | Hold a technical interview in one place |
 | Access | Named participants; host `assessment.interview_room.host` |
-| From / to | Interview page / scorecard in REC |
+| From / to | REC-S08 for the candidate, REC-S09 for the interviewer / REC-S09 scorecard |
 | Layout | LT-PLAYER |
 | Sections | Participant list; task; editor or canvas; run; video; chat; for interviewers a separate notes panel by criterion; trial room for the candidate |
 | Data | ASM-E12, ASM-E08 |
@@ -666,7 +666,7 @@ flowchart LR
 | Route | `/tests` |
 | Purpose | See what is due, waiting and finished |
 | Access | Signed-in person |
-| From / to | Learn, home / ASM-S08, ASM-S10, ASM-S13, ASM-S22 |
+| From / to | [rail] Learn, Tests; PLT-S03 / ASM-S08, ASM-S10, ASM-S13, ASM-S22 |
 | Layout | LT-LIST |
 | Sections | Due, In progress with remaining time, Waiting for a result, Finished |
 | Data | ASM-E05, ASM-E06, ASM-E09 |
@@ -700,7 +700,7 @@ flowchart LR
 | Route | `/tests/adjustments` |
 | Purpose | Ask for what the person needs, in confidence |
 | Access | The person. Decisions: staff `/verifications/adjustments`; institutions `/o/{orgHandle}/assessments/adjustments`, `assessment.adjustment.manage` |
-| From / to | ASM-S08, ASM-S13, ASM-S20 / same |
+| From / to | ASM-S08, ASM-S13, ASM-S20 / [return] the screen that opened it |
 | Layout | LT-FORM; decision view LT-LIST |
 | Sections | "Employers and graders never see this"; form; current adjustments with "End" |
 | Data | ASM-E14 |
@@ -725,7 +725,7 @@ flowchart LR
 | Route | Staff host `/config/runtimes` |
 | Purpose | Keep languages and the sandbox healthy |
 | Access | `assessment.execution.manage` |
-| From / to | Configuration / audit |
+| From / to | TRS-S16 / TRS-S15 |
 | Layout | LT-DASH |
 | Sections | Queue age by priority, pools, platform faults, outcomes; runtime table; edit form with second approval; "Pause practice runs" |
 | Data | ASM-E08 (figures only), configuration |
@@ -835,7 +835,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/credentials/templates`, `/{templateId}` |
 | Purpose | Define what a certificate or badge means |
 | Access | `credentials.template.read`, `credentials.template.manage` |
-| From / to | Certificates / CRD-S05 |
+| From / to | [rail] Learning, Certificates / CRD-S05 |
 | Layout | LT-LIST, then LT-FORM with live preview |
 | Sections | List with use count; editor; preview of certificate and public page |
 | Data | CRD-E01 |
@@ -961,7 +961,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/verifications` |
 | Purpose | Answer claims quickly and only on facts |
 | Access | `credentials.verification.respond` |
-| From / to | Notice, home / next request |
+| From / to | PLT-S01, PLT-S03 / [next] next request, or the empty inbox when none waits |
 | Layout | LT-LIST with preview |
 | Sections | Due dates; claim fields with a tick for each; four answers; skills; row-by-row list answering |
 | Data | CRD-E04, CRD-E05 |
@@ -986,7 +986,7 @@ flowchart LR
 | Route | `/verify/answer/{token}` |
 | Purpose | Let an organization without an account answer |
 | Access | Holder of a single-use link |
-| From / to | Email / thank-you page, organization sign-up |
+| From / to | [email] single-use link / [stay] thank-you state; ORG-S01 for organization sign-up |
 | Layout | LT-FOCUS |
 | Sections | Who asks and why; what TalentSphere is; claim; the fields of CRD-S09; own name and role; "I am not the right person" |
 | Data | CRD-E04, CRD-E05 |
@@ -1008,7 +1008,7 @@ flowchart LR
 | Route | `/settings/account/identity` |
 | Purpose | Confirm a real person with the least data |
 | Access | Adults, own account |
-| From / to | Mentor or seller set-up, ASM-S08, settings / provider, then back |
+| From / to | MNT-S01, PAY-S10, ASM-S08, IDN-S09 settings / [external] the identity provider, then [return] the screen that opened it |
 | Layout | LT-FOCUS |
 | Sections | "Why", "Who checks", "What we keep" and "What we never get" lists; country and method; consent (PAT-15); state; withdraw |
 | Data | CRD-E06 |
@@ -1033,7 +1033,7 @@ flowchart LR
 | Route | `/credentials/disputes/new`, `/credentials/disputes/{disputeId}` |
 | Purpose | Contest a wrong credential, revocation or answer |
 | Access | The person concerned |
-| From / to | CRD-S02, CRD-S08, SKL-S02 / same |
+| From / to | CRD-S02, CRD-S08, SKL-S02 / [stay] the dispute and its state on this screen |
 | Layout | LT-FORM, then status timeline (PAT-22) |
 | Sections | What is contested; form; who has it now and until when; answers; "Ask TalentSphere to decide" |
 | Data | CRD-E08 |
@@ -1076,7 +1076,7 @@ flowchart LR
 | Route | Staff host `/verifications/claims`, `/verifications/identity`; keys at `/config/issuer-keys` |
 | Purpose | Check contacts, documents and identity exceptions |
 | Access | `credentials.verification.review`, `credentials.identity_check.review`; keys `credentials.signing_key.rotate` |
-| From / to | Console home / next item |
+| From / to | TRS-S21 / [next] next item, or the desk when none waits |
 | Layout | LT-LIST with preview |
 | Sections | Queue by due date; contact with domain findings; documents in a protected viewer without download; identity exceptions show only two names and the match result; "I know this person"; issuer keys |
 | Data | CRD-E04, CRD-E05, CRD-E06, CRD-E09 |

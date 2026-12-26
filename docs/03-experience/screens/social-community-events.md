@@ -28,7 +28,7 @@ flowchart LR
 | Route | `/network` |
 | Purpose | Handle requests and keep the own network |
 | Persona and access | Signed-in adults |
-| Reached from / leads to | Network menu, request notification / profiles, MSG-S04, SOC-S15 |
+| Reached from / leads to | [rail] Network, People; PLT-S01 request notification / PRO-S10, MSG-S04, SOC-S15 |
 | Layout | LT-LIST; requests on top, then tabs Connections, Following, Sent, Suggestions (CMP-20) |
 | Sections and components | Request card with note, shared contacts and account age; person cards (CMP-56); search (CMP-35) |
 | Data | SOC-E01, SOC-E02 |
@@ -51,7 +51,7 @@ flowchart LR
 | Route | `/settings/safety` |
 | Purpose | See and undo blocks and mutes; decide who may connect, mention or introduce |
 | Persona and access | Everyone signed in; the block list from R1, the rest from R3 |
-| Reached from / leads to | Settings, any block confirmation / profiles, reports of TRS |
+| Reached from / leads to | [person menu] settings, TRS-S02 Blocked people tab, any block confirmation / PRO-S10, TRS-S02 |
 | Layout | LT-SETTINGS |
 | Sections and components | Blocked, Muted, "Show less" choices, Who can reach me (CMP-08, CMP-09), Feed and sharing |
 | Data | SOC-E03, SOC-E14 |
@@ -79,7 +79,7 @@ flowchart LR
 | Route | `/feed` |
 | Purpose | Read a bounded list of professional updates |
 | Persona and access | Signed in; ages 13 to 17 see "Latest" from followed organizations only |
-| Reached from / leads to | Network menu / SOC-S04, SOC-S05, SOC-S08, SOC-S11 |
+| Reached from / leads to | [rail] Network, Feed / SOC-S04, SOC-S05, SOC-S08, SOC-S11 |
 | Layout | LT-DETAIL; list in the main column, followed topics in the side column |
 | Sections and components | Order switch "Relevant / Latest"; post cards (CMP-24) with reason line, AI label, "Edited", audience; promoted job with CMP-55; end card |
 | Data | SOC-E04, SOC-E09, SOC-E14 |
@@ -264,7 +264,7 @@ flowchart LR
 | Route | `/newsletters/{newsletterSlug}`, `/newsletters/confirm`, `/newsletters/leave` |
 | Purpose | Subscribe with proof of consent, and leave with one press |
 | Persona and access | Everyone, without account |
-| Reached from / leads to | Article, email links / past issues |
+| Reached from / leads to | SOC-S08, [email] newsletter links / [stay] past issues on this screen; SOC-S08 |
 | Layout | LT-FOCUS |
 | Sections and components | Name, promise, past issues, subscribe form; result messages for confirm and leave |
 | Data | SOC-E10, SOC-E11 |
@@ -288,7 +288,7 @@ flowchart LR
 | Route | `/topics/{topicSlug}` |
 | Purpose | Read and follow one subject |
 | Persona and access | Everyone; public items when signed out |
-| Reached from / leads to | Hashtag, skill page, search / posts, articles, communities |
+| Reached from / leads to | SOC-S05 hashtag, SKL-S03, PLT-S04 / SOC-S05, SOC-S08, COM-S03 |
 | Layout | LT-LIST |
 | Sections and components | Topic name, follow, order switch, tabs Posts, Articles, Questions; link to the skill page |
 | Data | SOC-E12, SOC-E04, SOC-E09, COM-E04 |
@@ -307,7 +307,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/page/updates` |
 | Purpose | Prepare, approve and follow organization posts |
 | Persona and access | `social.org_update.manage`; publishing `social.org_update.publish` |
-| Reached from / leads to | Presence menu / SOC-S04, SOC-S13 |
+| Reached from / leads to | [rail] Presence / SOC-S04, SOC-S13 |
 | Layout | LT-LIST with preview |
 | Sections and components | Tabs Drafts, To approve, Scheduled, Published; each row has editor and approver; acting line (PAT-27) |
 | Data | SOC-E04 |
@@ -349,7 +349,7 @@ flowchart LR
 | Route | `/create`, `/create/posts`, `/create/articles`, `/create/audience` |
 | Purpose | Plan content and learn from its use |
 | Persona and access | `creator` capability |
-| Reached from / leads to | Context switcher / SOC-S07, SOC-S09, PAY earnings |
+| Reached from / leads to | IDN-S09 context switcher / SOC-S07, SOC-S09, PAY-S11 |
 | Layout | LT-DASH |
 | Sections and components | Comments to answer, scheduled list, drafts, series order, reach by content and group (CMP-54) with definitions |
 | Data | SOC-E04, SOC-E09, SOC-E10 |
@@ -413,7 +413,7 @@ flowchart LR
 | Route | `/messages`; organization side `/o/{orgHandle}/messages` |
 | Purpose | Find the conversation that needs an answer |
 | Persona and access | Everyone; organization side with `messaging.org_thread.read` |
-| Reached from / leads to | Header / MSG-S02, MSG-S03, MSG-S04, MSG-S05 |
+| Reached from / leads to | [header] messages / MSG-S02, MSG-S03, MSG-S04, MSG-S05 |
 | Layout | LT-LIST with the conversation as preview |
 | Sections and components | Search, filters (All, Unread, Work, People, Groups, Archived), rows (CMP-25) with context label, "Requests (n)" |
 | Data | MSG-E01, MSG-E02 |
@@ -500,7 +500,7 @@ flowchart LR
 | Route | `/settings/privacy#messages` |
 | Purpose | Decide who may write and what others see |
 | Persona and access | Everyone; fixed and explained for ages 13 to 17 |
-| Reached from / leads to | Inbox, settings / PRO work preferences |
+| Reached from / leads to | MSG-S01, [person menu] settings / PRO-S12 |
 | Layout | LT-SETTINGS |
 | Sections and components | Choices and the note "Messages are stored safely, but they are not end-to-end encrypted. Staff see a message only when someone reports it, or with a logged approval" |
 | Data | MSG-E05 |
@@ -527,7 +527,7 @@ flowchart LR
 | Route | `/messages/{conversationId}/details` |
 | Purpose | See people, files and rules of a conversation |
 | Persona and access | Participants; changes for group administrators |
-| Reached from / leads to | MSG-S02 / profiles, linked record |
+| Reached from / leads to | MSG-S02 / PRO-S10; the linked record, for example JOB-S06, REC-S04, FRL-S10 or MNT-S07 |
 | Layout | Sheet (CMP-18) beside the conversation |
 | Sections and components | Members with role, files, mute, archive, clear, leave; context with closing date; for a thread with a minor, "All teachers of this course can see this conversation" |
 | Data | MSG-E01, MSG-E02 |
@@ -552,7 +552,7 @@ flowchart LR
 | Route | Dialog on MSG-S02 |
 | Purpose | Send exactly the needed evidence |
 | Persona and access | Present and former participants |
-| Reached from / leads to | Message menu, warning / reference page of TRS |
+| Reached from / leads to | MSG-S02 message menu, MSG-S02 warning / [stay] reference result; TRS-S02 to follow the report |
 | Layout | Report dialog (CMP-48) in 3 steps: choose, reason, check |
 | Sections and components | Message choice, preview "Staff will see only this", block offer |
 | Data | MSG-E03, TRS-E01 |
@@ -595,7 +595,7 @@ flowchart LR
 | Route | `/communities` |
 | Purpose | Find a community, or return to an own one |
 | Persona and access | Everyone; ages 13 to 17 see those of their institution and courses only |
-| Reached from / leads to | Network menu, search, skill page / COM-S03, COM-S02 |
+| Reached from / leads to | [rail] Network, Communities; PLT-S04, SKL-S03 / COM-S03, COM-S02 |
 | Layout | LT-LIST; "My communities" first |
 | Sections and components | Filters type, topic, free or paid; cards with purpose, owner, members, answered questions, price |
 | Data | COM-E01, COM-E02 |
@@ -741,7 +741,7 @@ flowchart LR
 | Route | `/communities/{communitySlug}/library`, `/library/{itemId}` below it |
 | Purpose | Find and curate lasting resources |
 | Persona and access | As the community; curating with `community.library.manage` |
-| Reached from / leads to | COM-S03, COM-S05 / source thread |
+| Reached from / leads to | COM-S03, COM-S05 / COM-S05 source thread |
 | Layout | LT-LIST |
 | Sections and components | Collections, items with date and "Outdated", proposals tab for curators, version history |
 | Data | COM-E07 |
@@ -898,7 +898,7 @@ flowchart LR
 | Route | `/events` |
 | Purpose | Find an event by subject, date and place |
 | Persona and access | Everyone |
-| Reached from / leads to | Network menu, search / EVT-S02 |
+| Reached from / leads to | [rail] Network, Events; PLT-S04 / EVT-S02 |
 | Layout | LT-LIST; own events first |
 | Sections and components | Filters kind, date, online or city, language, free; cards with reader's time, price, places left when under 10 |
 | Data | EVT-E01, EVT-E02 |
@@ -1065,7 +1065,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/events/{eventId}/check-in` |
 | Purpose | Admit people quickly, also offline |
 | Persona and access | Accepted `check_in` staff |
-| Reached from / leads to | EVT-S06 / — |
+| Reached from / leads to | EVT-S06 / [return] EVT-S06 |
 | Layout | LT-FOCUS, large result area |
 | Sections and components | Camera (PAT-14), number field, name search, counter, list to upload |
 | Data | EVT-E05 |
@@ -1146,7 +1146,7 @@ flowchart LR
 | Route | `/events/{eventId}/{slug}/judging` |
 | Purpose | Score assigned entries blind and independently |
 | Persona and access | Accepted judges |
-| Reached from / leads to | Invitation, notification / EVT-S13 |
+| Reached from / leads to | PLT-S01 invitation notification / EVT-S13 |
 | Layout | LT-LIST with entry as preview |
 | Sections and components | Entries by number, conflict question first, entry content, scorecard (CMP-43) beside the rubric |
 | Data | EVT-E08, EVT-E07 |
@@ -1247,7 +1247,7 @@ flowchart LR
 | Route | `/events/{eventId}/{slug}/fair` |
 | Purpose | Choose booths, queue, and meet |
 | Persona and access | Registered adults |
-| Reached from / leads to | EVT-S04 / job pages, meeting room |
+| Reached from / leads to | EVT-S04 / JOB-S02, PLT-S21 |
 | Layout | LT-LIST; "My places" fixed on top |
 | Sections and components | Booth cards with jobs and expected wait, sharing dialog with audience preview, call panel with time left |
 | Data | EVT-E10, EVT-E11, JOB-E01 |
@@ -1273,7 +1273,7 @@ flowchart LR
 | Route | `/o/{orgHandle}/events/{eventId}/booth` |
 | Purpose | Prepare a booth and meet visitors in order |
 | Persona and access | `events.booth.manage` and booth staff |
-| Reached from / leads to | Invitation, Presence menu / candidate follow-up in REC |
+| Reached from / leads to | PLT-S01 invitation, [rail] Presence / REC-S04 for candidate follow-up |
 | Layout | LT-DASH; "Call next" as the main action |
 | Sections and components | Queue count, current visitor with shared data only, timer, next step, pause, visitors who agreed to contact |
 | Data | EVT-E10, EVT-E11 |

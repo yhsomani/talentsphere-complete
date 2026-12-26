@@ -119,7 +119,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/sign-in/second-step`; as a dialog it has no address |
 | Purpose | Fresh proof (PAT-16) |
 | Access | Person who passed the first step, or a signed-in person |
-| From / to | IDN-S03, any `+SU` action / the wanted page, or the same action continued |
+| From / to | IDN-S03, any `+SU` action / [return] the wanted page from the `next` parameter of IDN-S03, or [stay] the same action continued on the calling screen |
 | Layout | LT-FOCUS or dialog CMP-17 |
 | Components | Reason line ("Confirm it's you to export your data"), best method first, "Use another way" |
 | Data | IDN-E03, IDN-E04 |
@@ -229,7 +229,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | Switcher CMP-46 in the header; page `/settings/account` |
 | Purpose | Change for whom one acts; add or end capabilities; edit account basics |
 | Access | Signed-in person |
-| From / to | Header, person menu / home of the chosen context, application pages of LRN, MNT, FRL |
+| From / to | [header] context switcher, [person menu] / PLT-S03 for the chosen context (REC-S01, LRN-S27, MNT-S10, FRL-S17, VEN-S01, SOC-S14 or IDN-S18 for a space); adding a capability [stay] lists its duties on this screen, then opens that space home, or MNT-S01 where MNT checks conditions first |
 | Layout | Menu CMP-19, on the page LT-SETTINGS |
 | Components | Switcher as in the information architecture. Page: account basics, "What I do here" with state and conditions, organizations with "Leave" (ORG) |
 | Data | IDN-E01, IDN-E06, IDN-E08 |
@@ -322,7 +322,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/o/{orgHandle}/members/my-delegations` |
 | Purpose | Lend permissions for an absence; answer requests |
 | Access | `identity.delegation.create`; the receiver sees own requests without it |
-| From / to | Person menu in an organization, notice / back |
+| From / to | [person menu] in an organization, PLT-S01 / [return] the previous page |
 | Layout | LT-LIST with a form dialog |
 | Components | Given, received, waiting for my answer; sentence preview: "Asha can approve offers for Pune from 1 to 14 February. She acts in your name and both names are recorded." |
 | Data | IDN-E09 |
@@ -482,7 +482,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/welcome/adult-review` |
 | Purpose | Hand over control |
 | Access | Account with `adult_review_due` |
-| From / to | First visit after the birthday, or any adult feature / home, PRO-S08 |
+| From / to | [system] first visit after the 18th birthday, or any adult feature / PLT-S03, PRO-S08 |
 | Layout | LT-FOCUS, steps: what changed, terms, your choices, contacts |
 | Components | "Your guardian can no longer see your account"; list of settings, all still private; terms; consents CMP-47; contact check, because a guardian may share a mailbox |
 | Data | IDN-E01, IDN-E10, IDN-E02 |
@@ -504,7 +504,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/o/{orgHandle}/settings/connections/sign-in` |
 | Purpose | Set up, test, map and enforce |
 | Access | `identity.sso.manage` with step-up; a second owner or administrator approves |
-| From / to | Organization settings / IDN-S22 |
+| From / to | ORG-S07 / IDN-S22 |
 | Layout | LT-FORM: provider, test, groups, start |
 | Components | Our addresses with copy buttons; upload CMP-14; test result list; group table CMP-26; enforcement card with emergency owners; certificate dates |
 | Data | IDN-E13 |
@@ -536,7 +536,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/o/{orgHandle}/settings/connections/sign-in/sync` |
 | Purpose | Switch on sync, see each change, decide on stopped changes |
 | Access | `identity.sso.manage` |
-| From / to | IDN-S21, notice / member page |
+| From / to | IDN-S21, PLT-S01 / ORG-S05 |
 | Layout | LT-LIST |
 | Components | Switch, address and token (shown once), held-change banner with the list of people, log CMP-26 with filters |
 | Data | IDN-E13 |
@@ -609,7 +609,7 @@ flowchart TD
 | Route | `/welcome` |
 | Purpose | Learn the intent and give a useful first step |
 | Access | Signed-in person, new or with open steps |
-| From / to | IDN-S02, home reminder / the task that brought the person, or a page for the first intent |
+| From / to | IDN-S02, PLT-S03 reminder / [return] the task that brought the person; otherwise the page of the first intent chosen: JOB-S01, LRN-S01, CAR-S01, PRO-S02 or ORG-S01 |
 | Layout | LT-FOCUS with CMP-16, at most 6 steps |
 | Components | Intent cards, name, start (import, type, skip), skills CMP-12, audience step PAT-28, finish. "Skip" and "Leave" on every step |
 | Data | PRO-E01, PRO-E07, PRO-E11 |
@@ -828,7 +828,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Route | `/profile/preview?as=` |
 | Purpose | Show the true result (PAT-28) |
 | Access | Owner |
-| From / to | PRO-S08, PRO-S11, PRO-S12 / back |
+| From / to | PRO-S08, PRO-S11, PRO-S12 / [return] the screen that opened it |
 | Layout | LT-DETAIL inside a frame with a reader switch |
 | Components | CMP-20: visitor, signed-in person, connection, employer I applied to, my current employer; the page of PRO-S10 without actions |
 | Data | PRO-E01, PRO-E07, PRO-E08 |
@@ -887,7 +887,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Route | `/settings/work-preferences` |
 | Purpose | State wishes and choose who may know |
 | Access | Adult owner |
-| From / to | Person menu, job search, reminder / PRO-S09, IDN-S14 |
+| From / to | [person menu] settings, JOB-S01, PLT-S01 reminder / PRO-S09, IDN-S14 |
 | Layout | LT-FORM: "What I want", "Open to work", "Hidden from" |
 | Components | Fields; consent prompt PAT-15; hidden organizations list with "Current employer"; limits text; preview of what a recruiter sees |
 | Data | PRO-E08 |

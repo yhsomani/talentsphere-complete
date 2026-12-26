@@ -41,7 +41,7 @@ flowchart TD
 | Route | `/organizations/new` |
 | Purpose | Open a private workspace |
 | Access | Adult with verified email and second factor; others are taken there first and return |
-| From / to | Context switcher, employer and institution pages / ORG-S02 |
+| From / to | IDN-S09 context switcher, ORG-S10 employer and institution pages / ORG-S02 |
 | Layout | LT-FOCUS, two steps: "About it", "Is it one of these?" (only when there are matches) |
 | Components | CMP-04, CMP-08 type with one-line explanations, CMP-06, match cards CMP-24 with "Ask to join" |
 | Data | ORG-E01, ORG-E02, ORG-E03 |
@@ -66,7 +66,7 @@ flowchart TD
 | Route | `o/home` (block on the organization home), closing at `o/settings?section=close` |
 | Purpose | Show what is left to set up and the state of the organization |
 | Access | All members; actions by permission |
-| From / to | Sign-in, switcher / every ORG screen |
+| From / to | IDN-S03 sign-in, IDN-S09 switcher / [rail] organization navigation by type: ORG-S03, ORG-S08, ORG-S11, ORG-S07, REC-S01, LRN-S19, CAM-S11; closing in ORG-S07 |
 | Layout | LT-DASH: state banner, set-up list, then the home blocks of PLT-F02 |
 | Components | CMP-46, CMP-23, checklist CMP-25: verify, invite, page, first post or programme. Closing: CMP-17 with blocker list and typed name |
 | Data | ORG-E01, ORG-E03 |
@@ -107,7 +107,7 @@ flowchart TD
 | Route | `/invitations`, with the secret after `#` so that servers and logs do not receive it |
 | Purpose | Decide with full knowledge |
 | Access | Anyone with the link; accepting needs sign-in with the invited address |
-| From / to | Email / sign-in or join, then ORG-S02 |
+| From / to | [email] invitation, [person menu] invitations / IDN-S03 or IDN-S01, then ORG-S02 |
 | Layout | LT-FOCUS |
 | Components | Organization card with verification state, inviter, role in plain words, "What {name} will see about you" list, CMP-01 Accept, CMP-01 Decline with equal weight |
 | Data | ORG-E04 |
@@ -149,7 +149,7 @@ flowchart TD
 | Route | `o/units` |
 | Purpose | Build and change the structure |
 | Access | `organizations.unit.manage`; reading with `organizations.settings.read` |
-| From / to | People menu / ORG-S03 filtered by unit |
+| From / to | [rail] People / ORG-S03 filtered by unit |
 | Layout | LT-LIST: tree left, unit panel right |
 | Components | Tree, CMP-17 for move with "12 people gain access, 3 lose it", PAT-08 for archive |
 | Data | ORG-E02 |
@@ -174,7 +174,7 @@ flowchart TD
 | Route | `o/settings`, `o/settings?section={group}` |
 | Purpose | Set rules once |
 | Access | `organizations.settings.read`; changes by `organizations.settings.manage` or `organizations.policy.manage` with PAT-16 |
-| From / to | Manage menu / ORG-S08, connections |
+| From / to | [rail] Manage / ORG-S08, PLT-S15 |
 | Layout | LT-SETTINGS: Profile, Domains, Security, Hiring, Data, Learning, AI, Close |
 | Components | Per policy: value, "Set by TalentSphere / {name} / {unit}", last change, history CMP-18; domain wizard CMP-16 |
 | Data | ORG-E01, ORG-E05 |
@@ -238,7 +238,7 @@ flowchart TD
 | Route | staff `/verifications?kind=organization`, `/verifications/{id}` |
 | Purpose | Decide from evidence, consistently |
 | Access | `organizations.verification.decide`; not possible with a tie to the organization |
-| From / to | Staff home / next case |
+| From / to | TRS-S21 / [next] next verification case, or the queue when none waits; ORG-S08 shows the decision to the organization |
 | Layout | LT-LIST; case as LT-DETAIL: claim, evidence viewer, check list, history |
 | Components | CMP-26, document viewer without download, checks with result and source, duplicate panel, CMP-08 decision |
 | Data | ORG-E06, ORG-E01 |
@@ -262,7 +262,7 @@ flowchart TD
 | Route | `/organizations/{orgHandle}` |
 | Purpose | Judge the organization |
 | Access | Everyone; unverified pages by direct link only |
-| From / to | Jobs, credentials, search / job, course, event, person pages |
+| From / to | JOB-S02, CRD-S07, PLT-S04 / JOB-S02, LRN-S03, EVT-S02, PRO-S10 |
 | Layout | LT-DETAIL: header with name and verification line; About, Jobs, Programmes, Events, People |
 | Components | CMP-31, CMP-32, fact list with "Checked by TalentSphere on {date}" or "Stated by the organization", CMP-39, CMP-40, CMP-56, Follow (R3), CMP-48 |
 | Data | ORG-E07, ORG-E01; jobs, courses and events from their domains |
@@ -278,7 +278,7 @@ flowchart TD
 | Route | `o/page` |
 | Purpose | Write, preview and publish |
 | Access | `organizations.page.manage` |
-| From / to | Presence menu / ORG-S10 |
+| From / to | [rail] Presence / ORG-S10 |
 | Layout | LT-FORM with preview; **autosave** |
 | Components | Block list with move up and down, CMP-13, CMP-14, PAT-28, version list CMP-57 |
 | Data | ORG-E07 |
@@ -302,7 +302,7 @@ flowchart TD
 | Route | `o/academics`, `o/academics/{programId}` |
 | Purpose | Keep programmes, intakes and faculty |
 | Access | `organizations.student.read`; changes `organizations.program.manage` |
-| From / to | People menu / ORG-S13, ORG-S14 |
+| From / to | [rail] People / ORG-S13, ORG-S14 |
 | Layout | LT-LIST; programme as LT-DETAIL with a batch table |
 | Components | CMP-26, CMP-18 forms, faculty picker, "Graduate this batch" with PAT-08 |
 | Data | ORG-E08, ORG-E09 |
@@ -388,7 +388,7 @@ flowchart TD
 | Route | `/settings/data?section=institutions` |
 | Purpose | See, accept, dispute or end the link with an institution |
 | Access | The person |
-| From / to | Invitation, profile / CAM-F06 workspace |
+| From / to | PLT-S01 invitation, PRO-S02 / CAM-S15 |
 | Layout | LT-SETTINGS |
 | Components | Card per institution: each field, "Who can see this", CMP-32, buttons Accept, Not me, "This is wrong", "End the link" |
 | Data | ORG-E10 |
@@ -408,7 +408,7 @@ flowchart TD
 | Route | `o/training`, `o/training/new`, `o/training/{id}` |
 | Purpose | Give learning to people |
 | Access | `organizations.training.assign` |
-| From / to | Learning menu, course page / ORG-S17, PAY-S07 for seats |
+| From / to | [rail] Learning, Assigned training; LRN-S03 / ORG-S17, PAY-S07 for seats |
 | Layout | LT-LIST; new as LT-FORM in four steps: What, Who, Rules, Check |
 | Components | CMP-40 picker, unit and people picker, seat meter, panel "What employees will be told" |
 | Data | ORG-E11 |
@@ -436,7 +436,7 @@ flowchart TD
 | Route | `o/training?view=report` |
 | Purpose | See who has finished |
 | Access | `organizations.training.read`; a line manager sees direct reports |
-| From / to | ORG-S16 / — |
+| From / to | ORG-S16 / [return] ORG-S16; export downloads a file and [stay] on this screen |
 | Layout | LT-LIST with totals by unit above |
 | Components | CMP-26: person, assignment, state, percent, due, completed; CMP-54 with table; export |
 | Data | ORG-E11 |
@@ -451,7 +451,7 @@ flowchart TD
 | Route | `/learn?filter=assigned` |
 | Purpose | Know what is due and what the employer sees |
 | Access | The person |
-| From / to | Notification, home / course player |
+| From / to | PLT-S01, PLT-S03 / LRN-S06 |
 | Layout | LT-LIST |
 | Components | CMP-40 with organization, reason, due date; panel "What {name} sees" with ticks and a second list "What it never sees" |
 | Data | ORG-E11 |
@@ -466,7 +466,7 @@ flowchart TD
 | Route | `o/workforce`, `o/workforce/{id}`, `o/workforce?view=coverage` |
 | Purpose | Find colleagues by agreed skills; keep work facts |
 | Access | `organizations.workforce.read`; line manager for direct reports; changes `organizations.workforce.manage` |
-| From / to | People menu / ORG-S14, ORG-S22 |
+| From / to | [rail] People / ORG-S14, ORG-S22 |
 | Layout | LT-LIST with record panel; coverage as LT-DASH |
 | Components | CMP-12, CMP-56, CMP-36, CMP-54 with table |
 | Data | ORG-E12 |
@@ -490,7 +490,7 @@ flowchart TD
 | Route | `/settings/privacy?section=employer-skills` |
 | Purpose | Decide which skills an employer sees |
 | Access | The employee |
-| From / to | One invitation, privacy settings / — |
+| From / to | PLT-S01 one invitation, IDN-S14 / [stay] saved on this screen; [return] IDN-S14 |
 | Layout | LT-SETTINGS |
 | Components | PAT-15, skill list with CMP-36 and a checkbox each, "Share none", preview of the employer's view (PAT-28) |
 | Data | ORG-E12 sharing, IDN-E10 |
@@ -509,7 +509,7 @@ flowchart TD
 | Route | `o/mobility`, `o/mobility/{id}` |
 | Purpose | Find and ask for internal work in confidence |
 | Access | Active workforce record |
-| From / to | People menu, notification with a neutral text / own interests |
+| From / to | [rail] People, PLT-S01 notification with a neutral text / [stay] the own interests tab of this screen |
 | Layout | LT-LIST; opportunity as LT-DETAIL |
 | Components | CMP-38 "Only you see this", reviewer names, CMP-17 interest form, CMP-41 for own interests |
 | Data | ORG-E13, ORG-E15 |
@@ -529,7 +529,7 @@ flowchart TD
 | Route | `o/mobility/manage`, `o/mobility/manage/{id}`, `o/mobility/succession/{id}` |
 | Purpose | Publish internal work, review interest, plan key roles |
 | Access | `organizations.internal_opportunity.manage`; interest: named reviewers; succession: `organizations.succession.manage`, named, PAT-16 |
-| From / to | ORG-S21 / JOB posting |
+| From / to | ORG-S21 / JOB-S13 |
 | Layout | LT-LIST and LT-FORM; succession as LT-DETAIL |
 | Components | CMP-12, reviewer picker, interest list, readiness groups, access list "Who can see this plan", CMP-23 confidentiality note |
 | Data | ORG-E13, ORG-E15, ORG-E16 |
@@ -560,7 +560,7 @@ flowchart TD
 | Route | `o/reports?topic={topic}` |
 | Purpose | See use and outcomes by group |
 | Access | `organizations.analytics.read` in scope |
-| From / to | Reports / topic pages of other domains |
+| From / to | [rail] Reports / REC-S18 for hiring, ORG-S17 for training, CAM-S21 for placement, LRN-S32 for courses |
 | Layout | LT-DASH: topic tabs, filter bar, metric blocks |
 | Components | CMP-54 with "Show as table", CMP-21 definition, export and schedule in CMP-17 |
 | Data | Metric results (PLT-E12) over ORG-E03, ORG-E11, ORG-E12 |
@@ -777,7 +777,7 @@ flowchart TD
 | Route | `o/billing?tab=details`; for a person `/settings/plan?section=billing` |
 | Purpose | Correct documents the first time |
 | Access | The person, or `payments.billing.manage`; PAT-16 |
-| From / to | PAY-S07, checkout / — |
+| From / to | PAY-S07, PAY-S02 / [return] PAY-S07 or PAY-S02, whichever opened it |
 | Layout | LT-SETTINGS |
 | Components | CMP-04, contact list, purchase order list, cost centre list |
 | Data | PAY-E18, PAY-E19 |
@@ -871,7 +871,7 @@ Bank details are entered on the partner's page only.
 | Route | Panel on the contract page of FRL-F04 (`/freelance/contracts/{contractId}?tab=payment`; client: `/briefs/contracts/{contractId}?tab=payment` or `o/briefs/contracts/{contractId}?tab=payment`) |
 | Purpose | Both sides see where the money is |
 | Access | Parties of the contract |
-| From / to | Contract / PAY-S02 |
+| From / to | FRL-S10 / PAY-S02 |
 | Layout | Panel in LT-DETAIL |
 | Components | One row per milestone with CMP-41: Not secured, Secured, Release on its way, Released, Returned, Frozen; CMP-49 for the client: milestone, fee on top, tax |
 | Data | PAY-E16 |
@@ -887,7 +887,7 @@ Bank details are entered on the partner's page only.
 | Route | staff `/finance/catalogue`, `/finance/catalogue/{productId}` |
 | Purpose | Plan and approve products and prices |
 | Access | `payments.product.manage`; approval `payments.price.publish` |
-| From / to | Finance home / — |
+| From / to | TRS-S21 in its finance view / [stay] saved and approved products; PAY-S01 shows released prices |
 | Layout | LT-LIST; product as LT-DETAIL with a time line of versions |
 | Components | CMP-57, "Valid on {date}" switch, affected subscribers, approval box with the exact change |
 | Data | PAY-E01, PAY-E02 |
@@ -917,7 +917,7 @@ Bank details are entered on the partner's page only.
 | Route | staff `/finance/discounts` |
 | Purpose | Control reductions paid by the platform or a sponsor |
 | Access | `payments.discount.manage` |
-| From / to | Finance home / — |
+| From / to | TRS-S21 in its finance view / [stay] saved rules; PAY-S02 applies them at checkout |
 | Layout | LT-LIST |
 | Components | CMP-26 with funder, uses, cost so far; form with the fields of PAY-S12 plus "Paid by" and reason |
 | Data | PAY-E03 |
@@ -937,7 +937,7 @@ Bank details are entered on the partner's page only.
 | Route | staff `/finance/refunds`, `/finance/refunds?tab=disputes`, `/finance/orders/{orderId}` |
 | Purpose | Decide exceptions, answer banks, carry out freelance decisions |
 | Access | `payments.order.read`; `payments.refund.approve`; `payments.dispute.manage`; `payments.held_fund.release` |
-| From / to | Finance home, support ticket / PAY-S18 chain view |
+| From / to | TRS-S21 in its finance view, TRS-S11 support ticket / PAY-S18 chain view |
 | Layout | LT-LIST by deadline; case as LT-DETAIL |
 | Components | Rule result with facts, money left on the line, CMP-41, evidence list with suggested items, split form for held funds |
 | Data | PAY-E13, PAY-E14, PAY-E16, PAY-E04 |
@@ -962,7 +962,7 @@ Bank details are entered on the partner's page only.
 | Route | staff `/finance/payouts`, `/finance/payouts?tab=sellers`, `/finance/payouts?tab=commission` |
 | Purpose | Run payouts, review sellers, set commission |
 | Access | `payments.payout.read`, `payments.payout.hold`, `payments.payout.release`, `payments.seller_account.review`, `payments.commission.manage` |
-| From / to | Finance home / seller record |
+| From / to | TRS-S21 in its finance view / [stay] the seller record tab of this screen; PAY-S11 shows the seller their payouts |
 | Layout | LT-LIST with tabs Runs, Sellers, Commission |
 | Components | CMP-26, failure groups, negative balances by age, CMP-57 for rates |
 | Data | PAY-E09, PAY-E10, PAY-E12 |
@@ -986,7 +986,7 @@ Bank details are entered on the partner's page only.
 | Route | staff `/finance/reconciliation`, `/finance/ledger`, `/finance/periods/{periodId}` |
 | Purpose | Find differences, correct by reversal, close the month |
 | Access | `payments.ledger.read`; actions by `payments.reconciliation.run`, `payments.ledger.adjust`, `payments.period.close`, `payments.ledger.export` |
-| From / to | Finance home / chain of one payment |
+| From / to | TRS-S21 in its finance view, PAY-S16, PAY-S19 / [stay] the chain view of one payment on this screen |
 | Layout | LT-DASH for the day; LT-LIST for exceptions and entries; period as checklist |
 | Components | Three-column totals (ledger, partner, bank), exception table with age and owner, chain view, CMP-26 |
 | Data | PAY-E11, PAY-E17, PAY-E20, PAY-E21 |
@@ -1011,7 +1011,7 @@ Bank details are entered on the partner's page only.
 | Route | staff `/finance/documents`, `/finance/documents?tab=rules`, `/finance/documents?tab=credit` |
 | Purpose | Keep tax rules, registers, number series and credit terms |
 | Access | `payments.tax_rule.manage`; registers `payments.ledger.export`; credit `payments.credit.decide` |
-| From / to | Finance home / PAY-S18 |
+| From / to | TRS-S21 in its finance view / PAY-S18 |
 | Layout | LT-LIST with tabs Documents, Rules, Registers, Credit requests |
 | Components | Rule time line, test calculation "Price 1,000, seller in {state}, buyer in {state}", number gap check, credit decision box with payment history |
 | Data | PAY-E15, PAY-E18, PAY-E19 |

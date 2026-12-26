@@ -41,7 +41,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/internships` · LT-LIST: filters, list, preview |
 | Purpose, access | Find an internship with known pay and length · public; save needs sign-in |
-| Path | From Jobs, search, campus home → CAM-S02 |
+| Path | From JOB-S01 with the internship filter, PLT-S04, CAM-S15 → CAM-S02 |
 | Sections | Job search with work type fixed; filters (CMP-27) "Paid only" on, minimum stipend, weeks, hours, start month, mode, place; job cards (CMP-39) with stipend or "Unpaid" tag and reason; "Promoted" label (PAT-19) |
 | Data · actions | JOB-E01, CAM-E01 · job search of JOB, CAM-P01 |
 | States | Empty with filters: "No internship matches. "Paid only" and 2 other filters are on." and "Clear filters" |
@@ -54,7 +54,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/jobs/{jobId}/{slug}` with a terms block · LT-DETAIL |
 | Purpose, access | Judge the offer before applying · public |
-| Path | From CAM-S01, a link → application in JOB |
+| Path | From CAM-S01, [link] a shared or direct link → JOB-S04 to apply; [return] CAM-S01 |
 | Sections | Job page of JOB; above the description a terms block: stipend, weeks, hours, start window, mentor, goals, credit, conversion; "Unpaid" banner with reason and "Checked by TalentSphere on (date)"; notice "You never pay to apply. Report a request for money" (PAT-26); employer's internship summary when at least 10 evaluations exist |
 | Data · actions | CAM-E01, CAM-E04 (summary) · CAM-P01; apply in JOB |
 | States | Closed: "This internship closed on (date)" with similar ones. Summary below the floor: "Not enough evaluations yet" |
@@ -66,7 +66,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | Step "Internship terms" in `/o/{org}/jobs/{jobId}` · LT-FORM, autosave |
 | Purpose, access | Add what makes a post an internship · `campus.internship.manage`; staff decision block for `campus.internship.review` on the staff host at `/cases/internships/{termsId}` |
-| Path | From job editing → preview; unpaid → waiting state |
+| Path | From JOB-S13 job editing → the preview step of JOB-S13; unpaid → [stay] waiting state until the staff decision on the staff block of this screen, then JOB-S14 |
 | Sections | Stipend; time; learning; what comes after; status panel with missing items. Staff view: same data, reason, history of this employer, "Approve", "Refuse" |
 | Data · actions | CAM-E01 · CAM-P02, CAM-P03, CAM-P04, CAM-P76 |
 | States | In review: "We check unpaid internships before they are public. You will hear within 3 working days (config)". Refused: reason and "Edit terms". Staff queue empty: "No internship waits for a check" |
@@ -163,7 +163,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | `…/placements/{placementId}/report` · LT-FOCUS |
 | Purpose, access | Report safely · the person on the placement; staff and recipient see the case in their own queues |
-| Path | From CAM-S04 → reference page |
+| Path | From CAM-S04 → [stay] reference result on this screen; TRS-S02 to follow the report; [exit] the quick-exit button opens a neutral page outside TalentSphere |
 | Sections | Emergency line for the country first; kind; text; who will see it, updated live: "Goes to: TalentSphere trust team. Not shown to Example Ltd"; quick exit button to a neutral page |
 | Data · actions | CAM-E11 · CAM-P13, CAM-P14 |
 | States | Success: reference, what happens next and when, how to add more. No toast, no email with the subject of the report |
@@ -186,7 +186,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | Host `/o/{org}/campus/placements`; institution `/o/{org}/placement/internships` · LT-LIST |
 | Purpose, access | See who needs attention · `campus.placement.read`; supervisors see their own |
-| Path | From Hiring or Placement → CAM-S04, CAM-S10 |
+| Path | From [rail] Hiring through CAM-S27 for a host company, [rail] Placement through CAM-S11 for an institution → CAM-S04, CAM-S10 |
 | Sections | Attention tabs: logs waiting, no supervisor, no check-in, issues for you, ending soon; table (CMP-26) with person, role, dates, last log, next step; kinds as filter; bulk reminder (PAT-06) |
 | Data · actions | CAM-E02, CAM-E03, CAM-E05 · CAM-P19, CAM-P20, CAM-P12 |
 | States | Empty: "Interns, apprentices and trainees appear here when they accept an offer." A sensitive issue changes nothing here |
@@ -459,7 +459,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | `/o/{org}/placement/reports/{reportId}`; public: section "Placement results" on the organization page · LT-DASH |
 | Purpose, access | Make, check and publish honest figures · `campus.report.create`, `campus.report.publish`, `campus.report.read`; public read |
-| Path | From CAM-S11 → public page |
+| Path | From CAM-S11 → ORG-S10, section Placement results, after a second person publishes; [stay] draft and versions on this screen |
 | Sections | Create form; two rates side by side with counts; breakdown bar with every group of the cohort as text and chart (CMP-54); median and range with "known for (n) students"; by programme; institution-recorded line; definitions open by default; versions; warnings; "Publish" for a second person; named export dialog |
 | Data · actions | CAM-E13, CAM-E14 · CAM-P57, CAM-P58, CAM-P59, CAM-P60, CAM-P75 |
 | States | Hidden figure: "Hidden: fewer than 10 people". Creator: "Another person must publish this report". Empty: "Create a report after the cut-off date of a season" |
@@ -551,7 +551,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | Teacher `/o/{org}/placement/explorer`; guardian: section "Explorer" in `/guardian` · LT-LIST |
 | Purpose, access | See completion only · `campus.explorer.assign`; guardian with an active link |
-| Path | From navigation → CAM-S25 |
+| Path | From [rail] Placement for a teacher, IDN-S18 for a guardian → CAM-S25 |
 | Sections | Teacher: assign dialog (activity, class, due date), class list with finished or not. Guardian: titles and dates, and what is switched off for the child |
 | Data · actions | CAM-E17 · CAM-P69, CAM-P70, CAM-P71 |
 | States | Empty: "Set a first activity for your class" |
@@ -563,7 +563,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | `/o/{org}/campus` · LT-DASH |
 | Purpose, access | Invitations, visits, drives, programmes · `campus.drive.participate`, `campus.relationship.manage` |
-| Path | From Hiring → CAM-S20, CAM-S22, job pipeline in REC |
+| Path | From [rail] Hiring, REC-S01 → CAM-S20, CAM-S22, REC-S03 |
 | Sections | Invitations to answer; next visits; drives with counts and link to the pipeline; interns; trainee programmes; "Ask an institution" |
 | Data · actions | CAM-E06, CAM-E09, CAM-E15 · CAM-P24, CAM-P52, CAM-P53, CAM-P56 |
 | States | Empty: "Institutions that accept requests are listed here. Ask one for a campus visit." |
@@ -575,7 +575,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | --- | --- |
 | Route, layout | Staff host `/config/explorer/{activityId}` · LT-FORM, autosave |
 | Purpose, access | Write and approve explorer content · `campus.explorer.manage`, `campus.explorer.publish` |
-| Path | From the staff console → preview of CAM-S25 |
+| Path | From TRS-S16 on the staff console → preview of CAM-S25 |
 | Sections | Fields; age and reading check; employer-name check; review with "Publish", "Return", "Retire" |
 | Data · actions | CAM-E16 · CAM-P72, CAM-P73 |
 | States | Author: "Another reviewer must approve this" |
@@ -624,7 +624,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/services` · LT-LIST |
 | Purpose, access | Find a service · public |
-| Path | From search, home → FRL-S02 |
+| Path | From PLT-S04, PLT-S03 → FRL-S02 |
 | Sections | Search; filters category, skill, price, days, language; cards with price, days, evidence badge (CMP-36), reviews with count; "Promoted" label |
 | Data · actions | FRL-E01 · FRL-P01 |
 | States | No result: "No service matches. Write a brief and let freelancers come to you" with "New brief" |
@@ -895,7 +895,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | Staff host `/cases/work-disputes/{disputeId}` · LT-DETAIL: criteria, deliveries, statements in columns |
 | Purpose, access | Decide on facts · `freelance.dispute.decide` with step-up and reason |
-| Path | From the staff queue → queue |
+| Path | From TRS-S04 filtered to work disputes → [next] next case in TRS-S04, or TRS-S04 when none waits; the decision appears on FRL-S14 and FRL-S10 for both sides |
 | Sections | Queue by due date; signed criteria beside deliveries; dates and reminders; contract thread; statements; hide personal data of others; decision; second person; review by another analyst |
 | Data · actions | FRL-E08 · FRL-P40, FRL-P45, FRL-P46, FRL-P47 |
 | States | Same person: "You took part in this decision, so another person must act". Above the limit: "A second person must approve before money moves" |
@@ -966,7 +966,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/briefs/mine`, `/o/{org}/briefs` · LT-LIST |
 | Purpose, access | The client's side of all work · `freelance.brief.manage` |
-| Path | From Home, Hiring → FRL-S04, FRL-S08, FRL-S10 |
+| Path | From PLT-S03, [rail] Hiring through REC-S01 → FRL-S04, FRL-S08, FRL-S10 |
 | Sections | To do: accept, answer, secure; briefs with proposal counts; contracts; closed |
 | Data · actions | FRL-E02, FRL-E04 · FRL-P13, FRL-P15, FRL-P23 |
 | States | Empty: "Describe a piece of work and what you will accept. Freelancers answer with milestones and prices." |
@@ -1137,7 +1137,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/o/{org}/ventures/{programmeId}` · LT-FORM for set-up, LT-LIST for applications |
 | Purpose, access | Run intake and cohort · `ventures.programme.manage`, `ventures.application.read`, `ventures.application.decide` |
-| Path | From organization navigation → VEN-S07 |
+| Path | From [rail] organization navigation, PLT-S03 for the organization → VEN-S07 |
 | Sections | Set-up; applications with own score first; scores of others after own submission; decision; waiting list; cohort with events, mentor hours used; summary |
 | Data · actions | VEN-E05, VEN-E06 · VEN-P20, VEN-P21, VEN-P22, VEN-P24, VEN-P25, VEN-P26 |
 | States | Empty: "Applications appear here after (date)". Locked: "Criteria are fixed because the programme is open" |
@@ -1188,7 +1188,7 @@ flowchart TD
 | --- | --- |
 | Route, layout | `/ventures/showcases/{id}` or link with token · LT-DETAIL |
 | Purpose, access | Read, follow, offer help · by audience |
-| Path | From a share or link → message request |
+| Path | From [link] a share or link with a token, VEN-S09 → MSG-S04, which sends a message request; [return] the referring page |
 | Sections | Blocks; team who agreed; "Stated by the founders, not verified" beside figures and supporter names; "The founders can see that you opened this" for named readers; follow; offer help; report. No invest, pledge or donate control |
 | Data · actions | VEN-E08 · VEN-P30, VEN-P31 |
 | States | Withdrawn: "This page is no longer shared" |
