@@ -10,4 +10,6 @@ Follow [repository-root AGENTS.md](../../AGENTS.md); this file adds only migrati
 - Consider locking, table rewrites, long-running operations, defaults, nullability, backfills, rollback and recovery.
 - Preserve personal-data lifecycle and erasure-ledger requirements.
 - Never edit an applied migration; add a new numbered file. Never run migrations against production or perform destructive data changes without explicit, specific R4 authorization and operational safeguards.
+- For every new migration, add meaningful static regression coverage under `tests/unit/**/*.test.ts` and include the exact migration filename in that test. The GAP-085 inventory must discover references across the complete unit-test tree recursively; do not rely on a single monolithic test file or a test that only mentions the filename without checking its important behavior.
+- Run `pnpm test:unit` and validate the SQL using the existing disposable PostgreSQL migration/test workflow. Run `pnpm test:pg` only with `TEST_DATABASE_URL` pointing to a disposable test database.
 - Validate using the documented disposable/test database workflow and report exactly which database was used.
