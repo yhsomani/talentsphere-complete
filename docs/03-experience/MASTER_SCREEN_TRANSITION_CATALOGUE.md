@@ -189,15 +189,15 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0093 | EVT-S11 | EVT-S13 | EVT | R3 | EVT-F05, EVT-F06 | events.result.publish; corrections events.result.change | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0094 | EVT-S12 | EVT-S13 | EVT | R3 | EVT-F06 | Registered participants; standings as the event | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0095 | EVT-S13 | SOC-S06 | EVT | R3 | EVT-F05, EVT-F06, EVT-F08 | Everyone by audience; own row in private | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0096 | IDN-S01 | IDN-S02 | IDN | R0 | IDN-F01 | Visitor; a signed-in person is sent home | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0097 | IDN-S01 | IDN-S03 | IDN | R0 | IDN-F01 | Visitor; a signed-in person is sent home | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0098 | IDN-S02 | PRO-S01 | IDN | R0 | IDN-F01 | Visitor with an open registration in this browser | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0099 | IDN-S02 | IDN-S19 | IDN | R0 | IDN-F01 | Visitor with an open registration in this browser | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0100 | IDN-S03 | IDN-S04 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0101 | IDN-S03 | IDN-S05 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0102 | IDN-S03 | IDN-S23 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0103 | IDN-S03 | IDN-S24 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0104 | IDN-S05 | IDN-S06 | IDN | R0 | IDN-F04 | Anyone | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0096 | IDN-S01 | IDN-S02 | IDN | R0 | IDN-F01 | Visitor; a signed-in person is sent home | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0097 | IDN-S01 | IDN-S03 | IDN | R0 | IDN-F01 | Visitor; a signed-in person is sent home | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0098 | IDN-S02 | PRO-S01 | IDN | R0 | IDN-F01 | Visitor with an open registration in this browser | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0099 | IDN-S02 | IDN-S19 | IDN | R0 | IDN-F01 | Visitor with an open registration in this browser | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0100 | IDN-S03 | IDN-S04 | IDN | R0 | IDN-F02 | Everyone | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0101 | IDN-S03 | IDN-S05 | IDN | R0 | IDN-F02 | Everyone | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0102 | IDN-S03 | IDN-S23 | IDN | R0 | IDN-F02 | Everyone | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0103 | IDN-S03 | IDN-S24 | IDN | R0 | IDN-F02 | Everyone | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0104 | IDN-S05 | IDN-S06 | IDN | R0 | IDN-F04 | Anyone | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0105 | IDN-S06 | IDN-S07 | IDN | R0 | IDN-F03 | Signed-in person; changes need step-up | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0106 | IDN-S06 | IDN-S08 | IDN | R0 | IDN-F03 | Signed-in person; changes need step-up | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0107 | IDN-S07 | IDN-S05 | IDN | R0 | IDN-F02, IDN-F03 | Signed-in person; one alert can be answered from a notice link without signing in | EDGE-IDENTIFIED; contract OPEN |
@@ -218,7 +218,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0122 | IDN-S20 | PRO-S08 | IDN | R3 | IDN-F09 | Account with adult_review_due | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0123 | IDN-S21 | IDN-S22 | IDN | R4 | IDN-F10 | identity.sso.manage with step-up; a second owner or administrator approves | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0124 | IDN-S23 | IDN-S06 | IDN | R4 | IDN-F10 | Person sent back by an identity system | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0125 | IDN-S24 | IDN-S05 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0125 | IDN-S24 | IDN-S05 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0126 | IDN-S24 | IDN-S15 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0127 | JOB-S01 | JOB-S02 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0128 | JOB-S01 | JOB-S03 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED; contract OPEN |
@@ -350,14 +350,14 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0254 | ORG-S16 | PAY-S07 | ORG | R4 | ORG-F08 | organizations.training.assign | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0255 | ORG-S19 | ORG-S14 | ORG | R4 | ORG-F09 | organizations.workforce.read; line manager for direct reports; changes organizations.workforce.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0256 | ORG-S19 | ORG-S22 | ORG | R4 | ORG-F09 | organizations.workforce.read; line manager for direct reports; changes organizations.workforce.manage | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0257 | PAY-S01 | PAY-S02 | PAY | R2 | PAY-F01, PAY-F04 | Everyone; people under 18 see free features only | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0257 | PAY-S01 | PAY-S02 | PAY | R2 | PAY-F01, PAY-F04 | Everyone; people under 18 see free features only | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0258 | PAY-S01 | PAY-S06 | PAY | R2 | PAY-F01, PAY-F04 | Everyone; people under 18 see free features only | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0259 | PAY-S02 | PAY-S03 | PAY | R2 | PAY-F02, PAY-F03 | The buyer, adult; organization buyer with payments.order.create | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0260 | PAY-S03 | PAY-S04 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0261 | PAY-S04 | PAY-S05 | PAY | R2 | PAY-F02, PAY-F08, PAY-F09 | The buyer | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0262 | PAY-S05 | PAY-S04 | PAY | R2 | PAY-F08 | The buyer; organizations payments.refund.request | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0259 | PAY-S02 | PAY-S03 | PAY | R2 | PAY-F02, PAY-F03 | The buyer, adult; organization buyer with payments.order.create | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0260 | PAY-S03 | PAY-S04 | PAY | R2 | PAY-F02 | As PAY-S02 | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0261 | PAY-S04 | PAY-S05 | PAY | R2 | PAY-F02, PAY-F08, PAY-F09 | The buyer | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0262 | PAY-S05 | PAY-S04 | PAY | R2 | PAY-F08 | The buyer; organizations payments.refund.request | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0263 | PAY-S06 | PAY-S01 | PAY | R2 | PAY-F04 | The person | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0264 | PAY-S06 | PAY-S02 | PAY | R2 | PAY-F04 | The person | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0264 | PAY-S06 | PAY-S02 | PAY | R2 | PAY-F04 | The person | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0265 | PAY-S07 | PAY-S02 | PAY | R2, R4 | PAY-F04, PAY-F05 | payments.billing.read; seats payments.seat.assign; plan payments.subscription.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0266 | PAY-S07 | PAY-S08 | PAY | R2, R4 | PAY-F04, PAY-F05 | payments.billing.read; seats payments.seat.assign; plan payments.subscription.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0267 | PAY-S07 | PAY-S09 | PAY | R2, R4 | PAY-F04, PAY-F05 | payments.billing.read; seats payments.seat.assign; plan payments.subscription.manage | EDGE-IDENTIFIED; contract OPEN |
@@ -366,7 +366,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0270 | PAY-S10 | PAY-S11 | PAY | R2 | PAY-F06 | Adult seller, or payments.seller_account.manage; PAT-16 | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0271 | PAY-S11 | PAY-S10 | PAY | R2 | PAY-F06 | The seller, or payments.payout.read | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0272 | PAY-S11 | PAY-S12 | PAY | R2 | PAY-F06 | The seller, or payments.payout.read | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0273 | PAY-S12 | PAY-S02 | PAY | R2 | PAY-F03 | The seller, or payments.discount.manage | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0273 | PAY-S12 | PAY-S02 | PAY | R2 | PAY-F03 | The seller, or payments.discount.manage | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0274 | PAY-S13 | PAY-S02 | PAY | R5 | PAY-F07 | Parties of the contract | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0275 | PAY-S16 | PAY-S18 | PAY | R2, R5 | PAY-F07, PAY-F08 | payments.order.read; payments.refund.approve; payments.dispute.manage; payments.held_fund.release | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0276 | PAY-S19 | PAY-S18 | PAY | R2, R4 | PAY-F05, PAY-F09 | payments.tax_rule.manage; registers payments.ledger.export; credit payments.credit.decide | EDGE-IDENTIFIED; contract OPEN |
@@ -631,7 +631,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0535 | FRL-S19 | FRL-S04 | FRL | R5 | FRL-F02, FRL-F04 | freelance.brief.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0536 | FRL-S19 | FRL-S08 | FRL | R5 | FRL-F02, FRL-F04 | freelance.brief.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0537 | FRL-S19 | FRL-S10 | FRL | R5 | FRL-F02, FRL-F04 | freelance.brief.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0538 | IDN-S04 | IDN-S03 | IDN | R0 | IDN-F02, IDN-F03 | Person who passed the first step, or a signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0538 | IDN-S04 | IDN-S03 | IDN | R0 | IDN-F02, IDN-F03 | Person who passed the first step, or a signed-in person | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0539 | IDN-S09 | FRL-S17 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0540 | IDN-S09 | IDN-S18 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0541 | IDN-S09 | LRN-S27 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
@@ -701,10 +701,10 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0605 | PAY-S01 | TRS-S09 | PAY | R2 | PAY-F01, PAY-F04 | Everyone; people under 18 see free features only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0606 | PAY-S03 | EVT-S04 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0607 | PAY-S03 | JOB-S14 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0608 | PAY-S03 | LRN-S05 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0608 | PAY-S03 | LRN-S05 | PAY | R2 | PAY-F02 | As PAY-S02 | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0609 | PAY-S03 | MNT-S07 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0610 | PAY-S03 | PAY-S06 | PAY | R2 | PAY-F02 | As PAY-S02 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0611 | PAY-S09 | PAY-S02 | PAY | R2, R4 | PAY-F05, PAY-F09 | The person, or payments.billing.manage; PAT-16 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0610 | PAY-S03 | PAY-S06 | PAY | R2 | PAY-F02 | As PAY-S02 | DRAFT-CONTRACT, all §3 fields (§5.1) |
+| NAV-GF-0611 | PAY-S09 | PAY-S02 | PAY | R2, R4 | PAY-F05, PAY-F09 | The person, or payments.billing.manage; PAT-16 | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0612 | PAY-S09 | PAY-S07 | PAY | R2, R4 | PAY-F05, PAY-F09 | The person, or payments.billing.manage; PAT-16 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0613 | PAY-S14 | PAY-S01 | PAY | R2 | PAY-F01 | payments.product.manage; approval payments.price.publish | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0614 | PAY-S15 | PAY-S02 | PAY | R2 | PAY-F03 | payments.discount.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
@@ -844,7 +844,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0748 | FRL-S10 | MSG-S02 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0749 | FRL-S10 | PAY-S13 | FRL | R5 | FRL-F04, FRL-F05 | parties with freelance.contract.read | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0750 | IDN-S03 | ORG-S02 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0751 | IDN-S03 | PLT-S03 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
+| NAV-GF-0751 | IDN-S03 | PLT-S03 | IDN | R0 | IDN-F02 | Everyone | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0752 | IDN-S03 | REC-S01 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0753 | IDN-S03 | TRS-S21 | IDN | R0 | IDN-F02 | Everyone | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0754 | IDN-S04 | TRS-S21 | IDN | R0 | IDN-F02, IDN-F03 | Person who passed the first step, or a signed-in person | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
@@ -899,7 +899,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0803 | ORG-S12 | LRN-S33 | ORG | R3 | ORG-F07 | organizations.student.read; changes organizations.program.manage | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0804 | ORG-S21 | ORG-S22 | ORG | R4 | ORG-F10 | Active workforce record | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0805 | ORG-S22 | SKL-S06 | ORG | R4 | ORG-F10 | organizations.internal_opportunity.manage; interest: named reviewers; succession: organizations.succession.ma… | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0806 | PAY-S02 | PAY-S09 | PAY | R2 | PAY-F02, PAY-F03 | The buyer, adult; organization buyer with payments.order.create | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
+| NAV-GF-0806 | PAY-S02 | PAY-S09 | PAY | R2 | PAY-F02, PAY-F03 | The buyer, adult; organization buyer with payments.order.create | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0807 | PAY-S10 | CRD-S11 | PAY | R2 | PAY-F06 | Adult seller, or payments.seller_account.manage; PAT-16 | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0808 | PLT-S01 | ASM-S03 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared; reached through the PLT-S01 [any] notification rule); contract OPEN |
 | NAV-GF-0809 | PLT-S01 | ASM-S14 | PLT | R0 | PLT-F01 | Signed-in person | EDGE-IDENTIFIED (entry-declared; reached through the PLT-S01 [any] notification rule); contract OPEN |
@@ -1018,53 +1018,13 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0922 | MNT-S07 | PAY-S04 | MNT | R3 | MNT-F03, MNT-F04, MNT-F07 | Parties; supervisor reads times | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0923 | PRJ-S08 | MSG-S02 | PRJ | R3 | PRJ-F05 | Owner and accepted members | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0924 | VEN-S06 | MSG-S02 | VEN | R5 | VEN-F02 | ventures.match.use, preference on | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0925 | IDN-S23 | ORG-S02 | IDN | R4 | IDN-F10 | Person sent back by an identity system | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0925 | IDN-S23 | ORG-S02 | IDN | R4 | IDN-F10 | Person sent back by an identity system | DRAFT-CONTRACT, all §3 fields (§5.1) |
 | NAV-GF-0926 | ORG-S07 | JOB-S16 | ORG | R1 | ORG-F04 | organizations.settings.read; changes by organizations.settings.manage or organizations.policy.manage with PAT… | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0927 | PLT-S19 | PLT-S15 | PLT | R1 | PLT-F11 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 
 ## 5. Critical-path transition contracts
 
-The following transitions are expanded beyond edge discovery. They are still DRAFT because their exact FR/BR acceptance links, negative authorization tests, notification delivery semantics, analytics identifiers and rendered review must be joined before validation.
-
-### NAV-GF-0096 — IDN-S01 → IDN-S02
-
-- **Actor:** Visitor.
-- **Preconditions / permission:** No authenticated permission; registration route is public. The registration transaction must bind a short-lived browser/session reference and apply the current account-age and jurisdiction gate.
-- **Trigger and validation:** Submit the join form. Validate required contact format, policy acknowledgements and eligibility before creating a pending account; do not disclose whether the contact already belongs to another account.
-- **System response and data:** Create a pending registration and route to contact confirmation. Store only fields needed to complete registration; do not activate protected capabilities yet.
-- **Failure and recovery:** Duplicate contact, invalid input, age/policy block, rate limit or network failure leaves no active account. Preserve safe input, use neutral duplicate messaging, offer sign-in/recovery or public help.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0098 — IDN-S02 → PRO-S01
-
-- **Actor:** Person with a pending registration.
-- **Preconditions / permission:** Require a valid, unexpired contact-verification challenge tied to the same registration and browser/session; do not accept a token for another account.
-- **Trigger and validation:** The user submits the one-time verification value or follows a bound link. Validate expiry, single-use, recipient match and attempt limits.
-- **System response and data:** Confirm the contact and continue to profile setup/onboarding; retain a clear link to the original intended destination.
-- **Failure and recovery:** Expired/incorrect/replayed challenge remains unverified; allow bounded resend, cancel or return to sign-in/help. Never auto-create an active profile on an unverified claim.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0100 — IDN-S03 → IDN-S04
-
-- **Actor:** Person who passed the first authentication step.
-- **Preconditions / permission:** The challenge must match the account, device/session and authentication transaction. Require the step-up method permitted by account policy.
-- **Trigger and validation:** User completes the requested second factor. Validate challenge expiry, replay, binding and retry limit.
-- **System response and data:** Complete authentication only after successful verification, then resume the requested destination after rechecking access.
-- **Failure and recovery:** Failure/expired factor returns to challenge/recovery; suspected compromise revokes or limits the session and routes to account recovery. Never replay a sensitive pending action automatically.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0101 — IDN-S03 → IDN-S05
-
-- **Actor:** Account holder or unauthenticated recovery requester.
-- **Preconditions / permission:** Public recovery request. Use risk-based proof of account control; do not reveal whether an account exists.
-- **Trigger and validation:** Requester provides the minimum recovery contact/claim. Validate rate limits and recovery policy; verify recovery token separately.
-- **System response and data:** Create a recovery request and show neutral confirmation; on proof, rotate/revoke affected credentials and restore access through the security flow.
-- **Failure and recovery:** Unknown contact, failed proof, expired token or rate limit uses the same neutral response; allow retry or support. Do not expose account existence or permit support to bypass proof.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+The transitions directly below were expanded on 26 December 2026 and still lack exact FR/BR/TC links. §5.1 holds the sign-in and payment path contracts written on 27 December 2026 with every §3 field; the seven identity and payment contracts that used to sit here were replaced by their fuller versions there. All are still DRAFT: none has a run test or a permission review.
 
 ### NAV-GF-0241 — ORG-S01 → ORG-S02
 
@@ -1236,36 +1196,6 @@ The following transitions are expanded beyond edge discovery. They are still DRA
 - **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
 - **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
 
-### NAV-GF-0259 — PAY-S02 → PAY-S03
-
-- **Actor:** Adult buyer or organization buyer with payments.order.create.
-- **Preconditions / permission:** Order and price snapshot must be valid; buyer/context, currency, tax and payment method are authorized. Do not trust redirect parameters alone.
-- **Trigger and validation:** Provider returns or user resumes checkout. Validate signed provider status, order reference, amount, currency and idempotency.
-- **System response and data:** Record definitive provider result and ledger reference; show succeeded, failed, pending or action-required distinctly; fulfillment is a separate next step.
-- **Failure and recovery:** Timeout/unknown outcome triggers provider reconciliation, not a second charge. Signature/amount mismatch is quarantined for finance; retry only after authoritative status.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0260 — PAY-S03 → PAY-S04
-
-- **Actor:** Buyer / authorized billing viewer.
-- **Preconditions / permission:** Buyer may read own order; organization billing viewers require scoped billing permission. Order result must be reconciled, not browser-asserted.
-- **Trigger and validation:** Open order receipt/history. Validate ownership/tenant and current ledger/order state.
-- **System response and data:** Display receipt, invoice, fulfillment, refund and dispute status with a clear next action; do not equate payment with service delivery.
-- **Failure and recovery:** If provider/order records disagree, show pending reconciliation and route to support; never present an invoice or fulfilled entitlement until recorded.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0261 — PAY-S04 → PAY-S05
-
-- **Actor:** Buyer; organization requests additionally require payments.refund.request.
-- **Preconditions / permission:** Order must be owned by requester or organization scope; refund window, product usage, policy, dispute state and amount bounds are checked.
-- **Trigger and validation:** Submit a refund request with reason and optional evidence. Validate duplicate requests, remaining refundable amount and authority.
-- **System response and data:** Create a refund case linked to order/ledger and show pending review; approved refund later updates ledger, entitlement and provider state.
-- **Failure and recovery:** Ineligible requests receive reason and dispute/support route. Provider timeout stays pending and is reconciled; do not optimistically restore money or access.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
 ### NAV-GF-0413 — TRS-S09 → TRS-S10
 
 - **Actor:** Any person submitting a support request.
@@ -1285,6 +1215,372 @@ The following transitions are expanded beyond edge discovery. They are still DRA
 - **Failure and recovery:** If access is overbroad or purpose is missing, deny and escalate. A support agent cannot change trust/finance/identity state without the distinct permission and approval workflow.
 - **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
 - **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+
+### 5.1 Sign-in and payment path contracts
+
+These 24 transitions carry every field of §3. Each field is taken from the owning feature specification, business rules and screen specification, and names the requirement (`.R`), acceptance criterion (`.A`) and test (`.T`) IDs that already exist there. A field that the sources do not settle says OPEN. **Status of every contract below: DRAFT CONTRACT — all §3 fields written and joined to canonical IDs; not validated, because no test has run and no permission review has been done.**
+
+Shared facts for the sign-in contracts: answers never reveal whether an account exists (IDN-B07); codes have 6 digits, live 10 minutes and allow 5 wrong tries (IDN-B05); sessions use a secure, HTTP-only, same-site cookie with a new ID after each sign-in and step-up (IDN-F02.R4); a return address is followed only when it is a platform path (IDN-F02.R9). Shared facts for the payment contracts: amounts are computed on the server (PAY-F02.R1); access is granted only on the partner's signed confirmation, never on the browser's return (PAY-B04); a price is held for 30 minutes (PAY-B05); people under 18 never reach checkout (PAY-B16).
+
+#### NAV-GF-0096 — IDN-S01 Join → IDN-S02 Confirm contact
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Continue" on IDN-S01 after the contact step; IDN-P01, IDN-P02 |
+| Actor and context | Visitor, no session; invitation context when opened from ORG-S04 or IDN-S17 |
+| Permission and preconditions | None. Registration is switched on for the stated country and age (IDN-F01 main flow step 2); birth date and country were asked first (IDN-F01.R1) |
+| Data | Birth date, country, name, contact; terms version and language shown (IDN-F01.R8). An account is created in state `pending` only (IDN-F01.R4) |
+| Validation and rules | Real past birth date within 120 years, name 1–120, well-formed contact, terms accepted (IDN-F01 validation); IDN-B01–B07, IDN-B16, IDN-B17 |
+| System behaviour | Synchronous create of the pending registration; the code is sent asynchronously through INT-40. Two tabs finishing the same registration end in one account (IDN-F01.A5) |
+| Success | IDN-S02 shows "We sent a message to a…@example.com" in every case |
+| Failure and recovery | Age refused: "You can't create an account right now." and no birth date, country or contact is stored (IDN-F01.R2); same browser blocked 24 hours (IDN-F01.R3). Country closed: "TalentSphere is not open in your country yet." Contact already used: same IDN-S02, and the message offers sign-in instead of a code (IDN-F01.R5). Delivery failed: offer the other contact type |
+| Back, deep link, session | "Change address" on IDN-S02 returns here with answers kept. A pending account is removed after 7 days (IDN-F01.R7) |
+| Requirements and tests | IDN-F01.R1–R5, R7–R9; IDN-F01.A2/T2, A3/T3, A4/T4, A5/T5, A7/T7 |
+
+#### NAV-GF-0097 — IDN-S01 Join → IDN-S03 Sign in
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "I already have an account" on IDN-S01, or the sign-in offer in the message sent to a used contact |
+| Actor and context | Visitor who may already have an account |
+| Permission and preconditions | None |
+| Data | The typed contact may be carried to IDN-S03 in this browser only; nothing is stored |
+| Validation and rules | IDN-B07: the move itself must not depend on whether the contact exists |
+| System behaviour | Navigation only; no record changes |
+| Success | IDN-S03 with the contact prefilled and the `next` address kept |
+| Failure and recovery | Not applicable; a network failure leaves the person on IDN-S01 with input kept |
+| Back, deep link, session | Back returns to IDN-S01 with answers kept |
+| Requirements and tests | IDN-F01.U3; IDN-F01.A4/T4 (the sign-in offer for a used contact) |
+
+#### NAV-GF-0098 — IDN-S02 Confirm contact → PRO-S01 Welcome
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Correct code entered, then a passkey or password created or skipped after a provider; IDN-P03, IDN-P06 |
+| Actor and context | Visitor with an open registration in this browser |
+| Permission and preconditions | Registration still `pending`; code not expired and not used up |
+| Data | Proved contact; passkey or password hash; account moves to `active`; an empty private profile is requested from PRO (IDN-F01 result); IDN-V01 published once |
+| Validation and rules | IDN-B05 for codes; password 12–128 characters and not on the leaked list (IDN-B06, IDN-F01.R6) |
+| System behaviour | One transaction moves the account to `active` and opens the session; IDN-V01 is published once (IDN-F01.A1) |
+| Success | PRO-S01, then the page that brought the person (IDN-F01 main flow step 7) |
+| Failure and recovery | Wrong code: "That code is not right. You have 3 tries left."; after 5 wrong tries the right code is refused and a new one is needed (IDN-F01.A6). Code used up: "Ask for a new code" with IDN-P04, resend after 60 seconds |
+| Back, deep link, session | A refresh of IDN-S02 keeps the open registration. A teen is routed to IDN-S19 instead (NAV-GF-0099) |
+| Requirements and tests | IDN-F01.R4, R6; IDN-F01.A1/T1, A5/T5, A6/T6 |
+
+#### NAV-GF-0099 — IDN-S02 Confirm contact → IDN-S19 Waiting for guardian
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Contact proved by a person aged 13 to 17 where teen accounts are switched on |
+| Actor and context | Teen applicant |
+| Permission and preconditions | Teen accounts on for that country; age 13–17 |
+| Data | Account state `awaiting_guardian`; guardian contact entered on IDN-S19 and sent with IDN-P62; IDN-P61 shows the links and what a guardian will see |
+| Validation and rules | IDN-F09; IDN-B02, IDN-B04, IDN-B34–B39 |
+| System behaviour | The account opens only after a guardian consents (IDN-F09 main flow); the invitation is sent through INT-40 |
+| Success | IDN-S19: "We wrote to m…@example.com. Your guardian hasn't finished yet." |
+| Failure and recovery | No consent within 14 days: the account and its data are removed (IDN-F09 alternative flows). The teen can resend or name another guardian (IDN-P62) |
+| Back, deep link, session | Signing in again lands on IDN-S19 while waiting |
+| Requirements and tests | IDN-F09.A1/T1, A6/T6 |
+
+#### NAV-GF-0100 — IDN-S03 Sign in → IDN-S04 Second step
+
+| Field | Contract |
+|---|---|
+| Trigger and action | First method proved by a password or code when two-step sign-in is on; IDN-P05 |
+| Actor and context | Account owner |
+| Permission and preconditions | Account not `erasing` or `erased` (IDN-F02 preconditions); two-step on, and the first method was not a passkey with user verification |
+| Data | A short-lived half-signed-in state; no session yet |
+| Validation and rules | IDN-B08, IDN-B10; failed proofs limited to 5 per account in 15 minutes and 10 per address in a minute without ending sessions or blocking passkeys (IDN-F02.R3) |
+| System behaviour | Synchronous |
+| Success | IDN-S04, then a session with a new ID and [return] the wanted page (IDN-F02.R4, R9) |
+| Failure and recovery | "Those details don't match. Try again or recover your account." Too many tries: "Wait 15 minutes, use a passkey, or recover your account." |
+| Back, deep link, session | Back returns to IDN-S03 without a session. "Remember this device" skips the second factor for 30 days, never the step-up |
+| Requirements and tests | IDN-F02.R2–R5, R9; IDN-F02.A1/T1, A2/T2, A5/T5 |
+
+#### NAV-GF-0101 — IDN-S03 Sign in → IDN-S05 Recover account
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "I can't sign in" on IDN-S03, or a `locked` account (IDN-F02 alternative flows); IDN-P27 |
+| Actor and context | Person who cannot sign in, not signed in |
+| Permission and preconditions | None to start (IDN-F04 permissions) |
+| Data | Contact entered on IDN-S05; one open request per account |
+| Validation and rules | IDN-B07, IDN-B12, IDN-B13, IDN-B14; same answer for known and unknown contacts (IDN-F04.R1) |
+| System behaviour | A code is sent asynchronously only if an account matches; every proved contact is told when recovery starts |
+| Success | IDN-S05 asks for a second proof, or shows the wait end time |
+| Failure and recovery | One proof: wait 72 hours, or 7 days for an `org_owner` or a person with a payout account (IDN-F04.R3). No proof: "We can't return this account without proof. Our support team can't either." Cancelled by the owner: "This recovery was stopped by the account's owner." |
+| Back, deep link, session | The person can close the page; IDN-S05 at `/recover/{recoveryId}` resumes. Cancel links in every notice open `/recover/cancel` |
+| Requirements and tests | IDN-F04.R1–R8; IDN-F04.A1/T1–A6/T6 |
+
+#### NAV-GF-0102 — IDN-S03 Sign in → IDN-S23 Organization sign-in
+
+| Field | Contract |
+|---|---|
+| Trigger and action | A work email of an organization with enterprise sign-in is entered, or "Sign in with my organization"; IDN-P76 |
+| Actor and context | Employee or student of that organization |
+| Permission and preconditions | The organization is verified, has proved the domain and has an active connection (INT-48) |
+| Data | Contact domain; then the identity provider's assertion: issuer, subject, email, name, groups (INT-48 data contract) |
+| Validation and rules | IDN-F10; IDN-B11, IDN-B21, IDN-B22, IDN-B40–B43. An address in a domain the organization has not proved is refused (IDN-F10.A4) |
+| System behaviour | Redirect to the outside provider and back (integration specification §7.2); a replayed assertion is refused and logged (IDN-F10.A3) |
+| Success | ORG-S02 in the organization context (NAV-GF-0925) |
+| Failure and recovery | "Your organization's sign-in didn't work. Contact your administrator and give this reference: 7F3K." The personal methods stay offered on IDN-S03 |
+| Back, deep link, session | Back to IDN-S03. Entering an organization context needs a proof no older than 12 hours by default (IDN-B08) |
+| Requirements and tests | IDN-F10.A1/T1, A3/T3, A4/T4; INT-48.T2 |
+
+#### NAV-GF-0103 — IDN-S03 Sign in → IDN-S24 Account status
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Successful proof for an account that is `deletion_scheduled`, `restricted` or otherwise not `active` |
+| Actor and context | Account owner |
+| Permission and preconditions | Proof succeeded; account state not `active` |
+| Data | State, date, reason and what still works |
+| Validation and rules | IDN-F02 alternative flows; TRS-F03 for restrictions |
+| System behaviour | Session opens with only the actions the state allows |
+| Success | IDN-S24, for example "Your account will be deleted on 24 January, 14:00. Nobody can see it now." with "Keep my account" |
+| Failure and recovery | `deletion_scheduled`: only keep, export download and sign-out work (IDN-F02.A6). `restricted`: sign-in works with the reason shown. `locked`: the person is sent to IDN-S05 (NAV-GF-0125) |
+| Back, deep link, session | A deep link to another page during these states returns to IDN-S24 |
+| Requirements and tests | IDN-F02.A6/T6 |
+
+#### NAV-GF-0538 — IDN-S04 Second step → IDN-S03 Sign in
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Back" or "Use another way" on IDN-S04, or the half-signed-in state expires |
+| Actor and context | Account owner without a full session |
+| Permission and preconditions | None |
+| Data | The half-signed-in state is discarded |
+| Validation and rules | IDN-F02.R3 limits still count |
+| System behaviour | Navigation; no session is opened |
+| Success | IDN-S03 with the contact kept and the full method list |
+| Failure and recovery | Not applicable |
+| Back, deep link, session | The `next` address is kept |
+| Requirements and tests | IDN-F02.R2; OPEN: no acceptance criterion covers leaving the second step |
+
+#### NAV-GF-0751 — IDN-S03 Sign in → PLT-S03 Home
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Proof completed with no `next` address |
+| Actor and context | Account owner; the last used context if its session rule is met, otherwise personal (IDN-F02 main flow step 5) |
+| Permission and preconditions | Account `active` |
+| Data | New session; sign-in recorded; alert when the device is new (IDN-F02 result) |
+| Validation and rules | IDN-B08; IDN-F05.R5 remembers the last context per device |
+| System behaviour | Synchronous session creation; the new-device notice goes through INT-40 within 2 minutes (IDN-F03.R4) |
+| Success | PLT-S03 for the chosen context |
+| Failure and recovery | Organization session rule not met: the personal context opens and the organization asks for a new proof (IDN-F02.A4) |
+| Back, deep link, session | With a `next` address that is a platform path, that page opens instead (IDN-F02.R9) |
+| Requirements and tests | IDN-F02.R4, R5, R9; IDN-F02.A4/T4, A5/T5 |
+
+#### NAV-GF-0104 — IDN-S05 Recover account → IDN-S06 Security settings
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Recovery completed with two proofs, or after the wait, and a new passkey or password set; IDN-P29 |
+| Actor and context | Recovered owner |
+| Permission and preconditions | Request `ready`; not cancelled |
+| Data | New method; all sessions and the old password end; factors marked lost are removed (IDN-F04.R5) |
+| Validation and rules | IDN-B12, IDN-B14 |
+| System behaviour | All proved contacts are told; the 72-hour hold starts |
+| Success | IDN-S06 lists what to check next |
+| Failure and recovery | Actions in IDN-B14 (payout, export, delete, contact change, granting roles) are refused for 72 hours with the end time (IDN-F04.R6, A4) |
+| Back, deep link, session | Old sessions fail on their next request |
+| Requirements and tests | IDN-F04.R5, R6; IDN-F04.A1/T1, A4/T4 |
+
+#### NAV-GF-0125 — IDN-S24 Account status → IDN-S05 Recover account
+
+| Field | Contract |
+|---|---|
+| Trigger and action | The main action on IDN-S24 when the account is `locked` |
+| Actor and context | Person whose account is locked, for example after "This wasn't me" (IDN-F03.R5) |
+| Permission and preconditions | Account `locked` |
+| Data | None until recovery starts |
+| Validation and rules | IDN-F04 |
+| System behaviour | Navigation |
+| Success | IDN-S05 |
+| Failure and recovery | As NAV-GF-0101 |
+| Back, deep link, session | Back to IDN-S24 |
+| Requirements and tests | IDN-F03.A3/T3 |
+
+#### NAV-GF-0925 — IDN-S23 Organization sign-in → ORG-S02 Set-up and overview
+
+| Field | Contract |
+|---|---|
+| Trigger and action | The organization's provider returns a valid assertion; IDN-P77 or IDN-P78 |
+| Actor and context | Employee or student; new user created by SCIM, or an existing personal account linked after its owner proves it (IDN-F10 alternative flows) |
+| Permission and preconditions | Active membership from SCIM or mapping; a user without a mapped group gets `member` only (INT-48 expected behaviour 1) |
+| Data | Membership with mapped roles; a personal account is never taken over (INT-48 consent) |
+| Validation and rules | IDN-F10; IDN-B40–B43; `org_owner` cannot come from a group |
+| System behaviour | SCIM create is idempotent by `externalId` (IDN-F10.A5) |
+| Success | ORG-S02 in that organization's context only (IDN-F10.A1) |
+| Failure and recovery | Deactivated member: the organization answers 404 within 60 seconds and personal records still open (IDN-F10.A2) |
+| Back, deep link, session | No personal sign-in yet: the person is reminded to add one in IDN-S06, without the employer being told |
+| Requirements and tests | IDN-F10.A1/T1, A2/T2, A5/T5; INT-48.T1 |
+
+#### NAV-GF-0257 — PAY-S01 Plans → PAY-S02 Checkout
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Choose plan" on PAY-S01; PAY-P22 starts a trial or a paid plan, and a paid plan opens the priced order of PAY-P08 |
+| Actor and context | Adult individual, or `org_owner` or `billing_manager` for an organization plan |
+| Permission and preconditions | `payments.subscription.manage`; plan on sale in the country; adult account (PAY-B16) |
+| Data | Order for plan, period and quantity; price held for 30 minutes |
+| Validation and rules | PAY-F04; PAY-B02, PAY-B05, PAY-B09–B16; one subscription per plan family and holder |
+| System behaviour | Order created synchronously |
+| Success | PAY-S02 showing price, discount, each tax, total, renewal date and refund rule before the pay button (PAY-F02.R2) |
+| Failure and recovery | Not on sale: "Plans are not on sale in your country yet. Everything free works." Under 18: free features only |
+| Back, deep link, session | Signed-out person is asked to sign in and returns to the same plan (information architecture §2.2) |
+| Requirements and tests | PAY-F02.R2; PAY-F04.A5/T5 for trials |
+
+#### NAV-GF-0264 — PAY-S06 My plan → PAY-S02 Checkout
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Change plan" or "Pay now" on PAY-S06; PAY-P23 previews the change and PAY-P24 makes it |
+| Actor and context | Subscriber |
+| Permission and preconditions | `payments.subscription.manage`; an existing subscription |
+| Data | Proration preview: credit for unused days and charge for remaining days (PAY-F04.R3) |
+| Validation and rules | PAY-B09–B16; quantity at least the seats in use |
+| System behaviour | Upgrade starts at once; downgrade takes effect at period end |
+| Success | PAY-S02 with the proration lines |
+| Failure and recovery | Two people change an organization plan at once: the second gets 412 (PAY-F04 edge cases). Failed renewal: retries on days 1, 3, 7 and 14 with access kept (PAY-F04.R8) |
+| Back, deep link, session | Back to PAY-S06 without change |
+| Requirements and tests | PAY-F04.R3, R8; PAY-F04.A1/T1 |
+
+#### NAV-GF-0806 — PAY-S02 Checkout → PAY-S09 Billing and tax details
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Add billing details" when the law asks for name, address or a tax number; PAY-P30 |
+| Actor and context | Buyer |
+| Permission and preconditions | Open order |
+| Data | Billing name, address, tax number |
+| Validation and rules | Tax number checked by format (PAY-F02 validation) |
+| System behaviour | Saved for documents from now on; issued documents never change |
+| Success | [return] PAY-S02 with the same order and held price (NAV-GF-0611) |
+| Failure and recovery | Price hold ends meanwhile: "This price was held for 30 minutes. See the current price." |
+| Back, deep link, session | Back returns to PAY-S02 |
+| Requirements and tests | OPEN: no acceptance criterion covers the billing-details detour |
+
+#### NAV-GF-0611 — PAY-S09 Billing and tax details → PAY-S02 Checkout
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Save on PAY-S09 when it was opened from checkout |
+| Actor and context | Buyer |
+| Permission and preconditions | Open order |
+| Data | Billing details applied to the order |
+| Validation and rules | PAY-B03: the order line copies tax treatment at the moment of sale |
+| System behaviour | The tax on the order is recalculated on the server |
+| Success | PAY-S02 with the updated total |
+| Failure and recovery | Format error stays on PAY-S09 with the field named |
+| Back, deep link, session | Same order reopened in two tabs (PAY-F02 edge cases) |
+| Requirements and tests | PAY-F02.R1 |
+
+#### NAV-GF-0259 — PAY-S02 Checkout → PAY-S03 Payment result
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Pay in the partner's hosted form, then the partner returns the browser; PAY-P09, PAY-P10 |
+| Actor and context | Adult buyer; the payment partner (INT-49) |
+| Permission and preconditions | `payments.order.create`; order not expired; at most one `processing` attempt (PAY-F02.R3) |
+| Data | Order ID, amount, currency, split and return address go to the partner; card data never reaches TalentSphere (PAY-F02.R7) |
+| Validation and rules | PAY-B02–B05, PAY-B16, PAY-B33; an amount sent by the client is refused (PAY-F02.A6) |
+| System behaviour | Asynchronous: the partner's signed message marks the attempt `succeeded` and the order `paid`, posts the ledger and grants access in one transaction (PAY-F02.R4). Without an answer the partner is asked after 1, 5, 15 and 60 minutes, then daily for 5 days (PAY-F02.R5) |
+| Success | PAY-S03: "Paid. Your course is open." |
+| Failure and recovery | Refused: "Your bank did not approve this payment. You have not been charged. Try again or choose another method." Partner down: "Payments are not available now. You have not been charged" (INT-49). No answer: "We are checking your payment with your bank. Don't pay again." Paid twice: the second payment is refunded within 1 hour (PAY-F02.R6, A5) |
+| Back, deep link, session | Browser closed after paying: access still arrives. The return page reads state from the server, never from the browser (PAY-F02.A2) |
+| Requirements and tests | PAY-F02.R1–R8; PAY-F02.A1/T1–A7/T7; INT-49.T1–T4 |
+
+#### NAV-GF-0608 — PAY-S03 Payment result → LRN-S05 My learning
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Open your course" on PAY-S03 after a paid course order |
+| Actor and context | Learner |
+| Permission and preconditions | Order `paid`; enrolment created by INT-28 |
+| Data | Enrolment exists once (PAY-F02.A1) |
+| Validation and rules | PAY-B04 |
+| System behaviour | Navigation; access already exists |
+| Success | LRN-S05 with the course |
+| Failure and recovery | Order still `checking`: the button is not offered until the partner confirms |
+| Back, deep link, session | Same link arrives by email with the receipt |
+| Requirements and tests | PAY-F02.A1/T1 |
+
+#### NAV-GF-0610 — PAY-S03 Payment result → PAY-S06 My plan
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "See your plan" on PAY-S03 after a plan order |
+| Actor and context | Subscriber |
+| Permission and preconditions | Order `paid`; subscription created and PAY-V03 published |
+| Data | New limits effective in all domains within 60 seconds (PAY-F04.R9) |
+| Validation and rules | PAY-F04 |
+| System behaviour | Navigation |
+| Success | PAY-S06 with meters for each limit |
+| Failure and recovery | As NAV-GF-0259 while the order is not confirmed |
+| Back, deep link, session | — |
+| Requirements and tests | PAY-F04.R9 |
+
+#### NAV-GF-0260 — PAY-S03 Payment result → PAY-S04 Orders and documents
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "See the order" on PAY-S03 |
+| Actor and context | Buyer |
+| Permission and preconditions | Own order |
+| Data | Order lines, payment state, receipt and documents |
+| Validation and rules | PAY-B28 for document numbering |
+| System behaviour | Navigation |
+| Success | PAY-S04 at `/orders/{orderId}` |
+| Failure and recovery | Not applicable |
+| Back, deep link, session | The receipt email links to the same page |
+| Requirements and tests | PAY-F02.U3 |
+
+#### NAV-GF-0261 — PAY-S04 Orders and documents → PAY-S05 Ask for a refund
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Ask for a refund" on an order line; PAY-P53 |
+| Actor and context | Buyer; for organizations `payments.refund.request` |
+| Permission and preconditions | A paid order line with no open refund request (PAY-B24) |
+| Data | Rule, use so far and amount, shown before sending (PAY-F08.R1) |
+| Validation and rules | PAY-B23–B27, PAY-B34; explanation 10–1,000 characters when the rule is not met |
+| System behaviour | Rule met: approved without a person and sent to the partner within 1 hour (PAY-F08.R2). Rule not met: staff decide within 3 working days |
+| Success | "INR 944.00 is on its way. Banks usually need several days." |
+| Failure and recovery | Open bank dispute: "Your bank is already looking at this payment, so we cannot refund it here." (PAY-B27, PAY-F08.A4). Two requests at once: one is taken (PAY-F08.A3) |
+| Back, deep link, session | Back to PAY-S04 without a request |
+| Requirements and tests | PAY-F08.R1–R5; PAY-F08.A1/T1, A3/T3, A4/T4 |
+
+#### NAV-GF-0262 — PAY-S05 Ask for a refund → PAY-S04 Orders and documents
+
+| Field | Contract |
+|---|---|
+| Trigger and action | After sending, or "Cancel" |
+| Actor and context | Buyer |
+| Permission and preconditions | Own order |
+| Data | Refund state on the line |
+| Validation and rules | PAY-F08.R5: access ends when the partner accepts the refund, not on request |
+| System behaviour | Navigation; refund progress is updated asynchronously |
+| Success | PAY-S04 shows each step and the expected bank time |
+| Failure and recovery | Bank refuses the refund: finance asks for another account in the buyer's name (PAY-B23) |
+| Back, deep link, session | — |
+| Requirements and tests | PAY-F08.R5; PAY-F08.A1/T1 |
+
+#### NAV-GF-0273 — PAY-S12 Codes → PAY-S02 Checkout
+
+| Field | Contract |
+|---|---|
+| Trigger and action | A sponsor funds grant places at `o/billing/grants` (PAY-P19 `POST X/grants` with a budget or 1 to 100,000 places), which opens checkout for the grant |
+| Actor and context | Sponsor organization member with `payments.discount.manage` |
+| Permission and preconditions | `payments.discount.manage`; for an organization purchase also PAY-F05 |
+| Data | Grant order with the number of funded places |
+| Validation and rules | PAY-F03; PAY-B02; a refund of an order with a grant returns the sponsor's part to the grant (PAY-F08 edge cases) |
+| System behaviour | As NAV-GF-0259 once the order exists |
+| Success | PAY-S02 for the grant order, then PAY-S03 |
+| Failure and recovery | As NAV-GF-0259 |
+| Back, deep link, session | Back to PAY-S12 |
+| Requirements and tests | OPEN: join to PAY-F03 and PAY-F05 acceptance criteria |
 
 ## 6. Text-only destination resolution
 
@@ -1326,8 +1622,8 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Entry/exit completeness | 405 / 405 rows name a screen ID or defined tag in both halves | Repeat after any screen change |
 | Entry/exit reciprocity | Every entry-declared edge is now in its source's exit row, except the 33 from the PLT-S01 rule; 400 exit edges are not echoed in the destination's entry, which is expected because an entry names the main ways in | RESOLVED (UXF-023) |
 | Source permission captured | Source access context copied for every candidate edge | Recheck destination authorization and action permission |
-| Trigger/action IDs | OPEN except source wording in critical-path contracts | Assign stable action ID and exact trigger per branch |
-| Preconditions/data/validation | PARTIAL for 26 critical-path transitions; OPEN for remainder | Contract fields above and source evidence |
+| Trigger/action IDs | Written with API operation IDs for the 24 transitions in §5.1; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
+| Preconditions/data/validation | COMPLETE-DRAFT for the 24 sign-in and payment transitions in §5.1; PARTIAL for 19 earlier critical-path transitions; OPEN for the remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
 | External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in has no contract yet (UXF-024) | Contract for consumer sign-in providers; owner review |
@@ -1336,7 +1632,7 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 
 ## 9. Immediate work queue
 
-1. Complete the remaining transition contracts, grouped by domain, starting with identity, money, assessment, recruitment, trust and privacy.
+1. Complete the remaining transition contracts, grouped by domain. Sign-in and payment are drafted in §5.1; next are assessment, recruitment, trust and privacy.
 2. Write the consumer sign-in provider contract that IDN-F01 cites but INT-48 does not cover (UXF-024).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
