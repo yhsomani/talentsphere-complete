@@ -424,3 +424,16 @@ Where each item of the owner's brief of 2026-12-25 is specified. "CF" means a pa
 | Launch items 16 to 27 (refunds, cancellation, minimisation, reviews, claims, parents, consent, SOC 2, data use) | PAY-B02, PAY-B15, PAY-B25; GEN-B06, GEN-B07, GEN-B56, GEN-B57; security §8.14, §8.15 |
 | Launch items 28 to 35 (renewals, SDKs, agreements, trackers, suppliers, uptime, fees, contact) | GEN-B40, GEN-B58; CTL-71; security §9.3, §12; deployment and operations §17 |
 | TalentSphere-specific cross-domain engineering and verification | System Architecture §26; Test Strategy TSP-01 to TSP-07; related INT, CTL and NFR owners named in those rows |
+
+
+## 8. UX user-flow and screen traceability
+
+The feature matrix in §5 remains the authoritative source for objective → stakeholder requirement → feature → FRD requirement → journey → screen → entity/operation → integration → acceptance criterion/test → task relationships. The UX flow companion adds diagram links without duplicating those definitions:
+
+- [Flow Traceability Matrix](../03-experience/FLOW_TRACEABILITY_MATRIX.md) crosswalks all 214 feature IDs to the canonical screen IDs and their individual screen-flow companion.
+- The same matrix crosswalks the 27 narrative journeys through their feature IDs to associated screen IDs and journey diagrams.
+- It indexes all 13 BRD cross-role business processes and their process-flow diagrams.
+- [Screen Inventory](../03-experience/SCREEN_INVENTORY.md) remains the generated screen and feature-to-screen register; the nine canonical screen files own the screen specifications.
+- [Flow Coverage Register](../03-experience/FLOW_COVERAGE_REGISTER.md) records draft, validated, render-checked and approved counts separately.
+
+**Traceability caveat:** A mapping edge is not proof of implementation, test execution, role permission or release approval. Screen audience labels are not grants. Each screen flow remains DRAFT until its interaction contracts, permission gates, state transitions, business-rule IDs, navigation branches and rendering pass the quality gates in the flow coverage register.
