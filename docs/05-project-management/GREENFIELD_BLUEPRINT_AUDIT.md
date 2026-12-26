@@ -93,3 +93,6 @@ This section records observed CI facts and remediation. It does not claim the la
 
 
 Follow-up to the 4-link run: the source heading is `PRO-S06 Résumés` (plural). Both remaining references now target the exact plural Unicode heading slug; this correction awaits a fresh documentation-governance run.
+
+
+The final `documentation_integrity.py` run found zero local-link issues but required direct index links for the flow corpus. `docs/INDEX.md` now directly links 12 flow diagram files and 10 retained earlier user-flow files. This addresses the unindexed-document finding; a fresh governance run is required to verify closure.
