@@ -44,7 +44,7 @@ Reproduce bugs and root causes before fixing; add a failing regression test when
 - Bound timeouts/retries; make retried side effects idempotent; support cancellation and safe shutdown. Process-local state is non-durable and cannot coordinate replicas.
 - Preserve tests/e2e/performance.spec.ts gross-regression guards. No service SLO is ratified; report measurements, not invented targets.
 - Add dependencies only after checking existing code; assess maintenance, license, security, transitive dependencies and runtime/bundle impact. Dependency changes are R2 unless R3.
-- Write docs by hand from verified code, never via scripts or templates (GOVERNANCE.md §2); cite file+symbol, never line numbers; prefer existing canonical documentation. Create new documents only when justified; index them. PRD §8 owns scope. During stabilization, no feature expansion outside owner-approved PRD §8 feature/journey IDs; prioritize defects/release evidence. Trace tests; docs do not prove implementation.
+- For product intent, follow SSOT.md and the Spec Kit workflow in docs/governance/GOVERNANCE.md. In a greenfield spec task, do not inspect or use source code as requirements evidence. Spec Kit templates structure drafts; human review owns meaning. Create new documents only when justified; index them. PRD §8 owns scope. Code changes require explicit authorization. Trace tests; docs do not prove implementation.
 - One implementation owner per area; others may review but must not edit the same paths.
 - Follow docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md for incidents/releases. Run release preflight only against an owner-authorized target. Production readiness is not established.
 

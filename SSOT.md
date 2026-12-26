@@ -8,7 +8,7 @@ Start here. This page says what TalentSphere is, which current design defaults g
 
 - **Precedence ladder:** Owner decision > `SSOT.md` acceptance record > [AGENTS.md](AGENTS.md) risk rules (`R0`–`R4`) > `.claude/rules/` topic rules > skills.
 - **Stricter-side rule:** Where two documents disagree and no ladder level resolves it, build to the stricter side wherever a value protects people (safety, privacy, security, accessibility), record the conflict in [Risks and open decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md), and escalate. Never silently choose.
-- **Acceptance record:** Owner approved `OD-A01` (full `R1`–`R5` committed scope), `OD-A02` (broad Indian final-year student + startup launch), and `OD-A03` (in-pilot real payment test with one primary stream) on `2026-12-25`. Pending owner decisions `OD-A04`…`OD-A15` and `OD-01`…`OD-43` are tracked in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Solution and Decision Register](docs/06-audit/2026-12-25/SOLUTION_AND_DECISION_REGISTER.md).
+- **Acceptance record:** Owner approved `OD-A01` (full `R1`–`R5` committed scope), `OD-A02` (broad Indian final-year student + startup launch), and `OD-A03` (in-pilot real payment test with one primary stream) on `2026-12-25`. Pending owner decisions `OD-A04`…`OD-A15` and `OD-01`…`OD-43` are tracked in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Risks and Open Decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md).
 
 ## The product in one paragraph
 
@@ -18,7 +18,7 @@ TalentSphere is one connected platform for learning, proving, showing and using 
 
 ## Current design defaults
 
-The rows below are the current normative design defaults used to keep the blueprint coherent. They are **not evidence of project-owner approval** beyond the items recorded in the Acceptance Record above. The blueprint takes effect only when the owner accepts it. Formal project decisions are recorded in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Risks and open decisions §6](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md#6-decisions-taken), with a date, a named decision-maker and the documents changed. A working assumption marked `Accepted` in the open-decision table is not an approved decision unless it also appears in §6 or the Decision Register.
+The rows below are the current normative design defaults used to keep the blueprint coherent. They are **not evidence of project-owner approval** beyond the items recorded in the Acceptance Record above. The blueprint takes effect only when the owner accepts it. Formal project decisions are recorded in [Decision Register](docs/00-governance/DECISION_REGISTER.md) and [Risks and open decisions §6](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md#6-decisions-taken), with a date, a named decision-maker and the documents changed. The Decision Register is the only formal owner-decision record; working assumptions never become approvals by appearing in a table.
 
 | Subject | Current design default | Owner document |
 | --- | --- | --- |
@@ -32,6 +32,18 @@ The rows below are the current normative design defaults used to keep the bluepr
 | Money | Licensed partners hold and split funds; the platform keeps a double-entry ledger | [Business model](docs/01-product/BUSINESS_MODEL.md) |
 | AI | One governed gateway; labelled, optional, confirmed by a person | [Trust and platform features](docs/01-product/features/trust-platform.md) |
 | Never sold | Verification results, credibility, fit, reviews, personal data | [Business model](docs/01-product/BUSINESS_MODEL.md) |
+
+## Spec-Driven Development
+
+| Artifact | Owns |
+| --- | --- |
+| [TalentSphere Constitution](.specify/memory/constitution.md) | Product principles and the Spec Kit workflow guardrails |
+| [Platform product specification](specs/001-talent-sphere-platform/spec.md) | Cross-domain user outcomes, requirements, acceptance, constraints, and traceability entry points |
+| [Platform plan](specs/001-talent-sphere-platform/plan.md) | Target solution approach and document architecture; not implementation authorization |
+| [Platform tasks](specs/001-talent-sphere-platform/tasks.md) | Current documentation-completeness tasks only |
+| [Spec Kit operating guide](.specify/README.md) | Setup, commands, templates, and how to create future bounded feature specifications |
+
+The Spec Kit platform specification is a cross-domain layer. The canonical documents below remain the detailed owners; Spec Kit artifacts must link to them rather than create competing copies.
 
 ## Documents and what each one owns
 
