@@ -1,5 +1,8 @@
 # TalentSphere User Flows — Batch 1 (PROPOSED)
 
+> **Scope and authority warning (26 December 2026):** This directory preserves a proposed 44-screen pilot/wedge flow set. It is not the canonical full-product user-flow architecture. The formal Decision Register records OD-A01 approving the complete multi-release R1–R5 scope and OD-A02 approving a broad final-year-student + startup entry wedge. The canonical PRD and Feature Catalogue define 22 domains and 214 features. Accordingly, statements in this proposed set that exclude student, instructor, learning, or social capabilities are not approved scope exclusions. Use the [full-product flow index](../flows/README.md), [programme plan](../FLOW_PROGRAM_PLAN.md), [screen inventory](../SCREEN_INVENTORY.md), and [role inventory](../ROLE_INVENTORY.md) for the controlling documentation programme. No proposal in this directory approves business/legal decisions or authorises implementation.
+
+
 **Status:** PROPOSED, 2026-12-26. Documentation only. Nothing here approves a
 product, business, or legal decision, and a specification is not permission
 to build. Prepared against `main` at `f83b4a6` (PR #522, Spec Kit, merged).

@@ -748,3 +748,15 @@ These follow from the asset, not from ambition alone. None is promised.
 | Work across borders | Evidence travels better than local reputation | Licensed partners, country packs |
 | Research on skills and mobility | Consented, anonymous data with known quality | Ethics process, scale above the privacy floor |
 | Proof readable by software agents | Checked facts, with consent, become more useful as agents search and hire | Clear limits: agents may read and draft; people decide |
+
+
+## Screen-level and cross-role user-flow references
+
+BRD §13 remains the single source of truth for business-process purpose, actors, controls, exceptions and completion outcomes. The flow companion visualizes those processes and links them to screen-level journeys; it does not create new business rules or approve unresolved financial, legal or operational policy.
+
+- [Full-product user-flow index](../03-experience/flows/README.md)
+- [27 role-based journey diagrams](../03-experience/flows/role-based-journeys.md)
+- [13 cross-role business-process diagrams](../03-experience/flows/cross-role-business-processes.md)
+- [Screen inventory and feature mapping](../03-experience/SCREEN_INVENTORY.md)
+- [Flow traceability matrix](../03-experience/FLOW_TRACEABILITY_MATRIX.md)
+- [Navigation and interaction audit gaps](../03-experience/NAVIGATION_AUDIT.md) · [interaction contracts](../03-experience/INTERACTION_AUDIT.md)
