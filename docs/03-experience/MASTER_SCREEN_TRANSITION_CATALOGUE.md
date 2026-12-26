@@ -248,26 +248,26 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0152 | JOB-S14 | REC-S13 | JOB | R1, R4 | JOB-F01, JOB-F12 | jobs.posting.read; actions by permission | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0153 | JOB-S16 | JOB-S13 | JOB | R4 | JOB-F12 | jobs.distribution.manage with step-up | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0154 | LRN-S01 | LRN-S02 | LRN | R2 | LRN-F01, LRN-F07 | Learner, visitor; PUB | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0155 | LRN-S01 | LRN-S03 | LRN | R2 | LRN-F01, LRN-F07 | Learner, visitor; PUB | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0155 | LRN-S01 | LRN-S03 | LRN | R2 | LRN-F01, LRN-F07 | Learner, visitor; PUB | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0156 | LRN-S01 | LRN-S11 | LRN | R2 | LRN-F01, LRN-F07 | Learner, visitor; PUB | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0157 | LRN-S02 | LRN-S03 | LRN | R2 | LRN-F01 | Learner; PUB | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0158 | LRN-S03 | LRN-S04 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0159 | LRN-S03 | LRN-S06 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0158 | LRN-S03 | LRN-S04 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | DRAFT-CONTRACT, all §3 fields (§5.3) |
+| NAV-GF-0159 | LRN-S03 | LRN-S06 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0160 | LRN-S03 | LRN-S26 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0161 | LRN-S03 | LRN-S38 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0162 | LRN-S04 | LRN-S06 | LRN | R2 | LRN-F02 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0162 | LRN-S04 | LRN-S06 | LRN | R2 | LRN-F02 | Learner; USR | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0163 | LRN-S05 | LRN-S06 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0164 | LRN-S05 | LRN-S13 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0165 | LRN-S05 | LRN-S30 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0166 | LRN-S05 | LRN-S31 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0167 | LRN-S05 | LRN-S34 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0168 | LRN-S05 | LRN-S37 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0169 | LRN-S06 | LRN-S07 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0170 | LRN-S06 | LRN-S08 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0169 | LRN-S06 | LRN-S07 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | DRAFT-CONTRACT, all §3 fields (§5.3) |
+| NAV-GF-0170 | LRN-S06 | LRN-S08 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0171 | LRN-S06 | LRN-S10 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0172 | LRN-S06 | LRN-S17 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0173 | LRN-S06 | LRN-S30 | LRN | R2 | LRN-F03, LRN-F10 | Learner with open access; staff in preview | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0174 | LRN-S08 | LRN-S09 | LRN | R2 | LRN-F05 | Learner; learning.submission.create | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0174 | LRN-S08 | LRN-S09 | LRN | R2 | LRN-F05 | Learner; learning.submission.create | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0175 | LRN-S10 | LRN-S30 | LRN | R2 | LRN-F06 | Learner | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0176 | LRN-S11 | LRN-S03 | LRN | R2 | LRN-F07 | PUB; own route USR | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0177 | LRN-S11 | LRN-S06 | LRN | R2 | LRN-F07 | PUB; own route USR | EDGE-IDENTIFIED; contract OPEN |
@@ -334,7 +334,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0238 | MSG-S02 | MSG-S07 | MSG | R1, R3 | MSG-F01, MSG-F03, MSG-F04, MSG-F05 | Participants | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0239 | MSG-S03 | MSG-S02 | MSG | R1 | MSG-F02 | Adults | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0240 | MSG-S04 | MSG-S02 | MSG | R1, R3 | MSG-F01, MSG-F02, MSG-F04 | Adults | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0241 | ORG-S01 | ORG-S02 | ORG | R0 | ORG-F01 | Adult with verified email and second factor; others are taken there first and return | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0241 | ORG-S01 | ORG-S02 | ORG | R0 | ORG-F01 | Adult with verified email and second factor; others are taken there first and return | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0242 | ORG-S03 | ORG-S05 | ORG | R0 | ORG-F02 | organizations.member.read; invite needs organizations.member.invite | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0243 | ORG-S04 | ORG-S02 | ORG | R0 | ORG-F02 | Anyone with the link; accepting needs sign-in with the invited address | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0244 | ORG-S05 | IDN-S12 | ORG | R0 | ORG-F02 | organizations.member.read; each action by its permission; own record: the member | EDGE-IDENTIFIED; contract OPEN |
@@ -649,9 +649,9 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0553 | JOB-S15 | PAY-S02 | JOB | R2 | JOB-F10 | jobs.promotion.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0554 | JOB-S17 | JOB-S14 | JOB | R1 | JOB-F01 | jobs.posting.review with step-up; UJ-23 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0555 | JOB-S17 | TRS-S04 | JOB | R1 | JOB-F01 | jobs.posting.review with step-up; UJ-23 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0556 | LRN-S07 | ASM-S09 | LRN | R2 | LRN-F04 | Learner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0556 | LRN-S07 | ASM-S09 | LRN | R2 | LRN-F04 | Learner | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0557 | LRN-S07 | LRN-S06 | LRN | R2 | LRN-F04 | Learner | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0558 | LRN-S09 | LRN-S05 | LRN | R2 | LRN-F05 | Assigned reviewer; learning.peer_review.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0558 | LRN-S09 | LRN-S05 | LRN | R2 | LRN-F05 | Assigned reviewer; learning.peer_review.create | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0559 | LRN-S15 | PLT-S09 | LRN | R3 | LRN-F09 | Members and staff | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0560 | LRN-S15 | PLT-S21 | LRN | R3 | LRN-F09 | Members and staff | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0561 | LRN-S17 | LRN-S06 | LRN | R2 | LRN-F10 | Learners with open access; course staff | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
@@ -871,7 +871,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0775 | LRN-S03 | LRN-S29 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0776 | LRN-S03 | MSG-S02 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0777 | LRN-S03 | ORG-S16 | LRN | R2 | LRN-F01, LRN-F02, LRN-F14 | Everyone; PUB, members for organization courses | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0778 | LRN-S04 | PAY-S02 | LRN | R2 | LRN-F02 | Learner; USR | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
+| NAV-GF-0778 | LRN-S04 | PAY-S02 | LRN | R2 | LRN-F02 | Learner; USR | DRAFT-CONTRACT, all §3 fields (§5.3) |
 | NAV-GF-0779 | LRN-S05 | LRN-S08 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0780 | LRN-S05 | LRN-S09 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0781 | LRN-S05 | LRN-S18 | LRN | R2 | LRN-F02, LRN-F16, LRN-F07 | Learner; USR | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
@@ -1024,77 +1024,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 
 ## 5. Critical-path transition contracts
 
-The transitions directly below were expanded on 26 December 2026 and still lack exact FR/BR/TC links. §5.1 holds the sign-in and payment path contracts and §5.2 the assessment, hiring and support path contracts, both written on 27 December 2026 with every §3 field. The 19 identity, payment, assessment, jobs, recruitment and support contracts that used to sit here were replaced by their fuller versions there; the seven left here cover organizations and learning. All are still DRAFT: none has a run test or a permission review.
-
-### NAV-GF-0241 — ORG-S01 → ORG-S02
-
-- **Actor:** Adult individual creating an organization.
-- **Preconditions / permission:** Source screen requires verified email and second factor. Organization context remains pending/limited until independent verification and member grants are complete.
-- **Trigger and validation:** Submit organization type, legal/public identity and accountable representative. Validate required identifiers and uniqueness where applicable; capture authority attestation.
-- **System response and data:** Create organization draft and owner membership with narrowly scoped setup permissions; route to setup overview and verification tasks.
-- **Failure and recovery:** Invalid or duplicate claims remain draft/needs-correction; do not imply verification. Allow correction, save/resume, withdraw or request verification support.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0155 — LRN-S01 → LRN-S03
-
-- **Actor:** Visitor or learner.
-- **Preconditions / permission:** Public catalogue read is allowed; private/sponsored content and personalized data require the appropriate context.
-- **Trigger and validation:** Select a course/path result or open a direct public link. Validate publication, region/age eligibility, freshness and visibility before rendering.
-- **System response and data:** Load public course detail, provider, learning outcome, prerequisites, price/entitlement disclosure and credential issuer status.
-- **Failure and recovery:** Unpublished, withdrawn, restricted or unavailable content renders a neutral unavailable state and related alternatives; never leak private course/cohort data.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0158 — LRN-S03 → LRN-S04
-
-- **Actor:** Eligible learner.
-- **Preconditions / permission:** Learner capability and enrollment eligibility required. Organization-course enrollment also requires valid membership/assignment and the course's policy scope.
-- **Trigger and validation:** Choose enroll and confirm terms. Validate prerequisites, seat/availability, cohort, accessibility accommodation path, license and duplicate enrollment.
-- **System response and data:** Create a pending enrollment intent and route to final entitlement check; if paid, hand off to PAY checkout. Preserve source course/version and terms snapshot.
-- **Failure and recovery:** If blocked, explain the exact user-actionable reason (prerequisite, closed cohort, capacity, region, license or policy); waitlist/save/ask-support route where configured.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0162 — LRN-S04 → LRN-S06
-
-- **Actor:** Learner with valid free, sponsored or already-paid entitlement.
-- **Preconditions / permission:** The learner must pass access checks and the enrollment/entitlement transaction must be definitive. Paid purchase uses PAY-S02/PAY-S03 before access.
-- **Trigger and validation:** Confirm enrollment when eligibility and entitlement checks pass. Verify the course version, cohort access window and duplicate status.
-- **System response and data:** Create/activate enrollment, initialize progress and route to the lesson player at the first permitted item.
-- **Failure and recovery:** If entitlement or enrollment is unknown, show pending and reconcile; if denied, remain at enrollment with recovery. Never expose lesson content because the browser claims payment success.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0169 — LRN-S06 → LRN-S07
-
-- **Actor:** Enrolled learner with access to the lesson and assessment.
-- **Preconditions / permission:** Open enrollment, lesson, assessment version, attempt limit and assessment window must be valid; accommodation/extension rules apply.
-- **Trigger and validation:** Select the quiz/test control and confirm start where required. Validate remaining attempts, time window, version and any required acknowledgement.
-- **System response and data:** Create or resume the bound attempt, persist checkpoints according to policy and render the assessment surface.
-- **Failure and recovery:** On interruption, recover only from a valid checkpoint. For expired/voided attempts show result/reason and the allowed retake, reschedule or appeal path.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0170 — LRN-S06 → LRN-S08
-
-- **Actor:** Enrolled learner.
-- **Preconditions / permission:** Assignment belongs to the current course version and enrollment; deadline, allowed submissions, license and accessibility format are enforced.
-- **Trigger and validation:** Open the assignment, save draft or submit. Validate required artifacts, file type/size, deadline, authorship declaration and malware scan.
-- **System response and data:** Save a resumable draft or create a submission version with immutable timestamp and receipt; route to feedback/review status.
-- **Failure and recovery:** Upload/network failure preserves draft and supports retry; after deadline, apply the configured late/closed rule and provide an appeal or instructor-contact route if allowed.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
-
-### NAV-GF-0174 — LRN-S08 → LRN-S09
-
-- **Actor:** Assigned peer reviewer or learner assigned a review task.
-- **Preconditions / permission:** Peer-review assignment must exist, be active, conflict-free and scoped to an allowed anonymization policy. The learner must not gain access to unassigned work.
-- **Trigger and validation:** Open the assigned review from the task queue or notification and submit rubric feedback. Validate due date, required rubric fields and forbidden identifying disclosure.
-- **System response and data:** Record reviewer response and move the review to submitted; reveal feedback only at the configured release point.
-- **Failure and recovery:** Missing assignment, conflict or withdrawn submission denies access; reassign to another reviewer or return to the course task queue. Failed submission remains draft.
-- **Traceability:** Source and destination screen specs in [Screen Specifications](SCREEN_SPECIFICATIONS.md); feature references are in [Screen Inventory](SCREEN_INVENTORY.md). Exact FR/BR/TC cross-reference remains OPEN until canonical requirement IDs are joined.
-- **Status:** DRAFT CONTRACT — not permission-test validated or owner-approved.
+The 58 contracts below carry every §3 field and are joined to canonical requirement, acceptance, test and rule IDs: §5.1 sign-in and payment (24), §5.2 assessment, hiring and support (23), §5.3 learning and organizations (11), all written on 27 December 2026. They replace the 26 shorter contracts of 26 December 2026, which lacked those IDs. Every other edge in §4 is still `EDGE-IDENTIFIED`.
 
 ### 5.1 Sign-in and payment path contracts
 
@@ -1813,6 +1743,177 @@ Shared facts for the assessment contracts: the server sets the deadline (ASM-F06
 | Back, deep link, session | Staff sessions end after 30 minutes without activity and after 8 hours (TRS-F06.R8) |
 | Requirements and tests | TRS-F05.R2, A1/T1; TRS-F06.R1, R7, R8; TRS-F08.R1, R7; TRS-F08.A5/T5, A6/T6 |
 
+### 5.3 Learning and organization path contracts
+
+These 11 transitions carry every field of §3, in the same form as §5.1 and §5.2. Each field comes from the owning feature specification, its API operations and the screen specification, and names the requirement (`.R`), acceptance (`.A`) and test (`.T`) IDs that exist there. A field the sources do not settle says OPEN. **Status of every contract below: DRAFT CONTRACT — all §3 fields written and joined to canonical IDs; not validated, because no test has run and no permission review has been done.**
+
+Shared facts for the learning contracts: one enrolment per person and course, with a further grant for each new source (LRN-F02.R3); a purchase grant opens only on PAY-V01, never from the browser's return address (LRN-F02.R4); progress is credited on the server and repeated events are ignored (LRN-F03.R6); quizzes and course tests run only through ASM, and LRN stores no question, answer or key (LRN-F04.R1).
+
+#### NAV-GF-0241 — ORG-S01 Create organization → ORG-S02 Set-up and overview
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Create" on ORG-S01; ORG-P01 |
+| Actor and context | Any adult account; the creator becomes owner |
+| Permission and preconditions | `organizations.organization.create`; verified email and second factor (IDN-F03); others are taken there first and return (ORG-S01 access) |
+| Data | Name, type, country, website and the person's own position; a unique lower-case handle of 3 to 30 characters, reserved words refused (ORG-F01.R4) |
+| Validation and rules | ORG-B01, ORG-B02, ORG-B03, ORG-B10, ORG-B25; name 2 to 120 characters, web address over `https`, country supported |
+| System behaviour | Up to 3 possible verified matches by registrable domain and normalized name are shown before creating (ORG-F01.R3); organization, root unit, owner membership and default policies are created in one transaction or not at all (ORG-F01.R1) |
+| Success | ORG-S02 with "Only your team can see this until you verify and publish", and the context is switched (ORG-F01.A1) |
+| Failure and recovery | Match found: ask that organization's admins for access, without member names. Fourth unverified organization: "You already have 3 organizations that are not verified. Verify or close one first." (ORG-F01.A3). Policy step fails: nothing remains (ORG-F01.A2) |
+| Back, deep link, session | Double submit or the same idempotency key twice creates one organization (ORG-F01.A4) |
+| Requirements and tests | ORG-F01.R1–R4; ORG-F01.A1/T1, A2/T2, A3/T3, A4/T4 |
+
+#### NAV-GF-0155 — LRN-S01 Course catalogue → LRN-S03 Course page
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Opening a course card; LRN-P01 lists, LRN-P02 reads the page |
+| Actor and context | Visitor or learner |
+| Permission and preconditions | Public; personal reasons only when signed in with consent for recommendations (LRN-F01 permissions); course `published` |
+| Data | Course ID and slug |
+| Validation and rules | LRN-B02–B05, LRN-B37 |
+| System behaviour | Navigation; a withdrawn course leaves the results within 60 seconds (LRN-F01.R7) |
+| Success | LRN-S03 with outcomes, requirements, outline, graded items, completion rule, evidence level, price, access length, refund terms, last update, completion rate and reviews (LRN-F02.R1) |
+| Failure and recovery | Withdrawn since listing: "This course is no longer offered" with similar courses (LRN-F01.A5). Paused: "This course is not taking new learners now." Search down: list by skill with a notice (LRN-F01.A6) |
+| Back, deep link, session | OPEN: restoring filters and position on Back is not specified |
+| Requirements and tests | LRN-F01.R7; LRN-F01.A5/T5, A6/T6; LRN-F02.R1 |
+
+#### NAV-GF-0158 — LRN-S03 Course page → LRN-S04 Enrol
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Enrol" on the course page |
+| Actor and context | Signed-in person who meets the age and region rules |
+| Permission and preconditions | `learning.enrolment.create`; course accepts learners; cohort has a place; region allowed (LRN-F02 validation) |
+| Data | Self-paced or cohort choice; version, access length, certificate, evidence level and completion rule are shown before enrolling |
+| Validation and rules | LRN-B01, LRN-B06–B08, LRN-B10, LRN-B15, LRN-B28, LRN-B39, LRN-B45 |
+| System behaviour | Navigation; nothing is created yet |
+| Success | LRN-S04 |
+| Failure and recovery | Prerequisite not proven: advice and "Enrol anyway". Cohort full: "This cohort is full. The next one starts on 3 May." with a self-paced option. Aged 13 to 17 and paid: "Ask your guardian" |
+| Back, deep link, session | Already enrolled: the button says "Continue" and opens LRN-S06 instead (NAV-GF-0159) |
+| Requirements and tests | LRN-F02.R1, R2 |
+
+#### NAV-GF-0159 — LRN-S03 Course page → LRN-S06 Lesson player
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Continue" for an enrolled learner, or a sample lesson; LRN-P11 |
+| Actor and context | Enrolled learner, or a visitor for a sample |
+| Permission and preconditions | Open access through an enrolment grant, or the sample (LRN-F03 preconditions). At least 1 sample lesson, or 5% of the content time if more, needs no enrolment (LRN-F02.R2) |
+| Data | Last position on any device (LRN-F03.R1) |
+| Validation and rules | LRN-B10–B14, LRN-B17, LRN-B42, LRN-B46 |
+| System behaviour | Media addresses work for one learner for at most 4 hours (LRN-F03.R10) |
+| Success | LRN-S06 at the last position, within 5 seconds of where the learner stopped |
+| Failure and recovery | No access to a paid lesson requested by ID: 404 and no media address (LRN-F03.A6). Access ended: LRN-S05 text; notes and grades still open (LRN-F02.A3) |
+| Back, deep link, session | Two devices at once: ranges merged and the later position wins |
+| Requirements and tests | LRN-F02.R2; LRN-F03.R1, R10; LRN-F03.A6/T6; LRN-F02.A3/T3 |
+
+#### NAV-GF-0162 — LRN-S04 Enrol → LRN-S06 Lesson player
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Start course" for a free, assigned or included course, or the return after payment; LRN-P06 |
+| Actor and context | Learner |
+| Permission and preconditions | `learning.enrolment.create`; free course, an organization assignment, "Included in your plan", or a confirmed payment |
+| Data | One enrolment for the person and course, with a grant for its source (LRN-F02.R3) |
+| Validation and rules | LRN-F02 validation; LRN-B01, LRN-B06–B08 |
+| System behaviour | Free: synchronous enrolment. Paid: the grant opens on PAY-V01 only (LRN-F02.R4); three deliveries of PAY-V01 give one enrolment and one grant (LRN-F02.A1) |
+| Success | LRN-S06 at the first lesson |
+| Failure and recovery | Payment pending: "Payment received, opening your course", refreshed by the live stream; or "Your payment is being confirmed. You will get access as soon as it is." Paid course asked for free: 402 and no enrolment (LRN-F02.A4). Two people for the last cohort place: one gets it, the other sees the next dates (LRN-F02.A5) |
+| Back, deep link, session | Paid twice in two tabs: one grant, and the second order goes to PAY for refund |
+| Requirements and tests | LRN-F02.R3, R4; LRN-F02.A1/T1, A4/T4, A5/T5 |
+
+#### NAV-GF-0778 — LRN-S04 Enrol → PAY-S02 Checkout
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Go to payment"; LRN-P06 starts checkout |
+| Actor and context | Adult learner |
+| Permission and preconditions | Paid course; not already covered by another grant; adults only reach checkout (PAY-B16) |
+| Data | Course and version; the order is priced on the server (PAY-F02.R1) |
+| Validation and rules | LRN-B28; PAY-B02–B05 |
+| System behaviour | Handed to checkout, then as NAV-GF-0259 |
+| Success | PAY-S02, then PAY-S03 and the course (NAV-GF-0608) |
+| Failure and recovery | As NAV-GF-0259. Aged 13 to 17: "Ask your guardian" and no checkout |
+| Back, deep link, session | OPEN: leaving checkout without paying is not specified for courses |
+| Requirements and tests | LRN-F02.R4; PAY-F02.R1; PAY-F02.A1/T1 |
+
+#### NAV-GF-0169 — LRN-S06 Lesson player → LRN-S07 Quiz and test in a course
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Opening a lesson of type quiz or test, then "Start"; LRN-P14 |
+| Actor and context | Learner with open access; course staff in preview record no progress |
+| Permission and preconditions | An ASM assessment version is linked to the lesson; attempts and waiting time allow a start (LRN-F04 validation) |
+| Data | Number of questions, time limit, attempts left, weight, pass mark and allowed aids, shown before the start (LRN-F04.R2) |
+| Validation and rules | LRN-B15, LRN-B18, LRN-B19, LRN-B46; a course test allows 3 attempts with 8 hours between them (LRN-F04.R3) |
+| System behaviour | LRN asks ASM to start the attempt; no attempt is used when the start fails for a technical reason (LRN-F04.R6) |
+| Success | LRN-S07 with the rules, then the attempt inside the player |
+| Failure and recovery | Too soon: "You can try again today at 16:40." (LRN-F04.A2). Start failed: "The test cannot start now. Your attempt was not used." Last attempt failed: suggested lessons and a way to ask the instructor for one more (LRN-P45) |
+| Back, deep link, session | Connection lost: ASM autosave continues the attempt |
+| Requirements and tests | LRN-F04.R1–R3, R6; LRN-F04.A2/T2 |
+
+#### NAV-GF-0556 — LRN-S07 Quiz and test in a course → ASM-S09 Test
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Start of a graded attempt |
+| Actor and context | Learner |
+| Permission and preconditions | As NAV-GF-0169 |
+| Data | Answers go to ASM only (LRN-F04.R1) |
+| Validation and rules | ASM-F06 rules apply inside the attempt |
+| System behaviour | ASM evaluates and publishes ASM-V02; LRN applies the course rule (best, latest or average) within 10 seconds (LRN-F04.R4); one result per repeated ASM-V02 (LRN-F04.A3) |
+| Success | Result in the course, with explanations and a link to the related lesson; correct answers for a course test only when no attempt is left or it is passed (LRN-F04.R5) |
+| Failure and recovery | Written answers: "A person will grade 2 answers. You will hear by 14 May." Voided attempt (ASM-V03): it stops counting, progress is recalculated, and a named person decides before any certificate is withdrawn (LRN-F04.A4) |
+| Back, deep link, session | As NAV-GF-0013 |
+| Requirements and tests | LRN-F04.R1, R4, R5; LRN-F04.A1/T1, A3/T3, A4/T4, A5/T5 |
+
+#### NAV-GF-0170 — LRN-S06 Lesson player → LRN-S08 Assignment
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Opening a lesson of type assignment; LRN-P15 reads, LRN-P16 autosaves, LRN-P17 submits |
+| Actor and context | Learner with open access |
+| Permission and preconditions | `learning.submission.create`; published assignment with a rubric |
+| Data | Rubric, due date in the learner's time zone, late rule, grading method, AI rule and use of similarity checks, shown before starting (LRN-F05.R1); text up to 50,000 characters and up to 10 files of 100 MB |
+| Validation and rules | LRN-B16, LRN-B20–B26, LRN-B46; authorship confirmed before submitting |
+| System behaviour | The submission is frozen with a receipt of time and file hashes (LRN-F05.R2); the late rule uses the server's receipt time after a 15-minute grace period (LRN-F05.R3) |
+| Success | Receipt: "Submitted on 10 February at 18:20. 10 points are deducted because it was late." |
+| Failure and recovery | File fails the safety scan: that file is named, others are kept. Closed: "Closed on 12 March. You can ask for an extension." (LRN-P18). Similarity indicator: no penalty until the learner answers or 7 days pass (LRN-F05.R9) |
+| Back, deep link, session | The draft saves itself |
+| Requirements and tests | LRN-F05.R1–R3, R9; LRN-F05.A1/T1, A5/T5 |
+
+#### NAV-GF-0174 — LRN-S08 Assignment → LRN-S09 Peer review
+
+| Field | Contract |
+|---|---|
+| Trigger and action | After submitting work on the peer path, opening an assigned review; LRN-P19 lists, LRN-P20 saves, submits or hands back |
+| Actor and context | Learner as reviewer |
+| Permission and preconditions | `learning.peer_review.create` for assigned work; the reviewer has submitted their own work first (LRN-F05 preconditions); 2 calibration samples (LRN-F05.R6) |
+| Data | The work without author names, pictures or file metadata (LRN-F05.R4); scores for every criterion and a comment of at least 40 characters |
+| Validation and rules | LRN-B22–B25; never one's own, a team member's or a blocked person's work (LRN-F05.R5) |
+| System behaviour | Peer score is the weighted median by criterion; differences above 40 points go to a named grader (LRN-F05.R7) |
+| Success | [next] the next review, or LRN-S05 when none waits |
+| Failure and recovery | Reviewer recognizes the author: "I know whose work this is" returns it without penalty. Work not accessible: "I cannot open it" gives another one. Date passed: "This review was given to someone else because its date passed." Own name in a comment: warning before sending |
+| Back, deep link, session | Saved drafts of a review stay |
+| Requirements and tests | LRN-F05.R4–R8; LRN-F05.A2/T2, A3/T3, A4/T4 |
+
+#### NAV-GF-0558 — LRN-S09 Peer review → LRN-S05 My learning
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Submitting the last waiting review |
+| Actor and context | Assigned reviewer |
+| Permission and preconditions | `learning.peer_review.create` |
+| Data | Submitted review |
+| Validation and rules | LRN-B23, LRN-B25 |
+| System behaviour | Empty or copied reviews are discarded and replaced (LRN-F05 edge cases) |
+| Success | LRN-S05; empty state on LRN-S09: "No reviews are waiting. We will tell you when one arrives." |
+| Failure and recovery | Few peers: the fallback times of LRN-B25 apply and the learner is told what happens next (LRN-F05.R8) |
+| Back, deep link, session | — |
+| Requirements and tests | LRN-F05.R8; LRN-F05.A3/T3 |
+
 ## 6. Text-only destination resolution
 
 **Status:** RESOLVED at the navigation-row level on 27 December 2026 (UXF-001). Every one of the 405 navigation rows now names a screen ID or a defined tag in both halves. The tag vocabulary and the per-row resolution are in [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags).
@@ -1853,8 +1954,8 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Entry/exit completeness | 405 / 405 rows name a screen ID or defined tag in both halves | Repeat after any screen change |
 | Entry/exit reciprocity | Every entry-declared edge is now in its source's exit row, except the 33 from the PLT-S01 rule; 400 exit edges are not echoed in the destination's entry, which is expected because an entry names the main ways in | RESOLVED (UXF-023) |
 | Source permission captured | Source access context copied for every candidate edge | Recheck destination authorization and action permission |
-| Trigger/action IDs | Written with API operation IDs for the 47 transitions in §5.1 and §5.2; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
-| Preconditions/data/validation | COMPLETE-DRAFT for 47 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2); PARTIAL for 7 earlier organization and learning transitions; OPEN for the remainder | Contract fields above and source evidence |
+| Trigger/action IDs | Written with API operation IDs for the 58 transitions in §5.1 to §5.3; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
+| Preconditions/data/validation | COMPLETE-DRAFT for 58 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2), 11 learning and organizations (§5.3); OPEN for the remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
 | External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in has no contract yet (UXF-024) | Contract for consumer sign-in providers; owner review |
@@ -1863,7 +1964,7 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 
 ## 9. Immediate work queue
 
-1. Complete the remaining transition contracts, grouped by domain. Sign-in and payment are drafted in §5.1, and the main assessment, hiring and support paths in §5.2; next are learning, organizations, privacy requests and the remaining hiring links.
+1. Complete the remaining transition contracts, grouped by domain. The main sign-in, payment, assessment, hiring, support, learning and organization-creation paths are drafted in §5.1 to §5.3; next are privacy requests, the remaining hiring and learning links, and the other domains.
 2. Write the consumer sign-in provider contract that IDN-F01 cites but INT-48 does not cover (UXF-024).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
