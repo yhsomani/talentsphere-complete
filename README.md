@@ -7,7 +7,8 @@ One connected platform for learning, proving, showing and using skills.
 - [SSOT.md](SSOT.md): what the product is, which decisions are fixed and which document owns each subject.
 - [Spec Kit guide](.specify/README.md): specification-first workflow and project templates.
 - [Platform product specification](specs/001-talent-sphere-platform/spec.md): cross-domain product outcomes and acceptance criteria.
-- [Documentation index](docs/INDEX.md): all documents, and what to read for each kind of task.
+- [Documentation entry point](docs/README.md): the deterministic reading order and architecture of the docs.
+- [Documentation index](docs/INDEX.md): the complete document navigation map.
 - [AGENTS.md](AGENTS.md): rules for agents, risk classes and merging.
 - [ONBOARDING.md](ONBOARDING.md): first steps for a new contributor.
 
