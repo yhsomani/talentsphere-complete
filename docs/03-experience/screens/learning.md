@@ -160,7 +160,7 @@ flowchart LR
 | Route | `/learn/{enrolmentId}/lessons/{lessonId}` |
 | Purpose | Learn, on any device and connection |
 | Persona and access | Learner with open access; staff in preview |
-| Reached from / leads to | LRN-S05, LRN-S03 / [next] next lesson, LRN-S07, LRN-S08, LRN-S10, LRN-S17, LRN-S30, ASM-S04, LRN-S18, PLT-S09, PLT-S13 |
+| Reached from / leads to | LRN-S05, LRN-S03 / [next] next lesson, LRN-S07, LRN-S08, LRN-S10, LRN-S17, LRN-S30, ASM-S04, LRN-S18, PLT-S09, PLT-S13; [external] an outside tool launched inside the player (INT-52) |
 | Layout | LT-PLAYER; content, outline right, tools tabs below: Transcript, Notes, Questions, Material |
 | Sections and components | CMP-52 player (speed, quality, audio only, captions); reading view with text size; sandboxed frame for interactive, embedded and external content with the provider's name; completion line that states what is missing, for example "Watch 4 more minutes or read the transcript"; learning helper CMP-45 with source links; offline switch |
 | Data | LRN-E03, LRN-E04, LRN-E05, LRN-E06, LRN-E14 |

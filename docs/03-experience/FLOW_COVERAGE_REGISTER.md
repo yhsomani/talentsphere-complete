@@ -83,7 +83,7 @@ The role inventory is an index only. Permissions, scope, consent, relationship, 
 | Documentation-only diff audit | Changed file paths | **PASS** | 29 changed files; 29/29 paths under docs/; no code/schema/config/test/build/deployment paths |
 | Navigation audit | 405 Path rows | **PARTIAL** | [Every row names its entries and exits by screen ID or tag](NAVIGATION_AUDIT.md); permissions, deep links and back behaviour not audited |
 | Interaction audit | 1,284 operation-ID values and 1,769 field-ID values | **OPEN** | Per-control initial state, triggers, preconditions, outcomes and recovery not audited; see [INTERACTION_AUDIT.md](INTERACTION_AUDIT.md) |
-| UX-flow open items | 23 items registered, 2 resolved | **OPEN** | [FLOW_OPEN_ITEMS.md](FLOW_OPEN_ITEMS.md); use formal Decision Register for owner decisions |
+| UX-flow open items | 24 items registered, 3 resolved | **OPEN** | [FLOW_OPEN_ITEMS.md](FLOW_OPEN_ITEMS.md); use formal Decision Register for owner decisions |
 | Final documentation audit | Evidence-based product/UX audit | **PARTIAL** | [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md); no 100% completion claim |
 
 ## 5. Known gaps and unresolved decisions
@@ -119,17 +119,17 @@ The new flow-first branch adds a parent graph and reconciles existing journey/sc
 | Canonical UJ journeys mapped to parent flows | 27 | 27 | 0 step-level validation | n/a | 0 |
 | Proposed JRN process journeys mapped to parent flows | 50 | 50 | 0 step-level validation | n/a | 0 |
 | BRD processes mapped to parent flows | 13 | 13 | 0 handoff validation | n/a | 0 |
-| Explicit screen-to-screen candidate edges | 924 | 924 IDs assigned (891 exit-declared, 33 through the PLT-S01 notification rule) | 0 | n/a | 0 |
+| Explicit screen-to-screen candidate edges | 927 | 927 IDs assigned (894 exit-declared, 33 through the PLT-S01 notification rule) | 0 | n/a | 0 |
 | Detailed transition contract examples | 26 | 26 draft contracts | 0 | n/a | 0 |
 | Text-only destination mappings | 47 | 47 closed (UXF-001) | 0 | n/a | 0 |
 | Explicit cross-role swimlane scenarios | 12 | 12 | 0 | 0 | 0 |
 
-**Counting notes:** 924 is the number of unique screen-ID edges parsed from both halves of the 405 navigation rows in all three row forms (the first count, 428, parsed exit halves of two row forms only). It is not a count of fully specified transitions. 26 critical transitions are expanded as draft contracts; the remaining edges only have stable IDs and copied source access context. Former text-only destinations are resolved in the owning screen files and listed in NAVIGATION_AUDIT; non-screen exits use defined tags rather than guessed routes. User/persona, organization and role records are different taxonomy categories and must not be summed as unique human users.
+**Counting notes:** 927 is the number of unique screen-ID edges parsed from both halves of the 405 navigation rows in all three row forms (the first count, 428, parsed exit halves of two row forms only). It is not a count of fully specified transitions. 26 critical transitions are expanded as draft contracts; the remaining edges only have stable IDs and copied source access context. Former text-only destinations are resolved in the owning screen files and listed in NAVIGATION_AUDIT; non-screen exits use defined tags rather than guessed routes. User/persona, organization and role records are different taxonomy categories and must not be summed as unique human users.
 
 ### New flow-first documents
 
 - [Master ecosystem flow](MASTER_ECOSYSTEM_FLOW.md) — one product-level graph and 15 child-flow IDs.
-- [Master screen transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) — 924 candidate edge IDs and 26 detailed draft contracts.
+- [Master screen transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) — 927 candidate edge IDs and 26 detailed draft contracts.
 - [Cross-role handoff and swimlane register](CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md) — 12 actor-separated workflows and BP crosswalk.
 - [User-type lifecycle crosswalk](../01-product/USER_TYPE_LIFECYCLE_CROSSWALK.md) — actor/role lifecycle route for each catalogue record.
 - [Journey reconciliation crosswalk](../01-product/JOURNEY_RECONCILIATION_CROSSWALK.md) — UJ/JRN/BP to parent-flow links.

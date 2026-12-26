@@ -13,7 +13,7 @@ This catalogue gives every identified screen-to-screen exit edge a stable transi
 
 The source inventory has 405 unique first-class screen IDs and one Path / From-to entry for each. The first version of this catalogue (26 December 2026) parsed only the `Reached from / leads to` and `From / to` row forms, so the 57 CAM, FRL and VEN screens written as `Path` rows contributed no edges, and 150 rows had no screen ID in one half. The 27 December 2026 navigation pass (see [Navigation Audit](NAVIGATION_AUDIT.md)) gave every row an explicit screen ID or a defined destination tag in both halves and re-extracted all three row forms.
 
-This document now assigns unique `NAV-GF-####` identifiers to **924** candidate edges. 891 are named in the source screen's exit half; the other 33 are named only in the destination's entry and leave PLT-S01 Notifications, whose exit is the rule "the item named in the notification". NAV-GF-0001 to NAV-GF-0428 keep their original meaning; NAV-GF-0429 onward were added on 27 December 2026. The 924 are **candidate edges**, not 924 fully specified or validated transitions.
+This document now assigns unique `NAV-GF-####` identifiers to **927** candidate edges. 894 are named in the source screen's exit half; the other 33 are named only in the destination's entry and leave PLT-S01 Notifications, whose exit is the rule "the item named in the notification". NAV-GF-0001 to NAV-GF-0428 keep their original meaning; NAV-GF-0429 onward were added on 27 December 2026. The 927 are **candidate edges**, not 927 fully specified or validated transitions.
 
 Exits that are not a fixed screen (a parent return, the next item of a queue, a terminal state on the same screen, an external provider or a global navigation surface) are written as bracketed destination tags defined in the [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags). Tags are not edges and are not counted here.
 
@@ -33,9 +33,9 @@ Definitions:
 | Source Path / From-to rows | 405 | One screen navigation reference per screen |
 | Source rows with explicit screen-ID references somewhere in the path | 405 | Every row names a known screen in its entry, its exit or both |
 | Rows whose entry and exit each name a screen ID or a defined tag | 405 / 405 | 27 December 2026 pass; 0 unknown screen IDs |
-| Exit-declared edges | 891 | Screen IDs in a source row's exit half |
+| Exit-declared edges | 894 | Screen IDs in a source row's exit half |
 | Entry-declared-only edges | 33 | All leave PLT-S01 and are reached through its notification rule; the other 164 were added to their source exit rows (UXF-023) |
-| Unique candidate edges | 924 | No duplicate source → destination pair |
+| Unique candidate edges | 927 | No duplicate source → destination pair |
 | Rows whose exit is a tag only | 12 | Return, terminal, queue or external exits with no fixed screen; listed in the Navigation Audit |
 | Fully validated transition contracts | 0 | None is validated by edge extraction alone |
 
@@ -52,14 +52,14 @@ Resolution of the former text-only rows is recorded in [Navigation Audit](NAVIGA
 | CRD | 17 | 0 | 17 |
 | EVT | 30 | 0 | 30 |
 | FRL | 36 | 0 | 36 |
-| IDN | 55 | 0 | 55 |
+| IDN | 56 | 0 | 56 |
 | JOB | 47 | 0 | 47 |
 | LRN | 84 | 0 | 84 |
 | MNT | 34 | 0 | 34 |
 | MSG | 15 | 0 | 15 |
-| ORG | 51 | 0 | 51 |
+| ORG | 52 | 0 | 52 |
 | PAY | 33 | 0 | 33 |
-| PLT | 70 | 33 | 103 |
+| PLT | 71 | 33 | 104 |
 | PRJ | 26 | 0 | 26 |
 | PRO | 42 | 0 | 42 |
 | REC | 47 | 0 | 47 |
@@ -67,7 +67,7 @@ Resolution of the former text-only rows is recorded in [Navigation Audit](NAVIGA
 | SOC | 35 | 0 | 35 |
 | TRS | 77 | 0 | 77 |
 | VEN | 17 | 0 | 17 |
-| **Total** | **891** | **33** | **924** |
+| **Total** | **894** | **33** | **927** |
 
 ## 3. Transition contract required before validation
 
@@ -1018,6 +1018,9 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0922 | MNT-S07 | PAY-S04 | MNT | R3 | MNT-F03, MNT-F04, MNT-F07 | Parties; supervisor reads times | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0923 | PRJ-S08 | MSG-S02 | PRJ | R3 | PRJ-F05 | Owner and accepted members | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0924 | VEN-S06 | MSG-S02 | VEN | R5 | VEN-F02 | ventures.match.use, preference on | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0925 | IDN-S23 | ORG-S02 | IDN | R4 | IDN-F10 | Person sent back by an identity system | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0926 | ORG-S07 | JOB-S16 | ORG | R1 | ORG-F04 | organizations.settings.read; changes by organizations.settings.manage or organizations.policy.manage with PAT… | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0927 | PLT-S19 | PLT-S15 | PLT | R1 | PLT-F11 | Signed-in person | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 
 ## 5. Critical-path transition contracts
 
@@ -1296,7 +1299,7 @@ The following transitions are expanded beyond edge discovery. They are still DRA
 | Provider sign-in, partner app, payment or identity provider | External destination with a stated return | `[external]` |
 | "Every staff screen", "any task", "object pages" | Listed screen IDs, or `[any]` with the information architecture rule that selects the target | `[any]`, `[staff rail]` |
 
-External destinations still lack a stable registry entry (provider, data scope, consent, callback, timeout, deauthorization). The `EXT-###` family proposed in the first version of this section is not registered in SSOT, so it is not used; the registry remains OPEN under UXF-006.
+Every `[external]` hand-off is now listed in [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services), keyed by its INT contract and screen. The `EXT-###` family proposed in the first version of this section is not registered in SSOT, so it is not used.
 
 ## 7. Required cross-screen decision branches
 
@@ -1318,26 +1321,26 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Check | Current result | Required closure evidence |
 |---|---|---|
 | Screen ID uniqueness | 405 unique IDs in source census | Repeat uniqueness scan after any ID change |
-| Explicit screen-to-screen edge extraction | 924 unique candidate edges from all three row forms (891 exit-declared, 33 entry-declared through the PLT-S01 rule) | Compare source Path text to this register after updates |
-| Transition ID uniqueness | 924 IDs in this document; 0 duplicates | Global duplicate-ID scan against repository |
+| Explicit screen-to-screen edge extraction | 927 unique candidate edges from all three row forms (894 exit-declared, 33 entry-declared through the PLT-S01 rule) | Compare source Path text to this register after updates |
+| Transition ID uniqueness | 927 IDs in this document; 0 duplicates | Global duplicate-ID scan against repository |
 | Entry/exit completeness | 405 / 405 rows name a screen ID or defined tag in both halves | Repeat after any screen change |
-| Entry/exit reciprocity | Every entry-declared edge is now in its source's exit row, except the 33 from the PLT-S01 rule; 398 exit edges are not echoed in the destination's entry, which is expected because an entry names the main ways in | RESOLVED (UXF-023) |
+| Entry/exit reciprocity | Every entry-declared edge is now in its source's exit row, except the 33 from the PLT-S01 rule; 400 exit edges are not echoed in the destination's entry, which is expected because an entry names the main ways in | RESOLVED (UXF-023) |
 | Source permission captured | Source access context copied for every candidate edge | Recheck destination authorization and action permission |
 | Trigger/action IDs | OPEN except source wording in critical-path contracts | Assign stable action ID and exact trigger per branch |
 | Preconditions/data/validation | PARTIAL for 26 critical-path transitions; OPEN for remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
-| External destination registry | OPEN — every external exit is tagged `[external]` with a stated return; no registry entries yet | Registry entry per provider (UXF-006) |
+| External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in has no contract yet (UXF-024) | Contract for consumer sign-in providers; owner review |
 | Mermaid render/accessibility | NOT RUN | Renderer/version, successful render and visual/a11y review |
 | Owner approval | NOT GRANTED | Decision Register update and SSOT acceptance |
 
 ## 9. Immediate work queue
 
 1. Complete the remaining transition contracts, grouped by domain, starting with identity, money, assessment, recruitment, trust and privacy.
-2. Write an external destination registry entry for every `[external]` tag (UXF-006).
+2. Write the consumer sign-in provider contract that IDN-F01 cites but INT-48 does not cover (UXF-024).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
 5. Join every transition to the parent/child `FLOW-GF`, canonical UJ/JRN/BP, feature, FR/BR, data, INT/EVT, TC and release.
 6. Re-run navigation, ID, local-link, anchor and Mermaid rendering checks after synchronized changes.
 
-**Status:** PARTIAL — unique IDs exist for all 924 identified screen-to-screen edges, but only the critical-path examples have draft contracts and none is yet reported as validated.
+**Status:** PARTIAL — unique IDs exist for all 927 identified screen-to-screen edges, but only the critical-path examples have draft contracts and none is yet reported as validated.

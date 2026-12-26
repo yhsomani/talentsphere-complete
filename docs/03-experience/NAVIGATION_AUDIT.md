@@ -14,7 +14,7 @@
 | Rows with no screen ID in the entry half | not measured (158) | **0 without an ID or a defined tag** |
 | Screens no other row names as a source or destination | not measured (93) | **20**, each entered from a tagged global surface (header, footer, any page, switcher, external app) |
 | Unknown screen IDs in any navigation row | 0 | **0** |
-| Screen-to-screen candidate edges | 428 | **924** (891 exit-declared, 33 through the PLT-S01 notification rule), registered in the [transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
+| Screen-to-screen candidate edges | 428 | **927** (894 exit-declared, 33 through the PLT-S01 notification rule), registered in the [transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
 | Exact duplicate full-page routes | not measured | 1 found (`/settings/safety` on SOC-S02 and TRS-S02) and resolved (UXF-021) |
 
 **What changed on 27 December 2026.** The first pass counted only rows with no screen ID anywhere, so it reported 47. Measured per half and across all three row forms, 93 rows had no screen ID in their exit and 158 none in their entry, and 93 screens were named by no other row. 150 screens had a missing exit or no incoming reference; 53 more were reachable but named their entry only in words ("Navigation", "Person menu"). All 203 rows were rewritten in their owning screen file. A second pass the same day (increment 2, UXF-023) added 164 edges that only the destination named to 83 source exit rows, and replaced leftover words such as "checkout" and "thread" with screen IDs. No screen ID that a row named before was removed; a scripted comparison against `main` at `49139f9` found none lost.
@@ -28,7 +28,7 @@ A navigation half that is not one fixed screen uses one of these tags. A tag is 
 | `[return]` | Exit | Back to the screen or state that opened this one, with filters, position and selection kept | Information architecture §3 rule 4 |
 | `[stay]` | Exit | Terminal result shown on the same screen (saved, sent, reference number) | The screen's own States row |
 | `[next]` | Exit | Next item of the same queue; the queue screen named in the row when none waits | The queue's order and assignment rules |
-| `[external]` | Both | A provider or partner outside TalentSphere, with the return written beside the tag | [Integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md); registry still OPEN (UXF-006) |
+| `[external]` | Both | A provider or partner outside TalentSphere, with the return written beside the tag | [Integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services), which names the contract, data, consent, return and failure for each |
 | `[exit]` | Exit | Safety quick exit to a neutral page outside TalentSphere | CAM-S07 |
 | `[any]` | Both | Any page, or a target chosen at run time by a stated rule | The rule named in the row (home blocks, command menu, item menu) |
 | `[rail]` | Entry | First-level or second-level navigation of the active context | Information architecture §2.3–§2.5 and §3 |
@@ -130,6 +130,6 @@ The script used for steps 1, 2 and 4 lived in the working session and is not par
 ## Audit boundary
 
 - This pass checks that every row names its entries and exits. It does not validate role permissions, direct URL access, browser back behavior, deep-link restoration or rendered diagrams.
-- A tag is not an edge. Tagged exits still need full transition contracts (UXF-012) and, for `[external]`, a registry entry (UXF-006).
+- A tag is not an edge. Tagged exits still need full transition contracts (UXF-012). `[external]` hand-offs are registered in integration specification §7.2.
 - The module maps at the top of each screen file were not redrawn in this pass; they still show a subset of the edges.
 - No flow moves out of DRAFT because of this audit.

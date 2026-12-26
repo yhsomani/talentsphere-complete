@@ -807,7 +807,7 @@ flowchart LR
 | Route | `/credentials/new` |
 | Purpose | Bring in proof from elsewhere and label it honestly |
 | Access | Signed-in person |
-| From / to | CRD-S01 / CRD-S02 |
+| From / to | CRD-S01 / CRD-S02; [external] a wallet or issuer the holder connects (INT-54) |
 | Layout | LT-FORM in steps: file or link, check result, proof of control, skills |
 | Sections | Uploader (CMP-14); result with four separate checks in words; skill mapping to confirm |
 | Data | CRD-E02 |

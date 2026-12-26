@@ -5,7 +5,7 @@
 **Working branch:** `docs/full-product-user-flow-architecture-2026-12-26`  
 **Audit date:** 26 December 2026  
 **Overall result:** **PARTIAL — complete first-pass screen/role/module/process diagram coverage drafted; exhaustive interaction and rendering validation not complete.**  
-**Superseded in part (27 December 2026):** the navigation findings below (47 text-only destinations) are a 26 December snapshot. The current navigation result is in the [Navigation Audit](NAVIGATION_AUDIT.md): every row now names its entries and exits, and the edge count is 924.
+**Superseded in part (27 December 2026):** the navigation findings below (47 text-only destinations) are a 26 December snapshot. The current navigation result is in the [Navigation Audit](NAVIGATION_AUDIT.md): every row now names its entries and exits, and the edge count is 927.
 
 ## 1. Executive finding
 
