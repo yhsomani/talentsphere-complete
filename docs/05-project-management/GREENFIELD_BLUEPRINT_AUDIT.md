@@ -28,7 +28,7 @@ The proposal is additive: the current SSOT, Decision Register and canonical prod
 - Gap register and multi-lens review register.
 - Updated docs index and SSOT proposal notice.
 
-The actual changed-file count, line totals, additions/deletions and path classification must be recorded from the final GitHub compare result, not estimated here.
+Final GitHub compare against main: 25 commits ahead, 0 behind; 22 changed paths; 2,123 additions and 6 deletions; 17 docs paths, 4 specs paths and 1 root SSOT path. Sixteen new docs and four new Spec Kit artifacts were added; docs/INDEX.md and SSOT.md were updated. Every changed path is under docs/, specs/ or the root SSOT.md. No application, source, package, migration, configuration, test, workflow, build or deployment path appears in the diff.
 
 ## 3. Evidence classes
 
@@ -65,7 +65,7 @@ The actual changed-file count, line totals, additions/deletions and path classif
 
 Final verification must use the GitHub compare of main against this branch and confirm every changed path is under docs/ or specs/. No source, application, packages, database migrations, configuration, tests, build, workflow or deployment path may change.
 
-Relative links, anchors, identifier uniqueness, Mermaid fences and changed-file metadata should be checked. Static Mermaid checks do not prove renderer compatibility. No test, build, lint, deployment or runtime result should be stated.
+Static checks performed on the 22 changed documents: all inspected Markdown code fences are paired; one Mermaid block is present in the new greenfield docs and uses a fenced Mermaid block; core cross-links to existing journey, screen, data-model and traceability documents were fetched successfully. This was not an exhaustive 166-target validation of every pre-existing link in docs/INDEX.md. Mermaid rendering, identifier uniqueness against all repository files, every anchor, and full diagram readability remain unverified. No test, build, lint, deployment or runtime result should be stated.
 
 ## 6. Release-readiness statement
 
