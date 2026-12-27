@@ -6,7 +6,7 @@
 **Navigation:** [documentation index](INDEX.md).  
 **Ownership and status:** [document registry](00-governance/DOCUMENT_REGISTRY.md).
 
-These instructions add documentation-specific workflow. They do not grant implementation, policy, legal, release or merge authority.
+This file adds only documentation-specific workflow to the repository-root policy. It does not grant implementation, policy, legal, release or merge authority.
 
 ## Required agent reading order
 
