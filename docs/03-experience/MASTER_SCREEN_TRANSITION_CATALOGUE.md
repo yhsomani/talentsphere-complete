@@ -206,10 +206,10 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0110 | IDN-S10 | IDN-S12 | IDN | R0 | IDN-F06 | Permission identity.role.read | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0111 | IDN-S11 | IDN-S10 | IDN | R0 | IDN-F06 | identity.role.manage with step-up; others read only | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0112 | IDN-S12 | IDN-S11 | IDN | R0 | IDN-F06 | identity.grant.read; changes identity.grant.manage; delegations identity.delegation.manage | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0113 | IDN-S14 | IDN-S15 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0114 | IDN-S14 | PRO-S08 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0115 | IDN-S15 | IDN-S16 | IDN | R0 | IDN-F08 | Signed-in person with step-up for new requests | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0116 | IDN-S16 | IDN-S24 | IDN | R0 | IDN-F08 | Signed-in person with step-up | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0113 | IDN-S14 | IDN-S15 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | DRAFT-CONTRACT, all §3 fields (§5.4) |
+| NAV-GF-0114 | IDN-S14 | PRO-S08 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | DRAFT-CONTRACT, all §3 fields (§5.4) |
+| NAV-GF-0115 | IDN-S15 | IDN-S16 | IDN | R0 | IDN-F08 | Signed-in person with step-up for new requests | DRAFT-CONTRACT, all §3 fields (§5.4) |
+| NAV-GF-0116 | IDN-S16 | IDN-S24 | IDN | R0 | IDN-F08 | Signed-in person with step-up | DRAFT-CONTRACT, all §3 fields (§5.4) |
 | NAV-GF-0117 | IDN-S17 | IDN-S01 | IDN | R3 | IDN-F09 | Holder of an invitation; deciding needs sign-in, two steps and an adult check | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0118 | IDN-S17 | IDN-S03 | IDN | R3 | IDN-F09 | Holder of an invitation; deciding needs sign-in, two steps and an adult check | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0119 | IDN-S17 | IDN-S18 | IDN | R3 | IDN-F09 | Holder of an invitation; deciding needs sign-in, two steps and an adult check | EDGE-IDENTIFIED; contract OPEN |
@@ -219,7 +219,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0123 | IDN-S21 | IDN-S22 | IDN | R4 | IDN-F10 | identity.sso.manage with step-up; a second owner or administrator approves | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0124 | IDN-S23 | IDN-S06 | IDN | R4 | IDN-F10 | Person sent back by an identity system | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0125 | IDN-S24 | IDN-S05 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | DRAFT-CONTRACT, all §3 fields (§5.1) |
-| NAV-GF-0126 | IDN-S24 | IDN-S15 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0126 | IDN-S24 | IDN-S15 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | DRAFT-CONTRACT, all §3 fields (§5.4) |
 | NAV-GF-0127 | JOB-S01 | JOB-S02 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | DRAFT-CONTRACT, all §3 fields (§5.2) |
 | NAV-GF-0128 | JOB-S01 | JOB-S03 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0129 | JOB-S02 | JOB-S04 | JOB | R1, R4 | JOB-F03, JOB-F11 | Everyone; fit for signed-in adults | DRAFT-CONTRACT, all §3 fields (§5.2) |
@@ -517,10 +517,10 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0421 | TRS-S18 | TRS-S14 | TRS | R0 | TRS-F07 | trust.policy.publish; public reading | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0422 | TRS-S19 | TRS-S14 | TRS | R1 | TRS-F08 | organizations.organization.read; actions by their permission | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0423 | TRS-S20 | TRS-S14 | TRS | R1 | TRS-F08 | Person with both accounts and step-up; staff identity.account.merge | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0424 | TRS-S22 | TRS-S14 | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0425 | TRS-S22 | TRS-S23 | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0426 | TRS-S23 | TRS-S05 | TRS | R1 | TRS-F10 | trust.grievance.handle | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0427 | TRS-S23 | TRS-S14 | TRS | R1 | TRS-F10 | trust.grievance.handle | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0424 | TRS-S22 | TRS-S14 | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage | DRAFT-CONTRACT, all §3 fields (§5.4) |
+| NAV-GF-0425 | TRS-S22 | TRS-S23 | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage | DRAFT-CONTRACT, all §3 fields (§5.4) |
+| NAV-GF-0426 | TRS-S23 | TRS-S05 | TRS | R1 | TRS-F10 | trust.grievance.handle | DRAFT-CONTRACT, all §3 fields (§5.4) |
+| NAV-GF-0427 | TRS-S23 | TRS-S14 | TRS | R1 | TRS-F10 | trust.grievance.handle | DRAFT-CONTRACT, all §3 fields (§5.4) |
 | NAV-GF-0428 | TRS-S25 | TRS-S14 | TRS | R0 | TRS-F06 | identity.staff_role.manage; read trust.audit.read | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0429 | ASM-S03 | ASM-S01 | ASM | R2 | ASM-F01 | assessment.question.approve, not an editor of the version | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0430 | ASM-S04 | ASM-S05 | ASM | R2 | ASM-F02, ASM-F03, ASM-F04 | Signed-in person; visitors can read | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
@@ -644,7 +644,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0548 | IDN-S18 | CAM-S26 | IDN | R3 | IDN-F09 | Capability guardian, own links only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0549 | IDN-S20 | PLT-S03 | IDN | R3 | IDN-F09 | Account with adult_review_due | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0550 | IDN-S22 | ORG-S05 | IDN | R4 | IDN-F10 | identity.sso.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0551 | IDN-S24 | TRS-S03 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0551 | IDN-S24 | TRS-S03 | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | DRAFT-CONTRACT, all §3 fields (§5.4) |
 | NAV-GF-0552 | JOB-S15 | JOB-S14 | JOB | R2 | JOB-F10 | jobs.promotion.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0553 | JOB-S15 | PAY-S02 | JOB | R2 | JOB-F10 | jobs.promotion.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0554 | JOB-S17 | JOB-S14 | JOB | R1 | JOB-F01 | jobs.posting.review with step-up; UJ-23 | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
@@ -796,9 +796,9 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0700 | TRS-S21 | TRS-S14 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0701 | TRS-S21 | TRS-S15 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0702 | TRS-S21 | TRS-S16 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0703 | TRS-S21 | TRS-S22 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0703 | TRS-S21 | TRS-S22 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | DRAFT-CONTRACT, all §3 fields (§5.4) |
 | NAV-GF-0704 | TRS-S21 | TRS-S25 | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0705 | TRS-S24 | TRS-S18 | TRS | R1 | TRS-F10 | Public | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0705 | TRS-S24 | TRS-S18 | TRS | R1 | TRS-F10 | Public | DRAFT-CONTRACT, all §3 fields (§5.4) |
 | NAV-GF-0706 | VEN-S01 | VEN-S02 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0707 | VEN-S01 | VEN-S05 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0708 | VEN-S01 | VEN-S07 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
@@ -851,8 +851,8 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0755 | IDN-S09 | CRD-S11 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0756 | IDN-S09 | ORG-S01 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0757 | IDN-S09 | ORG-S02 | IDN | R0 | IDN-F05 | Signed-in person | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0758 | IDN-S14 | ORG-S20 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0759 | IDN-S15 | PLT-S08 | IDN | R0 | IDN-F08 | Signed-in person with step-up for new requests | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
+| NAV-GF-0758 | IDN-S14 | ORG-S20 | IDN | R0 | IDN-F07 | Signed-in person; for a minor, read with "Decided by your guardian" | DRAFT-CONTRACT, all §3 fields (§5.4) |
+| NAV-GF-0759 | IDN-S15 | PLT-S08 | IDN | R0 | IDN-F08 | Signed-in person with step-up for new requests | DRAFT-CONTRACT, all §3 fields (§5.4) |
 | NAV-GF-0760 | JOB-S01 | CAM-S01 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0761 | JOB-S01 | JOB-S07 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0762 | JOB-S01 | PRO-S12 | JOB | R1, R2 | JOB-F02, JOB-F04, JOB-F10 | Everyone; UJ-02, UJ-03, UJ-04, UJ-27 | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
@@ -1024,7 +1024,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 
 ## 5. Critical-path transition contracts
 
-The 58 contracts below carry every §3 field and are joined to canonical requirement, acceptance, test and rule IDs: §5.1 sign-in and payment (24), §5.2 assessment, hiring and support (23), §5.3 learning and organizations (11), all written on 27 December 2026. They replace the 26 shorter contracts of 26 December 2026, which lacked those IDs. Every other edge in §4 is still `EDGE-IDENTIFIED`.
+The 72 contracts below carry every §3 field and are joined to canonical requirement, acceptance, test and rule IDs where the sources have them: §5.1 sign-in and payment (24), §5.2 assessment, hiring and support (23), §5.3 learning and organizations (11), §5.4 privacy requests (14), all written on 27 December 2026. They replace the 26 shorter contracts of 26 December 2026, which lacked those IDs. Every other edge in §4 (855) is still `EDGE-IDENTIFIED`.
 
 ### 5.1 Sign-in and payment path contracts
 
@@ -1914,6 +1914,222 @@ Shared facts for the learning contracts: one enrolment per person and course, wi
 | Back, deep link, session | — |
 | Requirements and tests | LRN-F05.R8; LRN-F05.A3/T3 |
 
+### 5.4 Privacy request path contracts
+
+These 14 transitions carry every field of §3, in the same form as §5.1 to §5.3: 8 on the person's side (privacy centre, my data, delete account, account status) and 6 on the staff side (privacy desk, grievances, the public grievance page). Each field comes from IDN-F07, IDN-F08, TRS-F10, their API operations and the screen specifications. A field the sources do not settle says OPEN. **Status of every contract below: DRAFT CONTRACT — all §3 fields written and joined to canonical IDs; not validated, because no test has run and no permission review has been done.**
+
+Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B09) and is refused for 72 hours after a recovery (IDN-B14); one open export and one open deletion at a time (IDN-F08 validation); data requests are answered within 30 days, and requests from a new device or after a changed contact wait for an identity check (TRS-B23).
+
+#### NAV-GF-0113 — IDN-S14 Privacy centre → IDN-S15 My data
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "My data" in the privacy centre; IDN-P53 lists own requests |
+| Actor and context | Signed-in person; for a teen's account, the guardian or the teen (IDN-F08 permissions) |
+| Permission and preconditions | `identity.data_request.create`; signed in |
+| Data | Own data requests and their state |
+| Validation and rules | IDN-B09, IDN-B14, IDN-B31–B33, IDN-B44 |
+| System behaviour | Navigation; step-up is asked when a new request is made, not on opening (IDN-S15 access) |
+| Success | IDN-S15 with export, correction, objection and nominee choices |
+| Failure and recovery | During the 72-hour hold after recovery: export and deletion are refused with the end time (IDN-F04.R6) |
+| Back, deep link, session | [return] IDN-S14 |
+| Requirements and tests | IDN-F08 preconditions; IDN-F04.A4/T4 |
+
+#### NAV-GF-0114 — IDN-S14 Privacy centre → PRO-S08 Visibility
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Who sees my profile"; PRO-P28 reads, PRO-P29 changes audiences or hides everything |
+| Actor and context | Profile owner |
+| Permission and preconditions | Owner of the profile |
+| Data | Audience per profile section |
+| Validation and rules | OPEN: PRO visibility rules are not joined in this increment |
+| System behaviour | Narrower: search follows within a minute; other search engines may take days (PRO-S08 states) |
+| Success | Wider: "Everyone who is signed in will see your experience." Narrower: "Hidden now." "Everything is hidden. Undo" |
+| Failure and recovery | OPEN: error state not specified on PRO-S08 |
+| Back, deep link, session | Back to IDN-S14 |
+| Requirements and tests | OPEN: join to the PRO visibility feature's acceptance criteria |
+
+#### NAV-GF-0758 — IDN-S14 Privacy centre → ORG-S20 Share my skills
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Skills my employer sees"; ORG-P60 |
+| Actor and context | Employee who is a member of an organization |
+| Permission and preconditions | Own membership |
+| Data | Chosen shared skills: all, some or none |
+| Validation and rules | OPEN: ORG skill-sharing rules are not joined in this increment |
+| System behaviour | [stay] saved on ORG-S20; a withdrawal removes the person from employer search by the stated time |
+| Success | First: "{name} cannot see your skills. You can share all, some or none. If you share none, it shows 'Not shared', the same as for anyone who has not answered." |
+| Failure and recovery | After withdrawal: "Removed from search by {time}." |
+| Back, deep link, session | [return] IDN-S14 |
+| Requirements and tests | OPEN: join to ORG-F09 acceptance criteria |
+
+#### NAV-GF-0115 — IDN-S15 My data → IDN-S16 Delete account
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Delete my account"; IDN-P57 reads what goes, stays and must be settled |
+| Actor and context | Signed-in owner |
+| Permission and preconditions | `identity.data_request.create`; step-up; no post-recovery hold; no open deletion |
+| Data | Each category erased, made anonymous or kept, with the reason and the end date of what is kept (IDN-F08.R3) |
+| Validation and rules | IDN-B09, IDN-B14, IDN-B32, IDN-B33 |
+| System behaviour | Synchronous check; nothing starts yet |
+| Success | IDN-S16, with an offer to export first. No offers or guilt texts |
+| Failure and recovery | Duty open: "You are the only owner of Acme Ltd. Choose a new owner or close it first." with the action; the state is `action_needed` and the grace period has not started (IDN-F08.A4) |
+| Back, deep link, session | Back to IDN-S15 with nothing requested |
+| Requirements and tests | IDN-F08.R3; IDN-F08.A4/T4 |
+
+#### NAV-GF-0759 — IDN-S15 My data → PLT-S08 Upload and my files
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "My files"; PLT-P31 lists own files and storage |
+| Actor and context | Signed-in person |
+| Permission and preconditions | Own files |
+| Data | Files added to profile, projects and messages, with storage used |
+| Validation and rules | PLT file rules (OPEN: not joined in this increment) |
+| System behaviour | Navigation; a delete uses PLT-P30 |
+| Success | PLT-S08 list. Empty: "Files you add to your profile, projects and messages appear here." |
+| Failure and recovery | OPEN: delete failure message not specified |
+| Back, deep link, session | Back to IDN-S15 |
+| Requirements and tests | OPEN: join to the PLT file feature's acceptance criteria |
+
+#### NAV-GF-0116 — IDN-S16 Delete account → IDN-S24 Account status
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Type DELETE and confirm with step-up; IDN-P58 |
+| Actor and context | Signed-in owner |
+| Permission and preconditions | `identity.data_request.create`; step-up; duties settled (IDN-B33) |
+| Data | Deletion request; the feature publishes IDN-V03 and IDN-V04, and domains confirm erasure against the order (IDN-F08.A3) |
+| Validation and rules | Confirmation text is exact (IDN-F08 validation); IDN-B32, IDN-B33 |
+| System behaviour | The account is hidden from search, profile pages and new contact within 5 minutes (IDN-F08.R4); sessions end; the 14-day grace period starts; each domain's confirmation is tracked and the order repeated daily (IDN-F08.R6); erasure completes within 30 days of confirmation (IDN-F08.R7) |
+| Success | IDN-S24: "Your account will be deleted on 24 January, 14:00. Nobody can see it now." with "Keep my account" |
+| Failure and recovery | Requested twice at once: one request exists (IDN-F08.A7). A domain silent after 5 days: request stays `in_progress` and privacy staff are alerted (IDN-F08.A3). Legal hold: held records stay and are restricted, and the person is told unless the law forbids it (IDN-F08.A6) |
+| Back, deep link, session | Signing in during the grace period lands on IDN-S24 (IDN-F02.A6) |
+| Requirements and tests | IDN-F08.R4, R6, R7; IDN-F08.A3/T3, A6/T6, A7/T7; IDN-F02.A6/T6 |
+
+#### NAV-GF-0126 — IDN-S24 Account status → IDN-S15 My data
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Download my export" or "Keep my account" during the grace period; IDN-P55, IDN-P56 for the export, IDN-P59 to keep |
+| Actor and context | Owner of an account that is `deletion_scheduled` |
+| Permission and preconditions | Within the 14-day grace period; only keep, export download and sign-out work (IDN-F02.A6) |
+| Data | Export with one section per domain; each download link lives 15 minutes (IDN-F08.R1) |
+| Validation and rules | IDN-B31, IDN-B32 |
+| System behaviour | Keep restores the earlier state in full (IDN-F08.R5) |
+| Success | Kept: "Welcome back. Everything is as it was." Export: download with step-up |
+| Failure and recovery | A link opened by someone else: the file is not served (IDN-F08.A5). A domain missing from the export: the file names the missing part and a new try follows |
+| Back, deep link, session | Back to IDN-S24 |
+| Requirements and tests | IDN-F08.R1, R5; IDN-F08.A1/T1, A2/T2, A5/T5 |
+
+#### NAV-GF-0551 — IDN-S24 Account status → TRS-S03 Decision and appeal
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Appeal" on a restricted account; TRS-P04 reads the decision, TRS-P05 appeals |
+| Actor and context | Person whose account is `restricted` |
+| Permission and preconditions | A moderation decision about the person, inside the appeal period |
+| Data | Decision, reason and the appeal text |
+| Validation and rules | TRS-F03 rules (OPEN: not joined in this increment) |
+| System behaviour | The appeal goes to a person who did not take part in the decision |
+| Success | "Your appeal is in. A person who did not take part in the decision will answer by 16 January." |
+| Failure and recovery | Too late: "The time to appeal ended on 9 February 2027. If you have new facts, contact support." with a link to TRS-S09 |
+| Back, deep link, session | A banned person reaches TRS-S03 through a signed link |
+| Requirements and tests | OPEN: join to TRS-F03 acceptance criteria |
+
+#### NAV-GF-0703 — TRS-S21 Staff home → TRS-S22 Privacy desk
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Privacy desk in the staff rail; TRS-P56 lists data requests, TRS-P60 legal holds |
+| Actor and context | `staff_privacy` on the staff host |
+| Permission and preconditions | `identity.data_request.manage`; staff session (TRS-F06) |
+| Data | Each request's deadline, state in each domain and remaining work (TRS-F10.R1) |
+| Validation and rules | TRS-B17, TRS-B23, TRS-B24 |
+| System behaviour | Warnings at 50% and 80% of the time (TRS-F10.R1) |
+| Success | TRS-S22. Empty: "No requests need a person." |
+| Failure and recovery | A domain silent for 5 days: alert to its owner; the person's date never changes without telling them |
+| Back, deep link, session | Staff session limits of TRS-F06.R8 |
+| Requirements and tests | TRS-F10.R1; TRS-F06.R8 |
+
+#### NAV-GF-0424 — TRS-S22 Privacy desk → TRS-S14 Approvals
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Propose a legal hold, or an action that needs a second person; TRS-P58, then TRS-P41 by the approver |
+| Actor and context | Privacy officer proposes; a second staff member decides |
+| Permission and preconditions | `trust.legal_hold.manage`; the approver has the permission of the action and is not the requester (TRS-F06.R5) |
+| Data | Hold scope by person, organization, case or date, reason and review date |
+| Validation and rules | TRS-B17, TRS-B24; a hold needs reason, scope and review date |
+| System behaviour | An approved hold stops deletion of held records in every domain within 60 seconds (TRS-F10.R2); the action runs once (TRS-F06.R6) |
+| Success | Hold active; reviewed every 180 days; the person is told unless the law forbids it |
+| Failure and recovery | One officer alone: the hold stays proposed (TRS-F10.A4). Record changed since the request: "The record changed after this request. Ask for a new one." Request older than 24 hours: expired |
+| Back, deep link, session | [return] TRS-S21 |
+| Requirements and tests | TRS-F10.R2; TRS-F10.A4/T4; TRS-F06.R5, R6; TRS-F06.A1/T1 |
+
+#### NAV-GF-0425 — TRS-S22 Privacy desk → TRS-S23 Grievances and demands
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Grievances"; TRS-P62 opens the queue, including authority demands |
+| Actor and context | Grievance officer |
+| Permission and preconditions | `trust.grievance.handle` |
+| Data | Grievances and demands with their deadlines |
+| Validation and rules | TRS-B29 |
+| System behaviour | Assigned to a person within 24 hours (TRS-F10.R5); acknowledged within 24 hours and answered within 7 days (config; the Indian periods need confirmation by counsel) |
+| Success | TRS-S23. Empty: "No open grievances." |
+| Failure and recovery | OPEN: escalation when an answer date is missed is not specified |
+| Back, deep link, session | Back to TRS-S22 |
+| Requirements and tests | TRS-F10.R5 |
+
+#### NAV-GF-0426 — TRS-S23 Grievances and demands → TRS-S05 Case
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Open a case" on a grievance; TRS-P63 |
+| Actor and context | Grievance officer |
+| Permission and preconditions | `trust.grievance.handle` |
+| Data | The grievance becomes the source of a moderation case |
+| Validation and rules | OPEN: TRS-F02 case rules are not joined in this increment |
+| System behaviour | Case created and linked to the grievance |
+| Success | TRS-S05 |
+| Failure and recovery | Held by another reviewer: "Another reviewer is working on this case." |
+| Back, deep link, session | Back to TRS-S23 |
+| Requirements and tests | OPEN: join to TRS-F02 acceptance criteria |
+
+#### NAV-GF-0427 — TRS-S23 Grievances and demands → TRS-S14 Approvals
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Record an authority demand and ask for its approval; TRS-P63, then TRS-P41 |
+| Actor and context | Privacy staff, then a second person |
+| Permission and preconditions | `trust.grievance.handle`; a written, lawful and specific demand (TRS-B29) |
+| Data | Legal basis, scope asked, scope given and approvers (TRS-F10.R6) |
+| Validation and rules | TRS-B17, TRS-B29; the narrowest set is given |
+| System behaviour | Approved demands are counted in the transparency report (TRS-F10.R7) |
+| Success | Demand answered with the approved scope |
+| Failure and recovery | Requester approves own request: refused (TRS-F06.R5) |
+| Back, deep link, session | [return] TRS-S21 |
+| Requirements and tests | TRS-F10.R6, R7; TRS-F06.R5 |
+
+#### NAV-GF-0705 — TRS-S24 Grievance form and transparency page → TRS-S18 Policy documents
+
+| Field | Contract |
+|---|---|
+| Trigger and action | A policy link on the grievance or transparency page; TRS-P54 |
+| Actor and context | Anyone, without an account |
+| Permission and preconditions | Public |
+| Data | Any published version of a policy |
+| Validation and rules | OPEN: TRS-F07 policy rules are not joined in this increment |
+| System behaviour | Navigation |
+| Success | TRS-S18 public reading at `/policies/{policySlug}` |
+| Failure and recovery | Missing language: "This text is not available in Hindi yet. You can read it in English." |
+| Back, deep link, session | Back to TRS-S24. The form itself accepts a grievance without an account, gives a reference at once and names the officer (TRS-F10.R4, A3) |
+| Requirements and tests | TRS-F10.R4; TRS-F10.A3/T3 |
+
 ## 6. Text-only destination resolution
 
 **Status:** RESOLVED at the navigation-row level on 27 December 2026 (UXF-001). Every one of the 405 navigation rows now names a screen ID or a defined tag in both halves. The tag vocabulary and the per-row resolution are in [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags).
@@ -1954,8 +2170,8 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Entry/exit completeness | 405 / 405 rows name a screen ID or defined tag in both halves | Repeat after any screen change |
 | Entry/exit reciprocity | Every entry-declared edge is now in its source's exit row, except the 33 from the PLT-S01 rule; 400 exit edges are not echoed in the destination's entry, which is expected because an entry names the main ways in | RESOLVED (UXF-023) |
 | Source permission captured | Source access context copied for every candidate edge | Recheck destination authorization and action permission |
-| Trigger/action IDs | Written with API operation IDs for the 58 transitions in §5.1 to §5.3; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
-| Preconditions/data/validation | COMPLETE-DRAFT for 58 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2), 11 learning and organizations (§5.3); OPEN for the remainder | Contract fields above and source evidence |
+| Trigger/action IDs | Written with API operation IDs for the 72 transitions in §5.1 to §5.4; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
+| Preconditions/data/validation | COMPLETE-DRAFT for 72 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2), 11 learning and organizations (§5.3), 14 privacy requests (§5.4); OPEN for the remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
 | External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in has no contract yet (UXF-024) | Contract for consumer sign-in providers; owner review |
@@ -1964,7 +2180,7 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 
 ## 9. Immediate work queue
 
-1. Complete the remaining transition contracts, grouped by domain. The main sign-in, payment, assessment, hiring, support, learning and organization-creation paths are drafted in §5.1 to §5.3; next are privacy requests, the remaining hiring and learning links, and the other domains.
+1. Complete the remaining transition contracts, grouped by domain. The main sign-in, payment, assessment, hiring, support, learning, organization-creation and privacy-request paths are drafted in §5.1 to §5.4; next are the remaining links of those domains and the other domains.
 2. Write the consumer sign-in provider contract that IDN-F01 cites but INT-48 does not cover (UXF-024).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
