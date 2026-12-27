@@ -1383,14 +1383,14 @@ Shared facts for the sign-in contracts: answers never reveal whether an account 
 |---|---|
 | Trigger and action | A sponsor funds grant places at `o/billing/grants` (PAY-P19 `POST X/grants` with a budget or 1 to 100,000 places), which opens checkout for the grant |
 | Actor and context | Sponsor organization member with `payments.discount.manage` |
-| Permission and preconditions | `payments.discount.manage`; for an organization purchase also PAY-F05 |
+| Permission and preconditions | `payments.discount.manage`; paid or approved funding for the grant (PAY-F03 preconditions). For an order on account: verified organization, complete billing details and approved terms, with `payments.billing.manage` and step-up (PAY-F05) |
 | Data | Grant order with the number of funded places |
-| Validation and rules | PAY-F03; PAY-B02; a refund of an order with a grant returns the sponsor's part to the grant (PAY-F08 edge cases) |
-| System behaviour | As NAV-GF-0259 once the order exists |
+| Validation and rules | PAY-B06, PAY-B07, PAY-B08, PAY-B34; PAY-B02. For an order on account also PAY-B12, PAY-B35, PAY-B36. A refund of an order with a grant returns the sponsor's part to the grant (PAY-F08 edge cases) |
+| System behaviour | As NAV-GF-0259 once the order exists. The funder is recorded on each order line that uses the grant (PAY-F03.R4); a grant stops when its balance is used, and the sponsor is told at 80% and 100% (PAY-F03.R6) |
 | Success | PAY-S02 for the grant order, then PAY-S03 |
-| Failure and recovery | As NAV-GF-0259 |
+| Failure and recovery | As NAV-GF-0259. On account: "This order is above your open credit of {amount}. Pay now or ask for a higher limit." (PAY-F05.R4) |
 | Back, deep link, session | Back to PAY-S12 |
-| Requirements and tests | OPEN: join to PAY-F03 and PAY-F05 acceptance criteria |
+| Requirements and tests | PAY-F03.R4, R6; PAY-F05.R4; PAY-F05.A2/T2, A4/T4. OPEN: no acceptance criterion covers the sponsor's grant checkout itself |
 
 ### 5.2 Assessment, hiring and support path contracts
 
@@ -1449,14 +1449,14 @@ Shared facts for the assessment contracts: the server sets the deadline (ASM-F06
 |---|---|
 | Trigger and action | Opening a coding question inside the test; run ASM-P10–P12, save ASM-P15, submit ASM-P16 |
 | Actor and context | Test taker inside a live attempt |
-| Permission and preconditions | Live attempt; the item is of coding type |
-| Data | Code and run results; hidden tests are never sent (ASM-F06.R9) |
-| Validation and rules | ASM-F02, ASM-F03 |
-| System behaviour | Runs are queued and executed in isolation (ASM-F03); the attempt clock keeps running |
+| Permission and preconditions | `assessment.attempt.take` during the person's own live attempt (ASM-F02 permissions); the item is a code or SQL question |
+| Data | Code and run results; the draft is saved within 5 seconds of a change and restored on any device (ASM-F02.R2); hidden tests are never sent (ASM-F06.R9) |
+| Validation and rules | ASM-B05–B08, ASM-B22; size limits of the execution contract and the question's allowed languages; runtime name, exact version and limits are shown (ASM-F02.R4); completion is off in tests unless the author allows it (ASM-F02.R1) |
+| System behaviour | Each job runs in a new sandbox with no network route, credentials or personal data, destroyed within 10 seconds (ASM-F03.R2, R3); expected output is compared outside the sandbox (ASM-F03.R4); running tests come first in the queue (ASM-F03.R7); runs are limited to 10 a minute (ASM-F02.R6). The attempt clock keeps running |
 | Success | The workspace embedded in ASM-S09; [return] ASM-S09 |
-| Failure and recovery | Waiting: "Your code is in the queue." Platform fault: "We could not run this. Your code is saved." Offline: Run disabled. A code job ending in `platform_error` holds the score and repeats the job (ASM-F07 edge cases) |
-| Back, deep link, session | Same session rule as ASM-S09 |
-| Requirements and tests | ASM-F06.R9; OPEN: join to ASM-F02 and ASM-F03 acceptance criteria |
+| Failure and recovery | Waiting: "Your code is in the queue." Platform fault: "We could not run this. Your code is saved and this run does not count"; it is marked `platform_error`, retried twice and never scored as wrong (ASM-F03.R5). Too many runs: "You can run code again in 20 seconds" and the draft is kept (ASM-F02.A4). Memory: "Your program used more than 256 MB". Offline: Run disabled |
+| Back, deep link, session | Same session rule as ASM-S09. The person can leave the editor with a documented key and focus is never trapped (ASM-F02.R5) |
+| Requirements and tests | ASM-F02.R1, R2, R4–R6; ASM-F02.A1/T1, A2/T2, A3/T3, A4/T4; ASM-F03.R2–R5, R7; ASM-F03.A1/T1, A4/T4, A7/T7; ASM-F06.R9 |
 
 #### NAV-GF-0015 — ASM-S10 Result → SKL-S02 Skill and its evidence
 
@@ -1479,14 +1479,14 @@ Shared facts for the assessment contracts: the server sets the deadline (ASM-F06
 |---|---|
 | Trigger and action | "See your credential" when the result created one |
 | Actor and context | Holder |
-| Permission and preconditions | Passed, released evaluation that the exam grants a credential for |
-| Data | Credential created from ASM-V02 |
-| Validation and rules | CRD rules; name confirmation before signing ("It can't be changed after signing without a new certificate") |
-| System behaviour | Navigation |
+| Permission and preconditions | Holder only; a passed, released evaluation for an exam whose published template grants a credential; the issuing organization is verified and not restricted at signing (CRD-F02.R1) |
+| Data | A credential issued from ASM-V02 with the template's criteria and conditions printed on it (CRD-F02.R2), signed with the issuer's own key (CRD-F02.R3) |
+| Validation and rules | CRD-B02, CRD-B03, CRD-B04, CRD-B07, CRD-B21, SKL-B08; the holder confirms the printed name before the first credential is issued (CRD-F02.R5) |
+| System behaviour | Navigation. At most one active credential per holder, template and source, however often ASM-V02 arrives (CRD-F02.R4). The credential stays private until the holder acts (CRD-F01.R1) |
 | Success | CRD-S02 |
-| Failure and recovery | A regrade that crosses the pass mark upwards creates evidence and credentials, and the earlier result stays in the history (ASM-F07 edge cases). Revoked: reason, date and "Contest this" |
+| Failure and recovery | Issuer restricted between the result and signing: nothing is issued and the holder sees who must act (CRD-F02 edge cases). A regrade that crosses the pass mark upwards creates evidence and credentials, and the earlier result stays in the history (ASM-F07 edge cases). Revoked: reason, date and "Contest this" |
 | Back, deep link, session | Back to ASM-S10 |
-| Requirements and tests | OPEN: join to the CRD issuing feature's acceptance criteria |
+| Requirements and tests | CRD-F02.R1–R5; CRD-F02.A1/T1, A2/T2; CRD-F01.R1; CRD-F01.A1/T1 |
 
 #### NAV-GF-0722 — ASM-S10 Result → ASM-S15 Your explanation
 
