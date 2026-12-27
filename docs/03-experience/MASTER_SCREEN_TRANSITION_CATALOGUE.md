@@ -1916,7 +1916,7 @@ Shared facts for the learning contracts: one enrolment per person and course, wi
 
 ### 5.4 Privacy request path contracts
 
-These 14 transitions carry every field of §3, in the same form as §5.1 to §5.3: 8 on the person's side (privacy centre, my data, delete account, account status) and 6 on the staff side (privacy desk, grievances, the public grievance page). Each field comes from IDN-F07, IDN-F08, TRS-F10, their API operations and the screen specifications. A field the sources do not settle says OPEN. **Status of every contract below: DRAFT CONTRACT — all §3 fields written and joined to canonical IDs; not validated, because no test has run and no permission review has been done.**
+These 14 transitions carry every field of §3, in the same form as §5.1 to §5.3: 8 on the person's side (privacy centre, my data, delete account, account status) and 6 on the staff side (privacy desk, grievances, the public grievance page). Each field comes from IDN-F07, IDN-F08, TRS-F10, their API operations and the screen specifications. A field the sources do not settle says OPEN. The joins to PRO-F05, ORG-F09, PLT-F06, TRS-F02, TRS-F03 and TRS-F07 were added on 27 December 2026 in a second pass. **Status of every contract below: DRAFT CONTRACT — all §3 fields written and joined to canonical IDs; not validated, because no test has run and no permission review has been done.**
 
 Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B09) and is refused for 72 hours after a recovery (IDN-B14); one open export and one open deletion at a time (IDN-F08 validation); data requests are answered within 30 days, and requests from a new device or after a changed contact wait for an identity check (TRS-B23).
 
@@ -1941,14 +1941,14 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 |---|---|
 | Trigger and action | "Who sees my profile"; PRO-P28 reads, PRO-P29 changes audiences or hides everything |
 | Actor and context | Profile owner |
-| Permission and preconditions | Owner of the profile |
-| Data | Audience per profile section |
-| Validation and rules | OPEN: PRO visibility rules are not joined in this increment |
-| System behaviour | Narrower: search follows within a minute; other search engines may take days (PRO-S08 states) |
+| Permission and preconditions | `profile.visibility.manage` on the own profile; account `active` (PRO-F05) |
+| Data | One audience for each section and an optional, narrower one for each entry (PRO-F05.R1) |
+| Validation and rules | PRO-B04–B11, PRO-B13; the audience must be allowed for the section, age and release; "public" and "signed-in people" are refused for the fields of PRO-B07, also through the API (PRO-F05.R3) |
+| System behaviour | Before a wider audience is saved, the screen says who gains access (PRO-F05.R5). A narrower audience applies to the next request and is passed to search under INT-03 (PRO-F05.R4). The same access check serves profile pages, search, exports, recruiter views, suggestions and "View as" (PRO-F05.R2) |
 | Success | Wider: "Everyone who is signed in will see your experience." Narrower: "Hidden now." "Everything is hidden. Undo" |
-| Failure and recovery | OPEN: error state not specified on PRO-S08 |
-| Back, deep link, session | Back to IDN-S14 |
-| Requirements and tests | OPEN: join to the PRO visibility feature's acceptance criteria |
+| Failure and recovery | Not allowed: the choice is shown as unavailable with the reason, for example "Contact details can't be public"; the API answers 422 with PRO-B07 (PRO-F05.A5). Two devices change different sections at once: both are kept or one gets a conflict, and no section becomes wider than chosen (PRO-F05.A6) |
+| Back, deep link, session | Back to IDN-S14. "Hide everything" makes all three changes in one transaction and offers undo for 10 seconds (PRO-F05.R8) |
+| Requirements and tests | PRO-F05.R1–R5, R8; PRO-F05.A1/T1, A3/T3, A5/T5, A6/T6 |
 
 #### NAV-GF-0758 — IDN-S14 Privacy centre → ORG-S20 Share my skills
 
@@ -1956,14 +1956,14 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 |---|---|
 | Trigger and action | "Skills my employer sees"; ORG-P60 |
 | Actor and context | Employee who is a member of an organization |
-| Permission and preconditions | Own membership |
-| Data | Chosen shared skills: all, some or none |
-| Validation and rules | OPEN: ORG skill-sharing rules are not joined in this increment |
-| System behaviour | [stay] saved on ORG-S20; a withdrawal removes the person from employer search by the stated time |
+| Permission and preconditions | Active membership with a workforce record; the plan includes workforce; the employee alone controls sharing (ORG-F09) |
+| Data | Chosen shared skills: all, some or none. The choice is recorded as consent with purpose `workforce_skills` for that organization (ORG-F09.R1) |
+| Validation and rules | ORG-B19, ORG-B20, ORG-B23, ORG-B27; sharing stays off until the employee turns it on (ORG-F09.R1) |
+| System behaviour | [stay] saved on ORG-S20. Withdrawn skills leave search, lists and future exports within 24 hours (ORG-F09.R3). Sharing status is never a filter, an export column or a statistic by unit (ORG-F09.R5) |
 | Success | First: "{name} cannot see your skills. You can share all, some or none. If you share none, it shows 'Not shared', the same as for anyone who has not answered." |
-| Failure and recovery | After withdrawal: "Removed from search by {time}." |
+| Failure and recovery | After withdrawal: "Removed from search by {time}." People who refused, withdrew or never answered all show "Not shared" (ORG-F09.R2). The employee leaves: sharing ends that day |
 | Back, deep link, session | [return] IDN-S14 |
-| Requirements and tests | OPEN: join to ORG-F09 acceptance criteria |
+| Requirements and tests | ORG-F09.R1–R3, R5; ORG-F09.A1/T1, A2/T2 |
 
 #### NAV-GF-0115 — IDN-S15 My data → IDN-S16 Delete account
 
@@ -1986,14 +1986,14 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 |---|---|
 | Trigger and action | "My files"; PLT-P31 lists own files and storage |
 | Actor and context | Signed-in person |
-| Permission and preconditions | Own files |
+| Permission and preconditions | Own files; reads follow the owning domain's decision (PLT-F06 permissions) |
 | Data | Files added to profile, projects and messages, with storage used |
-| Validation and rules | PLT file rules (OPEN: not joined in this increment) |
-| System behaviour | Navigation; a delete uses PLT-P30 |
+| Validation and rules | PLT-B20–B24; a file whose state is not `ready` cannot be read (PLT-F06.R1) |
+| System behaviour | Storage used and available is shown, with warnings at 80% and 100% (PLT-F06.R9). A delete with PLT-P30 erases the original, renditions, extracted text and caches within 24 hours (PLT-F06.R8) |
 | Success | PLT-S08 list. Empty: "Files you add to your profile, projects and messages appear here." |
-| Failure and recovery | OPEN: delete failure message not specified |
+| Failure and recovery | Rejected file: "We could not accept this file because it did not pass the safety check." OPEN: the message when a delete fails is not specified |
 | Back, deep link, session | Back to IDN-S15 |
-| Requirements and tests | OPEN: join to the PLT file feature's acceptance criteria |
+| Requirements and tests | PLT-F06.R1, R8, R9; PLT-F06.A7/T7 |
 
 #### NAV-GF-0116 — IDN-S16 Delete account → IDN-S24 Account status
 
@@ -2031,14 +2031,14 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 |---|---|
 | Trigger and action | "Appeal" on a restricted account; TRS-P04 reads the decision, TRS-P05 appeals |
 | Actor and context | Person whose account is `restricted` |
-| Permission and preconditions | A moderation decision about the person, inside the appeal period |
-| Data | Decision, reason and the appeal text |
-| Validation and rules | TRS-F03 rules (OPEN: not joined in this increment) |
-| System behaviour | The appeal goes to a person who did not take part in the decision |
+| Permission and preconditions | `trust.appeal.create` for the affected person; an action, or a closed S0 or S1 report, not older than 30 days (TRS-F03 preconditions); the appeal stays usable while the account is suspended or banned (TRS-F03.R1) |
+| Data | The decision and its reason; an appeal statement of at least 20 characters |
+| Validation and rules | TRS-B06, TRS-B09, TRS-B12; one appeal for each action and party |
+| System behaviour | Only reviewers who neither decided, approved nor quality-checked the case are assigned (TRS-F03.R2). The target date is shown from the first moment, and the person is told before it is missed, with a new date (TRS-F03.R5) |
 | Success | "Your appeal is in. A person who did not take part in the decision will answer by 16 January." |
-| Failure and recovery | Too late: "The time to appeal ended on 9 February 2027. If you have new facts, contact support." with a link to TRS-S09 |
-| Back, deep link, session | A banned person reaches TRS-S03 through a signed link |
-| Requirements and tests | OPEN: join to TRS-F03 acceptance criteria |
+| Failure and recovery | Too late: "The time to appeal ended on 9 February 2027. If you have new facts, contact support." with a link to TRS-S09. Already appealed: the second is refused and the first is shown (TRS-F03.A4). Reversal: everything the action changed returns within 10 minutes, or what cannot be restored is listed (TRS-F03.R4) |
+| Back, deep link, session | A banned person reaches TRS-S03 through a signed link within 30 days and can reach nothing else (TRS-F03.A3) |
+| Requirements and tests | TRS-F03.R1, R2, R4, R5; TRS-F03.A1/T1, A2/T2, A3/T3, A4/T4, A5/T5 |
 
 #### NAV-GF-0703 — TRS-S21 Staff home → TRS-S22 Privacy desk
 
@@ -2091,14 +2091,14 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 |---|---|
 | Trigger and action | "Open a case" on a grievance; TRS-P63 |
 | Actor and context | Grievance officer |
-| Permission and preconditions | `trust.grievance.handle` |
+| Permission and preconditions | `trust.grievance.handle` to open the case; deciding it needs `trust.case.decide`, a staff session with step-up and no conflict of interest (TRS-F02 preconditions) |
 | Data | The grievance becomes the source of a moderation case |
-| Validation and rules | OPEN: TRS-F02 case rules are not joined in this increment |
-| System behaviour | Case created and linked to the grievance |
+| Validation and rules | TRS-B01, TRS-B03, TRS-B05–B08, TRS-B10–B12, TRS-B26, TRS-B30; a decision is refused without clause, facts, action, duration and notice (TRS-F02.R3) |
+| System behaviour | Case created and linked to the grievance; content, author ID, times, versions, context and file hashes are kept as evidence readable only inside the case (TRS-F02.R2); one active claim at a time (TRS-F02.R5) |
 | Success | TRS-S05 |
-| Failure and recovery | Held by another reviewer: "Another reviewer is working on this case." |
+| Failure and recovery | Held by another reviewer: "Another reviewer is working on this case." with a read-only view; a save on an outdated version is refused (TRS-F02.A5). A reviewer connected to the reported person is refused and the attempt is logged (TRS-F02.A6) |
 | Back, deep link, session | Back to TRS-S23 |
-| Requirements and tests | OPEN: join to TRS-F02 acceptance criteria |
+| Requirements and tests | TRS-F02.R2, R3, R5; TRS-F02.A2/T2, A5/T5, A6/T6 |
 
 #### NAV-GF-0427 — TRS-S23 Grievances and demands → TRS-S14 Approvals
 
@@ -2123,12 +2123,12 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 | Actor and context | Anyone, without an account |
 | Permission and preconditions | Public |
 | Data | Any published version of a policy |
-| Validation and rules | OPEN: TRS-F07 policy rules are not joined in this increment |
+| Validation and rules | TRS-B19, TRS-B20, TRS-B21; every published policy version stays readable with its dates and languages, so that the version a person accepted can always be shown (TRS-F07.R8) |
 | System behaviour | Navigation |
 | Success | TRS-S18 public reading at `/policies/{policySlug}` |
 | Failure and recovery | Missing language: "This text is not available in Hindi yet. You can read it in English." |
 | Back, deep link, session | Back to TRS-S24. The form itself accepts a grievance without an account, gives a reference at once and names the officer (TRS-F10.R4, A3) |
-| Requirements and tests | TRS-F10.R4; TRS-F10.A3/T3 |
+| Requirements and tests | TRS-F10.R4; TRS-F10.A3/T3; TRS-F07.R8. OPEN: no acceptance criterion covers public policy reading |
 
 ## 6. Text-only destination resolution
 
