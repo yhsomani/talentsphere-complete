@@ -547,13 +547,14 @@ if (!classesSection.includes("R0 to R4") || !classesSection.includes("Every SQL 
 }
 // The limits of agent automation, kept in GOVERNANCE.md since the separate
 // design document was merged into it on 2026-12-23.
-const limitsStart = governance.indexOf("## 8. What agent automation can and cannot do");
+const limitsMatch = /^## \d+\. What agent automation can and cannot do$/m.exec(governance);
+const limitsStart = limitsMatch ? limitsMatch.index : -1;
 const limitsNext = governance.indexOf("\n## ", limitsStart + 5);
 const limitsEnd = limitsNext > limitsStart ? limitsNext : governance.length;
 const limits = limitsStart >= 0 ? governance.slice(limitsStart, limitsEnd) : "";
 if (limits.length > 7000 || !limits.includes("it grants no authority") ||
     !limits.includes("stay with the owner")) {
-  fail("GOVERNANCE.md section 8 must state the limits of agent automation and stay short, not duplicate the execution skill.");
+  fail("GOVERNANCE.md section \"What agent automation can and cannot do\" must state the limits of agent automation and stay short, not duplicate the execution skill.");
 }
 const ssot = readFileSync("SSOT.md", "utf8");
 if (!ssot.includes("It is not a description of any software") || !ssot.includes("does not by itself approve any work")) {
