@@ -400,27 +400,27 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0304 | PRJ-S10 | PRJ-S12 | PRJ | R4 | PRJ-F07 | Signed in, 18 or older | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0305 | PRJ-S11 | PRJ-S08 | PRJ | R4 | PRJ-F07 | Signed in, 18 or older; poster sees interests | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0306 | PRJ-S12 | PRJ-S11 | PRJ | R4 | PRJ-F07 | Adult poster; organization with projects.opportunity.publish | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0307 | PRO-S02 | PRO-S03 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0308 | PRO-S02 | PRO-S04 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0309 | PRO-S02 | PRO-S08 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0307 | PRO-S02 | PRO-S03 | PRO | R1 | PRO-F02 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0308 | PRO-S02 | PRO-S04 | PRO | R1 | PRO-F02 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0309 | PRO-S02 | PRO-S08 | PRO | R1 | PRO-F02 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0310 | PRO-S02 | PRO-S11 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0311 | PRO-S02 | PRO-S13 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0311 | PRO-S02 | PRO-S13 | PRO | R1 | PRO-F02 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0312 | PRO-S02 | PRO-S15 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0313 | PRO-S02 | PRO-S16 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0314 | PRO-S03 | PRO-S02 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0315 | PRO-S04 | PRO-S05 | PRO | R1 | PRO-F03 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0316 | PRO-S05 | PRO-S02 | PRO | R1 | PRO-F03 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0317 | PRO-S06 | PRO-S07 | PRO | R1 | PRO-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0314 | PRO-S03 | PRO-S02 | PRO | R1 | PRO-F02 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0315 | PRO-S04 | PRO-S05 | PRO | R1 | PRO-F03 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0316 | PRO-S05 | PRO-S02 | PRO | R1 | PRO-F03 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0317 | PRO-S06 | PRO-S07 | PRO | R1 | PRO-F04 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0318 | PRO-S06 | PRO-S04 | PRO | R1 | PRO-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0319 | PRO-S07 | PRO-S06 | PRO | R1 | PRO-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0320 | PRO-S08 | PRO-S09 | PRO | R1 | PRO-F05 | Owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0321 | PRO-S08 | PRO-S11 | PRO | R1 | PRO-F05 | Owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0319 | PRO-S07 | PRO-S06 | PRO | R1 | PRO-F04 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0320 | PRO-S08 | PRO-S09 | PRO | R1 | PRO-F05 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0321 | PRO-S08 | PRO-S11 | PRO | R1 | PRO-F05 | Owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0322 | PRO-S10 | PRO-S14 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0323 | PRO-S11 | PRO-S10 | PRO | R1 | PRO-F06 | Adult owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0323 | PRO-S11 | PRO-S10 | PRO | R1 | PRO-F06 | Adult owner | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0324 | PRO-S12 | PRO-S09 | PRO | R1 | PRO-F07 | Adult owner | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0325 | PRO-S12 | IDN-S14 | PRO | R1 | PRO-F07 | Adult owner | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0326 | PRO-S13 | PRO-S14 | PRO | R3 | PRO-F08 | Adult | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0327 | PRO-S14 | PRO-S13 | PRO | R3 | PRO-F08 | Connected adult writer | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0326 | PRO-S13 | PRO-S14 | PRO | R3 | PRO-F08 | Adult | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0327 | PRO-S14 | PRO-S13 | PRO | R3 | PRO-F08 | Connected adult writer | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0328 | PRO-S15 | PRO-S08 | PRO | R3 | PRO-F09 | Adult owner | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0329 | PRO-S16 | PRO-S09 | PRO | R5 | PRO-F10 | Owner | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0330 | REC-S01 | REC-S03 | REC | R1 | REC-F02, REC-F08 | recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work | EDGE-IDENTIFIED; contract OPEN |
@@ -745,9 +745,9 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0649 | PRO-S01 | JOB-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0650 | PRO-S01 | LRN-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0651 | PRO-S01 | ORG-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0652 | PRO-S01 | PRO-S02 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0652 | PRO-S01 | PRO-S02 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0653 | PRO-S10 | CRD-S07 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0654 | PRO-S10 | MSG-S04 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0654 | PRO-S10 | MSG-S04 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0655 | PRO-S10 | PRJ-S03 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0656 | PRO-S10 | SOC-S01 | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0657 | REC-S08 | ASM-S19 | REC | R1 | REC-F05 | The candidate | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
@@ -967,8 +967,8 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0871 | PRJ-S03 | PRJ-S02 | PRJ | R1, R2, R3 | PRJ-F01, PRJ-F03, PRJ-F04, PRJ-F06 | By visibility; public when published publicly | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0872 | PRJ-S03 | SOC-S06 | PRJ | R1, R2, R3 | PRJ-F01, PRJ-F03, PRJ-F04, PRJ-F06 | By visibility; public when published publicly | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0873 | PRJ-S08 | PRJ-S12 | PRJ | R3 | PRJ-F05 | Owner and accepted members | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0874 | PRO-S01 | PRO-S03 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
-| NAV-GF-0875 | PRO-S01 | PRO-S04 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
+| NAV-GF-0874 | PRO-S01 | PRO-S03 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | DRAFT-CONTRACT, all §3 fields (§5.5) |
+| NAV-GF-0875 | PRO-S01 | PRO-S04 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | DRAFT-CONTRACT, all §3 fields (§5.5) |
 | NAV-GF-0876 | PRO-S01 | SKL-S01 | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0877 | PRO-S02 | MNT-S01 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
 | NAV-GF-0878 | PRO-S02 | ORG-S15 | PRO | R1 | PRO-F02 | Owner | EDGE-IDENTIFIED (entry-declared; mirrored in source exit 2026-12-27); contract OPEN |
@@ -1024,7 +1024,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 
 ## 5. Critical-path transition contracts
 
-The 72 contracts below carry every §3 field and are joined to canonical requirement, acceptance, test and rule IDs where the sources have them: §5.1 sign-in and payment (24), §5.2 assessment, hiring and support (23), §5.3 learning and organizations (11), §5.4 privacy requests (14), all written on 27 December 2026. They replace the 26 shorter contracts of 26 December 2026, which lacked those IDs. Every other edge in §4 (855) is still `EDGE-IDENTIFIED`.
+The 90 contracts below carry every §3 field and are joined to canonical requirement, acceptance, test and rule IDs where the sources have them: §5.1 sign-in and payment (24), §5.2 assessment, hiring and support (23), §5.3 learning and organizations (11), §5.4 privacy requests (14), §5.5 profile (18), all written on 27 December 2026. They replace the 26 shorter contracts of 26 December 2026, which lacked those IDs. Every other edge in §4 (837) is still `EDGE-IDENTIFIED`.
 
 ### 5.1 Sign-in and payment path contracts
 
@@ -2130,6 +2130,282 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 | Back, deep link, session | Back to TRS-S24. The form itself accepts a grievance without an account, gives a reference at once and names the officer (TRS-F10.R4, A3) |
 | Requirements and tests | TRS-F10.R4; TRS-F10.A3/T3; TRS-F07.R8. OPEN: no acceptance criterion covers public policy reading |
 
+### 5.5 Profile path contracts
+
+These 18 transitions carry every field of §3, in the same form as §5.1 to §5.4. They cover onboarding, the profile and its entries, résumé import and résumés, visibility and the public page, and recommendations. Each field comes from PRO-F01 to PRO-F08, their API operations and the screen specifications. A field the sources do not settle says OPEN. **Status of every contract below: DRAFT CONTRACT — all §3 fields written and joined to canonical IDs; not validated, because no test has run and no permission review has been done.**
+
+Shared facts: every profile write needs an `active` account and acts only on the own profile, so another member's change answers 404 (PRO-F02.A6); no profile field asks for birth date, gender, marital status, religion, caste or identity numbers (PRO-F02.R7); no audience changes until the person confirms it (PRO-F01.R5).
+
+#### NAV-GF-0652 — PRO-S01 Welcome → PRO-S02 My profile
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Finishing or skipping the welcome steps when the chosen intent is the profile, or when no task brought the person; PRO-P04 saves, skips or dismisses a step |
+| Actor and context | New signed-in person |
+| Permission and preconditions | `profile.profile.update`, `profile.visibility.manage` on the own profile; account `active` |
+| Data | Name, up to 2 intents and up to 10 skills; each step is saved on its own (PRO-F01.R2) |
+| Validation and rules | PRO-B01, PRO-B05, PRO-B13, PRO-B24; name 1 to 120 characters |
+| System behaviour | No more than 6 steps; every step can be skipped and onboarding left from any step (PRO-F01.R1, R3) |
+| Success | PRO-S02 with "Done. Only you can see your profile", or "Signed-in people can now see your experience" if the person confirmed that audience |
+| Failure and recovery | A step fails to save: the answer stays with "Try again", and other steps are unaffected. Skipping everything leaves the profile private (PRO-F01.A2) |
+| Back, deep link, session | The next visit, on any device, continues at the first open step (PRO-F01.A3). A person who came from another task returns to it instead (PRO-F01.R4, A4) |
+| Requirements and tests | PRO-F01.R1–R5; PRO-F01.A1/T1, A2/T2, A3/T3, A4/T4, A5/T5 |
+
+#### NAV-GF-0874 — PRO-S01 Welcome → PRO-S03 Entry form
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Add your latest job, course or project" inside a welcome step; PRO-P05, PRO-P08 or PRO-P11 |
+| Actor and context | New signed-in person |
+| Permission and preconditions | `profile.profile.update`; account `active` |
+| Data | One entry with source, status, audience limit and order (PRO-F02.R1) |
+| Validation and rules | PRO-B01, PRO-B02, PRO-B03, PRO-B06, PRO-B24, PRO-B32 |
+| System behaviour | The entry saves on its own; onboarding continues after it |
+| Success | The entry is saved. OPEN: PRO-S03 lists only PRO-S02 as its exit, so the return to the next welcome step is not specified |
+| Failure and recovery | As NAV-GF-0307 |
+| Back, deep link, session | Leaving keeps the earlier steps (PRO-F01.R2) |
+| Requirements and tests | PRO-F01.R2; PRO-F02.R1 |
+
+#### NAV-GF-0875 — PRO-S01 Welcome → PRO-S04 Import a file
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Bring in a résumé" inside a welcome step; PRO-P15 starts the import, upload by PLT-F06 |
+| Actor and context | New signed-in person |
+| Permission and preconditions | `profile.resume.manage` on own data |
+| Data | The file only; nothing is written to the profile before the review is saved (PRO-F03.R1) |
+| Validation and rules | PRO-B14–B17, PRO-B21; file type checked by content |
+| System behaviour | Reading continues while onboarding goes on, and a notice appears when it is ready (PRO-F01 edge cases) |
+| Success | PRO-S01: "Your file is still being read. We'll tell you when it's ready." |
+| Failure and recovery | As NAV-GF-0308 |
+| Back, deep link, session | The review opens later from the notice (PRO-S05) |
+| Requirements and tests | PRO-F03.R1, R5; PRO-F01 edge cases |
+
+#### NAV-GF-0307 — PRO-S02 My profile → PRO-S03 Entry form
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Add" or "Edit" on a section; PRO-P05–P13 add, change or remove education, experience or items |
+| Actor and context | Profile owner |
+| Permission and preconditions | `profile.profile.update` on the own profile |
+| Data | Entry fields; dates by month and year or by year alone, a current role without an end (PRO-F02.R2) |
+| Validation and rules | PRO-B01–B03, PRO-B06, PRO-B24, PRO-B32; end not before start; headline up to 160, summary up to 2,600, description up to 4,000 characters; up to 100 entries per section; links pass the unsafe-link check |
+| System behaviour | Changing a verified field asks first, and the mark goes within 10 seconds of the save (PRO-F02.R4) |
+| Success | PRO-S03 with the form; on a confirmed job: "Example Ltd confirmed this job. If you change the title or dates, the mark goes until they confirm again." |
+| Failure and recovery | "The end date is before the start date." with focus on the end date (PRO-F02.A1). Section full: "You can keep 100 entries here. Remove one to add another." |
+| Back, deep link, session | Two tabs on one entry: the second save gets a conflict with both versions (PRO-F02.R8, A5) |
+| Requirements and tests | PRO-F02.R1, R2, R4, R8; PRO-F02.A1/T1, A2/T2, A3/T3, A5/T5, A6/T6 |
+
+#### NAV-GF-0314 — PRO-S03 Entry form → PRO-S02 My profile
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Save or cancel |
+| Actor and context | Profile owner |
+| Permission and preconditions | As NAV-GF-0307 |
+| Data | The saved entry with its status words from PRO-B02 (PRO-F02.R3) |
+| Validation and rules | PRO-B02 |
+| System behaviour | A suggested entry is added only after the person accepts it (PRO-F02.R6; PRO-P50) |
+| Success | PRO-S02 with the entry in place; ordering uses "Move up" and "Move down" (PRO-P14) |
+| Failure and recovery | After a current job is saved: "Hide your open-to-work sign from Example Ltd?" A removal can be undone (PRO-P14) |
+| Back, deep link, session | Cancel returns without saving |
+| Requirements and tests | PRO-F02.R3, R6; PRO-F02.A4/T4 |
+
+#### NAV-GF-0308 — PRO-S02 My profile → PRO-S04 Import a file
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Import a résumé or data export"; PRO-P15 |
+| Actor and context | Profile owner; adult or teen |
+| Permission and preconditions | `profile.resume.manage` on own data |
+| Data | The file; a ZIP is limited to 1,000 files and 200 MB unpacked |
+| Validation and rules | PRO-B14–B17, PRO-B21; type by content, not by name |
+| System behaviour | A file of up to 5 pages is read within 30 seconds for 95 of 100 files (target), and the person may leave meanwhile (PRO-F03.R5); text inside the file is data, never an instruction (PRO-F03.R8) |
+| Success | PRO-S05 when reading ends |
+| Failure and recovery | Password-protected: "Remove the password and upload again." Scan failed: "This file could not be checked, so it was not opened." Unsafe: "This file is not safe and was deleted." Too large a ZIP: refused and deleted (PRO-F03.A4) |
+| Back, deep link, session | The file and the read text are deleted at the times in PRO-B17, also when the import failed (PRO-F03.R6) |
+| Requirements and tests | PRO-F03.R5, R6, R8; PRO-F03.A4/T4, A6/T6 |
+
+#### NAV-GF-0315 — PRO-S04 Import a file → PRO-S05 Review import
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Reading ends; PRO-P16 returns the found items |
+| Actor and context | Profile owner |
+| Permission and preconditions | Own import |
+| Data | Found items with the source text each came from and a "Clear" or "Please check" mark (PRO-F03.R2); the data of PRO-B16 is skipped and its kinds listed (PRO-F03.R4) |
+| Validation and rules | PRO-B16 |
+| System behaviour | Likely duplicates are found by organization, title or degree and overlapping dates, and never merged without a choice (PRO-F03.R3) |
+| Success | PRO-S05: "Nothing is in your profile yet. Check each item." |
+| Failure and recovery | Image-only PDF: text recognition is tried and every item is marked "Please check". Same employer and dates: the person is asked (PRO-F03.A2) |
+| Back, deep link, session | The notice opens the same review |
+| Requirements and tests | PRO-F03.R2–R4; PRO-F03.A2/T2, A3/T3 |
+
+#### NAV-GF-0316 — PRO-S05 Review import → PRO-S02 My profile
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Save the decisions; PRO-P17 then PRO-P18 writes accepted items, all or none |
+| Actor and context | Profile owner |
+| Permission and preconditions | Own import |
+| Data | Accepted, edited and skipped items |
+| Validation and rules | PRO-B14, PRO-B17 |
+| System behaviour | All accepted items are saved or none, and a repeated save adds nothing twice (PRO-F03.R7) |
+| Success | "5 added, 1 updated, 2 skipped. Your file will be deleted tomorrow." then PRO-S02 |
+| Failure and recovery | Save sent twice with the same key: each item exists once (PRO-F03.A5). Discard: PRO-P19 deletes the file |
+| Back, deep link, session | Leaving before saving writes nothing (PRO-F03.R1) |
+| Requirements and tests | PRO-F03.R1, R7; PRO-F03.A1/T1, A5/T5 |
+
+#### NAV-GF-0317 — PRO-S06 Résumés → PRO-S07 Résumé editor
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "New résumé" or opening one; PRO-P21 creates, PRO-P22 reads |
+| Actor and context | Owner |
+| Permission and preconditions | `profile.resume.manage` on own résumés |
+| Data | Chosen profile entries; résumé-only wording is marked and never copied to the profile (PRO-F04.R2) |
+| Validation and rules | PRO-B18–B21; name 1 to 80 characters; at most 10 pages; one contact method or the platform link |
+| System behaviour | Building a résumé never changes the profile (PRO-F04.R1); drafts save 2 seconds after typing stops (PRO-F04.R8) |
+| Success | PRO-S07 with the draft |
+| Failure and recovery | Limit reached: "You have 20 résumés. Archive one first." AI draft with an invented fact: not shown, and "No good suggestion this time." (PRO-F04.R7, A4) |
+| Back, deep link, session | Another member's résumé ID answers 404 (PRO-F04.A6) |
+| Requirements and tests | PRO-F04.R1, R2, R7, R8; PRO-F04.A1/T1, A4/T4, A6/T6 |
+
+#### NAV-GF-0319 — PRO-S07 Résumé editor → PRO-S06 Résumés
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Finish" or back; PRO-P25 finishes a version, PRO-P27 makes the file |
+| Actor and context | Owner |
+| Permission and preconditions | Own draft |
+| Data | A finished version with a number, a date and the list of source entry versions (PRO-F04.R3) |
+| Validation and rules | PRO-B18–B21 |
+| System behaviour | Finished versions cannot change (PRO-F04.R3, A2); PDF with tags and reading order, plus DOCX and plain text (PRO-F04.R6) |
+| Success | "Version 4 is ready. It will not change." then PRO-S06 |
+| Failure and recovery | File could not be made: the version stays, with "Try again". Deleting a résumé that was sent archives it, and the employer keeps the version sent (PRO-F04.A3) |
+| Back, deep link, session | Opened from an application, it returns there |
+| Requirements and tests | PRO-F04.R3, R4, R6; PRO-F04.A2/T2, A3/T3, A5/T5 |
+
+#### NAV-GF-0309 — PRO-S02 My profile → PRO-S08 Visibility
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Who sees this"; PRO-P28 |
+| Actor and context | Profile owner |
+| Permission and preconditions | `profile.visibility.manage` on the own profile |
+| Data | Audiences per section and entry |
+| Validation and rules | As NAV-GF-0114 |
+| System behaviour | As NAV-GF-0114 |
+| Success | PRO-S08 |
+| Failure and recovery | As NAV-GF-0114 |
+| Back, deep link, session | Back to PRO-S02 |
+| Requirements and tests | PRO-F05.R1, R5 |
+
+#### NAV-GF-0320 — PRO-S08 Visibility → PRO-S09 View as
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "View as" a kind of reader; PRO-P30 |
+| Actor and context | Profile owner |
+| Permission and preconditions | Own profile |
+| Data | The page as that reader would get it |
+| Validation and rules | PRO-F05.R2: the same access check as real readers |
+| System behaviour | Read-only preview |
+| Success | Nothing visible: "A visitor sees \"not found\"." Current employer: "They see no open-to-work sign and can't find you in candidate search." The frame title names the reader |
+| Failure and recovery | OPEN: preview failure state not specified |
+| Back, deep link, session | [return] the screen that opened it |
+| Requirements and tests | PRO-F05.R2; PRO-F05.A4/T4 |
+
+#### NAV-GF-0321 — PRO-S08 Visibility → PRO-S11 Public page settings
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Public page"; PRO-P33 publishes, unpublishes, sets listing and handle; PRO-P34 checks a handle |
+| Actor and context | Adult owner |
+| Permission and preconditions | `profile.public_page.publish`; adult account `active` with at least a display name; at least one public section |
+| Data | Handle, published state, listing choice |
+| Validation and rules | PRO-B04, PRO-B07, PRO-B09, PRO-B13, PRO-B22, PRO-B23; handle form, reserved words and uniqueness |
+| System behaviour | The page is not listed by search engines unless the person allows it (PRO-F06.R2); an old handle redirects for 12 months and goes to nobody else (PRO-F06.R4) |
+| Success | "Your page is live at …/people/asha-rao" |
+| Failure and recovery | No public section: "Make at least one section visible to everyone first." Taken: "That name is taken" with 3 free suggestions; two people at once: one gets it (PRO-F06.A3). Reserved: "This name can't be used". Teen account: refused with `account_restricted` (PRO-F06.A6) |
+| Back, deep link, session | Back to PRO-S08 |
+| Requirements and tests | PRO-F06.R2, R4; PRO-F06.A2/T2, A3/T3, A4/T4, A6/T6 |
+
+#### NAV-GF-0323 — PRO-S11 Public page settings → PRO-S10 Person page
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "See my page"; PRO-P31 for visitors, PRO-P32 for signed-in readers |
+| Actor and context | The owner, then anyone |
+| Permission and preconditions | Reading needs no permission; fields follow each audience |
+| Data | Only sections and entries whose audience is "public" for visitors who are not signed in (PRO-F06.R1) |
+| Validation and rules | PRO-B04, PRO-B09, PRO-B22 |
+| System behaviour | Checked or not-checked status in words beside each claim (PRO-F06.R5); main content without scripts (PRO-F06.R6 target) |
+| Success | PRO-S10; the owner sees "You're viewing your own page" with an edit link |
+| Failure and recovery | Unknown, unpublished, restricted and erased profiles all answer 404 alike: "This page isn't available." (PRO-F06.R3, A5) |
+| Back, deep link, session | Shared links open the same page |
+| Requirements and tests | PRO-F06.R1, R3, R5; PRO-F06.A1/T1, A5/T5 |
+
+#### NAV-GF-0654 — PRO-S10 Person page → MSG-S04 New message or group
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Message"; MSG-P16 asks whether writing is allowed, MSG-P02 writes |
+| Actor and context | Signed-in reader |
+| Permission and preconditions | The person's contact rules allow it (MSG-P16) |
+| Data | Recipient handle |
+| Validation and rules | OPEN: MSG contact-rule feature not joined in this increment |
+| System behaviour | Contact permission is checked before the form opens |
+| Success | MSG-S04 with the recipient, then MSG-S02 |
+| Failure and recovery | OPEN: the message when writing is not allowed is not specified on these screens |
+| Back, deep link, session | Back to PRO-S10 |
+| Requirements and tests | OPEN: join to the MSG feature's acceptance criteria |
+
+#### NAV-GF-0311 — PRO-S02 My profile → PRO-S13 Recommendations
+
+| Field | Contract |
+|---|---|
+| Trigger and action | "Recommendations"; PRO-P38 lists, PRO-P39 asks a connection |
+| Actor and context | Adult owner |
+| Permission and preconditions | Adult; asks only to connected adults who have not blocked each other |
+| Data | Received, given and requested recommendations; at most 10 open requests |
+| Validation and rules | PRO-B13, PRO-B25–B27 |
+| System behaviour | Nothing is shown until the person agrees, and the person cannot change the words (PRO-F08.R2) |
+| Success | Empty: "Ask someone who worked with you. You decide whether it's shown." |
+| Failure and recovery | Not connected: "You can ask people you are connected with." |
+| Back, deep link, session | Back to PRO-S02 |
+| Requirements and tests | PRO-F08.R1, R2; PRO-F08.A1/T1 |
+
+#### NAV-GF-0326 — PRO-S13 Recommendations → PRO-S14 Write a recommendation
+
+| Field | Contract |
+|---|---|
+| Trigger and action | Answering a request to write one; PRO-P40 writes, edits, submits or declines |
+| Actor and context | Connected adult writer |
+| Permission and preconditions | `profile.recommendation.create`; both adults, connected and not blocked |
+| Data | Text 50 to 3,000 characters with the relationship and period |
+| Validation and rules | PRO-B25–B27; one recommendation per writer, person and relationship |
+| System behaviour | Two submits in two tabs give one recommendation (PRO-F08.A5) |
+| Success | "Asha will read this first and decides whether to show it. You can withdraw it at any time." |
+| Failure and recovery | Existing one: "Edit the recommendation you already wrote" |
+| Back, deep link, session | The notice opens the same form |
+| Requirements and tests | PRO-F08.R1; PRO-F08.A5/T5 |
+
+#### NAV-GF-0327 — PRO-S14 Write a recommendation → PRO-S13 Recommendations
+
+| Field | Contract |
+|---|---|
+| Trigger and action | The person decides on a received text; PRO-P41 shows, hides or asks for a correction; the writer can withdraw with PRO-P42 |
+| Actor and context | Profile owner; writer for a withdrawal |
+| Permission and preconditions | Own recommendations |
+| Data | Decision; a shown text that the writer edits goes back to the person for approval |
+| Validation and rules | PRO-B25–B27 |
+| System behaviour | A withdrawn text leaves the profile on the next request and search under INT-03 (PRO-F08.R3); recommendations given both ways within 90 days are labelled (PRO-F08.R4); no evidence or skill level comes from a recommendation (PRO-F08.R6) |
+| Success | PRO-S13 with the decision applied |
+| Failure and recovery | Writer withdraws a shown text: the next page view omits it and the person is told (PRO-F08.A2) |
+| Back, deep link, session | A reference shared with one application shows only there (PRO-F08.R5, A3) |
+| Requirements and tests | PRO-F08.R3–R6; PRO-F08.A2/T2, A3/T3, A4/T4 |
+
 ## 6. Text-only destination resolution
 
 **Status:** RESOLVED at the navigation-row level on 27 December 2026 (UXF-001). Every one of the 405 navigation rows now names a screen ID or a defined tag in both halves. The tag vocabulary and the per-row resolution are in [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags).
@@ -2170,8 +2446,8 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Entry/exit completeness | 405 / 405 rows name a screen ID or defined tag in both halves | Repeat after any screen change |
 | Entry/exit reciprocity | Every entry-declared edge is now in its source's exit row, except the 33 from the PLT-S01 rule; 400 exit edges are not echoed in the destination's entry, which is expected because an entry names the main ways in | RESOLVED (UXF-023) |
 | Source permission captured | Source access context copied for every candidate edge | Recheck destination authorization and action permission |
-| Trigger/action IDs | Written with API operation IDs for the 72 transitions in §5.1 to §5.4; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
-| Preconditions/data/validation | COMPLETE-DRAFT for 72 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2), 11 learning and organizations (§5.3), 14 privacy requests (§5.4); OPEN for the remainder | Contract fields above and source evidence |
+| Trigger/action IDs | Written with API operation IDs for the 90 transitions in §5.1 to §5.5; OPEN elsewhere | Assign stable action ID and exact trigger per branch |
+| Preconditions/data/validation | COMPLETE-DRAFT for 90 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2), 11 learning and organizations (§5.3), 14 privacy requests (§5.4), 18 profile (§5.5); OPEN for the remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
 | External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in has no contract yet (UXF-024) | Contract for consumer sign-in providers; owner review |
@@ -2180,7 +2456,7 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 
 ## 9. Immediate work queue
 
-1. Complete the remaining transition contracts, grouped by domain. The main sign-in, payment, assessment, hiring, support, learning, organization-creation and privacy-request paths are drafted in §5.1 to §5.4; next are the remaining links of those domains and the other domains.
+1. Complete the remaining transition contracts, grouped by domain. The main sign-in, payment, assessment, hiring, support, learning, organization-creation, privacy-request and profile paths are drafted in §5.1 to §5.5; next are the remaining links of those domains and the other domains.
 2. Write the consumer sign-in provider contract that IDN-F01 cites but INT-48 does not cover (UXF-024).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
