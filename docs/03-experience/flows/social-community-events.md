@@ -664,7 +664,7 @@ flowchart TD
 **Purpose:** Decide on writing from people without a relationship  
 **Access:** Adults  
 **Entry / exits:** Inbox / MSG-S02  
-**Route:** /messages/requests · **Features:** MSG-F02 · **Actions:** Accept, decline, decline and block, report, take back: MSG-P11, MSG-P12, MSG-P13, MSG-P25  
+**Route:** /messages/requests · **Features:** MSG-F02 · **Actions:** Accept, decline, decline and block, report, take back: MSG-P11, MSG-P12, MSG-P13, MSG-P25, MSG-P26  
 **Inputs:** 0 field(s) · **Validation:** —  
 **States:** Empty: 'People you don't know can ask to write to you. Their first message waits here until you decide.' Note above the buttons: 'They won't know that you have read this'
 
@@ -678,7 +678,7 @@ flowchart TD
  F -->|No| G["Loading/offline/timeout/error; preserve draft and retry safely"]
  G -->|Retry| E
  F -->|Yes| H["MSG-S03 — Requests"]
- H --> I["User interaction: Accept, decline, decline and block, report, take back: MSG-P11, MSG-P12, MSG-P13, MSG-P25"]
+ H --> I["User interaction: Accept, decline, decline and block, report, take back: MSG-P11, MSG-P12, MSG-P13, MSG-P25, MSG-P26"]
  I --> L["Perform action; recheck audience, membership and moderation state"]
  L -->|Success| M["Confirm source-defined result/state: Empty: 'People you don't know can ask to write to you. Their first message waits here until you decide.' Note above the buttons: 'They won't know"]
  L -->|Failure/blocked| N["Explain failure without leaking restricted data; no false send/publish/paid state; safe retry"]

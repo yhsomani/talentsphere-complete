@@ -933,7 +933,7 @@ flowchart TD
 **Purpose:** Choose what arrives where and when  
 **Access:** Signed-in person; one-click unsubscribe opens a result page without sign-in  
 **Entry / exits:** PLT-S01, email footer / —  
-**Route:** /settings/notifications · **Features:** PLT-F01 · **Actions:** PLT-P03, PLT-P04, PLT-P05, PLT-P83  
+**Route:** /settings/notifications · **Features:** PLT-F01 · **Actions:** PLT-P03, PLT-P04, PLT-P05, PLT-P83, PLT-P84  
 **Inputs:** 6 field(s) · **Validation:** Quiet hours differ  
 **States:** Push blocked by the browser: how to allow it there. Unsubscribed: 'You will get no more emails about courses. Change this'
 
@@ -947,7 +947,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/maintenance/error; preserve safe case draft and retry or contact support"]
  G -->|Retry| E
  F -->|Yes| H["PLT-S02 — Notification settings"]
- H --> I["User/system action: PLT-P03, PLT-P04, PLT-P05, PLT-P83"]
+ H --> I["User/system action: PLT-P03, PLT-P04, PLT-P05, PLT-P83, PLT-P84"]
  I --> J{Required inputs and policy conditions valid?}
  J -->|No| K["Show source-defined field validation; preserve safe response; no decision/write"]
  K --> H
