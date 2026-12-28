@@ -20,7 +20,7 @@ IDN gives each person one account that lasts through every job, course and organ
 | IDN-B06 | A password has 12 to 128 characters, is checked against a list of known leaked passwords, and has no composition rule and no forced expiry | Length and leak checks work better than forced symbols |
 | IDN-B07 | Answers to registration, sign-in and recovery never reveal whether an account exists | Prevents account discovery |
 | IDN-B08 | A personal session ends after 30 days without use or 180 days in total. Entering an organization context needs a sign-in or step-up no older than 12 hours by default; an organization may set 1 to 24 hours. Staff sessions end after 30 minutes without use or 10 hours in total (config) | Risk rises with the reach of the context |
-| IDN-B09 | Step-up is a second factor, or a passkey with user verification, within the last 10 minutes. It is needed to change sign-in methods, contacts or payout details, create an export, delete the account, grant or edit roles, accept guardian duty, change enterprise sign-in, and wherever another domain marks an operation `+SU` | Shared API convention |
+| IDN-B09 | Step-up is a second factor, or a passkey with user verification, within the last 10 minutes. It is needed to change sign-in methods, contacts or payout details, create an export, delete the account, grant or edit roles, accept guardian duty, change enterprise sign-in, and wherever another domain marks an operation `+SU`. SMS is never the step-up proof for an action of sensitivity 4 | Shared API convention |
 | IDN-B10 | Two-step sign-in is mandatory for staff, `org_owner`, `org_admin`, `billing_manager`, `guardian` and anyone with an active payout account. Others are given 7 days (config) after the duty starts, except staff and guardians, who need it before they start. SMS never counts as the second factor for staff | These accounts can harm other people |
 | IDN-B11 | At least one personal sign-in method and one proved personal contact must remain at all times. An organization's sign-in never counts as personal | People must not lose their account with their job |
 | IDN-B12 | Recovery needs proof, not persuasion. Two independent proofs allow immediate recovery. One proof starts a wait of 72 hours, or 7 days for organization owners and people with payouts (config). Without any proof, only a person who passed an identity check here earlier may ask for a review; otherwise there is no recovery | Support staff are the usual target of account theft |
@@ -29,7 +29,7 @@ IDN gives each person one account that lasts through every job, course and organ
 | IDN-B15 | A contact change is announced to every old and new contact. The old contact can reverse it for 14 days (config) | Gives the true owner time |
 | IDN-B16 | An outside identity is linked only from inside a signed-in account with step-up. A matching email address never links by itself | A provider may not have checked the address |
 | IDN-B17 | One verified email, phone or outside identity belongs to one account | Follows from IDN-B01 |
-| IDN-B18 | Two accounts of one person are joined only after the person proves control of both. If the account to be closed holds no applications, orders, credentials, enrolments, memberships or contracts, the join is immediate. Otherwise trusted staff carry it out under TRS-F08 | Joining histories cannot be undone |
+| IDN-B18 | Two accounts of one person are joined only after the person proves control of both. Every join, an empty account included, is carried out under TRS-F08 with a support ticket and a second staff member's approval, and can be undone for 30 days (config) | A wrong join exposes or mixes two people's records |
 | IDN-B19 | One context is active per request. Permissions from other contexts are never added | Shared context decision |
 | IDN-B20 | Access is denied unless allowed. The check follows the decision order in [access control](../../02-architecture/ACCESS_CONTROL.md): identity, age and restriction, active context, permission, scope and unit, relationship, purpose and consent, entitlement, then step-up or approval. The first failure decides the answer | One explainable result |
 | IDN-B21 | A removed grant, membership or delegation stops working on the next request, and within 5 seconds (config) on open streams and cached decisions | Access control, freshness |
@@ -44,7 +44,7 @@ IDN gives each person one account that lasts through every job, course and organ
 | IDN-B30 | A material change to a purpose needs a new answer. Until it is given, the purpose counts as not agreed | Old consent does not cover new use |
 | IDN-B31 | An export is ready within 72 hours (config), covers every domain, and leaves out other people's private data and security secrets. The download stays available for 7 days | Useful without creating a leak |
 | IDN-B32 | Deletion has a grace period of 14 days (config). The account disappears from view at once. Signing in and choosing "Keep my account" cancels it. Erasure is complete within 30 days after the request was confirmed, grace period included | Mistakes and coercion happen; retention class RT-ACC |
-| IDN-B33 | Duties that involve others are settled before the grace period starts: sole ownership of an organization, active paid contracts, unsettled payouts. A legal hold does not stop deletion of everything that is not held | Protects third parties without trapping the person |
+| IDN-B33 | Duties that involve others are settled before the grace period starts: sole ownership of an organization, active paid contracts, unsettled payouts. The restriction applies at once. A deletion still blocked after 30 days is referred to `staff_privacy`, who within 5 working days (config) of the referral name the date the duty ends or approve erasure of everything the duty does not need (pending counsel confirmation of what a duty may keep). A legal hold does not stop deletion of everything that is not held | Protects third parties without trapping the person |
 | IDN-B34 | A guardian is an adult who has passed an accepted adult check and states the relationship. A teen has at most 2 active guardians. More than 6 teens for one guardian (config) needs staff review | Verifiable consent; spots abuse |
 | IDN-B35 | Guardian consent lasts 12 months (config) and is renewed. When the last active guardian withdraws or the consent runs out, the teen's account is restricted at once and deleted after 30 days (config) unless a guardian consents again | A teen should not lose work over a short lapse |
 | IDN-B36 | A guardian sees activity summaries, contacts by adults, consents and settings. A guardian never sees message text, private notes or answers. The teen sees the same list of what the guardian can see | Protection without surveillance |
@@ -241,7 +241,7 @@ The age question comes first because the platform then holds no contact detail o
 
 | ID | The system must |
 | --- | --- |
-| IDN-F02.R1 | Support passkey, password, one-time code by email or SMS, and each configured outside provider |
+| IDN-F02.R1 | Support passkey, password, one-time code by email or SMS, and each outside provider approved under OD-A15 (none at R0, so no provider button is shown) |
 | IDN-F02.R2 | Offer the same method list and the same error for known and unknown contacts |
 | IDN-F02.R3 | Limit failed proofs to 5 per account in 15 minutes and 10 per network address in 1 minute, without ending sessions or blocking passkeys |
 | IDN-F02.R4 | Keep the browser session in a secure, HTTP-only, same-site cookie and issue a new session ID after every sign-in and step-up |
@@ -285,7 +285,7 @@ The age question comes first because the platform then holds no contact detail o
 
 | ID | The system must |
 | --- | --- |
-| IDN-F03.R1 | Support passkeys and authenticator apps as second factors, and SMS only for non-staff |
+| IDN-F03.R1 | Support passkeys and authenticator apps as second factors, and SMS only for non-staff and never as step-up for an action of sensitivity 4 |
 | IDN-F03.R2 | Require step-up no older than 10 minutes for every action in IDN-B09 and resume the action without loss of input |
 | IDN-F03.R3 | Show recovery codes once, store only their hashes, and cancel the old set when a new one is made |
 | IDN-F03.R4 | Hand a notice to every proved contact to delivery within 2 minutes of a new device, changed factor, changed contact, recovery start, export or deletion request |
@@ -293,7 +293,7 @@ The age question comes first because the platform then holds no contact detail o
 | IDN-F03.R6 | Refuse removal of the last personal sign-in method or last proved personal contact |
 | IDN-F03.R7 | Close an organization context to a person who misses the two-step deadline, and reopen it as soon as two-step sign-in is on |
 | IDN-F03.R8 | Keep sign-in and security history visible to the owner for 180 days |
-| IDN-F03.R9 | Join two accounts only after both are proved in the same browser session within 10 minutes, and list what will move, what will close and what needs staff |
+| IDN-F03.R9 | Join two accounts only after both are proved in the same browser session within 10 minutes, and list what will move and what will close. Every join, empty accounts included, opens a support ticket, waits for a second staff member and can be undone for 30 days |
 | IDN-F03.R10 | Let an old contact reverse a contact change for 14 days by a link that locks the account and restores the old contact |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -303,8 +303,10 @@ The age question comes first because the platform then holds no contact detail o
 | IDN-F03.A3 | Given a new-device alert, when "This wasn't me" is chosen, then all sessions end and recovery starts within 60 seconds | IDN-F03.T3 | security |
 | IDN-F03.A4 | Given a used recovery code, when it is entered again, then it is refused | IDN-F03.T4 | unit |
 | IDN-F03.A5 | Given a provider identity that is not linked, when it is used to sign in, then nothing is linked and the person sees the same two choices, "Sign in and link" and "Create an account", whether or not an account has that email | IDN-F03.T5 | security |
-| IDN-F03.A6 | Given a second account with one application, when the person proves both, then nothing moves yet and a staff merge request is opened with both proofs | IDN-F03.T6 | integration |
+| IDN-F03.A6 | Given a second account with one application, when the person proves both, then nothing moves yet and a staff merge request with a ticket is opened with both proofs | IDN-F03.T6 | integration |
 | IDN-F03.A7 | Given one passkey and no other method, when its removal is tried, then it is refused and the passkey still works | IDN-F03.T7 | API |
+| IDN-F03.A8 | Given a non-staff person whose only second factor is SMS, when they step up for a sensitivity-4 action, then SMS is refused and they are asked to add a passkey or an authenticator app | IDN-F03.T8 | security |
+| IDN-F03.A9 | Given a second account that holds nothing, when the person proves both, then nothing moves until a second staff member approves, and the join can be undone for 30 days | IDN-F03.T9 | integration |
 
 ### IDN-F04 Account recovery
 
@@ -491,6 +493,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F07.R5 | Pause a purpose for every person whose last decision was for an older version when the new version is marked material |
 | IDN-F07.R6 | Hide and refuse `analytics`, `recommendations`, `recruiter_discovery`, `talent_pool`, `marketing` and `external_ai_training` for people under 18 |
 | IDN-F07.R7 | List processing that needs no consent separately, with its reason |
+| IDN-F07.R8 | Accept a consent decision only from the person's own session, or from a linked guardian where IDN-F09 asks for the guardian's consent. No other adult account, staff member or helper can answer for a person |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -499,6 +502,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F07.A3 | Given a consent prompt, when it is inspected, then no answer is preselected and both choices take one action | IDN-F07.T3 | UI |
 | IDN-F07.A4 | Given a teen account, when consent to `analytics` is sent to the API, then it is refused | IDN-F07.T4 | API |
 | IDN-F07.A5 | Given the event consumer was down for 1 hour, when it returns, then it applies the withdrawal before any other personal processing | IDN-F07.T5 | integration |
+| IDN-F07.A6 | Given a consent request, when another adult account tries to answer it, then it is refused | IDN-F07.T6 | security |
 
 ### IDN-F08 Data export, correction and account deletion
 
@@ -510,12 +514,12 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | Preconditions | Signed in with step-up. No post-recovery hold for export or deletion |
 | Trigger | Privacy centre |
 | Main flow | Export: 1. Choose all data or chosen areas.<br>2. The system collects from every domain.<br>3. A notice says that it is ready.<br>4. Download with step-up.<br>Deletion: 5. The system shows what goes, what stays and why, and duties to settle.<br>6. The person can export first, types DELETE and confirms with step-up.<br>7. The account is hidden, sessions end and the grace period starts.<br>8. After 14 days every domain erases and confirms.<br>9. A last message states completion and any kept records |
-| Alternative flows | Correction of own fields: edited directly in the owning screen.<br>Correction of a record owned by an organization or issuer: a request goes to the owner, who answers within 30 days (config) with accept or refuse and a reason; the person can take it to TRS-F10.<br>Cancel deletion in the grace period: everything returns as it was.<br>Nominee: the person names someone who may ask for deletion or export after death or incapacity; staff handle that request.<br>Objection to a use: handled as a request to TRS-F10 |
+| Alternative flows | Correction of own fields: edited directly in the owning screen.<br>Correction of a record owned by an organization or issuer: a request goes to the owner, who answers within 30 days (config) with accept or refuse and a reason; the person can take it to TRS-F10.<br>Cancel deletion in the grace period: everything returns as it was.<br>Nominee: the person names someone and chooses whether they may ask for closing, export or both after death or incapacity. The nominee asks without an account through the public form (TRS-P61); two staff members check the proof before anything happens; the nominee gets no sign-in and no message text.<br>Objection to a use: handled as a request to TRS-F10 |
 | Result (postconditions) | Request stored with a dated trail; file available or data erased; kept items listed |
 | Rules (IDs) | IDN-B09, IDN-B14, IDN-B31, IDN-B32, IDN-B33, IDN-B44 |
 | Input | Kind, areas, reason (optional), confirmation text, nominee contact |
 | Output | ZIP with JSON and readable HTML, CSV for tables, original files; status page |
-| Permissions | `identity.data_request.create` for the person; a guardian or the teen for a teen's account; `identity.data_request.manage` for `staff_privacy` |
+| Permissions | `identity.data_request.create` for the person; a guardian or the teen for a teen's account; no other adult for an adult (access control section 3.1); `identity.data_request.manage` for `staff_privacy` |
 | Validation | One open export and one open deletion at a time. Confirmation text is exact |
 | Errors (user-visible outcome) | Duty open: "You are the only owner of Acme Ltd. Choose a new owner or close it first." with the action.<br>A domain fails to export: the file names the missing part and a new try follows |
 | Edge cases | Legal hold: held records stay, access is restricted, and the person is told unless the law forbids it. Active applications: the employer sees "Paused by the candidate" during the grace period, and they are withdrawn when it ends. Messages stay for the other people under "Former member". A new registration with the same contact after erasure is a new account. Erasure is applied again after any restore from a backup |
@@ -532,9 +536,10 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F08.R5 | Restore the earlier state in full when deletion is cancelled during the grace period |
 | IDN-F08.R6 | Track a confirmation from each domain, repeat the order daily while one is missing, and alert privacy staff 5 days after the erasure order |
 | IDN-F08.R7 | Mark erasure complete only when every domain has confirmed, within 30 days after the person confirmed the request |
-| IDN-F08.R8 | Refer a deletion blocked by an unsettled duty for 30 days to `staff_privacy` with the duty named |
+| IDN-F08.R8 | Refer a deletion blocked by an unsettled duty for 30 days to `staff_privacy` with the duty named. Within 5 working days (config) of the referral staff name the end date or approve erasure of everything the duty does not need, and the person sees the reason and end date |
 | IDN-F08.R9 | Keep a record of the finished request without contact details for 24 months |
 | IDN-F08.R10 | Pass a correction request to the record's owner within 1 hour and show the person the answer and its reason |
+| IDN-F08.R11 | Store what each nominee may ask for (closing, export or both), accept the nominee's request without an account, act only after two staff members have checked the proof, refuse what was not allowed and offer what was, and give the nominee no sign-in and no message text (proof accepted: pending counsel confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -546,6 +551,8 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F08.A6 | Given a legal hold on two messages, when erasure runs, then only those two messages remain and are restricted | IDN-F08.T6 | integration |
 | IDN-F08.A7 | Given deletion was requested twice at the same time, when both run, then one request exists | IDN-F08.T7 | API |
 | IDN-F08.A8 | Given a wrong job title held by an employer, when the person asks for a correction and the employer refuses, then the person sees the reason and a way to take it to privacy staff | IDN-F08.T8 | integration |
+| IDN-F08.A9 | Given a nominee allowed only to close, when they ask for an export, then it is refused and closing is offered | IDN-F08.T9 | security |
+| IDN-F08.A10 | Given a payout dispute open for 30 days, when staff approve partial erasure, then only the named payment records stay and the person sees the reason and end date | IDN-F08.T10 | integration |
 
 ### IDN-F09 Guardian-linked accounts
 

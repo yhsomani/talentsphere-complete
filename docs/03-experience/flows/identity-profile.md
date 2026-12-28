@@ -352,7 +352,7 @@ flowchart TD
 **Entry/navigation:** IDN-S06 when a contact is in use, help / IDN-S06  
 **Route:** /settings/security/join-accounts · **Features:** IDN-F03 · **Actions:** Prove: IDN-P05, IDN-P09. Preview and confirm: IDN-P60  
 **Inputs:** 1 field(s) documented in source; Proofs not older than 10 minutes  
-**States:** Staff needed: 'Both accounts have a history. Our staff will join them and may ask you questions. Both keep working until then.'
+**States:** Staff needed: 'Our staff will check this and join the accounts, and may ask you questions. Both keep working until then.'
 
 ```mermaid
 flowchart TD
@@ -369,7 +369,7 @@ flowchart TD
   VALID -->|No| INVALID["Show source-defined field errors; retain valid entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform conceptual operation; confirm current authorization"]
-  PROCESS -->|Success| SUCCESS["Confirm source-defined result/state: Staff needed: 'Both accounts have a history. Our staff will join them and may ask you questions. Both keep working until then.'"]
+  PROCESS -->|Success| SUCCESS["Confirm source-defined result/state: Staff needed: 'Our staff will check this and join the accounts, and may ask you questions. Both keep working until then.'"]
   PROCESS -->|Failure/conflict/timeout| FAIL["Show failure; do not claim success; retry or check status safely"]
   SUCCESS --> NEXT["Navigate to: IDN-S06"]
   SCREEN --> BACK["Back/cancel: IDN-S06"]

@@ -495,7 +495,7 @@ flowchart LR
 | Sections and components | Proof state for both; which account stays; conflicts field by field; list of what moves; state by domain (staff); "Undo" with last date |
 | Data | TRS-E15 |
 | Actions | TRS-P37, TRS-P38, TRS-P39 |
-| Validation | Both proofs within 30 minutes; every conflict chosen |
+| Validation | Both proofs within 10 minutes; every conflict chosen |
 | States | Blocked: "These accounts cannot be joined now, because a payout is still open. Try again after it is settled." |
 | Small screen | Person's steps work fully |
 | Accessibility extras | Comparison as a list with both values read |
@@ -588,7 +588,7 @@ flowchart LR
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TRS-S24.kind | Type of complaint | Radio | Yes | — | Content, purchase, personal data, accessibility | Choose a type | |
+| TRS-S24.kind | Type of complaint | Radio | Yes | — | Content, purchase, personal data, accessibility, nominee request | Choose a type | |
 | TRS-S24.name | Your name | Text | Yes | From account | 1 to 200 | Enter your name | |
 | TRS-S24.email | Email | Email | Yes | From account | Shared type, code | Enter a valid email address | |
 | TRS-S24.country | Country | Select | Yes | From region | List | Choose a country | |

@@ -1185,19 +1185,19 @@ CRD answers one question for anyone who asks: "is this claim true, now?". It iss
 | CRD-B06 | A check code has at least 128 bits of randomness. A wrong code always gives the same "not found" answer | Codes cannot be guessed or listed |
 | CRD-B07 | A template sets expiry: none, or 1 to 120 months. Expired is not revoked: the page says "Was valid until" | Accurate wording |
 | CRD-B08 | Suspending or revoking needs a reason from the list: issued in error, criteria not met, integrity finding, issuer request, holder request, signing key compromised. The holder is told first, with the reason and the way to dispute. The public page shows the status within 60 seconds and never the reason | Fairness and accuracy |
-| CRD-B09 | A claim is answered by the named organization through a member with `credentials.verification.respond`. Nobody answers a claim about themselves. A contact outside the platform is used only at a domain that staff checked independently of the claimant | The main fraud route is a friend posing as the employer |
+| CRD-B09 | A claim is answered by the named organization through a member with `credentials.verification.respond`. Nobody answers a claim about themselves. A contact outside the platform is used only at a domain that staff checked independently of the claimant. The message to an outside contact says who named them, why, and how long the address is kept (pending counsel confirmation of the notice and lawful basis). Without an account the contact can answer "not the right person" or "do not contact me again"; reminders stop at once and every later request to that address is refused, whoever names it. The claimant sees only "This contact can't be used". The same applies to a self-arranged supervisor (CAM-P07). Every answer carries a declaration of any family or money tie to the person. With a tie no evidence is recorded and another member with the permission gets the request; if there is none, the level is at most E1 | The main fraud route is a friend posing as the employer |
 | CRD-B10 | A request gets reminders after 5 and 10 days and closes after 14 days (config) as `expired`, shown to the person as "No reply" | Matches the integration contract; assumption |
 | CRD-B11 | No reply, "unable to answer" and "declined" are neutral. Others see "Not verified", the same as for a claim that was never sent. No filter, ranking or label uses these outcomes | Silence of an old employer says nothing about the person |
 | CRD-B12 | A verifier answers only the listed fields (organization, title or degree, dates) and may confirm skills by name. There is no field for opinions, performance or reasons for leaving | Prevents an unofficial blacklist |
 | CRD-B13 | A document reviewed by staff without an answer from the organization gives E1 and the text "Document reviewed", never "Verified" | The document can be genuine and the claim false |
 | CRD-B14 | A person can have 5 open requests (config) and ask the same organization about the same claim again after 30 days (config) | Protects organizations from repeated mail |
-| CRD-B15 | For an identity check the platform stores: provider, reference, result, document country, whether the name matched, whether the person is 18 or over, date and expiry. It never receives or stores the document image, its number, the face image or a biometric template | Least data; identity theft risk |
+| CRD-B15 | For an identity check the platform stores: provider, reference, result, document country, whether the name matched, whether the person is 18 or over, date and expiry. It never receives or stores the document image, its number, the face image or a biometric template. This holds in the manual check too: the document is shown live to the provider and no copy is made | Least data; identity theft risk |
 | CRD-B16 | No single identity document is compulsory. The Aadhaar number is never asked for or stored. The provider offers at least two document types per country, and a manual check exists for people the automatic check fails | Lawful choice and inclusion; counsel confirms per country |
 | CRD-B17 | A passed identity check is valid for 24 months (config), or until the verified name changes. 3 tries in 24 hours, then a manual check | Assumption |
 | CRD-B18 | A dispute goes first to the issuer or verifier, who has 10 working days (config). Without an answer or agreement the platform decides within 10 working days. A dispute alone does not change the status | Ends every dispute; stops disputes used as delay |
 | CRD-B19 | When an issuer closes or loses verification, its credentials stay checkable with the text "Issuer no longer active" or "Issuer not verified now" and the date. They are revoked only when fraud by the issuer is shown | Holders did nothing wrong |
 | CRD-B20 | An imported credential passes three checks: signature, known issuer, and holder match. Missing one check, it is shown with what is missing and never as "Verified" | Anyone can sign a file and call themselves a university |
-| CRD-B21 | Money never buys, speeds up or keeps a credential status. A refund does not revoke an earned certificate; the refund rule of the course decides whether a refund is still possible after completion | GEN-B14 |
+| CRD-B21 | Money never buys, speeds up or keeps a credential status, and no plan or payment changes the order or speed of claim, identity or organization review queues. No verifier, staff or organization member, is paid, ranked or given a target by the share of positive answers. A refund does not revoke an earned certificate; the refund rule of the course decides whether a refund is still possible after completion | GEN-B14 |
 | CRD-B22 | After revocation or correction, the platform tells signed-in people who opened the holder's share link in the last 12 months (config) and hiring teams with an open application that relied on it | They should not keep relying on it |
 
 ### CRD life cycles
@@ -1232,6 +1232,8 @@ stateDiagram-v2
   sent --> unable: records missing or policy
   sent --> expired: 14 days without answer
   sent --> cancelled: person withdraws
+  sent --> contact_unusable: contact refuses
+  contact_unusable --> sent: another route or another contact
   expired --> sent: another route or a new try
   unable --> in_document_review: person adds documents
   expired --> in_document_review: person adds documents
@@ -1421,6 +1423,10 @@ R1 depends on this feature for its strongest proof, and many organizations will 
 | CRD-F04.R7 | Create a verified claim automatically when an offer accepted on the platform starts, after both sides confirm the start date |
 | CRD-F04.R8 | Remove the verified mark within 10 seconds when a verified field is edited, and offer a new request; accepting the verifier's own corrected values keeps the mark on the new claim version |
 | CRD-F04.R9 | Let an organization answer up to 200 requests in one list (config) by confirming row by row |
+| CRD-F04.R10 | Tell an outside contact who named them, why and how long the address is kept, and offer "not the right person" and "do not contact me again" without an account. Either answer stops reminders at once, and no later request from anyone sends mail to that address |
+| CRD-F04.R11 | Ask for the tie declaration with every answer, by an account or by link. With a declared tie, record no evidence and pass the request to another member with the permission; with no other member, record at most E1 |
+| CRD-F04.R12 | Order claim, identity and organization review queues without any use of plan or payment, and set no pay, rank or target for a verifier by the share of positive answers |
+| CRD-F04.R13 | Send a random share (config) of `staff_verification` decisions on claims and identity exceptions to a second reviewer, who decides without seeing the first result. A wrong result is corrected under CRD-F06 and the people in CRD-B22 are told |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1431,6 +1437,11 @@ R1 depends on this feature for its strongest proof, and many organizations will 
 | CRD-F04.A5 | Given the claimant names a free-mail address as contact, when they send, then no mail goes there and the request waits for a staff check | CRD-F04.T5 | API |
 | CRD-F04.A6 | Given two officers answer at the same time, when both submit, then one answer is stored and the other gets `state_conflict` | CRD-F04.T6 | integration |
 | CRD-F04.A7 | Given a reviewed document only, when the claim is shown, then it says "Document reviewed" at E1 | CRD-F04.T7 | integration |
+| CRD-F04.A8 | Given a contact who chose "do not contact me again", when any person names that address, then no mail is sent and the claimant sees only "This contact can't be used" | CRD-F04.T8 | security |
+| CRD-F04.A9 | Given a verifier who declares a tie and another member with the permission, when the answer is sent, then no evidence is recorded and that member gets the request | CRD-F04.T9 | security |
+| CRD-F04.A10 | Given a verifier who declares a tie and no other member with the permission, when the answer is sent, then the level is at most E1 | CRD-F04.T10 | integration |
+| CRD-F04.A11 | Given two waiting requests, one from a paying organization, when the queue is sorted, then the plan has no effect on the order | CRD-F04.T11 | integration |
+| CRD-F04.A12 | Given a sampled decision with a wrong result, when the second reviewer disagrees, then the correction reaches everyone who relied on it | CRD-F04.T12 | integration |
 
 ### CRD-F05 Identity verification
 
@@ -1442,7 +1453,7 @@ R1 depends on this feature for its strongest proof, and many organizations will 
 | Preconditions | Adult account; consent for this purpose |
 | Trigger | A feature that needs it, or "Verify my identity" in settings |
 | Main flow | 1. The page says why it is needed, what the provider does, what TalentSphere keeps and the alternative.<br>2. The person consents and goes to the provider.<br>3. The provider checks a document and that the person is present.<br>4. A signed message brings the result.<br>5. The account shows "Identity checked" with month and year |
-| Alternative flows | The name differs: staff see only the two names and the match result, and decide. The automatic check fails 3 times or the person cannot use it: a manual check by video call with the provider. The person refuses: functions that do not need it stay open |
+| Alternative flows | The name differs: staff see only the two names and the match result, and decide. The automatic check fails 3 times or the person cannot use it: a manual check by video call with the provider, in which the document is shown and never uploaded, copied or recorded. The person refuses: functions that do not need it stay open |
 | Result | A yes or no with a date; no documents on the platform |
 | Rules | CRD-B15, CRD-B16, CRD-B17 |
 | Input | Consent, country, legal name for comparison |

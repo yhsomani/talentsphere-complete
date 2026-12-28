@@ -28,7 +28,7 @@ The type selects which modules are offered and which verification evidence is as
 | --- | --- | --- |
 | ORG-B01 | A person may own at most 3 unverified organizations at a time (config) | Limits fake employers; assumption |
 | ORG-B02 | An organization in state `active` or `restricted` always has at least one active owner. A removal, demotion or departure that would leave none is refused | An organization without an owner cannot be secured or closed |
-| ORG-B03 | When the last owner's account is erased or permanently restricted, which ORG-B02 cannot refuse, the longest-serving active `org_admin` is offered ownership. If nobody accepts in 30 days (config), staff handle it as a support case with verification evidence | Prevents both orphaned tenants and silent takeover |
+| ORG-B03 | When the last owner's account is erased or permanently restricted, which ORG-B02 cannot refuse, the longest-serving active `org_admin` is offered ownership. If nobody accepts in 30 days (config), staff handle it as a support case with verification evidence. The same applies to a last owner who dies, is incapable or cannot recover the account, once two staff members have checked evidence of it (pending counsel confirmation of the evidence accepted). Without an active `org_admin`, staff appoint an owner only after a repeated authority check (ORG-B11) and a second approval | Prevents both orphaned tenants and silent takeover |
 | ORG-B04 | Every organization record carries `org_id`. A request reads or writes only the organization of the active context. No context covers two organizations | Tenant isolation |
 | ORG-B05 | One account has at most one membership in one organization. Several roles and units sit inside that membership | One place to remove access |
 | ORG-B06 | A person can grant only permissions they hold themselves, and only inside their own unit scope. Only an owner can grant or remove `org_owner` | Stops privilege escalation |
@@ -271,6 +271,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F02.R8 | Remove access automatically on the membership's end date and warn the admin 7 days earlier |
 | ORG-F02.R9 | Tell the affected person of every role change, suspension and removal, without the internal reason unless the admin chooses to share it |
 | ORG-F02.R10 | Resend at most 3 times per invitation, and make the earlier link invalid each time |
+| ORG-F02.R11 | Treat a last owner who has died, is incapable or cannot recover the account as in ORG-B03 only after two staff members have checked evidence, and appoint an owner where no `org_admin` exists only after a passed authority check and a second approval |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -281,6 +282,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F02.A5 | Given a member with an open session, when they are removed, then requests in that context fail within 60 seconds and their personal context still works | ORG-F02.T5 | security |
 | ORG-F02.A6 | Given 100 addresses of which 3 are invalid, when sent, then 97 invitations exist and 3 rows show the reason | ORG-F02.T6 | API |
 | ORG-F02.A7 | Given the admin who sent an invitation has lost the right to grant that role, when the person accepts, then acceptance is refused and admins are told | ORG-F02.T7 | integration |
+| ORG-F02.A8 | Given no `org_admin`, when one staff member tries to appoint an owner without a passed authority check, then it is refused | ORG-F02.T8 | security |
 
 ### ORG-F03 Units and workspaces
 
@@ -406,6 +408,8 @@ Policy keys. A key appears with the release of the feature that uses it:
 | ORG-F05.R7 | Show the public: verified or not, legal name, country, kinds of evidence checked, date. Never show documents or officer names |
 | ORG-F05.R8 | Refuse a reviewer who has or had in the past 24 months a membership in the organization |
 | ORG-F05.R9 | Require a second reviewer when the risk level is high or the decision overturns an earlier one |
+| ORG-F05.R10 | Order the review queue without any use of plan or payment (CRD-B21), and set no reviewer pay, rank or target by the share of approvals |
+| ORG-F05.R11 | Send a random share (config) of organization decisions to a second reviewer who decides without seeing the first result; correct a wrong result, publishing ORG-V02 where verification is lost |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -415,6 +419,8 @@ Policy keys. A key appears with the release of the feature that uses it:
 | ORG-F05.A4 | Given a verified organization, when its legal name is changed, then a new request opens and the page keeps the earlier verified name until the decision | ORG-F05.T4 | integration |
 | ORG-F05.A5 | Given a reviewer who was a member last year, when they open the case, then deciding is not possible | ORG-F05.T5 | security |
 | ORG-F05.A6 | Given two reviewers decide at the same time, when both submit, then the second gets 412 and sees the first decision | ORG-F05.T6 | API |
+| ORG-F05.A7 | Given two waiting organizations, one paying, when the work list is sorted, then the plan has no effect on the order | ORG-F05.T7 | integration |
+| ORG-F05.A8 | Given a sampled organization decision, when the second reviewer opens it, then the first result is not shown until their own is recorded | ORG-F05.T8 | security |
 
 ### ORG-F06 Organization page
 

@@ -720,7 +720,7 @@ flowchart TD
 **Access:** Person with both accounts and step-up; staff identity.account.merge  
 **Entry / exits:** TRS-S12, TRS-S10 / TRS-S14  
 **Route:** staff /accounts/merges/{mergeId}; person /settings/account/merge/{mergeId} · **Features:** TRS-F08 · **Actions:** TRS-P37, TRS-P38, TRS-P39  
-**Inputs:** 0 field(s) · **Validation:** Both proofs within 30 minutes; every conflict chosen  
+**Inputs:** 0 field(s) · **Validation:** Both proofs within 10 minutes; every conflict chosen  
 **States:** Blocked: 'These accounts cannot be joined now, because a payout is still open. Try again after it is settled.'
 
 ```mermaid

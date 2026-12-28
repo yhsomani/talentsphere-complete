@@ -42,6 +42,8 @@ Every signed-in person holds a base set of permissions without a role (section 9
 | Restricted account | A person under a sanction | Read own data, export, appeal, contact support, pay what is owed, withdraw applications. Every other write is refused | `TRS-E03` action in force |
 | Account in deletion | A person who asked for deletion | Cancel the request within the cooling-off time, download the export | `IDN-E11` state |
 
+No adult acts or gives consent for another adult: a helper, relative or staff member cannot answer a consent, apply or share in a person's name. The guardian of a supervised minor (section 3.3) is not this case. Whether a helper may be named, for which actions and how the record shows who acted, is not decided, so no such role or delegation exists.
+
 People under 13 are not accepted. Until R3, people under 18 are not accepted, and R3 opens to them only after the owner decision OD-A14 and its legal, guardian-consent, safeguarding and independent-review conditions. The age of majority is 18 in every region. Configuration may set a higher age for a region or a feature, never a lower one.
 
 When a supervised person turns 18, the guardian link ends, the guardian loses access, every setting stays private, and the person chooses what to open.
@@ -633,6 +635,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `organizations.analytics.read` | See figures of the organization for groups | O | 2 | — |
 | `organizations.organization.read` | See an organization's record and state | S | 2 | LG |
 | `organizations.verification.decide` | Decide organization verification | S | 4 | RS |
+| `organizations.ownership.appoint` | Appoint an owner to an organization that lost its last owner (ORG-B03) | S | 4 | RS, 2P |
 | `organizations.organization.restrict` | Restrict or suspend an organization | S | 4 | RS, 2P |
 | `organizations.organization.restore` | Lift a restriction | S | 4 | RS |
 | `organizations.organization.merge` | Join two records of one organization | S | 4 | RS, 2P |
@@ -682,7 +685,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `trust.case.decide` | Decide a case and apply the action | S | 4 | RS; 2P for permanent removal of an account or organization |
 | `trust.action.reverse` | Reverse an action after a new fact or an appeal | S | 4 | RS |
 | `trust.appeal.decide` | Decide an appeal; never by the first decider | S | 4 | RS |
-| `trust.quality.review` | Sample decisions for quality | S | 3 | LG |
+| `trust.quality.review` | Sample decisions for quality, verification decisions included; a holder sees only samples of decisions their own role may take | S | 3 | LG |
 | `trust.signal.read` | Read risk signals and links between accounts | S | 3 | LG |
 | `trust.rule.manage` | Change detection rules | S | 4 | RS, 2P |
 | `trust.ticket.read` | Read tickets | S | 3 | LG |
@@ -1233,6 +1236,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `mentorship.safeguarding.handle` | – | – | Y | – | – | – | – | – | – | – |
 | `organizations.organization.read` | Y | Y | Y | – | Y | Y | Y | – | – | – |
 | `organizations.verification.decide` | – | – | – | – | Y | – | – | – | – | – |
+| `organizations.ownership.appoint` | – | – | – | – | Y | – | – | – | – | – |
 | `organizations.organization.restrict` | – | – | Y | – | Y | – | – | – | – | – |
 | `organizations.organization.restore` | – | – | Y | – | Y | – | – | – | – | – |
 | `organizations.organization.merge` | – | – | – | – | Y | – | – | – | – | – |
@@ -1260,7 +1264,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `trust.case.decide` | – | Y | Y | – | – | – | – | – | – | – |
 | `trust.action.reverse` | – | Y | Y | – | – | – | – | – | – | – |
 | `trust.appeal.decide` | – | Y | Y | – | – | – | – | – | – | – |
-| `trust.quality.review` | – | – | Y | – | – | – | – | – | – | Y |
+| `trust.quality.review` | – | – | Y | – | Y | – | – | – | – | Y |
 | `trust.signal.read` | – | – | Y | – | – | – | – | – | Y | – |
 | `trust.rule.manage` | – | – | Y | – | – | – | – | – | Y | – |
 | `trust.ticket.read` | Y | – | – | – | – | – | Y | – | – | – |

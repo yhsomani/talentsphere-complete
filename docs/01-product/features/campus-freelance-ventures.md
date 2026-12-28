@@ -22,7 +22,7 @@ CAM takes a student from study to work and shows an institution what really happ
 | CAM-B08 | A report about harassment, discrimination or safety goes to the trust team at once. It is never shown to the person named in it, nor to the host without the reporter's agreement | Fear of retaliation stops reports |
 | CAM-B09 | Evaluations by intern and supervisor are revealed together: when both are submitted, or 14 days (config) after the end date | Neither side can answer in revenge |
 | CAM-B10 | The completion record states facts: role, organization, dates, hours and skills confirmed. It cannot be withheld because of a poor evaluation, an issue report or a declined job offer. A placement that ended early gets no completion record; the host can still confirm the dates worked | The record belongs to the person who did the work, and says only what happened |
-| CAM-B11 | With a verified host, role and dates are E4 and each skill that the supervisor confirms is E2. With an unverified host, both are E1 | Common evidence scale |
+| CAM-B11 | With a verified host, role and dates are E4 and each skill that the supervisor confirms is E2. With an unverified host, both are E1. A supervisor with a declared family or money tie confirms no skill above E1; another mentor of the host confirms if there is one | Common evidence scale |
 | CAM-B12 | Apprentices on the platform are 18 or older. An apprenticeship becomes active only after its government registration number is recorded | Platform age rule; it is reported that Indian law allows a lower age and requires registration, an assumption for counsel |
 | CAM-B13 | The platform never asks for or stores a national identity number for an apprenticeship. It records only that the government portal confirmed identity, and when | Least data |
 | CAM-B14 | A drive may filter only on programme, batch, marks, open backlogs, past backlogs, study gap and earlier campus offers. Filters on sex, caste, religion, disability, marital status, birthplace or age are refused | Protected characteristics are never used for matching |
@@ -336,6 +336,7 @@ Internships do not get their own posting or application system. A second system 
 | CAM-F02.R8 | escalate an ordinary issue to the institution, or to support when there is none, after 5 working days (config) without an answer |
 | CAM-F02.R9 | end a placement early only with a last day, a reason category and a named person, and publish CAM-V05 |
 | CAM-F02.R10 | limit a self-arranged supervisor's link to that one placement and expire it 30 days after the end date |
+| CAM-F02.R11 | send no mail to a supervisor address that has answered "not the right person" or "do not contact me again" (CRD-B09), say who named the supervisor, why and how long the address is kept, and tell the intern only "This contact can't be used" |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -346,6 +347,7 @@ Internships do not get their own posting or application system. A second system 
 | CAM-F02.A5 | Given a faculty guide of another unit, when they open the placement, then "not found" is returned | CAM-F02.T5 | security |
 | CAM-F02.A6 | Given an active placement, when the host ends it early, then the intern sees reason and last day and can ask the host to confirm the dates | CAM-F02.T6 | E2E |
 | CAM-F02.A7 | Given a log form at 400% zoom with keyboard only, when the intern submits, then every step works and the result is announced | CAM-F02.T7 | accessibility |
+| CAM-F02.A8 | Given a supervisor address that chose "do not contact me again", when an intern names it for a self-arranged internship, then no mail is sent and the intern sees only "This contact can't be used" | CAM-F02.T8 | security |
 
 ### CAM-F03 Internship completion and evaluation
 
@@ -379,6 +381,7 @@ Internships do not get their own posting or application system. A second system 
 | CAM-F03.R5 | let the institution confirm facts when the host has not answered for 14 days (config) |
 | CAM-F03.R6 | publish an employer's internship summary only from at least 10 revealed intern evaluations, without quotations |
 | CAM-F03.R7 | add the record to the profile only after the intern chooses to |
+| CAM-F03.R8 | ask the supervisor to declare a family or money tie to the intern with every evaluation. With a tie, another mentor of the host confirms the skills; with none, role, dates and skills are recorded at E1 at most |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -388,6 +391,7 @@ Internships do not get their own posting or application system. A second system 
 | CAM-F03.A4 | Given an unverified host, when the placement completes, then the evidence is E1 | CAM-F03.T4 | unit |
 | CAM-F03.A5 | Given 9 evaluations for an employer, when the summary is read, then figures are hidden with the reason | CAM-F03.T5 | API |
 | CAM-F03.A6 | Given the intern's account is erased, when the institution reads the placement, then name and texts are gone and only the anonymous row remains | CAM-F03.T6 | integration |
+| CAM-F03.A7 | Given a supervisor who declares a tie and a host with no other mentor, when the placement completes, then its evidence is E1 at most | CAM-F03.T7 | unit |
 
 ### CAM-F04 Apprenticeships
 

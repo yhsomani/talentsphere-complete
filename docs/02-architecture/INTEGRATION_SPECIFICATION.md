@@ -1354,7 +1354,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Expected behaviour | 1. The person goes to the provider and returns.<br>2. CRD stores the outcome and no copy of the document.<br>3. A seller account, mentor profile or organization owner passes its identity step. Any other condition of that role stays.<br>4. A failed check gives the reason in plain words and a human route. It is not shown to anyone else |
 | Timing | TM-1 for the start; result usually TM-3, at most TM-4 when a person reviews |
 | Failure scenarios | Provider down; name differs because of marriage or script; the person has none of the accepted documents |
-| Recovery | The state stays pending and the role waits. A second provider or a manual check by staff is offered |
+| Recovery | The state stays pending and the role waits. A second provider or a manual check by video call with the provider is offered. The platform and its staff receive and keep no copy of the document (CRD-B15) |
 | Exit | Results stay valid until `valid_until` when the provider changes |
 | Retry | RY-X |
 | Audit | `credentials.identity_check.decide` for exceptions |
@@ -1473,7 +1473,7 @@ The full sequence of a restriction is in [section 8.6](#86-organization-restrict
 | Business objective | One person has one career record |
 | Data owner | TRS owns the case; IDN owns the accounts; each domain moves its own records |
 | Data contract | `merge_id` · `kept_account_id` · `merged_account_id` · `direction` enum(merge, undo) |
-| Permissions | Proof of control of both accounts. The staff route needs a second approver |
+| Permissions | Proof of control of both accounts. Every merge has a support ticket and a second staff approver, whichever way it started |
 | Consent | The person confirms a list of what will move and what cannot |
 | Expected behaviour | 1. Each domain moves its records under its own duplicate rule and confirms.<br>2. Two applications to one post, two reviews of one course and similar pairs keep the first and mark the second.<br>3. Consent takes the stricter of the two answers.<br>4. Undo is possible for the time stated in IDN and only after all confirmations |
 | Timing | TM-3 |
@@ -1486,7 +1486,7 @@ The full sequence of a restriction is in [section 8.6](#86-organization-restrict
 
 ### INT-62 Consumer sign-in providers
 
-**PROPOSED.** No provider is chosen (OD-A15, CF-62). The linking, age and recovery rules below are those of the [identity specification](../01-product/features/identity-profile.md); the technical checks and the 10-minute limits are new and need review by the security lead.
+**PROPOSED.** R0 offers no outside consumer sign-in provider, and this contract stays proposed until a vendor is approved under OD-A15. The linking, age and recovery rules below are those of the [identity specification](../01-product/features/identity-profile.md); the technical checks and the 10-minute limits are new and need review by the security lead.
 
 | Aspect | Contract |
 | --- | --- |
@@ -1518,7 +1518,7 @@ A hand-off is a moment where a person leaves a TalentSphere screen for an outsid
 
 | Contract | Screens | Outside party | What leaves TalentSphere | Consent and trust | Way back | When the outside side fails | How it ends |
 |---|---|---|---|---|---|---|---|
-| INT-62 | IDN-S01, IDN-S03 provider buttons; IDN-S06 linked providers | Consumer sign-in provider (none chosen yet) | Nothing until the person chooses the provider; the provider returns a subject, email and maybe a name | The person picks the provider; an equal email address never links by itself (IDN-B16) | Back to IDN-S01 or IDN-S03 with the `next` address kept | IDN-S03: "{provider} sign-in isn't answering. Use another way." | Unlink in IDN-S06; another personal way to sign in must remain (IDN-B11) |
+| INT-62 | IDN-S01, IDN-S03 provider buttons; IDN-S06 linked providers | Consumer sign-in provider (none at R0) | Nothing until the person chooses the provider; the provider returns a subject, email and maybe a name | The person picks the provider; an equal email address never links by itself (IDN-B16) | Back to IDN-S01 or IDN-S03 with the `next` address kept | IDN-S03: "{provider} sign-in isn't answering. Use another way." | Unlink in IDN-S06; another personal way to sign in must remain (IDN-B11) |
 | INT-48 | IDN-S23 (person), IDN-S21 and IDN-S22 (set-up) | The organization's identity provider | A sign-in request to that provider | Verified organization, proven domain, test sign-in before enforcement; a personal account links only after its owner signs in and agrees | ORG-S02 for the organization context; IDN-S06 to add a personal way to sign in | IDN-S23: "Your organization's sign-in didn't work. Contact your administrator and give this reference." Open sessions continue during an outage | Enforcement switched off in IDN-S21; members set a personal way in by a code |
 | INT-49 | PAY-S02, PAY-S03 | Licensed payment partner | Order ID, amount, currency, split, return address; card data is entered only in the partner's form | Partner licence checked by finance and counsel; every partner message is signed, and PAY reads the payment back before an order counts as paid | PAY-S03, which never marks an order paid from the browser return alone | PAY-S02: "Payments are not available now. You have not been charged"; the price is held for 30 minutes. PAY-S03 shows "Checking" until the partner answers | Not applicable to a single payment; refunds go through the same partner for 12 months after a partner change |
 | INT-49 | PAY-S10 | Payment partner's seller onboarding | Seller details the partner needs for its own checks | The partner runs its seller checks; PAY stores only the seller status | PAY-S11 once the partner answers; PAY-S09 for billing details | PAY-S10: "The payment partner is checking your details." Missing items from the partner are listed in plain words with one link each | Not specified on these screens; open payouts follow INT-49 |
@@ -1709,7 +1709,7 @@ sequenceDiagram
 
 ### 8.5 Account erasure
 
-Uses INT-36, INT-03, INT-35 and INT-37.
+Uses INT-36, INT-03, INT-35 and INT-37. The person is restricted and hidden at once. A duty that blocks deletion for 30 days goes to `staff_privacy`, who within 5 working days (config) name its end date or approve erasure of everything it does not need (IDN-B33).
 
 ```mermaid
 sequenceDiagram
@@ -1882,7 +1882,7 @@ An integration is delivered with the later of its two sides.
 
 | Release | Integrations |
 | --- | --- |
-| R0 | INT-36, INT-37, INT-38, INT-40, INT-62 (only if a provider is approved) |
+| R0 | INT-36, INT-37, INT-38, INT-40 |
 | R1 | INT-01, INT-02, INT-03, INT-19, INT-20, INT-21, INT-22, INT-35, INT-41, INT-43, INT-59, INT-60, INT-61 |
 | R2 | INT-04, INT-05, INT-06, INT-07, INT-08, INT-09, INT-10, INT-12 (profile), INT-13, INT-14, INT-15, INT-16, INT-17, INT-23, INT-28, INT-39, INT-42, INT-47, INT-49, INT-55, INT-56 |
 | R3 | INT-11, INT-12 (network), INT-18, INT-24, INT-25, INT-26, INT-29, INT-30, INT-33, INT-34, INT-44 |

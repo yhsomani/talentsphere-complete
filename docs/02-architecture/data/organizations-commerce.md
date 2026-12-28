@@ -183,6 +183,7 @@ One request to prove the organization, with its evidence and decision.
 | `question`?, `answer`? | text(1000) | Last exchange; earlier ones in the audit entry |
 | `answer_due`? | date | 14 days after a question |
 | `reviewer_id`?, `second_reviewer_id`? | ref(Account) | Different people |
+| `quality_review`? | json | For a sampled decision: `reviewer_id` (not the first decider), `own_result`, `agrees`, `at` |
 | `decision_reason`? | text(1000) | Required for rejected and revoked |
 | `decided_at`?, `valid_until`? | timestamptz, date | 24 months (config) |
 

@@ -130,6 +130,7 @@ One side's view at the end of a placement or rotation.
 | --- | --- | --- |
 | `placement_id`, `rotation_seq`? | fk(Placement), int | — |
 | `side` | enum(intern, host) | — |
+| `tie`? | enum(none, family, money) | Host side: required at submit (CAM-B11) |
 | `author_account_id` | uuid → Account | — |
 | `ratings` | json | 1–5 or not_applicable. Intern: learning, mentoring, workload, stipend_on_time, recommend. Host: quality, reliability, teamwork, learning |
 | `feedback`? | text(3000) | At least 50 for the host |

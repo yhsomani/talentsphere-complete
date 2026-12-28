@@ -324,7 +324,7 @@ The upload path is described in the [system architecture](SYSTEM_ARCHITECTURE.md
 
 - Until a file is clean, only its owner sees it, as "Being checked". An infected file is removed, the person is told, and the event reaches `staff_security`.
 - Document previews are images and text made by the converter. The original is opened by the receiver only on purpose, as a download.
-- Identity documents go straight to the identity provider. If the manual way is used, the document is P4, seen on screen with a watermark of the viewer's name, and removed 30 days after the decision (config).
+- Identity documents go straight to the identity provider and the platform never stores one (CRD-B15). In the manual way the document is shown live in a video call with the provider and is not uploaded, copied or recorded. No file purpose accepts an identity document (pending counsel confirmation).
 
 The upload threats are THR-11 and THR-49 to THR-54. A file name such as `photo.jpg` proves nothing: the name, the stated type and checks in the browser are never trusted.
 
@@ -431,7 +431,7 @@ Signals never use protected characteristics, language, religion, caste, region o
 ### 8.14 Safety of children
 
 1. People under 13 are refused, and data entered during the attempt is not kept.
-2. 13 to 17 only from R3, with a verified guardian. Before consent, the account can do nothing but wait and is removed after 30 days (config).
+2. 13 to 17 only from R3, with a verified guardian. Before consent, the account can do nothing but wait and is removed after 14 days (config).
 3. Defaults are the strictest: private profile, no people search, no recruitment, no contact from adults outside a shared institution, course or supervised booking, no public posts.
 4. No behavioural analytics, no targeted recommendations, no advertising, no location, no messages that try to bring a child back.
 5. The interface gives notices in words that a 13-year-old understands, and a help and report button on each screen with other people.
@@ -452,7 +452,7 @@ Signals never use protected characteristics, language, religion, caste, region o
 | Access and export | Self-service, ready within 72 hours at the latest (config), readable and machine-readable |
 | Correction | Own data at once. Data that an organization stated: a request to it with an answer within 30 days (config), and a note of dispute meanwhile |
 | Deletion | 14 days to change one's mind, complete within 30 days, backups gone 35 days after erasure |
-| Nomination | A person can name someone who may act after death or incapacity. The nominee can ask for closing and export of what the person allowed |
+| Nomination | A person can name someone who may act after death or incapacity. The nominee can ask, without an account, only for what the person allowed (closing, export or both). Two staff members check the proof first; the nominee gets no sign-in and no message text (proof: pending counsel confirmation) |
 | Grievance | A named officer, receipt within 48 hours, answer within 7 days for complaints about content and 15 days for others (config) |
 | Automated advice | The person can ask how it came about, correct the data, object and have a person look at it |
 
@@ -740,6 +740,7 @@ Drafted by counsel in plain words, in English and Hindi, versioned as `TRS-E11 P
 | Credential issuer agreement | Issuing organizations | R2 |
 | AI notice and list of uses | Everyone | R2 |
 | Identity check notice | People who are checked | R2 |
+| Notice to an outside contact named to confirm a claim or supervise a placement: who named them, why, how long the address is kept, and how to refuse (pending counsel confirmation) | Named contacts | R1 |
 | Notice and consent for minors and guardians | Minors, guardians | R3 |
 | Safeguarding policy | Mentors, instructors, institutions | R3 |
 | Institution agreement: roles for student data, end of contract | Institutions | R3 |

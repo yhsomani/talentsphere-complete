@@ -619,7 +619,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | Preconditions | Ticket or case reference; permission for the action |
 | Trigger | Ticket, case, verification failure, request to merge |
 | Main flow | 1. Staff search by exact email, phone or account ID, or by name with a second detail.<br>2. The result shows status, creation date, country, roles and open cases; contact details are masked.<br>3. Staff choose an action allowed by policy: restrict, restore, end sessions, start recovery, or merge.<br>4. They give a reason linked to a ticket or case.<br>5. The owning domain applies it, and the person is told. |
-| Alternative flows | a. **Merge:** 1) the person proves control of both accounts by signing in to each with step-up; 2) they choose which account stays and settle conflicts field by field; 3) a preview lists what moves; 4) a second staff member approves; 5) every domain moves its records to the account that stays, and the other becomes a redirect; 6) for 30 days the merge can be undone.<br>b. **Merge not allowed:** either account is suspended, is under an open S0 or S1 case or a legal hold, has an unfinished payout, or belongs to a person under 18 with a different guardian.<br>c. **Organization whose only owner is lost:** ownership is given only after organization verification is repeated. |
+| Alternative flows | a. **Merge:** 1) the person proves control of both accounts by signing in to each with step-up within 10 minutes, under a support ticket; 2) they choose which account stays and settle conflicts field by field; 3) a preview lists what moves; 4) a second staff member approves; 5) every domain moves its records to the account that stays, and the other becomes a redirect; 6) for 30 days the merge can be undone.<br>b. **Merge not allowed:** either account is suspended, is under an open S0 or S1 case or a legal hold, has an unfinished payout, or belongs to a person under 18 with a different guardian.<br>c. **Organization whose only owner is lost:** (dead, incapable or unable to recover the account) two staff members check the evidence, then ORG-B03 applies; without an `org_admin`, staff appoint an owner only after organization verification is repeated and a second staff member approves (ORG-P32). |
 | Result (postconditions) | Action applied, recorded and announced |
 | Rules (IDs) | TRS-B07, TRS-B17, TRS-B22, TRS-B26 |
 | Input | Search term, action, reason, reference, merge choices |
@@ -637,7 +637,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | TRS-F08.R1 | Show masked contact details, and reveal one only with a reason that is written to the audit log |
 | TRS-F08.R2 | Apply a restriction in every domain within 10 seconds and list any domain that has not confirmed |
 | TRS-F08.R3 | Keep applications, paid learning, verification of issued credentials and data export working when an organization is restricted |
-| TRS-F08.R4 | Require proof of control of both accounts within the same 30 minutes before a merge |
+| TRS-F08.R4 | Require proof of control of both accounts within the same 10 minutes, a support ticket and a second staff member's approval before any merge, empty accounts included |
 | TRS-F08.R5 | Move records without changing evidence levels, dates or issuers, and keep both original account IDs resolvable |
 | TRS-F08.R6 | Undo a merge within 30 days; records created since the merge stay on the account that stayed |
 | TRS-F08.R7 | Give staff no operation that edits profile text, scores, evidence, applications or reviews |
@@ -705,7 +705,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | Permissions | `identity.data_request.manage`, `trust.legal_hold.manage`, `trust.grievance.handle`, `trust.transparency.publish`, `trust.incident.manage` |
 | Validation | A hold needs reason, scope and review date; a refusal needs a legal ground from the approved list |
 | Errors (user-visible outcome) | Domain does not answer in 5 days: alert to its owner; the person's date never changes without telling them |
-| Edge cases | Erasure asked while a payout, dispute, S0 case or hold is open (the rest is erased and the held part is named); request by a guardian; request for a person who has died, by a nominated person; two requests at once |
+| Edge cases | Erasure asked while a payout, dispute, S0 case or hold is open (the restriction applies at once; a hold or open S0 case keeps only what it names and the rest is erased; a payout or dispute is settled first, and after 30 days blocked staff decide within 5 working days (config) as in IDN-B33); request by a guardian; request for a person who has died or is incapable, by a nominee without an account (IDN-F08.R11: proof checked by two staff, only what was allowed, no sign-in, no message text); two requests at once |
 | Depends on | IDN-F08, TRS-F06 |
 | Integrations (INT and event IDs) | INT-36, INT-37; consumes IDN-V03, IDN-V04; produces TRS-V05; INT-60 |
 | Screens / Data / API (IDs) | TRS-S22, TRS-S23, TRS-S24 / TRS-E11, TRS-E12, TRS-E13, and IDN-E11 read through IDN / TRS-P56, TRS-P57, TRS-P58, TRS-P59, TRS-P60, TRS-P61, TRS-P62, TRS-P63, TRS-P64 |

@@ -162,7 +162,7 @@ flowchart LR
 | 6 | Saves three roles and prints a one-page summary for her school adviser | Creates the page without public sharing | CAR-F01, CAM-F10 | A useful talk with an adult she trusts |
 
 **Main alternative.** She is not invited by a school. She can join with guardian consent alone; the school parts are absent.
-**Failure and recovery.** The guardian does not answer. After 3 days and again after 7 days (config) the guardian gets one reminder. Meera sees "Waiting for your guardian", can correct the contact, and can read public pages meanwhile. After 30 days (config) the unfinished account and its data are removed.
+**Failure and recovery.** The guardian does not answer. After 3 days and again after 7 days (config) the guardian gets one reminder. Meera sees "Waiting for your guardian", can correct the contact, and can read public pages meanwhile. After 14 days (config) the unfinished account and its data are removed.
 **End state.** A private account, three saved roles, one completed lesson, one summary.
 **Evidence of success.** Share of invited students who receive guardian consent; share who save at least one role in the first two sessions; adviser rating of the summary. No behavioural analytics are collected for this age group; counts come from operational records only.
 **Releases.** R3: steps 1, 2, 4, 5 with consent. R4: steps 3 and 6 with the school explorer.

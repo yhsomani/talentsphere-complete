@@ -2450,14 +2450,14 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Preconditions/data/validation | COMPLETE-DRAFT for 90 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2), 11 learning and organizations (§5.3), 14 privacy requests (§5.4), 18 profile (§5.5); OPEN for the remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
-| External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in is INT-62, PROPOSED (UXF-024, CF-62) | Choice of consumer sign-in providers; owner review |
+| External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in is INT-62, PROPOSED (UXF-024); none offered at R0 | Owner review; vendor approval under OD-A15 before any provider |
 | Mermaid render/accessibility | Render result in the [coverage register](FLOW_COVERAGE_REGISTER.md#4-evidence-status); readability and accessibility NOT RUN | Visual and accessibility review |
 | Owner approval | NOT GRANTED | Decision Register update and SSOT acceptance |
 
 ## 9. Immediate work queue
 
 1. Complete the remaining transition contracts, grouped by domain. The main sign-in, payment, assessment, hiring, support, learning, organization-creation, privacy-request and profile paths are drafted in §5.1 to §5.5; next are the remaining links of those domains and the other domains.
-2. Have the drafted consumer sign-in contract INT-62 reviewed and the providers chosen (UXF-024, CF-62).
+2. Have the drafted consumer sign-in contract INT-62 reviewed before any vendor is approved under OD-A15; R0 offers none (UXF-024).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; see [flow standards](FLOW_STANDARDS.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
 5. Join every transition to the parent/child `FLOW-GF`, canonical UJ/JRN/BP, feature, FR/BR, data, INT/EVT, TC and release.

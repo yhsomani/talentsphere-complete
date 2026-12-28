@@ -387,7 +387,7 @@ A formal complaint to the named officer, or a demand by an authority.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | `reference` | text(12) | |
-| `kind` | enum(content, consumer, data_protection, accessibility, authority_demand) | |
+| `kind` | enum(content, consumer, data_protection, accessibility, authority_demand, nominee_request) | |
 | `complainant_id`? | ref(Account) | |
 | `name`, `email` | text(200), text(254) | P3 |
 | `country` | country | Chooses the clock |
@@ -447,7 +447,7 @@ Added. Joining two accounts of one person.
 | --- | --- | --- |
 | `kept_account_id`, `merged_account_id` | ref(Account) | Different |
 | `ticket_id` | fk(SupportTicket) | |
-| `kept_proven_at`?, `merged_proven_at`? | timestamptz | Within 30 minutes of each other |
+| `kept_proven_at`?, `merged_proven_at`? | timestamptz | Within 10 minutes of each other |
 | `choices` | json | Field conflicts and the person's choice |
 | `domain_state` | json | Domain, moved count, done_at, error |
 | `undo_until`? | timestamptz | 30 days after completion |

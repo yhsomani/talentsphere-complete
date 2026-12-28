@@ -108,7 +108,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CAM-S04.host_name | Organization | Organization picker, free text allowed | Yes | — | 2–120 | "Enter the organization" | — |
-| CAM-S04.supervisor_email | Supervisor's work email | Email | Yes | — | Not the own address | "Enter another person's work email" | They get a link for this internship only |
+| CAM-S04.supervisor_email | Supervisor's work email | Email | Yes | — | Not the own address | "Enter another person's work email"; "This contact can't be used" | They get a link for this internship only |
 | CAM-S04.end_reason | Why does it end early? | Select | On early end | — | List of `end_reason` | "Choose a reason" | Seen by the parties only |
 | CAM-S04.last_day | Last day | Date | On early end | Today | From start to planned end | "Choose a day within the internship" | — |
 | CAM-S04.end_note | Note | Text area | No | — | ≤ 1,000 | — | — |
@@ -212,6 +212,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | CAM-S09.ratings | Rate each point | Radio 1–5 or not applicable | Yes | — | One answer per point | "Answer each point or choose Not applicable" | Points differ by side |
 | CAM-S09.feedback | Feedback | Text area | Host | — | Host 50–3,000; intern ≤ 3,000 | "Write at least 50 characters" | — |
 | CAM-S09.skills_confirmed | Skills you saw | Skill picker | No | — | ≤ 10, each with a goal or task | "Say where you saw this skill" | Becomes evidence E2 |
+| CAM-S09.tie | Do you have a family or money tie to this intern? | Radio | Host | — | None, family tie, money tie | "Choose an answer" | With a tie another mentor confirms the skills; otherwise E1 at most |
 
 ### CAM-S10 Apprenticeship contract
 
