@@ -112,10 +112,10 @@ Where IDN-P66, IDN-P71 or IDN-P73 waits for a second person, that person confirm
 | IDN-P76 | `POST /v1/auth/sso/discover` | Is there enterprise sign-in for this address? | PUB | `email` | 200 `connection_id`? and `redirect_url`?; needs only the domain, so it reveals no account | — | RL-AUTH |
 | IDN-P77 | `POST /v1/auth/sso/{connectionId}/callback` | Receive the signed answer | PUB, signed | SAML response or OpenID Connect code | 303 to the organization context, or to linking on IDN-S23 | 401 `not_authenticated` with a reference; the admin log has the failed check | RL-AUTH; security event |
 | IDN-P78 | `POST /v1/me/organization-identities/link` | Link to a proved personal account, or add a personal way in | USR; +SU for an existing account | `link_token`, `birth_date`? when unknown | 200 identity | 409 linked to another person | RL-WRITE; IK; `identity.contact.change` |
-| IDN-P79 | `GET, POST /scim/v2/Users` | List and create users | API:scim, one connection | SCIM 2.0 User; filter `userName`, `externalId` | 200 list, 201 user; a repeat returns the same user | SCIM error format; 409 `uniqueness` | 10 a second per connection; `identity.scim.apply` |
-| IDN-P80 | `GET, PUT, PATCH, DELETE /scim/v2/Users/{id}` | Change or deactivate | API:scim | SCIM 2.0; `active` false ends membership. DELETE does the same and never erases the account | 200, 204 | 409 `mutability` change held for an owner | as IDN-P79 |
-| IDN-P81 | `GET, POST, PATCH, DELETE /scim/v2/Groups[/{id}]` | Groups for the map | API:scim | SCIM 2.0 Group | 200, 201, 204 | — | as IDN-P79 |
-| IDN-P82 | `GET /scim/v2/ServiceProviderConfig`, `/Schemas`, `/ResourceTypes` | Discovery | API:scim | — | 200 | — | RL-PART |
+| IDN-P79 | `GET, POST /scim/v2/Users` | List and create users | API:directory.sync, one connection | SCIM 2.0 User; filter `userName`, `externalId` | 200 list, 201 user; a repeat returns the same user | SCIM error format; 409 `uniqueness` | 10 a second per connection; `identity.scim.apply` |
+| IDN-P80 | `GET, PUT, PATCH, DELETE /scim/v2/Users/{id}` | Change or deactivate | API:directory.sync | SCIM 2.0; `active` false ends membership. DELETE does the same and never erases the account | 200, 204 | 409 `mutability` change held for an owner | as IDN-P79 |
+| IDN-P81 | `GET, POST, PATCH, DELETE /scim/v2/Groups[/{id}]` | Groups for the map | API:directory.sync | SCIM 2.0 Group | 200, 201, 204 | — | as IDN-P79 |
+| IDN-P82 | `GET /scim/v2/ServiceProviderConfig`, `/Schemas`, `/ResourceTypes` | Discovery | API:directory.sync | — | 200 | — | RL-PART |
 
 ## IDN examples
 

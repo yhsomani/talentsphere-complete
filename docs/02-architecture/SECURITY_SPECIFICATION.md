@@ -411,7 +411,7 @@ A suspected escape stops all runs, keeps the evidence, replaces the hosts and fo
 
 | Pattern | Signals | First step | Decision |
 | --- | --- | --- | --- |
-| Fake employer | New domain, copied text, fee words, move to private channels | Post held before publishing or paused, at most 72 hours | `staff_moderator` or `staff_trust_analyst` |
+| Fake employer | New domain, copied text, fee words, move to private channels | Post held before publishing until a named person decides (JOB-B07, CF-82), or a published post paused for at most 72 hours | `staff_moderator` or `staff_trust_analyst` |
 | Fake candidate or stand-in | Same device for many people, identity result does not fit | New check asked for | `staff_trust_analyst` |
 | Bought reviews and votes | Closed groups, bursts, new accounts | Weight removed from the count, without notice to outsiders | `staff_trust_analyst` |
 | Card testing | Many small failed payments | Limits and challenge | Automatic limit, then `staff_finance` |
