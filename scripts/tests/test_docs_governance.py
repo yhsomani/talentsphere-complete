@@ -79,22 +79,22 @@ class HelperTests(unittest.TestCase):
 
     def test_glossary_inventory_and_controlled_terms(self):
         markdown = (
-            "| Term | Meaning |\\n| --- | --- |\\n"
-            "| Account | An identity |\\n| Person | A human |\\n"
-            "## Controlled terminology\\n"
-            "| Concepts that must remain distinct | Required distinction |\\n"
-            "| --- | --- |\\n"
-            "| Person / account | Different concepts |\\n"
+            "| Term | Meaning |\n| --- | --- |\n"
+            "| Account | An identity |\n| Person | A human |\n"
+            "## Controlled terminology\n"
+            "| Concepts that must remain distinct | Required distinction |\n"
+            "| --- | --- |\n"
+            "| Person / account | Different concepts |\n"
         )
         self.assertEqual(glossary_terms(markdown), ["Account", "Person"])
         self.assertEqual(missing_controlled_terms(markdown), [])
 
     def test_duplicate_controlled_term_is_missing_until_defined(self):
         markdown = (
-            "| Term | Meaning |\\n| --- | --- |\\n| Account | One identity |\\n"
-            "## Controlled terminology\\n"
-            "| Concepts that must remain distinct | Required distinction |\\n"
-            "| --- | --- |\\n| Person / account | Different concepts |\\n"
+            "| Term | Meaning |\n| --- | --- |\n| Account | One identity |\n"
+            "## Controlled terminology\n"
+            "| Concepts that must remain distinct | Required distinction |\n"
+            "| --- | --- |\n| Person / account | Different concepts |\n"
         )
         self.assertEqual(missing_controlled_terms(markdown), ["Person"])
 
@@ -117,12 +117,12 @@ class HelperTests(unittest.TestCase):
             feature_dir = root / "docs/01-product/features"
             feature_dir.mkdir(parents=True)
             (feature_dir / "sample.md").write_text(
-                "### LRN-F01 Complete\\n"
-                "| ID | Requirement |\\n| --- | --- |\\n| LRN-F01.R1 | Must work |\\n"
-                "| LRN-F01.A1 | Given X, when Y, then Z | LRN-F01.T1 | unit |\\n"
-                "### LRN-F02 Incomplete\\n"
-                "| ID | Requirement |\\n| --- | --- |\\n| LRN-F02.R1 | Must work |\\n"
-                "| LRN-F02.A1 | Given X, when Y, then Z | — | unit |\\n",
+                "### LRN-F01 Complete\n"
+                "| ID | Requirement |\n| --- | --- |\n| LRN-F01.R1 | Must work |\n"
+                "| LRN-F01.A1 | Given X, when Y, then Z | LRN-F01.T1 | unit |\n"
+                "### LRN-F02 Incomplete\n"
+                "| ID | Requirement |\n| --- | --- |\n| LRN-F02.R1 | Must work |\n"
+                "| LRN-F02.A1 | Given X, when Y, then Z | — | unit |\n",
                 encoding="utf-8",
             )
             report = requirement_completeness(root)
