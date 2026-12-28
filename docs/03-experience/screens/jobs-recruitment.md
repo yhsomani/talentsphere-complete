@@ -74,7 +74,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Layout | LT-LIST without preview |
 | Sections and components | Rows (CMP-25) with note, closing date and "Changed since you saved it"; alert rows with switch (CMP-09) and pace; dialog "Alert" (CMP-17) |
 | Data | JOB-E03, JOB-E04 |
-| Actions | JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21 |
+| Actions | JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21, JOB-P15 (note) |
 | Loading, empty, error, success | Saved: "Save a job to compare it later. We remind you before it closes." Alerts: "Turn a search into an alert and we tell you about new jobs." |
 | Analytics events | `alert_created`, `alert_paused`, `saved_job_removed` |
 | Features | JOB-F04 |
@@ -144,9 +144,9 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Persona and access | The candidate |
 | Reached from / leads to | JOB-S05, notifications / REC-S08, REC-S12, ASM-S08 for a test, MSG-S02 for messages, CAR-S09, PLT-S20, PRJ-S03 |
 | Layout | LT-DETAIL: status and next step, then tabs What you sent, Messages, Job |
-| Sections and components | Status timeline (CMP-41, PAT-22) with the wording table of the features part; reply date; thread (CMP-53); snapshot; feedback; "Ask for adjustments"; voluntary equality questions; dialogs "Withdraw", "Ask to delete", "Ask for a review of the decision" |
+| Sections and components | Status timeline (CMP-41, PAT-22) with the wording table of the features part; reply date; thread (CMP-53); snapshot; feedback; "Ask for adjustments"; voluntary equality questions; dialogs "Withdraw", "Ask to delete", "Ask for a review of the decision"; "Withdraw the adjustment request"; "Download a copy" of what was sent |
 | Data | JOB-E05, JOB-E06, REC data through JOB |
-| Actions | JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30 |
+| Actions | JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application) |
 | Validation | Reminder only 3 days after the reply date |
 | Loading, empty, error, success | Late: "The employer planned to answer by 26 January. That date has passed." Withdrawn: "You withdrew. The employer can no longer open your résumé." |
 | Accessibility extras | Timeline is a list with dates; status changes announced |
@@ -208,6 +208,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Persona and access | Signed-in, eligible people |
 | Reached from / leads to | JOB-S08, prompt / JOB-S08 |
 | Layout | LT-FORM, one page, with "What the employer sees" beside it (PAT-28) |
+| Sections and components | "Yours", with Correct and Withdraw |
 | Data | JOB-E07 |
 | Actions | JOB-P33, JOB-P34, JOB-P35 |
 | Loading, empty, error, success | Not eligible: "To review this employer, verify that you worked there or interviewed through TalentSphere." Sent: "We check your review within 3 working days. It is published without your name." |
@@ -232,7 +233,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Persona and access | Everyone; adding pay needs sign-in |
 | Reached from / leads to | JOB-S02, JOB-S13, offer comparison / JOB-S01 |
 | Layout | LT-DASH |
-| Sections and components | Role, place and experience selectors; two separate ranges, posts and reports, each with chart and table (CMP-54, CMP-26); source, count, period, method; "Add your pay" dialog |
+| Sections and components | Role, place and experience selectors; two separate ranges, posts and reports, each with chart and table (CMP-54, CMP-26); source, count, period, method; "Add your pay" dialog; "Yours", with Correct and Withdraw |
 | Data | JOB-E08, JOB-E02 |
 | Actions | JOB-P37, JOB-P38, JOB-P39 |
 | Loading, empty, error, success | Suppressed: "Too few people contributed for Pune. Figures for Maharashtra are available." |
@@ -371,7 +372,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Layout | LT-DETAIL |
 | Sections and components | State banner; versions with comparison (CMP-57); views, saves, applications; channels; dialog "Close job" with the number of undecided people |
 | Data | JOB-E01, JOB-E02, JOB-E11 |
-| Actions | JOB-P07, JOB-P08, JOB-P09, JOB-P10, JOB-P11, JOB-P46, JOB-P47, JOB-P50 |
+| Actions | JOB-P07, JOB-P08, JOB-P09, JOB-P10, JOB-P11, JOB-P46, JOB-P47, JOB-P50 (also cancels a schedule or discards a draft) |
 | Loading, empty, error, success | Close dialog: "12 people have no answer yet. Closing does not reject them." |
 | Analytics events | `post_paused`, `post_closed` |
 | Features | JOB-F01, JOB-F12 |
@@ -532,9 +533,9 @@ flowchart LR
 | Persona and access | Hiring team with `recruitment.candidate.read`; UJ-14, UJ-15, UJ-16 |
 | Reached from / leads to | JOB-S12, REC-S01 / REC-S04, REC-S05, REC-S13, REC-S06, REC-S14 |
 | Layout | LT-BOARD, or a data table (CMP-26) |
-| Sections and components | Stage columns with counts; cards (CMP-42) with name, applied date, days in stage, flags, reply date, source; filters; order control; bulk bar (PAT-06); undo (PAT-09); dialogs "Hold", "Add a candidate", "Export" |
+| Sections and components | Stage columns with counts; cards (CMP-42) with name, applied date, days in stage, flags, reply date, source; filters; order control; bulk bar (PAT-06); undo (PAT-09); dialogs "Hold", "Add a candidate", "Export"; section "Hiring team" (with permission) |
 | Data | REC-E01, REC-E04, REC-E05, REC-E14 |
-| Actions | REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67 |
+| Actions | REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67, REC-P07 |
 | Validation | Bulk at most 100; a preview is always shown |
 | Loading, empty, error, success | Empty: "No applications yet. The job has been open for 2 days." Conflict: "Asha moved this candidate to Interview at 10:42. Your move was not made." Bulk: "58 of 60 will be rejected. 2 were never opened." |
 | Small screen | One stage at a time with a switcher |
@@ -786,7 +787,7 @@ flowchart LR
 | Persona and access | The candidate |
 | Reached from / leads to | Notification, JOB-S06 / JOB-S06, CAR-S10 offer comparison |
 | Layout | LT-DETAIL in plain sections: Pay, Work, Dates, Conditions, Letter |
-| Sections and components | "Answer by" with zone; what changed since the last version and since the post; "Accept", "Ask for a change", "Decline" with equal weight; confirmation with step-up (PAT-16) |
+| Sections and components | "Answer by" with zone; what changed since the last version and since the post; "Accept", "Ask for a change", "Decline" with equal weight; confirmation with step-up (PAT-16); legal name, asked with acceptance |
 | Data | REC-E09 |
 | Actions | REC-P37, REC-P38 |
 | Loading, empty, error, success | Accepted: "You accepted on 25 January. A copy is in your files." Replaced: "The employer sent a new version. This one is no longer valid." |
@@ -810,7 +811,7 @@ flowchart LR
 | Persona and access | `recruitment.candidate.read`, `recruitment.message.send` |
 | Reached from / leads to | REC-S01, JOB-S14 / REC-S04, REC-S10 |
 | Layout | LT-LIST sorted by reply date |
-| Sections and components | Rows with days over the date; bulk message, hold and rejection; template picker; own reply record |
+| Sections and components | Rows with days over the date; bulk message, hold and rejection; template picker; own reply record; scheduled messages with "Cancel" |
 | Data | REC-E04, REC-E03 |
 | Actions | REC-P42, REC-P39, REC-P40, REC-P11 |
 | Loading, empty, error, success | Empty: "Everyone has an answer." |
@@ -999,7 +1000,7 @@ flowchart LR
 | Layout | LT-FORM with a state timeline |
 | Sections and components | Table of fields, source and receiver; "Not sent" list; conditions; state; "Started", "Date moved", "Did not start" |
 | Data | REC-E09 |
-| Actions | REC-P64, REC-P65, REC-P66 |
+| Actions | REC-P64, REC-P65, REC-P66, REC-P32 (mark conditions) |
 | Loading, empty, error, success | Unknown: "We are checking whether it arrived. Do not send it again." Confirmed: "The HR system has the hire. Employee number 10432." |
 | Analytics events | `handover_sent` |
 | Features | REC-F14 |

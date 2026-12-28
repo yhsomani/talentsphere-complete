@@ -115,7 +115,7 @@ A job a person keeps.
 | --- | --- | --- |
 | `account_id` | ref(Account) | — |
 | `posting_id` | fk(JobPosting) | — |
-| `kind` | enum(saved, hidden_job, hidden_employer) | Default saved. For hidden_employer `hidden_org_id` is set and `posting_id` empty |
+| `kind` | enum(saved, hidden_job, hidden_employer) | Default saved. For hidden_employer `hidden_org_id` is set and `posting_id` holds the post it was hidden from; one entry for each employer |
 | `hidden_org_id`? | ref(Organization) | — |
 | `note`? | text(500) | Private |
 | `reminder_sent_at`? | timestamptz | JOB-F04.R4 |
@@ -642,6 +642,7 @@ One version of the terms offered.
 | `answer_tz` | tz | Candidate's zone at sending |
 | `prepared_by`, `approved_by`?, `approval_mode` | ref(Account), ref(Account), enum(second_person, no_second_approver, not_required) | Approver differs from preparer |
 | `sent_at`?, `answered_at`? | timestamptz | — |
+| `legal_name`? | text(200) | P2; given with acceptance, sent in the handover |
 | `change_request`? | json | `text` text(2000), `requested_at`, `answer`? |
 | `end_reason_code`?, `end_reason_text`?, `ended_by`? | enum(budget, position_removed, condition_not_met, false_information, candidate_choice, did_not_start, other), text(1000), enum(employer, candidate) | For withdrawn and ended |
 | `pay_insight_consent_id`? | ref(ConsentRecord) | JOB-F09.R3 |

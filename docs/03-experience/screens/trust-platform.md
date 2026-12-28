@@ -85,7 +85,7 @@ flowchart LR
 | Persona and access | Affected person; organization member with `trust.appeal.create` |
 | Reached from / leads to | Notice, TRS-S02 / TRS-S09 |
 | Layout | LT-DETAIL: decision in the main column, dates and appeal in the side column |
-| Sections and components | What we decided; content concerned; rule with link to its version; facts; whether software helped; effect and end; what still works; appeal form or status (CMP-41); outside routes |
+| Sections and components | What we decided; content concerned; rule with link to its version; facts; whether software helped; effect and end; what still works; appeal form or status (CMP-41); outside routes; a question from us with its answer form |
 | Data | TRS-E03, TRS-E04, TRS-E11 |
 | Actions | TRS-P04, TRS-P05, TRS-P06 |
 | Validation | TRS-F03 table |
@@ -670,9 +670,9 @@ flowchart LR
 | Persona and access | Signed-in person; one-click unsubscribe opens a result page without sign-in |
 | Reached from / leads to | PLT-S01, [email] footer / [stay] saved; [return] PLT-S01 |
 | Layout | LT-SETTINGS, autosave |
-| Sections and components | Table category × channel (CMP-09); locked rows with the reason; single types under "Details"; quiet hours; digest; devices with push state |
+| Sections and components | Table category × channel (CMP-09); locked rows with the reason; single types under "Details"; quiet hours; digest; devices with push state and "Remove" |
 | Data | PLT-E03, PLT-E24 |
-| Actions | PLT-P03, PLT-P04, PLT-P05, PLT-P83 |
+| Actions | PLT-P03, PLT-P04, PLT-P05, PLT-P83, PLT-P84 |
 | Validation | Quiet hours differ |
 | States | Push blocked by the browser: how to allow it there. Unsubscribed: "You will get no more emails about courses. Change this" |
 | Small screen | One category for each card |

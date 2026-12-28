@@ -39,7 +39,7 @@ The operations of PRJ-F01 and PRJ-F04 belong to R1.
 | PRJ-P29 | `POST /v1/contributions/{contributionId}/respond` | Accept or refuse being named | PTY: the person | `decision=accept,refuse`, `note?` | 200 | 409 already answered; 422 team full | IK |
 | PRJ-P30 | `POST /v1/contributions/{contributionId}/request-confirmation` | Ask a confirmer | PTY: the person | `confirmer_account_id` or `confirmer_email`, `relation` | 200 `requested` | 422 PRJ-B08; 422 request limit | RL-OUT, IK |
 | PRJ-P31 | `POST /v1/contributions/{contributionId}/decide` | Confirm, suggest or decline | PTY: the confirmer `projects.contribution.confirm` | `decision=confirm,suggest_change,decline`, `basis` (300), `suggested_text?`, `reason?`, `text_hash` | 200 | 409 answered or text changed; 422 PRJ-B08 | IK, audit `contribution.decided` |
-| PRJ-P32 | `POST /v1/contributions/{contributionId}/withdraw` | Withdraw statement or confirmation | PTY: person or confirmer | `reason` (500) | 200 | 409 | audit `contribution.withdrawn` |
+| PRJ-P32 | `POST /v1/contributions/{contributionId}/withdraw` | Withdraw statement or confirmation | PTY: person, confirmer or owner | `reason` (500); `action`? remove, by the owner, hides the statement from the page and keeps it in the person's own record | 200 | 409 | audit `contribution.withdrawn` |
 | PRJ-P33 | `POST /v1/contributions/{contributionId}/dispute` | Dispute, or ask for review after 14 days | PTY: accepted member or confirmer | `reason` (10 to 500), `ask_review` | 200, `case_id` after review | 409 too early for review | IK, audit `contribution.disputed` |
 | PRJ-P34 | `GET /v1/me/contribution-requests` | Requests to me | USR | `type=named,confirm`, `status` | 200 list | — | — |
 | PRJ-P35 | `GET /v1/projects/{projectId}/milestones` | Milestones | PTY | `status`, `responsible` | 200 list by position | — | — |
@@ -47,7 +47,7 @@ The operations of PRJ-F01 and PRJ-F04 belong to R1.
 | PRJ-P37 | `PATCH /v1/milestones/{milestoneId}` | Change or move | PTY `edit` | Fields, `status`, `position`, `result_url` | 200 | 409 transition | V |
 | PRJ-P38 | `POST /v1/projects/{projectId}/feedback-requests` | Ask for feedback | USR + OWN | `reviewer_account_ids[]` (10), `questions[]` (3), `booking_id?` | 201 list | 403 person cannot be contacted | RL-OUT, IK |
 | PRJ-P39 | `GET /v1/projects/{projectId}/feedback` | Read feedback | OWN all; reviewer own; others public ones | `status` | 200 list | — | — |
-| PRJ-P40 | `POST /v1/project-feedback/{feedbackId}/answer` | Give or decline | PTY: reviewer `projects.feedback.create` | `works_well`, `i_question`, `next_step`, `answers[]`, `relation`, or `decline` true | 200 | 409 closed | IK |
+| PRJ-P40 | `POST /v1/project-feedback/{feedbackId}/answer`; the project owner cancels an unanswered request with `POST …/cancel`, and the reviewer's access ends at once | Give or decline | PTY: reviewer `projects.feedback.create` | `works_well`, `i_question`, `next_step`, `answers[]`, `relation`, or `decline` true | 200 | 409 closed | IK |
 | PRJ-P41 | `PATCH /v1/project-feedback/{feedbackId}` | Helpful, agree to show, retract | PTY | `helpful` (owner), `agree_public` (each own), `retract` (reviewer) | 200 | 403 on the other's field | V |
 | PRJ-P42 | `GET /v1/project-opportunities` | Find opportunities | USR, 18 or older | `type`, `skill[]`, `hours_max`, `place_mode`, `language`, `ends_after`, `mine`; sort `created_at`, `skills_matched` | 200 cards with matched and new skills | 404 under 18 | RL-SEARCH |
 | PRJ-P43 | `POST /v1/project-opportunities` | Create or publish | USR or ORG:`projects.opportunity.publish` | PRJ-E08 fields, `publish` | 201 | 422 PRJ-B17 | IK, audit `opportunity.published` |
@@ -61,7 +61,7 @@ The operations of PRJ-F01 and PRJ-F04 belong to R1.
 | PRJ-P51 | `POST /v1/opportunity-interests/{interestId}/withdraw` | Withdraw interest | USR + OWN | — | 200 | 409 | — |
 | PRJ-P52 | `POST /v1/contributions/{contributionId}/settle` | End a dispute by agreement | PTY: both must agree | `agreed_text?`, `outcome=renew,unconfirmed,withdraw` | 200; status changes when both sent the same outcome | 409 a case is open | IK, audit `contribution.settled` |
 | PRJ-P53 | `PUT /v1/me/portfolios/{portfolioId}/domain` | Own domain, R5; empty value removes it | USR + OWN | `domain` | 202 with DNS record | 402; 409 domain in use | RL-HEAVY, audit `portfolio.domain_changed` |
-| PRJ-P54 | `POST /v1/projects/{projectId}/team` | Turn teamwork on, end it, leave, or hand over | OWN; leave and accept: member | `action=start,end,leave,offer_ownership,accept_ownership`, `member_id?`, `create_conversation?` | 200 project | 409 | IK, audit on ownership |
+| PRJ-P54 | `POST /v1/projects/{projectId}/team` | Turn teamwork on, end it, leave, or hand over | OWN; leave and accept: member; remove and cancel: `manage` | `action=start,end,leave,remove_member,cancel_invite,offer_ownership,accept_ownership`, `member_id?`, `create_conversation?` | 200 project | 409 | IK, audit on ownership |
 | PRJ-P55 | `POST /v1/projects/{projectId}/restore` | Restore a deleted project | USR + OWN | — | 200 `archived` | 409 after 30 days | — |
 
 Example, PRJ-P05:
@@ -137,7 +137,7 @@ Unless stated, access is `USR` with `OWN` and `career.goal.manage`; a record of 
 | CAR-P21 | `PATCH /v1/me/interview-preparations/{prepId}` | Save checklist, examples, questions | USR | CAR-E09 fields | 200 | — | V |
 | CAR-P22 | `DELETE /v1/me/interview-preparations/{prepId}` | Delete | USR | — | 204 | — | V |
 | CAR-P23 | `GET /v1/interview-experiences` | Read experiences | USR, 18 or older | `organization_id` or `role_family_id` (one needed), `quarter_after` | 200 list without author | — | — |
-| CAR-P24 | `POST /v1/me/interview-experiences` | Share | USR, 18 or older | CAR-E08 fields, `submit` | 201 | 409 process still open, with `possible_from`; 422 names or test items found, with positions | IK |
+| CAR-P24 | `POST /v1/me/interview-experiences`; `GET` of the same route returns own entries with state and requested changes | Share | USR, 18 or older | CAR-E08 fields, `submit` | 201 | 409 process still open, with `possible_from`; 422 names or test items found, with positions | IK |
 | CAR-P25 | `PATCH /v1/me/interview-experiences/{experienceId}` | Edit a draft or requested change | USR | Fields, `submit` | 200 | 409 already published | V |
 | CAR-P26 | `POST /v1/me/interview-experiences/{experienceId}/withdraw` | Withdraw | USR | — | 200 | — | — |
 | CAR-P27 | `GET /v1/me/offer-comparisons` | Comparisons | USR `career.offer_comparison.manage` | `id?`, `format=json,csv` | 200 with computed totals | — | `no-store` |

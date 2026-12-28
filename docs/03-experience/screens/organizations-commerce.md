@@ -68,7 +68,7 @@ flowchart TD
 | Access | All members; actions by permission |
 | From / to | IDN-S03 sign-in, IDN-S09 switcher / [rail] organization navigation by type: ORG-S03, ORG-S08, ORG-S11, ORG-S07, REC-S01, LRN-S19, CAM-S11; closing in ORG-S07 |
 | Layout | LT-DASH: state banner, set-up list, then the home blocks of PLT-F02 |
-| Components | CMP-46, CMP-23, checklist CMP-25: verify, invite, page, first post or programme. Closing: CMP-17 with blocker list and typed name |
+| Components | CMP-46, CMP-23, checklist CMP-25: verify, invite, page, first post or programme. Closing: CMP-17 with blocker list and typed name; for the other owner, "Agree to close" and "Refuse" |
 | Data | ORG-E01, ORG-E03 |
 | Actions | ORG-P02, ORG-P03, ORG-P05, ORG-P06 |
 | States | Unverified: "Verify {name} to publish jobs and issue certificates". Closing: "{name} closes on {date}. Cancel closing". Blocked: "You can't close yet: 2 unpaid invoices, 1 open offer", each with a link |
@@ -84,7 +84,7 @@ flowchart TD
 | Access | `organizations.member.read`; invite needs `organizations.member.invite` |
 | From / to | [rail] People / ORG-S05, IDN-S10, IDN-S12 |
 | Layout | LT-LIST with tabs Members and Invitations; invite form in CMP-18 |
-| Components | CMP-26 (name, position, unit, roles, state), CMP-27, PAT-06 |
+| Components | CMP-26 (name, position, unit, roles, state), CMP-27, PAT-06; requests to join with accept and decline |
 | Data | ORG-E03, ORG-E04 |
 | Actions | ORG-P07, ORG-P12, ORG-P13, ORG-P14, ORG-P15, ORG-P19 |
 | States | Empty: "Only you are here. Invite the people you hire or teach with." After sending: "97 invited, 3 not sent" with the reasons and "Correct these 3" |
@@ -176,7 +176,7 @@ flowchart TD
 | Access | `organizations.settings.read`; changes by `organizations.settings.manage` or `organizations.policy.manage` with PAT-16 |
 | From / to | [rail] Manage / ORG-S08, PLT-S15, IDN-S21, LRN-S36, REC-S17, TRS-S15, JOB-S16 |
 | Layout | LT-SETTINGS: Profile, Domains, Security, Hiring, Data, Learning, AI, Close |
-| Components | Per policy: value, "Set by TalentSphere / {name} / {unit}", last change, history CMP-18; domain wizard CMP-16 |
+| Components | Per policy: value, "Set by TalentSphere / {name} / {unit}", last change, history CMP-18; domain wizard CMP-16; "Remove" on each domain |
 | Data | ORG-E01, ORG-E05 |
 | Actions | ORG-P04, ORG-P24, ORG-P25, ORG-P26, ORG-P27 |
 | States | Before saving: "12 people will have 7 days to add a second factor." Too loose: "TalentSphere needs at least 10 people in a group report. You can raise this, not lower it." |
@@ -185,7 +185,7 @@ flowchart TD
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ORG-S07.name | Organization name | Text | Yes | Current | 2–120 | Enter a name | Changing it may start a new check |
-| ORG-S07.logo | Logo (optional) | File | No | Current | PNG or SVG, 1 MB, square | Use a PNG or SVG up to 1 MB | — |
+| ORG-S07.logo | Logo (optional) | File | No | Current | JPEG, PNG or WebP, 1 MB, square | Use a JPEG, PNG or WebP up to 1 MB | — |
 | ORG-S07.domain | Domain | Text | To add one | Empty | Domain name | Enter a domain such as example.com | — |
 | ORG-S07.domain_code | Code from the email | Digits | For the mailbox way | Empty | 6 digits | That code is not right | Not stored |
 | ORG-S07.require_second_factor | Everyone needs a second factor | Switch | — | Off; always on for owners and billing | — | — | — |
@@ -212,7 +212,7 @@ flowchart TD
 | Access | `organizations.verification.submit`, sending with PAT-16 |
 | From / to | ORG-S02 set-up list, PLT-S01 reminders, [any] blocked actions / ORG-S02 |
 | Layout | LT-FORM: "What we need" first, then "Details", "Documents", "Your link to it", "Check and send" |
-| Components | CMP-16, CMP-14, CMP-41 for the request, question and answer box |
+| Components | CMP-16, CMP-14, CMP-41 for the request, question and answer box; "Withdraw request" while open |
 | Data | ORG-E06 |
 | Actions | ORG-P28, ORG-P29, ORG-P30 |
 | States | Waiting: "We answer within 3 working days, by {date}." Question: "We need one more thing: {question}. Answer by {date}." Rejected: reason, "Correct and send again", "Appeal". Lapsed: "Verification has lapsed. Current candidates can go on; new posts are blocked." |
@@ -438,7 +438,7 @@ flowchart TD
 | Access | `organizations.training.read`; a line manager sees direct reports |
 | From / to | ORG-S16 / [return] ORG-S16; export downloads a file and [stay] on this screen |
 | Layout | LT-LIST with totals by unit above |
-| Components | CMP-26: person, assignment, state, percent, due, completed; CMP-54 with table; export |
+| Components | CMP-26: person, assignment, state, due, completed; CMP-54 with table; export |
 | Data | ORG-E11 |
 | Actions | ORG-P56 |
 | States | Small group: "Too few people to show." Note under the table: "Only assigned training is shown. Private learning is never included, and we do not tell you whether there is any." |

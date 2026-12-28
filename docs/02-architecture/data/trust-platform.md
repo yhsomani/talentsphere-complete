@@ -30,7 +30,7 @@ One statement by one person that something is wrong.
 | `reporter_id`? | ref(Account) | Empty for a report without account. P3 |
 | `reporter_email`? | text(254) | Only without account; verified. P3, encrypted |
 | `on_behalf_of`? | enum(self, child, other_person, organization) | Default `self` |
-| `subject_type` | enum(account, profile, post, comment, article, message, community, thread, event, job, employer_review, course, course_review, mentor_review, project, file, organization, meeting, service, brief, other_url) | |
+| `subject_type` | enum(account, profile, post, comment, article, message, community, thread, event, job, employer_review, course, course_review, mentor_review, project, file, organization, meeting, service, brief, other_url, showcase, venture, proposal, contract, work_review, founder_interest, course_question, course_answer, peer_review, practice_question) | |
 | `subject_id`? | uuid | Required except for `other_url` |
 | `subject_url`? | text(2048) | Platform address, for `other_url` |
 | `subject_version`? | int | Version seen by the reporter |

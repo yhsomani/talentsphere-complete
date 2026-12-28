@@ -465,7 +465,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Layout | LT-FOCUS |
 | Components | Status line, days left, invite form, what a guardian will see, public pages to read meanwhile, "Get help" |
 | Data | IDN-E12 |
-| Actions | IDN-P61, IDN-P62, IDN-P59 or sign out |
+| Actions | IDN-P61, IDN-P62, IDN-P14 (sign out) |
 | States | "We wrote to m…@example.com. Your guardian hasn't finished yet. If nobody agrees by 24 January, we delete what you entered." |
 | Accessibility extras | Reading level for age 13 |
 | Features | IDN-F09 |
@@ -757,9 +757,9 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Access | Owner |
 | From / to | [rail] Me, Résumés; JOB-S04 / PRO-S07, PRO-S04 |
 | Layout | LT-LIST |
-| Components | CMP-24 cards: name, language, last version, "Used in 3 applications"; archived tab; "New résumé" dialog |
+| Components | CMP-24 cards: name, language, last version, "Used in 3 applications"; archived tab; "New résumé" dialog; "Archive", "Unarchive", "Remove version" |
 | Data | PRO-E05, PRO-E06 |
-| Actions | PRO-P20, PRO-P21, PRO-P24, PRO-P26, PRO-P27 |
+| Actions | PRO-P20, PRO-P21, PRO-P24, PRO-P26, PRO-P27, PRO-P23 |
 | States | Empty: "Make a résumé from your profile. You can keep one for each kind of role." Archive: "Employers keep the version you sent." |
 | Analytics events | `resume_created` with origin |
 | Features | PRO-F04 |
