@@ -192,6 +192,7 @@ One person's participation in one course.
 | `settings` | json | `weekly_goal_minutes`?, `paused_until`?, `support_sharing` bool default true, `practice_enabled` bool default false, `daily_cards` default 20 |
 | `early_warning`? | json | `signal` enum(inactive,behind_schedule,failing), `raised_at`, `shared_at`?, `cleared_at`? |
 | `revoked`? | json | `by`, `reason`, `at` when a completion was revoked |
+| `free_cohort_change_at`? | timestamptz | Set when the learner uses the one free change; a forced change does not set it |
 
 | Aspect | Value |
 | --- | --- |
@@ -223,6 +224,7 @@ What the server credits for one lesson.
 | `counted_score_pct`? | decimal(5,2) | After the attempt rule |
 | `waiver`? | json | `by`, `second_person`, `reason` |
 | `completed_at`? | timestamptz | Device time, limited by server time |
+| `extra_attempt`? | json | `by`, `reason`, `at`; one at most, added to `max_attempts` |
 
 | Aspect | Value |
 | --- | --- |
@@ -291,7 +293,7 @@ A learner's work and its grade.
 | `grader_type`? | enum(named_grader,peer,peer_confirmed) | |
 | `graded_by`?, `graded_at`? | ref(IDN-E01), timestamptz | |
 | `grade_history` | json[] | Earlier grades with person, time and reason |
-| `requests` | json[] | `kind` enum(extension,regrade), `text`, `state` enum(open,accepted,declined), `answer`? |
+| `requests` | json[] | `id`, `kind` enum(extension,regrade), `text`, `state` enum(open,accepted,declined), `answer`?, `decided_by`?, `decided_at`? |
 
 | Aspect | Value |
 | --- | --- |
@@ -321,6 +323,7 @@ One blind review of one submission.
 | `returned_reason`? | enum(knows_author,cannot_open,unsafe) | |
 | `usefulness`? | int | 1 to 5, by the author |
 | `due_at` | timestamptz | 5 days after assignment (config) |
+| `discard_reason`?, `discarded_by`? | text(500), ref(IDN-E01) | Both set on a discard |
 
 | Aspect | Value |
 | --- | --- |
@@ -438,7 +441,7 @@ A question in a course and its answers.
 | `audience` | enum(course,staff) | Default course |
 | `status` | enum(open,answered,resolved,hidden) | |
 | `held` | bool | True for graded items until released |
-| `answers` | child table `course_answers` | `author_id`, `body` up to 5,000, `by_staff` bool, `accepted` bool, `hidden` bool |
+| `answers` | child table `course_answers` | `author_id`, `body` up to 5,000, `by_staff` bool, `accepted` bool, `hidden` bool, `hidden_reason`?, `edited_at`?; deleting the accepted answer reopens the question |
 
 | Aspect | Value |
 | --- | --- |

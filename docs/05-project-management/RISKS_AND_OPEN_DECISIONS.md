@@ -247,4 +247,7 @@ Found by review on 2026-12-26. None is decided here: each side stays as written 
 | CF-53 | Whether a draft event can be deleted | EVT-F01 | Product owner |
 | CF-54 | Whether posts, threads and events can be saved, and whether messages take reactions | Design system "bookmark = save"; MSG-F01 | Product owner |
 | CF-55 | "Save a mentor" and "saved mentors" appear with no operation, record or control | MNT-F02; MNT-S03 | Product owner |
-| CF-56 | Following a thread has an operation but no follow record in the data model | COM-F02; community data | Data owner |
+| CF-56 | Following a thread, invitation links and hand-over acceptance have data attributes now; their retention and privacy codes are not reviewed | COM-F02; community data | Data owner |
+| CF-57 | Who may credit lost time or void an attempt: the assignment creator operation or only a named reviewer | ASM-B20; ASM-P26 | Product owner |
+| CF-58 | Whether a team grade counts for every confirmed team member | LRN-F05; LRN-E08 | Product owner |
+| CF-59 | Whether feedback a person wrote for a mock interview partner stays after that person deletes the session | ASM-P54; ASM data | Product owner with counsel |
