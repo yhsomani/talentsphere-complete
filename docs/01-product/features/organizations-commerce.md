@@ -2,7 +2,7 @@
 
 This file specifies the features of two domains. ORG covers organizations, institutions, their people and their workforce. PAY covers prices, orders, subscriptions, money owed to sellers, tax documents and the books. Who pays for what, and what is never sold, is in the [business model](../BUSINESS_MODEL.md). All values marked "(config)" are starting assumptions that staff change through TRS-F07 without a release.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## ORG — Organizations and institutions
 
@@ -28,7 +28,7 @@ The type selects which modules are offered and which verification evidence is as
 | --- | --- | --- |
 | ORG-B01 | A person may own at most 3 unverified organizations at a time (config) | Limits fake employers; assumption |
 | ORG-B02 | An organization in state `active` or `restricted` always has at least one active owner. A removal, demotion or departure that would leave none is refused | An organization without an owner cannot be secured or closed |
-| ORG-B03 | When the last owner's account is erased or permanently restricted, which ORG-B02 cannot refuse, the longest-serving active `org_admin` is offered ownership. If nobody accepts in 30 days (config), staff handle it as a support case with verification evidence | Prevents both orphaned tenants and silent takeover |
+| ORG-B03 | When the last owner's account is erased or permanently restricted, which ORG-B02 cannot refuse, the longest-serving active `org_admin` is offered ownership. If nobody accepts in 30 days (config), staff handle it as a support case with verification evidence. The same applies to a last owner who dies, is incapable or cannot recover the account, once two staff members have checked evidence of it (pending counsel confirmation of the evidence accepted). Without an active `org_admin`, staff appoint an owner only after a repeated authority check (ORG-B11) and a second approval | Prevents both orphaned tenants and silent takeover |
 | ORG-B04 | Every organization record carries `org_id`. A request reads or writes only the organization of the active context. No context covers two organizations | Tenant isolation |
 | ORG-B05 | One account has at most one membership in one organization. Several roles and units sit inside that membership | One place to remove access |
 | ORG-B06 | A person can grant only permissions they hold themselves, and only inside their own unit scope. Only an owner can grant or remove `org_owner` | Stops privilege escalation |
@@ -50,7 +50,7 @@ The type selects which modules are offered and which verification evidence is as
 | ORG-B22 | A succession list is visible only to its named editors and viewers, needs a job-related reason per entry, never uses protected characteristics, and never changes how the system treats the person elsewhere. The person receives their own entry in a data export unless the law allows it to be withheld | Accountable planning |
 | ORG-B23 | Group statistics need at least 10 people in every shown cell (config, never below 10). Smaller cells, and any cell that would let one be worked out by subtraction, are suppressed | Shared privacy floor |
 | ORG-B24 | Removing a member ends their access in every session within 60 seconds. Personal learning, credentials and history stay with the person | Security, and personal ownership |
-| ORG-B25 | Closing an organization takes effect after 30 days (config) and can be cancelled in that time. It is refused while there are unpaid invoices, held funds, active placements or open offers | Obligations to others come first |
+| ORG-B25 | Closing an organization takes effect after 30 days (config) and can be cancelled in that time. It is refused while there are unpaid invoices, held funds, active placements, open offers, undecided applications, accepted offers not yet started, paid learners, booked sessions, open refunds or a seller balance. Two staff members can close an insolvent organization with evidence despite these; no claim is cancelled (pending counsel and finance confirmation) | Obligations to others come first |
 | ORG-B26 | Staff memberships need an adult account. Student records may refer to people aged 13 to 17 only when IDN-F09 is live and a guardian link is confirmed | Shared age decision |
 | ORG-B27 | An organization can see its own membership, student and workforce records. It cannot see that a member also belongs to another organization | Private affiliation |
 
@@ -76,7 +76,9 @@ stateDiagram-v2
   active --> closing: owner closes
   closing --> active: cancelled within 30 days
   closing --> closed: waiting period ends
-  restricted --> closed: staff decision
+  restricted --> closed: staff decision, or ban final after the appeal time
+  active --> closed: insolvent, two staff with evidence
+  restricted --> closed: insolvent, two staff with evidence
   closed --> [*]
 ```
 
@@ -204,18 +206,18 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | Preconditions | Verified email; second factor set up (IDN-F03) |
 | Trigger | "Create an organization" in the context switcher or on the employer or institution page |
 | Main flow | 1. Person enters name, type, country, website and their own position<br>2. System looks for verified organizations with the same website domain or a similar name in the country<br>3. No match is found, or the person says "This is a different organization"<br>4. System creates the organization, its root unit, the owner membership and default policies in one transaction<br>5. The person's context switches to the new organization and shows a setup list |
-| Alternative flows | **Match found:** the person can ask that organization's admins for access; the request reveals no member names. **Close:** owner confirms with step-up, sees what blocks closing, and starts the 30-day period; if there is another owner, that owner must agree first. **Cancel closing:** any owner, any time before the date |
+| Alternative flows | **Match found:** the person can ask that organization's admins for access; the request reveals no member names. **Close:** owner confirms with step-up, sees what blocks closing, and starts the 30-day period; if there is another owner, that owner must agree first. **Export:** the owner asks for a copy of the organization's records in the settings, confirms with step-up and downloads it with its list of contents (ORG-F01.R8). **Insolvent:** two staff members close it with evidence (ORG-F01.R9). **Cancel closing:** any owner, any time before the date |
 | Result | Organization `active`, verification `unverified`, one owner |
 | Rules | ORG-B01, ORG-B02, ORG-B03, ORG-B10, ORG-B25 |
 | Input | Name, type, country, website, size band, own position |
 | Output | Organization, root unit, membership, setup list |
-| Permissions | Create: `organizations.organization.create`, any adult account. Edit: `organizations.settings.manage`. Close: `organizations.organization.close` with step-up |
+| Permissions | Create: `organizations.organization.create`, any adult account. Edit: `organizations.settings.manage`. Close: `organizations.organization.close` with step-up. Export: `organizations.data.export` with step-up, plus the matching export permission for candidate or student records |
 | Validation | Name 2 to 120 characters; web address over `https`; country supported for organizations |
 | Errors | Limit reached: "You already have 3 organizations that are not verified. Verify or close one first." Closing blocked: lists each open item with a link |
 | Edge cases | Two people create the same organization at once: both succeed as unverified; the first to be verified keeps the domain, the second sees a request-access offer. Double submit creates one organization |
 | Depends on | IDN-F02 |
-| Integrations | INT-38, ORG-V02 on closing, ORG-V03 |
-| Screens / Data / API | ORG-S01, ORG-S02 / ORG-E01, ORG-E02, ORG-E03 / ORG-P01, ORG-P02, ORG-P03, ORG-P04, ORG-P05, ORG-P06 |
+| Integrations | INT-38, INT-39, ORG-V02 on closing, ORG-V03 |
+| Screens / Data / API | ORG-S01, ORG-S02, ORG-S07 / ORG-E01, ORG-E02, ORG-E03 / ORG-P01, ORG-P02, ORG-P03, ORG-P04, ORG-P05, ORG-P06 |
 
 | ID | The system must |
 | --- | --- |
@@ -223,9 +225,11 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.R2 | Refuse a fourth unverified organization owned by one account with rule ID ORG-B01 |
 | ORG-F01.R3 | Compare the website's registrable domain and a normalized name with verified organizations in the same country and show up to 3 possible matches before creating |
 | ORG-F01.R4 | Generate a unique lower-case handle of 3 to 30 characters, and refuse reserved words |
-| ORG-F01.R5 | List every item that blocks closing, by type and count, and start the closing period only when there is none |
+| ORG-F01.R5 | List every item of ORG-B25 that blocks closing, by type and count, and start the closing period only when there is none, except as in ORG-F01.R9 |
 | ORG-F01.R6 | During `closing`, block new posts, orders and invitations, show the closing date to all members and let any owner cancel |
 | ORG-F01.R7 | At closing, end all memberships, publish ORG-V02 with level `closed`, and keep finance and hiring records by their retention class |
+| ORG-F01.R8 | Let an owner who holds `organizations.data.export` get a file of the organization's records with a list of its contents within 72 hours (config), also while the organization is restricted, unpaid or closing; include candidate records only with `recruitment.candidate.export`, and never while the organization is restricted or after a permanent ban (JOB-F06.R9), and student records only with `organizations.student.export`, and name in the list what was left out and why (pending counsel confirmation) |
+| ORG-F01.R9 | Let two staff members close an insolvent organization with evidence despite the blockers, cancel no claim, end undecided applications as in JOB-F06.R10 and keep accepted offers (pending counsel and finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -235,6 +239,8 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.A4 | Given the same idempotency key sent twice at once, when both arrive, then one organization exists | ORG-F01.T4 | API |
 | ORG-F01.A5 | Given an open offer, when an owner closes the organization, then closing is refused and the offer is listed | ORG-F01.T5 | integration |
 | ORG-F01.A6 | Given an `org_admin` who is not an owner, when they call close, then the answer is 403 | ORG-F01.T6 | security |
+| ORG-F01.A7 | Given an owner without `organizations.student.export`, when the export is ready, then it holds no student record and names the omission | ORG-F01.T7 | integration |
+| ORG-F01.A8 | Given an insolvent organization with unpaid invoices and undecided applications / When a second staff member approves the closing with evidence / Then it is closed, the applications are `closed`, and every invoice and claim is still recorded | ORG-F01.T8 | integration |
 
 ### ORG-F02 Members, invitations and roles
 
@@ -271,6 +277,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F02.R8 | Remove access automatically on the membership's end date and warn the admin 7 days earlier |
 | ORG-F02.R9 | Tell the affected person of every role change, suspension and removal, without the internal reason unless the admin chooses to share it |
 | ORG-F02.R10 | Resend at most 3 times per invitation, and make the earlier link invalid each time |
+| ORG-F02.R11 | Treat a last owner who has died, is incapable or cannot recover the account as in ORG-B03 only after two staff members have checked evidence, and appoint an owner where no `org_admin` exists only after a passed authority check and a second approval |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -281,6 +288,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F02.A5 | Given a member with an open session, when they are removed, then requests in that context fail within 60 seconds and their personal context still works | ORG-F02.T5 | security |
 | ORG-F02.A6 | Given 100 addresses of which 3 are invalid, when sent, then 97 invitations exist and 3 rows show the reason | ORG-F02.T6 | API |
 | ORG-F02.A7 | Given the admin who sent an invitation has lost the right to grant that role, when the person accepts, then acceptance is refused and admins are told | ORG-F02.T7 | integration |
+| ORG-F02.A8 | Given no `org_admin`, when one staff member tries to appoint an owner without a passed authority check, then it is refused | ORG-F02.T8 | security |
 
 ### ORG-F03 Units and workspaces
 
@@ -353,7 +361,7 @@ Policy keys. A key appears with the release of the feature that uses it:
 | Hiring | `pay_range_required` true, cannot be turned off, a post may give a stated reason instead; `reapply_wait_days` 0; `offer_approvers_min` 1; `scorecard_before_discussion` true |
 | Data | `candidate_retention_months` 24, may be shortened; `export_allowed_roles` owner and admin; `analytics_min_group` 10 |
 | Learning | `result_visible_to_employer` false; `self_enrol_catalogue` false |
-| AI | `ai_drafting` true; `ai_summaries_in_hiring` false |
+| AI | `ai_drafting` true; `ai_summaries_in_hiring` false; it cannot be turned on until the AI quality gate passes (ORG-F04.R7) |
 | Branding | Logo, colour checked for contrast, email signature |
 
 | ID | The system must |
@@ -364,6 +372,7 @@ Policy keys. A key appears with the release of the feature that uses it:
 | ORG-F04.R4 | Show the number of people affected before a security policy is saved |
 | ORG-F04.R5 | Prove a domain by DNS text record or by a code to `admin`, `hostmaster` or `postmaster` at the domain, and re-check DNS weekly |
 | ORG-F04.R6 | Make a policy change effective in all domains within 60 seconds |
+| ORG-F04.R7 | Keep the `ai_summaries_in_hiring` switch off by default, and refuse to turn it on, at any level, until the AI summary use case has passed its evaluation and release approval (PLT-F07.R8) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -371,6 +380,7 @@ Policy keys. A key appears with the release of the feature that uses it:
 | ORG-F04.A2 | Given a member without a second factor, when the policy starts and 7 days pass, then they reach only the page to add one | ORG-F04.T2 | E2E |
 | ORG-F04.A3 | Given a domain held by a verified organization, when another adds it, then it is refused without naming the holder | ORG-F04.T3 | API |
 | ORG-F04.A4 | Given a `member` role, when they call the policy operation, then the answer is 403 | ORG-F04.T4 | security |
+| ORG-F04.A5 | Given a summary use case that has not passed its evaluation, when an owner turns on `ai_summaries_in_hiring`, then the answer is 422 and the value stays off | ORG-F04.T5 | API |
 
 ### ORG-F05 Organization verification
 
@@ -406,6 +416,8 @@ Policy keys. A key appears with the release of the feature that uses it:
 | ORG-F05.R7 | Show the public: verified or not, legal name, country, kinds of evidence checked, date. Never show documents or officer names |
 | ORG-F05.R8 | Refuse a reviewer who has or had in the past 24 months a membership in the organization |
 | ORG-F05.R9 | Require a second reviewer when the risk level is high or the decision overturns an earlier one |
+| ORG-F05.R10 | Order the review queue without any use of plan or payment (CRD-B21), and set no reviewer pay, rank or target by the share of approvals |
+| ORG-F05.R11 | Send a random share (config) of organization decisions to a second reviewer who decides without seeing the first result; correct a wrong result, publishing ORG-V02 where verification is lost |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -415,6 +427,8 @@ Policy keys. A key appears with the release of the feature that uses it:
 | ORG-F05.A4 | Given a verified organization, when its legal name is changed, then a new request opens and the page keeps the earlier verified name until the decision | ORG-F05.T4 | integration |
 | ORG-F05.A5 | Given a reviewer who was a member last year, when they open the case, then deciding is not possible | ORG-F05.T5 | security |
 | ORG-F05.A6 | Given two reviewers decide at the same time, when both submit, then the second gets 412 and sees the first decision | ORG-F05.T6 | API |
+| ORG-F05.A7 | Given two waiting organizations, one paying, when the work list is sorted, then the plan has no effect on the order | ORG-F05.T7 | integration |
+| ORG-F05.A8 | Given a sampled organization decision, when the second reviewer opens it, then the first result is not shown until their own is recorded | ORG-F05.T8 | security |
 
 ### ORG-F06 Organization page
 
@@ -559,7 +573,7 @@ Employees learn on one account for life. The design question is what the employe
 | Preconditions | Active membership with a workforce record; plan includes workforce |
 | Trigger | "Workforce" in the workspace; "Share skills with {organization}" in the employee's settings |
 | Main flow | 1. Work facts (position, unit, manager, start date) come from the directory sync, an import or a form<br>2. Employee is invited once to share skills<br>3. Employee sees each skill with its evidence level and chooses all, some or none<br>4. HR searches by skill, level and unit<br>5. Results show agreed skills with their evidence level and date |
-| Alternative flows | **Withdraw:** skills disappear from search, exports and saved lists within 24 hours. **Correct work facts:** employee sends a correction. **Employer's confirmation:** a confirmed contribution can be offered to the employee's skill record as E2; the employee accepts or not |
+| Alternative flows | **Withdraw:** skills leave search within 10 seconds, and exports and saved lists within 24 hours. **Correct work facts:** employee sends a correction. **Employer's confirmation:** a confirmed contribution can be offered to the employee's skill record as E2; the employee accepts or not |
 | Result | Directory of work facts for all employees, and skills for those who agreed |
 | Rules | ORG-B19, ORG-B20, ORG-B23, ORG-B27 |
 | Input | Work facts; sharing choice per skill |
@@ -576,7 +590,7 @@ Employees learn on one account for life. The design question is what the employe
 | --- | --- |
 | ORG-F09.R1 | Keep sharing off until the employee turns it on, and record the choice as consent with purpose `workforce_skills` for that organization |
 | ORG-F09.R2 | Show "Not shared" in the same way for people who refused, withdrew or never answered |
-| ORG-F09.R3 | Remove withdrawn skills from search, lists and future exports within 24 hours |
+| ORG-F09.R3 | Remove withdrawn skills from search within 10 seconds, and from lists and future exports within 24 hours |
 | ORG-F09.R4 | Show each skill with evidence level, date and source type, and no total score or rank for the person |
 | ORG-F09.R5 | Never offer sharing status as a filter, a column in an export or a statistic by unit |
 | ORG-F09.R6 | After REC-V04, prepare an invitation that opens 14 days before the start date (config), create the workforce record as `starting` when the person accepts, and set it `active` on the start date |
@@ -693,13 +707,13 @@ PAY decides what is sold, at which price, who may use what they bought, who is o
 | PAY-B18 | Earnings become payable after a hold: 15 days after a course or membership sale, 3 days after a mentoring session or event has ended (config). The hold is never shorter than the refund window | Money must be there for refunds |
 | PAY-B19 | Payouts run weekly when the payable balance is at least INR 500 (config). Below that, the balance is carried over and paid out in full on closing the account | Transfer cost |
 | PAY-B20 | A returned or failed payout goes back to the seller's balance. A temporary fault is retried once the next working day; a wrong account needs correction by the seller with step-up | No lost money |
-| PAY-B21 | A seller's negative balance is settled from future earnings only. No debit from the seller's bank without agreement. After 90 days (config) finance reviews it: wait, agree on repayment, or write off with a second approval | Fairness and control |
+| PAY-B21 | A seller's negative balance is settled from future earnings only. No debit from the seller's bank without agreement. After 90 days (config) finance reviews it: wait, agree on repayment, or write off with a second approval. Finance may also write off an overdue invoice. A write-off needs a reason, evidence and a second person, and the debt stays visible | Fairness and control |
 | PAY-B22 | Money for freelance work is held only by the licensed partner. TalentSphere cannot spend, pool or earn interest on it. It leaves the hold only by the client's acceptance, the contract's automatic acceptance, agreement of both parties, or a decided dispute | Reported payment-aggregator rules; trust |
 | PAY-B23 | A refund goes back to the original payment method. If that is closed, finance may approve a transfer to an account in the buyer's own name | Stops laundering and fraud |
-| PAY-B24 | The sum of refunds, lost disputes and credit notes never exceeds the amount paid. A line can have only one open refund request | Correctness |
+| PAY-B24 | The sum of refunds, lost disputes and credit notes never exceeds the amount paid; a credit note whose document is replaced by a corrected one does not count. A line can have only one open refund request | Correctness |
 | PAY-B25 | Default refund rules by product kind are in the table below. A rule in the law or a failure by the platform or seller always wins over them | Clear expectations |
 | PAY-B26 | A refund reverses seller earning, commission and taxes in the same proportion and ends the access that this purchase gave. Access from another source stays. It never revokes a credential by itself | Consistent books; learning is a fact |
-| PAY-B27 | A card or bank dispute freezes the seller's share at once. No refund can be sent for the same payment while it is open | No double return |
+| PAY-B27 | A card or bank dispute freezes the seller's share at once. No refund can be sent for the same payment while it is open. For money held for a contract it also freezes the held fund and stops automatic acceptance; the bank result ends this: lost, the fund is `returned`; won, it is `secured` again, or stays `frozen` while a work dispute is open. Both parties are told each time | No double return |
 | PAY-B28 | Fiscal documents have unbroken numbers per legal entity, document type and financial year. An issued document is never changed or deleted; a credit note corrects it | Reported tax practice |
 | PAY-B29 | Tax and withholding rates come from dated rules approved by finance. Reported Indian rates (GST on services, 0.5% collection at source and 0.1% deduction at source for operators) are only starting assumptions and need a tax adviser's approval before use | Tax law decides, not code |
 | PAY-B30 | Every ledger entry has at least two postings whose debits and credits are equal in each currency. Entries are only added. A mistake is corrected by a reversing entry and a new one | Books that can be audited |
@@ -715,9 +729,9 @@ Default refund rules (config, shown at checkout and copied to the order line):
 
 | Product kind | Buyer's own request | Seller or platform fault |
 | --- | --- | --- |
-| Course | Full, within 14 days and with at most 30% of required items opened; a course with an issued certificate counts as fully used | Full |
+| Course | Full, within 14 days and with at most 30% of required items opened; a course with an issued certificate counts as fully used | Full, also for a cohort stopped for a reason of the provider or platform, and for a learner who can no longer finish a course withdrawn under LRN-B45 (pending finance confirmation) |
 | Mentoring session | Full until 24 hours before; 50% until 2 hours before; then none | Full if the mentor cancels or does not come |
-| Event ticket | By the option the organizer chose before the first sale (EVT-B08); full until 48 hours before if none was chosen | Full on cancellation; choice of refund or new date on a move |
+| Event ticket | By the option the organizer chose before the first sale (EVT-B08); full until 48 hours before if none was chosen. After a postponement, full while there is no new date and until 7 days after it is announced, or until the new start if earlier (EVT-B04) | Full on cancellation, also when no date is set within 90 days of a postponement; choice of refund or new date on a move (pending finance confirmation) |
 | Plan, monthly | Not refunded; access to the period end | The part not delivered |
 | Plan, yearly | Full within 14 days of the first purchase or a renewal; then not refunded | The part not delivered |
 | Job promotion | The part not yet delivered | Full for the affected days |
@@ -872,12 +886,12 @@ stateDiagram-v2
   [*] --> requested
   requested --> secured: partner confirms
   requested --> cancelled
-  secured --> frozen: dispute opened
-  frozen --> secured: dispute withdrawn
+  secured --> frozen: work or bank dispute opened
+  frozen --> secured: work dispute withdrawn or bank dispute won
   secured --> released
   secured --> returned
   frozen --> released
-  frozen --> returned
+  frozen --> returned: also a lost bank dispute
   frozen --> split
 ```
 
@@ -892,6 +906,8 @@ stateDiagram-v2
   part_paid --> overdue
   overdue --> paid
   issued --> credited
+  part_paid --> credited: corrected document
+  paid --> credited: corrected document
   overdue --> credited
   overdue --> written_off
 ```
@@ -1109,6 +1125,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F05.R5 | Show spend by cost centre, unit and product for any period up to 24 months |
 | PAY-F05.R6 | Send reminders on days 1, 7, 14 and 30 after the due date, block new purchases on day 30, and apply free limits on day 60, without stopping work in progress |
 | PAY-F05.R7 | Match incoming transfers by reference and amount, and place the others on a work list within 1 working day |
+| PAY-F05.R8 | Let finance write off an overdue invoice only with a reason, evidence and a second person, and keep the invoice and the written-off amount visible (pending finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1117,6 +1134,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F05.A3 | Given an invoice 60 days overdue, when an interview is running, then it goes on, and a new job post is limited by the free plan | PAY-F05.T3 | integration |
 | PAY-F05.A4 | Given a `recruiter`, when they open invoices, then the answer is 403 | PAY-F05.T4 | security |
 | PAY-F05.A5 | Given an application for credit, when the same staff member prepares and approves it above the limit, then it is refused | PAY-F05.T5 | security |
+| PAY-F05.A6 | Given an overdue invoice, when one person writes it off alone, then it stays `overdue`. | PAY-F05.T6 | security |
 
 ### PAY-F06 Seller accounts, commissions and payouts
 
@@ -1128,7 +1146,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | Preconditions | Adult or verified organization; country supported by the partner |
 | Trigger | "Start selling"; a sale; the weekly payout run |
 | Main flow | 1. Seller accepts seller terms and sees the commission rule that applies<br>2. Seller completes the partner's checks on the partner's page and enters tax details<br>3. Account becomes `active` and paid offers can be published<br>4. Each sale adds an earning with price, discount, commission, tax and withholding, and its release date<br>5. Released earnings are paid in the weekly run<br>6. Seller gets a statement per payout |
-| Alternative flows | **Checks need more:** list of what is missing. **Payout failed:** reason and "Correct bank details". **Hold:** finance holds with a reason and tells the seller, unless that would harm an investigation. **Revenue share:** if a plan ever includes other sellers' content, its pool is divided by a published formula and appears as an earning line each month. No plan does so at the start. **Close:** remaining balance is paid out below the minimum, after the last hold ends |
+| Alternative flows | **Checks need more:** list of what is missing. **Payout failed:** reason and "Correct bank details". **Hold:** finance holds with a reason and a review date at most 30 days ahead, renews once, and tells the seller, unless that would harm an investigation; the seller can contest it through support (TRS-F05). After 60 days it is released unless a legal order, partner block or open dispute is named. **Revenue share:** if a plan ever includes other sellers' content, its pool is divided by a published formula and appears as an earning line each month. No plan does so at the start. **Close:** remaining balance is paid out below the minimum, after the last hold ends |
 | Result | Earnings, payouts and statements that add up to the ledger |
 | Rules | PAY-B03, PAY-B07, PAY-B17, PAY-B18, PAY-B19, PAY-B20, PAY-B21, PAY-B29, PAY-B34 |
 | Input | Terms, legal name, tax details, bank account on the partner's page |
@@ -1153,6 +1171,9 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F06.R8 | Require a second person for commission rules and for release of a payout above the limit |
 | PAY-F06.R9 | Store no full bank account number; show the last 4 characters returned by the partner |
 | PAY-F06.R10 | Let a seller download statements for at least 24 months |
+| PAY-F06.R11 | Give each payout hold set by finance a reason and a review date at most 30 days ahead, allow one renewal, and let a seller who was told contest it through TRS-F05 (pending finance and counsel confirmation) |
+| PAY-F06.R12 | On day 60 of a hold without a named legal order, partner block or open dispute, create a release task and an alert for finance in the daily job |
+| PAY-F06.R13 | Let finance write off a seller balance that has been negative for 90 days (config) only with a reason, evidence and a second person, and keep the debt visible on the seller record (pending finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1162,6 +1183,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F06.A4 | Given the payout run starts twice, when both finish, then each seller has one payout | PAY-F06.T4 | integration |
 | PAY-F06.A5 | Given bank details changed 10 hours ago, when the run starts, then this seller is skipped and told | PAY-F06.T5 | security |
 | PAY-F06.A6 | Given an account not yet `active`, when a paid course is published, then publishing is refused with the missing steps | PAY-F06.T6 | integration |
+| PAY-F06.A7 | Given a hold on day 60 without a named ground, when the daily job runs, then finance gets a release task and an alert. | PAY-F06.T7 | integration |
 
 ### PAY-F07 Held funds and milestone release
 
@@ -1175,7 +1197,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | Preconditions | Active contract (FRL-V01); freelancer's seller account active; partner offers holding in both parties' countries |
 | Trigger | FRL-V01; client chooses "Secure milestone"; FRL-V02; dispute decision |
 | Main flow | 1. Contract becomes active; PAY prepares a held fund per milestone<br>2. Client sees the milestone amount, TalentSphere's fee on top and tax, and pays the total into the partner's hold<br>3. Partner confirms; PAY publishes PAY-V05; the freelancer sees "Secured"<br>4. Client accepts, or the contract's review time passes; FRL-V02<br>5. PAY tells the partner to release; partner confirms; PAY-V06; the earning becomes payable without a further hold |
-| Alternative flows | **Dispute:** hold is frozen on FRL-V04; the decision gives amounts for each side that add up to the held amount. **Contract ends before work:** money returns to the client. **Partner's maximum holding time is near:** both parties and finance are told 14 days before; they release, return or secure again |
+| Alternative flows | **Dispute:** hold is frozen on FRL-V04; the decision gives amounts for each side that add up to the held amount. **Bank dispute:** the fund is frozen and nothing leaves it while the bank decides; lost returns it, won makes it `secured` again, and both parties are told each time. **Contract ends before work:** money returns to the client. **Partner's maximum holding time is near:** both parties and finance are told 14 days before; they release, return or secure again |
 | Result | Money released, returned or split; both sides see the same state |
 | Rules | PAY-B03, PAY-B22, PAY-B24, PAY-B34 |
 | Input | Milestone amount, payment, release or return instruction |
@@ -1192,10 +1214,11 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | --- | --- |
 | PAY-F07.R1 | Show "Secured" only after the partner's signed confirmation for the full amount |
 | PAY-F07.R2 | Send each release, return or split with one stable key, so that a repeat moves no money twice |
-| PAY-F07.R3 | Refuse a release while the fund is `frozen`, except by a recorded dispute decision |
+| PAY-F07.R3 | Refuse a release while the fund is `frozen`, except by a recorded dispute decision; while a bank dispute is open nothing leaves it |
 | PAY-F07.R4 | Mirror each hold in the ledger as held money and never as revenue or own cash |
 | PAY-F07.R5 | Compare the mirror with the partner's balance per fund every day |
 | PAY-F07.R6 | Carry out a dispute decision within 1 working day and require a second person |
+| PAY-F07.R7 | End a bank-dispute freeze by the bank result (lost: `returned`; won: `secured`, or `frozen` while a work dispute is open), tell FRL, and tell both parties when the freeze starts and when it ends (pending finance and counsel confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1204,6 +1227,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F07.A3 | Given a frozen fund, when the client tries to get the money back, then it is refused with the dispute as reason | PAY-F07.T3 | API |
 | PAY-F07.A4 | Given a split of 60 and 40 percent of 999.99, when carried out, then the parts add up to 999.99 | PAY-F07.T4 | unit |
 | PAY-F07.A5 | Given a partner balance that differs from the mirror, when the daily check runs, then an exception is open and further releases of that fund wait | PAY-F07.T5 | integration |
+| PAY-F07.A6 | Given a fund frozen only by a bank dispute, when the bank dispute is won, then the fund is `secured` and both parties are told. | PAY-F07.T6 | integration |
 
 ### PAY-F08 Refunds, disputes and chargebacks
 
@@ -1232,7 +1256,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | --- | --- |
 | PAY-F08.R1 | Show rule, result and amount before the buyer sends the request |
 | PAY-F08.R2 | Approve without a person when the rule is met, and send the refund to the partner within 1 hour |
-| PAY-F08.R3 | Keep refunded plus disputed plus credited amounts at or below the paid amount, under concurrent requests |
+| PAY-F08.R3 | Keep refunded plus disputed plus credited amounts at or below the paid amount (a credit note replaced by a corrected document does not count), under concurrent requests |
 | PAY-F08.R4 | Reverse earning, commission, tax and withholding in proportion, with rounding differences on the platform's share |
 | PAY-F08.R5 | Publish PAY-V02 when the partner accepts the refund, so that access ends at that time and not on request |
 | PAY-F08.R6 | Require a second person for refunds outside the rule above INR 5,000 (config) |
@@ -1260,7 +1284,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | Preconditions | Tax rules approved for the country; legal entity set up |
 | Trigger | Order paid or placed on account; refund; end of tax period |
 | Main flow | 1. System finds supplier, buyer, place of supply, category and rule valid on that date<br>2. Computes tax per line<br>3. Issues the document with the next number<br>4. Sends or offers it for download as PDF and as data<br>5. At period end prepares registers of tax charged, collected and withheld |
-| Alternative flows | **Marketplace sale:** the seller is the supplier of the course; TalentSphere issues the document in the seller's name if the seller agreed, and a separate invoice to the seller for commission. **Buyer's details wrong:** credit note and new invoice within 30 days. **Registered electronic invoice:** where the law asks, sent to the authority's service and reference printed. **Withholding:** computed at sale, certificate offered to the seller when finance uploads it |
+| Alternative flows | **Marketplace sale:** the seller is the supplier of the course; TalentSphere issues the document in the seller's name if the seller agreed, and a separate invoice to the seller for commission. **Buyer's details wrong:** the buyer asks within 30 days (config); a full credit note and a new linked document are issued and no money moves. **Customer's tax certificate:** stored against its invoice. **Registered electronic invoice:** where the law asks, sent to the authority's service and reference printed. **Withholding:** computed at sale, certificate offered to the seller when finance uploads it |
 | Result | Document `issued`, registers complete |
 | Rules | PAY-B28, PAY-B29, PAY-B31 |
 | Input | Tax profile, order, tax rules |
@@ -1282,6 +1306,8 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F09.R5 | Keep per seller and financial year: gross sales, commission, tax, collected and deducted amounts |
 | PAY-F09.R6 | Require approval by a second person and a note of the adviser's confirmation for each tax rule version |
 | PAY-F09.R7 | Produce documents as tagged, readable PDF and as structured data |
+| PAY-F09.R8 | Let the buyer ask within 30 days (config) of issue for a corrected document, and then issue a full credit note and a new linked document without moving money or changing a ledger balance (pending tax adviser confirmation, OD-14) |
+| PAY-F09.R9 | Store each tax certificate against its invoice, and refuse one that names no invoice or an amount above what is unpaid |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1290,6 +1316,8 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F09.A3 | Given an issued invoice, when any role tries to edit it, then it is refused | PAY-F09.T3 | security |
 | PAY-F09.A4 | Given buyer and supplier in the same state and in different states, when tax is computed, then the split of components follows the rule for each case | PAY-F09.T4 | unit |
 | PAY-F09.A5 | Given a seller, when they open another seller's document, then the answer is 404 | PAY-F09.T5 | security |
+| PAY-F09.A6 | Given a wrong tax number, when a correction is accepted, then the original is `credited`, the new document is linked and the ledger change is zero. | PAY-F09.T6 | integration |
+| PAY-F09.A7 | Given a tax certificate that names no invoice, when it is uploaded, then it is refused. | PAY-F09.T7 | API |
 
 ### PAY-F10 Ledger, reconciliation and reporting
 

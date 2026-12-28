@@ -258,7 +258,7 @@ The index is the set of `PLT-E04 SearchDocument` rows; section 13 of the [system
 | Key | Purpose | Rotation (config) |
 | --- | --- | --- |
 | Storage keys | Database, files, backups, separate for each environment | Yearly, automatic |
-| Field keys | One each for identity documents, payout and tax details, health adjustments, factor secrets, connected-account tokens | Yearly. New writes use the new key and a job encrypts old values again |
+| Field keys | One each for payout and tax details, health adjustments, factor secrets, connected-account tokens | Yearly. New writes use the new key and a job encrypts old values again |
 | Credential signing key | Signatures of platform-issued credentials | Every 2 years, or at once on suspicion |
 | Webhook secrets | One per subscription, two active during change | By the partner or yearly |
 | Session and link secrets | Signing of short links | Every 90 days with overlap |

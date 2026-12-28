@@ -164,7 +164,7 @@ flowchart LR
 | Layout | LT-DASH |
 | Sections | Filters, trend chart (CMP-54), table, "How we count" |
 | Data | SKL-E08 |
-| Actions | SKL-P24; download CSV |
+| Actions | SKL-P24; download CSV (shown only with `skills.demand.read`) |
 | Validation | Period 1 to 36 months, one country |
 | States | Empty: "Not enough data for this place. Try a wider area." |
 | Small screen | Table before chart |
@@ -940,7 +940,7 @@ flowchart LR
 | Sections | Exact fields to be sent; receiver; consent; timeline; next steps |
 | Data | CRD-E04, CRD-E05 |
 | Actions | CRD-P25, CRD-P26, CRD-P27, CRD-P28 |
-| States | No reply: "Example Ltd did not answer in 14 days. This happens often and says nothing about you. Others see only 'Not verified'." with next steps. Changes: both versions and "Use these dates" or "Contest" |
+| States | No reply: "Example Ltd did not answer in 14 days. This happens often and says nothing about you. Others see only 'Not verified'." with next steps. Contact refused: "This contact can't be used" with another route. Changes: both versions and "Use these dates" or "Contest" |
 | Small screen | Steps |
 | Analytics | `verification_requested`, `verification_route_changed` |
 | Features | CRD-F04 |
@@ -978,6 +978,7 @@ flowchart LR
 | CRD-S09.changed_fields | Correct values | Same as the claim | With changes | Claimed values | At least one changed | "Change at least one field" | Title or degree, dates |
 | CRD-S09.confirmed_skills | Skills you can confirm | Checkboxes | No | None | From the claim | — | Gives E2 |
 | CRD-S09.private_reason | Why is it not right? | Text area | Not right | — | 20 to 500 | "Write at least 20 characters" | "Only this person reads it. Don't write about performance" |
+| CRD-S09.tie | Do you have a family or money tie to this person? | Radio | Yes | — | None, family tie, money tie | "Choose an answer" | With a tie another member answers; if there is none, the result stays at E1 at most |
 
 ### CRD-S10 Answer by link
 
@@ -988,7 +989,7 @@ flowchart LR
 | Access | Holder of a single-use link |
 | From / to | [email] single-use link / [stay] thank-you state; ORG-S01 for organization sign-up |
 | Layout | LT-FOCUS |
-| Sections | Who asks and why; what TalentSphere is; claim; the fields of CRD-S09; own name and role; "I am not the right person" |
+| Sections | Who asks and why; what TalentSphere is; claim; the fields of CRD-S09; own name and role; who named you, why, and how long your address is kept; "I am not the right person" and "Do not contact me again", both without an account; the tie question of CRD-S09 |
 | Data | CRD-E04, CRD-E05 |
 | Actions | CRD-P31, CRD-P32 |
 | Validation | CRD-S09 fields plus the two below |
@@ -1078,7 +1079,7 @@ flowchart LR
 | Access | `credentials.verification.review`, `credentials.identity_check.review`; keys `credentials.signing_key.rotate` |
 | From / to | TRS-S21 / [next] next item, or the desk when none waits |
 | Layout | LT-LIST with preview |
-| Sections | Queue by due date; contact with domain findings; documents in a protected viewer without download; identity exceptions show only two names and the match result; "I know this person"; issuer keys |
+| Sections | Queue by due date; contact with domain findings; documents in a protected viewer without download; identity exceptions show only two names and the match result; quality samples with the first result hidden; "I know this person"; issuer keys |
 | Data | CRD-E04, CRD-E05, CRD-E06, CRD-E09 |
 | Actions | CRD-P33, CRD-P34, CRD-P38, CRD-P47 |
 | States | Empty: "Nothing to check." |

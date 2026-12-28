@@ -794,12 +794,13 @@ A person asks an organization to confirm one claim.
 | verifier_org_id? | ref(ORG-E01) | |
 | contact? | text(254) | P4; removed 30 days after closing |
 | contact_check | enum(not_needed, waiting, approved, refused) | Staff check of the domain |
+| contact_refusal? | enum(wrong_person, do_not_contact) | Set by the contact without an account. A one-way hash of the address is then kept apart from the request, survives its deletion and is checked before any mail to an outside contact, CAM-P07 included (retention pending counsel confirmation) |
 | answer_token_hash? | text(64) | Single use |
 | consent_id | ref(IDN-E10) | Purpose `verification` |
 | document_refs | ref(PLT-E07)[] | Removed 30 days after the decision |
 | sent_at?, due_at? | timestamptz | 14 days (config) |
 | reminders_sent | int | 0 to 2 |
-| status | enum(sent, confirmed, confirmed_with_changes, declined, unable, expired, cancelled, in_document_review, document_reviewed) | |
+| status | enum(sent, confirmed, confirmed_with_changes, declined, unable, expired, cancelled, in_document_review, document_reviewed, contact_unusable) | |
 | changes_accepted_at?, accepted_claim_version? | timestamptz, int | Set by CRD-P28 `accept-changes` |
 
 | Aspect | Value |
@@ -824,10 +825,12 @@ The answer. Several can exist if a verifier corrects itself; the latest counts.
 | changed_fields? | json | Only listed fields |
 | confirmed_skills | uuid[] | From the claim's skills |
 | private_reason? | text(500) | P3; only the person and staff |
+| tie | enum(none, family, money) | Declared with every answer. Not `none`: the answer gives no evidence while another member can answer, otherwise at most E1 |
 | answered_by?, answered_role? | ref(IDN-E01), text(80) | |
 | verifier_org_id? | ref(ORG-E01) | |
 | valid_until? | date | Licences |
 | replaces_id? | fk(CRD-E05) | |
+| quality_review? | json | For a sampled staff decision: `reviewer_id` (not the first decider), `own_result`, `agrees`, `at` |
 
 | Aspect | Value |
 | --- | --- |

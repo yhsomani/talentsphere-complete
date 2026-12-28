@@ -124,7 +124,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Components | Reason line ("Confirm it's you to export your data"), best method first, "Use another way" |
 | Data | IDN-E03, IDN-E04 |
 | Actions | IDN-P09, IDN-P10 |
-| States | No second factor yet: "Set up a second step first" and a way to IDN-S06 that returns here |
+| States | No second factor yet: "Set up a second step first" and a way to IDN-S06 that returns here. For a sensitivity-4 action SMS is not offered (IDN-B09) |
 | Small screen | Sheet CMP-18 |
 | Accessibility extras | Focus returns to the control that opened it; typed data stays |
 | Features | IDN-F02, IDN-F03 |
@@ -209,11 +209,11 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Access | Signed-in adult or minor with step-up |
 | From / to | IDN-S06 when a contact is in use, help / IDN-S06 |
 | Layout | LT-FOCUS, steps: prove the other, choose, review, confirm |
-| Components | Two account cards CMP-24, table "Moves", "Closes", "Needs our staff" CMP-26 |
+| Components | Two account cards CMP-24, table "Moves", "Closes", "Needs our staff" (every join) CMP-26 |
 | Data | IDN-E11, IDN-E02 |
 | Actions | Prove: IDN-P05, IDN-P09. Preview and confirm: IDN-P60 |
 | Validation | Proofs not older than 10 minutes |
-| States | Staff needed: "Both accounts have a history. Our staff will join them and may ask you questions. Both keep working until then." |
+| States | Staff needed: "Our staff will check this and join the accounts, and may ask you questions. Both keep working until then." |
 | Small screen | Cards one below the other |
 | Accessibility extras | Cards are a radio group with full text |
 | Features | IDN-F03 |
@@ -388,6 +388,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | IDN-S15.details | What is wrong, and what is right? | Text area | For correction and objection | Empty | 10–2000 | Describe it in at least 10 characters | Sent to the record's owner; the page says so |
 | IDN-S15.nominee_name | Name of the person you trust | Text | For a nominee | Empty | 1–120 | Enter a name | — |
 | IDN-S15.nominee_contact | Their email or mobile number | Email or phone | For a nominee | Empty | Not own | Enter another person's contact | Not contacted now |
+| IDN-S15.nominee_may | What may they ask for? | Radio | For a nominee | None chosen | Close the account, get an export, or both | Choose what they may ask for | They get no sign-in and no message text |
 
 ### IDN-S16 Delete account
 
@@ -401,7 +402,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Components | Three lists: erased, kept without your name, kept with reason and end date; open duties with a direct action each; "Download my data first" |
 | Data | IDN-E11 |
 | Actions | IDN-P57, IDN-P58, IDN-P54 |
-| States | Duty open: "You are the only owner of Acme Ltd. Choose a new owner or close it first." No offers or guilt texts |
+| States | Duty open: "You are the only owner of Acme Ltd. Choose a new owner or close it first." Referred to our privacy staff: "An open matter still blocks part of this. By {date} we will name when it ends or erase everything it does not need." Partial erasure: what stays, why and until when. No offers or guilt texts |
 | Small screen | Lists folded with counts |
 | Accessibility extras | Confirmation word is given as text and may be copied |
 | Features | IDN-F08 |

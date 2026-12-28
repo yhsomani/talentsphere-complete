@@ -17,8 +17,42 @@ This is the sole canonical record of formal project-owner decisions. It records 
 | OD-A01 | Full product scope | Keep the full multi-release R1–R5 roadmap as committed scope. Release gates, sequencing, budget, and staffing remain separately controlled. | 2026-12-25 | Project owner |
 | OD-A02 | Entry wedge | Keep a broad Indian final-year student + startup launch without a concierge bundle. This does not settle the exact ICP, languages, operating cover, or launch slice. | 2026-12-25 | Project owner |
 | OD-A03 | Monetization validation | Include a real payment test in the R1 pilot and select one primary revenue stream for that test. This does not approve payment custody, provider, tax, pricing, or PCI scope. | 2026-12-25 | Project owner |
+| OD-A16 | Proposals and contradictions of 28 December 2026 | Apply GAP-401 to GAP-440 to the specifications. Settle CF-62 to CF-83 with the agent's recommendation, taking the stricter side where a value protects people. Items that need counsel, a tax adviser or finance are written but stay unconfirmed. | 2026-12-28 | Project owner |
 
-These are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
+These and OD-A16 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
+
+## How OD-A16 was applied
+
+The owner delegated the choices below and has not reviewed them one by one. "To confirm" names who must still agree before release; OD-A16 does not replace that.
+
+| ID | Choice written into the specifications | To confirm |
+|---|---|---|
+| CF-62 | No outside consumer sign-in provider at R0; INT-62 stays proposed | Security, before any vendor (OD-A15) |
+| CF-63 | The platform never stores a personal identity document | Counsel |
+| CF-64 | An unfinished child account is removed after 14 days | Counsel |
+| CF-65 | A support access grant lasts at most 60 minutes | — |
+| CF-66 | Emergency access needs two people, lasts 30 minutes, review within 2 working days | Security lead |
+| CF-67 | SMS is never step-up for a sensitivity-4 action | Security lead |
+| CF-68 | Grievance receipt within 24 hours and answer within 7 days | Counsel (OD-33) |
+| CF-69 | Course video at most 5 GB and 3 hours | Architect |
+| CF-70 | Free keeps 3 résumés, Plus keeps 20 (the business model said 30) | Owner with finance (OD-15) |
+| CF-71 | A second person for a refund outside the rule above INR 5,000 | Finance |
+| CF-72 | A restricted employer's running applications are paused; the candidate can withdraw or decline but not accept | Trust lead |
+| CF-73 | A freelance dispute is possible until release | — |
+| CF-74 | Restrict at once; a deletion blocked by a duty gets an end date or partial erasure | Counsel |
+| CF-75 | Proofs within 10 minutes; every join needs a ticket and a second approver and can be undone for 30 days | — |
+| CF-76 | A deleted project keeps confirmed E2 | — |
+| CF-77 | Moderators, then members, are asked to take over; otherwise the community is archived | — |
+| CF-78 | A safety suspension decided by a person, or an account restriction, cancels future bookings with a full refund. The automatic report-driven stop does not cancel adults' bookings | Trust lead |
+| CF-79 | Organization records cannot be merged | — |
+| CF-80 | AI summaries in hiring are off and cannot be turned on before the AI quality gate | — |
+| CF-81 | The three described users are placed in the user type catalogue §10 | — |
+| CF-82 | A job post held before publication waits for a named person, as does the block on sessions with minors (GAP-411) | Child-safety lead with counsel, for the block |
+| CF-83 | A removed, hidden or restricted item leaves search within 10 seconds, always | Architecture lead |
+
+Proposals that need a further confirmation: GAP-401 (counsel, finance), 405 to 407 (counsel), 410 (finance, counsel), 411 (child-safety lead, counsel), 412, 414, 416 (finance), 421, 422, 424, 425 (counsel), 426 (finance, counsel), 427 (finance), 428 (tax adviser, OD-14).
+
+Still open from this round: CF-84 to CF-86 in [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md).
 
 ## Pending owner decisions
 

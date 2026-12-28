@@ -95,7 +95,7 @@ The research shows that safe sign-in and connectors are often reserved for the t
 | Item | Free | Plus (R2) |
 | --- | --- | --- |
 | Applying, status, evidence, wallet, privacy, export | Complete | The same |
-| Résumé variants kept | 3 | 30 |
+| Résumé variants kept | 3 | 20 |
 | Practice library | A broad set in every skill area | Whole library, with worked solutions |
 | Skill exams | Normal attempt rule | The same rule |
 | Career plan | One active plan | Several plans and earlier versions |

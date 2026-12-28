@@ -227,7 +227,7 @@ flowchart TD
 **Entry / exits:** PRJ-S01 / PRJ-S05  
 **Route:** /profile/portfolios/{portfolioId}/edit · **Features:** PRJ-F02 · **Actions:** Save (PRJ-P14), publish (PRJ-P15), unpublish (PRJ-P16), delete (PRJ-P49), links (PRJ-P18, PRJ-P19, PRJ-P20), views (PRJ-P22), domain from R5 (PRJ-P53)  
 **Inputs:** 11 field(s) · **Validation:** Field constraints in source.  
-**States:** Empty views: 'No views yet. Your own visits are not counted.' New link: shown once with 'Copy'
+**States:** Empty views: 'No views yet. Your own visits are not counted.' New link: shown once with 'Copy' Before publishing or creating a link: 'Withdrawing it stops later access. It cannot undo what was already read.'
 
 ```mermaid
 flowchart TD
@@ -1404,7 +1404,7 @@ flowchart TD
 **Entry / exits:** Staff navigation, case / case, audit  
 **Route:** Staff host /mentor-reviews, /mentor-reviews/{mentorId} · **Features:** MNT-F01, MNT-F07 · **Actions:** Queue (MNT-P05), decide (MNT-P06), pause, suspend or restore (MNT-P52)  
 **Inputs:** 4 field(s) · **Validation:** Field constraints in source.  
-**States:** Own application: 'You can't decide your own case.' Safety items show the end of the 72 hours
+**States:** Own application: 'You can't decide your own case.' Safety items show the end of the 72 hours for adults, and that the block on sessions with minors has no end until decided
 
 ```mermaid
 flowchart TD
@@ -1421,7 +1421,7 @@ flowchart TD
  J -->|No| K["Show source validation; preserve safe entries; do not mutate the object"]
  K --> H
  J -->|Yes| L["Perform authorized operation and record actor/consent where required"]
- L -->|Success| M["Confirm source-defined state/result: Own application: 'You can't decide your own case.' Safety items show the end of the 72 hours"]
+ L -->|Success| M["Confirm source-defined state/result: Own application: 'You can't decide your own case.' Safety items show the end of the 72 hours for adults, and that the block on sessions with minors has no end until decided"]
  L -->|Failure/conflict/expiry| N["Show accurate outcome; protect money, evidence and records; safe retry/status check"]
  M --> O["No exact screen ID stated; mark OPEN or return to parent"]
  H --> P["Back/cancel to prior safe context"]

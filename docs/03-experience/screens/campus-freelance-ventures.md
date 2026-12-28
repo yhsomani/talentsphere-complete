@@ -108,7 +108,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CAM-S04.host_name | Organization | Organization picker, free text allowed | Yes | — | 2–120 | "Enter the organization" | — |
-| CAM-S04.supervisor_email | Supervisor's work email | Email | Yes | — | Not the own address | "Enter another person's work email" | They get a link for this internship only |
+| CAM-S04.supervisor_email | Supervisor's work email | Email | Yes | — | Not the own address | "Enter another person's work email"; "This contact can't be used" | They get a link for this internship only |
 | CAM-S04.end_reason | Why does it end early? | Select | On early end | — | List of `end_reason` | "Choose a reason" | Seen by the parties only |
 | CAM-S04.last_day | Last day | Date | On early end | Today | From start to planned end | "Choose a day within the internship" | — |
 | CAM-S04.end_note | Note | Text area | No | — | ≤ 1,000 | — | — |
@@ -212,6 +212,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | CAM-S09.ratings | Rate each point | Radio 1–5 or not applicable | Yes | — | One answer per point | "Answer each point or choose Not applicable" | Points differ by side |
 | CAM-S09.feedback | Feedback | Text area | Host | — | Host 50–3,000; intern ≤ 3,000 | "Write at least 50 characters" | — |
 | CAM-S09.skills_confirmed | Skills you saw | Skill picker | No | — | ≤ 10, each with a goal or task | "Say where you saw this skill" | Becomes evidence E2 |
+| CAM-S09.tie | Do you have a family or money tie to this intern? | Radio | Host | — | None, family tie, money tie | "Choose an answer" | With a tie another mentor confirms the skills; otherwise E1 at most |
 
 ### CAM-S10 Apprenticeship contract
 
@@ -804,7 +805,7 @@ flowchart TD
 | Path | From FRL-S17, FRL-S19, notices → FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16, MSG-S02, PAY-S13 |
 | Sections | "Next step" with the person and date; milestones with status, money state and due date; thread; files; terms and versions; changes; people. Freelancer before funding: "Wait before you start. The money for this milestone is not secured yet" |
 | Data · actions | FRL-E04, FRL-E05, FRL-E07 · FRL-P23, FRL-P24, FRL-P30, FRL-P31, FRL-P34, FRL-P38 |
-| States | Bank review: "The client's bank is checking this payment. The money stays held". Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thread: warning with what is lost and "Report" |
+| States | Bank review: "The client's bank is checking this payment. The money stays held"; then "Money secured again" or "The bank returned the money to the client". Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thread: warning with what is lost and "Report" |
 | Extras | Small: next step fixed at the top. Analytics: `contract_step_done` with the step code |
 | Features | FRL-F04, FRL-F05 |
 
@@ -840,7 +841,7 @@ flowchart TD
 | Path | From FRL-S10 → FRL-S10, FRL-S14 |
 | Sections | Kind; fields for that kind; old and new side by side; effect on money and dates; time to answer |
 | Data · actions | FRL-E07 · FRL-P29, FRL-P30, FRL-P38 |
-| States | "No answer by 2027-03-09 means no change". Ending: "Without agreement by 2027-03-16 a dispute opens" |
+| States | "No answer by 2027-03-09 means no change". Ending with money held: "Without agreement by 2027-03-16 a dispute opens". Ending with no money held and no delivery waiting: "Without an answer by 2027-03-16 you can end the contract alone", then "End contract" |
 | Features | FRL-F04, FRL-F05 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |

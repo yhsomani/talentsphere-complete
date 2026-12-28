@@ -210,7 +210,7 @@ The tables below join the two. They are **PROPOSED** and need owner review. "Per
 | USER-013 | Mentor / coach | `mentor` | Same | Bookings and sessions; `self`-context capability. |
 | USER-014 | Assessor / reviewer | `faculty`, `interviewer` | Persona of | Assigned grading or scorecards only. |
 | USER-015 | Credential issuer | `learning_admin`, `institution_admin`, `people_admin` | Persona of | All three hold `credentials.credential.issue`. |
-| USER-016 | Credential verifier | Visitor; Partner clients | Persona of | Connected systems use scope `credentials.verify`. |
+| USER-016 | Credential verifier | Visitor; Partner clients | Persona of | No partner scope for checks until an operation exists; they use the public status of a credential. |
 | USER-017 | Creator / publisher | `creator` | Same | Adult self-activation. |
 | USER-018 | Freelancer / consultant | `freelancer` | Same | R5; identity check and seller account. |
 | USER-019 | Founder / startup operator | `founder`, `org_owner`, `recruiter` | Combination of | Venture is personal; hiring is organization context. |
@@ -247,7 +247,7 @@ The tables below join the two. They are **PROPOSED** and need owner review. "Per
 | ORG-003 | Recruitment agency | Recruitment agency | Same | Active client engagement required. |
 | ORG-004 | Educational institution | Educational institution | Same | Acts on students through own records. |
 | ORG-005 | Training / education provider | Training provider | Same | No unpartnered degree claims. |
-| ORG-006 | Professional body / issuer | Community or professional body | Persona of | Canonical row omits credential issuing and assessment. |
+| ORG-006 | Professional body / issuer | Community or professional body | Persona of | Canonical row omits credential issuing and assessment; see 10.6. |
 | ORG-007 | Non-profit / public programme | Public or non-profit body | Same | Verification uses public registers. |
 | ORG-008 | Enterprise / multi-entity group | none | No equivalent | Units cover one tenant, not several legal entities. |
 | ORG-009 | Community / association | Community or professional body | Narrower than | Recruitment only after company verification. |
@@ -315,7 +315,7 @@ The tables below join the two. They are **PROPOSED** and need owner review. "Per
 | SYS-005 | Recommendation service | Internal services | Narrower than | Fixed permission list not yet enumerated. |
 | SYS-006 | AI assistant / agent runtime | Internal services | Narrower than | Carries requesting account, context, purpose; sandbox has none. |
 | SYS-007 | Payment provider adapter | Internal services | Narrower than | Webhook verification is a security control. |
-| SYS-008 | Credential verifier | Internal services | Narrower than | External checks use scope `credentials.verify`. |
+| SYS-008 | Credential verifier | Internal services | Narrower than | External checks use the public status of a credential; no partner scope until an operation exists. |
 | SYS-009 | Integration webhook consumer | Internal services | Narrower than | Inbound processing, not a partner client. |
 | SYS-010 | Data export/deletion worker | Internal services | Narrower than | Named system actor, fixed permissions. |
 | SYS-011 | Risk/fraud detector | Internal services | Narrower than | Humans decide cases. |
@@ -330,10 +330,11 @@ A custom role is possible only where the plan includes it, and only from organiz
 | Record | Proposed treatment | What nobody can do today |
 |---|---|---|
 | USER-032 Advisor | Custom role with `organizations.student.read`, `learning.learner.read`, `learning.analytics.read`, `learning.announcement.send` | Keep a case or intervention queue |
-| USER-037 Programme sponsor | Owner decision: a new cross-tenant sharing act for group figures | See the results of a funded cohort that another organization runs |
+| USER-037 Programme sponsor | Fits no type that sees another organization. A sponsor is a public or non-profit body whose `analyst` reads only its own organization; no cross-tenant figures exist, and adding them needs a new owner decision | See the results of a funded cohort that another organization runs |
+| ORG-006 Professional body that issues credentials | Community or professional body for communities and events. To issue credentials it is verified as a training provider under its own legal name; the community type gains no issuing right | Issue from a community-type organization |
 | USER-041 Content supplier | No role. A supplier that writes in its own tenant is a training provider with `content_author` | Deliver licensed content into another tenant |
 | USER-042 Provider | No role. Governed by its [integration contract](../02-architecture/INTEGRATION_SPECIFICATION.md) | — |
-| ORG-008 Multi-entity group | Units inside one tenant. Separate tenants need an owner decision | Administer several legal entities at once |
+| ORG-008 Multi-entity group | One legal entity is one tenant with units. Each further legal entity is its own tenant with its own verification; nobody administers them together | Administer several legal entities at once |
 | ROLE-ORG-004 Compliance or privacy administrator | Custom role with `trust.org_audit.read` and `organizations.policy.manage`. The data-request duty needs an owner decision | Handle a data request about the organization's own records: `identity.data_request.manage` is a staff permission |
 | ROLE-ORG-019 Finance operator | No role. The organization side is `billing_manager` | Run reconciliation or release a payout, which stay with staff |
 | ROLE-ORG-022 Auditor | Custom role with `trust.org_audit.read` and an end date | Hold read-only audit access on a plan without custom roles |

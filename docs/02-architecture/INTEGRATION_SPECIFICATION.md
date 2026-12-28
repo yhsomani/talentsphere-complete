@@ -43,6 +43,8 @@ All values are starting assumptions (config).
 | TM-3 | Effect visible within 5 minutes |
 | TM-4 | Effect visible within 24 hours; done by a scheduled job |
 
+Whatever the class of an integration, a removal, hiding, restriction or narrowing of visibility leaves search within 10 seconds, always (PLT-B13).
+
 ### 1.4 Retry and recovery classes
 
 | Class | Applies to | Rule |
@@ -199,7 +201,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Permissions | PLT holds a system right to read searchable fields. It stores the audience with the document and filters each query by the reader |
 | Consent | Purpose `recruiter_discovery` for recruiter search. Public search engine listing is a separate choice |
 | Expected behaviour | 1. A narrower change marks the search document hidden first, then rebuilds it.<br>2. A wider change rebuilds the document, then shows it.<br>3. The result page checks the reader's right with PRO again before it shows any person's details.<br>4. Hidden employers stored in work preferences are never returned the person, whatever the query |
-| Timing | Narrower: effective in the profile page at once, in search TM-2. Wider: TM-3 |
+| Timing | Narrower: effective in the profile page at once, in search within 10 seconds, always. Wider: TM-3 |
 | Failure scenarios | The index is behind when a person hides their profile |
 | Recovery | The check in step 3 stops exposure while the index is stale. RC-2 compares profile versions daily |
 | Retry | RY-E |
@@ -641,7 +643,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data contract | Posting call: `drive_id`, `institution_id`, `eligible_batch_ids` uuid[], `opens_at`, `closes_at`. From REC events CAM uses `application_id`, `candidate_status`, `offer_id`. CAM-V04: `drive_id` uuid · `participation_id` uuid · `account_id` uuid · `institution_id` uuid · `outcome` enum(placed, not_placed, opted_out, offer_declined) · `offer_id`? uuid · `recorded_at` |
 | Permissions | The placement office sees status and rounds of its own students in its own drives. It does not see scorecards, notes, or applications made outside drives |
 | Consent | A student agrees when they register for a drive. The notice names what the institution and the employer see |
-| Expected behaviour | 1. REC maps drive rounds to pipeline stages.<br>2. CAM shows round results when the employer releases them to the whole round.<br>3. An accepted offer applies the institution's one-offer policy: CAM asks JOB to withdraw the student from other drives of that institution, after the student has seen the consequence and confirmed the acceptance.<br>4. The policy never touches applications made outside drives |
+| Expected behaviour | 1. REC maps drive rounds to pipeline stages.<br>2. CAM shows round results when the employer releases them to the whole round.<br>3. An accepted offer applies the institution's one-offer policy: CAM asks JOB to withdraw the student from other drives of that institution, after the student has seen the consequence and confirmed the acceptance.<br>4. The policy never touches applications made outside drives.<br>5. When a participation is restored after a withdrawn offer or an upheld appeal, CAM asks JOB to reopen the linked application with the same content; JOB-V03 carries `reopened_by`, REC reactivates the same record and tells the employer that the platform or the institution reopened it (CAM-F05.R12) |
 | Timing | TM-2; round release by the employer |
 | Failure scenarios | Two offers are accepted at nearly the same time; an employer releases a round with missing results |
 | Recovery | The first accepted offer by time stands. For the second, REC refuses with the policy as the reason while the drive policy is active. Missing results block the release and are listed |
@@ -788,7 +790,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | FRL-V01; call from FRL, "secure milestone"; PAY-V05; FRL-V02; PAY-V06; FRL-V04 |
 | Business objective | The freelancer knows the money is there, and the client knows it moves only for accepted work |
 | Data owner | FRL owns the contract, milestone and acceptance; PAY owns the held fund |
-| Data contract | FRL-V01: `contract_id` uuid · `client_account_id` uuid · `client_org_id`? uuid · `freelancer_account_id` uuid · `currency` char(3) · `milestone_ids` uuid[]. Secure call: `contract_id`, `milestone_id`, `amount` money. PAY-V05: `held_fund_id` uuid · `contract_id` · `milestone_id` · `secured_at`. FRL-V02: `contract_id`, `milestone_id`, `accepted_by` enum(client, automatic, dispute_decision), `accepted_at`. PAY-V06: `held_fund_id`, `contract_id`, `milestone_id`, `outcome` enum(released, returned, split), `at` timestamptz. FRL reads amounts from PAY by a call. FRL-V04: `dispute_id` uuid, `contract_id`, `milestone_id`, `opened_by` uuid, `opened_at` |
+| Data contract | FRL-V01: `contract_id` uuid · `client_account_id` uuid · `client_org_id`? uuid · `freelancer_account_id` uuid · `currency` char(3) · `milestone_ids` uuid[]. Secure call: `contract_id`, `milestone_id`, `amount` money. PAY-V05: `held_fund_id` uuid · `contract_id` · `milestone_id` · `secured_at`. FRL-V02: `contract_id`, `milestone_id`, `accepted_by` enum(client, automatic, dispute_decision), `accepted_at`. PAY-V06: `held_fund_id`, `contract_id`, `milestone_id`, `outcome` enum(released, returned, split), `at` timestamptz. FRL reads amounts from PAY by a call. PAY calls FRL when a bank dispute opens on a held fund and when it is won; a lost one arrives as PAY-V06 `returned`. FRL-V04: `dispute_id` uuid, `contract_id`, `milestone_id`, `opened_by` uuid, `opened_at` |
 | Permissions | Only the client can secure and accept. A split needs the signed agreement of both parties or a dispute decision (FRL-B15) |
 | Consent | Both parties sign the terms, including the automatic acceptance period |
 | Expected behaviour | See [section 8.7](#87-contract-milestone). In short: 1. Work on a milestone shows "Money secured" only after PAY-V05.<br>2. Acceptance releases; no answer within 14 days after delivery (config) counts as acceptance after two reminders.<br>3. A dispute blocks release until it is decided.<br>4. The licensed partner holds the money; TalentSphere holds a record only |
@@ -809,10 +811,10 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | FRL-V03 |
 | Business objective | Paid work builds the freelancer's record without exposing the client |
 | Data owner | FRL owns contract and reviews |
-| Data contract | `contract_id` uuid · `freelancer_account_id` uuid · `client_org_id`? uuid · `client_account_id` uuid · `completed_at` timestamptz · `outcome` enum(completed, ended_by_agreement) · `skill_claims` [{`skill_id`, `level` enum(E2)}] · `client_disclosure` enum(named, anonymous, none) |
+| Data contract | `contract_id` uuid · `freelancer_account_id` uuid · `client_org_id`? uuid · `client_account_id` uuid · `completed_at` timestamptz · `outcome` enum(completed, ended_by_agreement, ended_unanswered) · `skill_claims` [{`skill_id`, `level` enum(E2)}] · `client_disclosure` enum(named, anonymous, none) |
 | Permissions | Default |
 | Consent | The client chooses the disclosure in the completion form. `none` means that no project draft and no record is made |
-| Expected behaviour | 1. SKL records E2 evidence for the skills that the client confirmed.<br>2. PRJ makes a private draft with the agreed title and the allowed files.<br>3. CRD issues a work record only when the client is a verified organization and chose `named`.<br>4. With `anonymous`, the text is "Client in" and the industry (FRL-B25).<br>5. A contract that ended by agreement gives evidence only for accepted milestones |
+| Expected behaviour | 1. SKL records E2 evidence for the skills that the client confirmed.<br>2. PRJ makes a private draft with the agreed title and the allowed files.<br>3. CRD issues a work record only when the client is a verified organization and chose `named`.<br>4. With `anonymous`, the text is "Client in" and the industry (FRL-B25).<br>5. A contract that ended early, by agreement or unanswered, gives evidence only for accepted milestones |
 | Timing | TM-3 |
 | Failure scenarios | The client withdraws the disclosure later |
 | Recovery | Future views become anonymous; evidence strength stays |
@@ -971,7 +973,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Audit | Manual grants: `payments.entitlement.grant` |
 | INT-39.T1 | Given one unit left and two simultaneous uses, then one succeeds and one gets 402 |
 | INT-39.T2 | Given a downgrade from 10 to 3 active jobs, then no job is deleted and the admin is asked to choose |
-| INT-39.T3 | Given an expired plan, then data export still works |
+| INT-39.T3 | Given an expired plan, then data export still works, including the export of the organization's own records (ORG-F01) |
 
 ### INT-40 Notifications
 
@@ -1007,7 +1009,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Permissions | The query adds the reader's context as a filter. The result page is checked by the source |
 | Consent | People: INT-03 |
 | Expected behaviour | 1. Only published content enters the index; drafts, messages, notes and scores never do.<br>2. A removal is processed before any other change.<br>3. Counts are computed after the access filter.<br>4. Promotion is a separate labelled block with its own order.<br>5. The complete index can be rebuilt from the sources without a pause in search |
-| Timing | Removal TM-2; other changes within 60 seconds for 95 of 100 |
+| Timing | Removal within 10 seconds, always; other changes within 60 seconds for 95 of 100 |
 | Failure scenarios | The index is not available |
 | Recovery | Each domain's own list still works with basic filters; the search page says "Search is limited at the moment" |
 | Retry | RY-E; RC-2 daily by `entity_version` |
@@ -1354,7 +1356,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Expected behaviour | 1. The person goes to the provider and returns.<br>2. CRD stores the outcome and no copy of the document.<br>3. A seller account, mentor profile or organization owner passes its identity step. Any other condition of that role stays.<br>4. A failed check gives the reason in plain words and a human route. It is not shown to anyone else |
 | Timing | TM-1 for the start; result usually TM-3, at most TM-4 when a person reviews |
 | Failure scenarios | Provider down; name differs because of marriage or script; the person has none of the accepted documents |
-| Recovery | The state stays pending and the role waits. A second provider or a manual check by staff is offered |
+| Recovery | The state stays pending and the role waits. A second provider or a manual check by video call with the provider is offered. The platform and its staff receive and keep no copy of the document (CRD-B15) |
 | Exit | Results stay valid until `valid_until` when the provider changes |
 | Retry | RY-X |
 | Audit | `credentials.identity_check.decide` for exceptions |
@@ -1473,7 +1475,7 @@ The full sequence of a restriction is in [section 8.6](#86-organization-restrict
 | Business objective | One person has one career record |
 | Data owner | TRS owns the case; IDN owns the accounts; each domain moves its own records |
 | Data contract | `merge_id` · `kept_account_id` · `merged_account_id` · `direction` enum(merge, undo) |
-| Permissions | Proof of control of both accounts. The staff route needs a second approver |
+| Permissions | Proof of control of both accounts. Every merge has a support ticket and a second staff approver, whichever way it started |
 | Consent | The person confirms a list of what will move and what cannot |
 | Expected behaviour | 1. Each domain moves its records under its own duplicate rule and confirms.<br>2. Two applications to one post, two reviews of one course and similar pairs keep the first and mark the second.<br>3. Consent takes the stricter of the two answers.<br>4. Undo is possible for the time stated in IDN and only after all confirmations |
 | Timing | TM-3 |
@@ -1486,7 +1488,7 @@ The full sequence of a restriction is in [section 8.6](#86-organization-restrict
 
 ### INT-62 Consumer sign-in providers
 
-**PROPOSED.** No provider is chosen (OD-A15, CF-62). The linking, age and recovery rules below are those of the [identity specification](../01-product/features/identity-profile.md); the technical checks and the 10-minute limits are new and need review by the security lead.
+**PROPOSED.** R0 offers no outside consumer sign-in provider, and this contract stays proposed until a vendor is approved under OD-A15. The linking, age and recovery rules below are those of the [identity specification](../01-product/features/identity-profile.md); the technical checks and the 10-minute limits are new and need review by the security lead.
 
 | Aspect | Contract |
 | --- | --- |
@@ -1518,7 +1520,7 @@ A hand-off is a moment where a person leaves a TalentSphere screen for an outsid
 
 | Contract | Screens | Outside party | What leaves TalentSphere | Consent and trust | Way back | When the outside side fails | How it ends |
 |---|---|---|---|---|---|---|---|
-| INT-62 | IDN-S01, IDN-S03 provider buttons; IDN-S06 linked providers | Consumer sign-in provider (none chosen yet) | Nothing until the person chooses the provider; the provider returns a subject, email and maybe a name | The person picks the provider; an equal email address never links by itself (IDN-B16) | Back to IDN-S01 or IDN-S03 with the `next` address kept | IDN-S03: "{provider} sign-in isn't answering. Use another way." | Unlink in IDN-S06; another personal way to sign in must remain (IDN-B11) |
+| INT-62 | IDN-S01, IDN-S03 provider buttons; IDN-S06 linked providers | Consumer sign-in provider (none at R0) | Nothing until the person chooses the provider; the provider returns a subject, email and maybe a name | The person picks the provider; an equal email address never links by itself (IDN-B16) | Back to IDN-S01 or IDN-S03 with the `next` address kept | IDN-S03: "{provider} sign-in isn't answering. Use another way." | Unlink in IDN-S06; another personal way to sign in must remain (IDN-B11) |
 | INT-48 | IDN-S23 (person), IDN-S21 and IDN-S22 (set-up) | The organization's identity provider | A sign-in request to that provider | Verified organization, proven domain, test sign-in before enforcement; a personal account links only after its owner signs in and agrees | ORG-S02 for the organization context; IDN-S06 to add a personal way to sign in | IDN-S23: "Your organization's sign-in didn't work. Contact your administrator and give this reference." Open sessions continue during an outage | Enforcement switched off in IDN-S21; members set a personal way in by a code |
 | INT-49 | PAY-S02, PAY-S03 | Licensed payment partner | Order ID, amount, currency, split, return address; card data is entered only in the partner's form | Partner licence checked by finance and counsel; every partner message is signed, and PAY reads the payment back before an order counts as paid | PAY-S03, which never marks an order paid from the browser return alone | PAY-S02: "Payments are not available now. You have not been charged"; the price is held for 30 minutes. PAY-S03 shows "Checking" until the partner answers | Not applicable to a single payment; refunds go through the same partner for 12 months after a partner change |
 | INT-49 | PAY-S10 | Payment partner's seller onboarding | Seller details the partner needs for its own checks | The partner runs its seller checks; PAY stores only the seller status | PAY-S11 once the partner answers; PAY-S09 for billing details | PAY-S10: "The payment partner is checking your details." Missing items from the partner are listed in plain words with one link each | Not specified on these screens; open payouts follow INT-49 |
@@ -1709,7 +1711,7 @@ sequenceDiagram
 
 ### 8.5 Account erasure
 
-Uses INT-36, INT-03, INT-35 and INT-37.
+Uses INT-36, INT-03, INT-35 and INT-37. The person is restricted and hidden at once. A duty that blocks deletion for 30 days goes to `staff_privacy`, who within 5 working days (config) name its end date or approve erasure of everything it does not need (IDN-B33).
 
 ```mermaid
 sequenceDiagram
@@ -1770,7 +1772,7 @@ sequenceDiagram
   ORG->>ORG: State "restricted"
   ORG->>TRS: Action applied
   ORG-)JOB: ORG-V02 pauses all postings
-  ORG-)REC: ORG-V02 stops outreach and new offers
+  ORG-)REC: ORG-V02 stops outreach and offers, pauses running applications
   ORG-)CRD: ORG-V02 stops issuing, marks issuer
   ORG-)LRN: ORG-V02 stops new enrolments
   ORG-)PAY: ORG-V02 holds payouts
@@ -1781,21 +1783,25 @@ sequenceDiagram
   ORG->>JOB: Offer to resume postings
 ```
 
+A ban whose appeal time has ended, and the closing of an insolvent organization by two staff members, publish ORG-V02 with `level` closed. JOB and REC then end undecided applications (JOB-F06.R10): open interviews, tests and unanswered offers are cancelled, accepted offers are kept, and each candidate is told within 24 hours. No money claim is cancelled (insolvency pending counsel and finance confirmation).
+
 The payload of ORG-V02 is in [INT-59](#int-59-standing-of-an-organization). When a restriction ends, ORG publishes ORG-V02 again with `level` none.
 
 | Affected people | Protection |
 | --- | --- |
-| Applicants | Applications are paused, not rejected. They see "This employer is under review", can withdraw, and are warned not to pay or send documents |
+| Applicants | Applications are paused, not rejected: the employer cannot open or act on them, booked interviews are cancelled, offers cannot be accepted, and reply, test and offer dates move by the paused days. They see "This employer is under review", can withdraw, and are warned not to pay or send documents |
 | People with an accepted offer | Told at once with a support contact. The platform does not cancel the offer, because it is between them and the employer |
 | Learners with paid access | Keep access. If the course must close, they get a refund by INT-28 |
 | Holders of credentials | Credentials stay valid with the note "Issuer under review". Only a finding of false credentials revokes them |
-| Members of the organization | Read-only access and export of their own data |
+| Members of the organization | Read-only access and export of their own data, without candidate data |
+| Owners of the organization | Export of the organization's records stays available (ORG-F01) |
 
 | Reversal after appeal | What is restored |
 | --- | --- |
 | Postings | Offered for resuming in one step; their end dates are extended by the time of the pause |
 | Payouts | Released in the next run |
 | Outreach, issuing, enrolment | Possible again at once |
+| Running applications | Opened to the hiring team again; reply, test and offer dates move by the paused days |
 | Public notes | Removed from all pages; the correction is sent to the same people who got the first notice |
 
 ### 8.7 Contract milestone
@@ -1840,8 +1846,10 @@ sequenceDiagram
 | Securing fails | Milestone stays "Not secured"; no work is expected | Client | Freelancer: "Wait before you start" |
 | Contract ended before any delivery | Held money goes back in full; the fee is not charged | PAY | Both: end statement |
 | Contract ended during a milestone | Parties agree on an amount; without agreement in 14 days (config) a dispute opens | Both | Proposal and answer |
+| Contract ended with no money held and no delivery waiting | Either party ends it alone after 14 days (config) without an answer; no dispute | Either party | Both: end statement |
 | Release fails because the payout account is blocked | Money stays held; the milestone stays accepted | Freelancer | Exact step to repair the account |
 | Accepted by mistake | No return through the platform after release; a refund by the freelancer is possible | Freelancer | Client was asked to confirm the amount before acceptance |
+| Chargeback while money is held | Fund frozen and automatic acceptance stopped; lost: returned to the client; won: secured again | PAY, FRL | Both are told when it starts and when it ends |
 | Chargeback after release | Case with contract, deliverable and acceptance as evidence; the loss is booked by the finance rule | Finance | Freelancer: informed, with the possible effect |
 
 ## 9. Other reactions to events
@@ -1882,7 +1890,7 @@ An integration is delivered with the later of its two sides.
 
 | Release | Integrations |
 | --- | --- |
-| R0 | INT-36, INT-37, INT-38, INT-40, INT-62 (only if a provider is approved) |
+| R0 | INT-36, INT-37, INT-38, INT-40 |
 | R1 | INT-01, INT-02, INT-03, INT-19, INT-20, INT-21, INT-22, INT-35, INT-41, INT-43, INT-59, INT-60, INT-61 |
 | R2 | INT-04, INT-05, INT-06, INT-07, INT-08, INT-09, INT-10, INT-12 (profile), INT-13, INT-14, INT-15, INT-16, INT-17, INT-23, INT-28, INT-39, INT-42, INT-47, INT-49, INT-55, INT-56 |
 | R3 | INT-11, INT-12 (network), INT-18, INT-24, INT-25, INT-26, INT-29, INT-30, INT-33, INT-34, INT-44 |

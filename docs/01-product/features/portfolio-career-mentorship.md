@@ -2,7 +2,7 @@
 
 This group covers three things a person needs between learning and work: a place to show what they made (PRJ), a way to choose a direction and see the next step (CAR), and access to people who can help (MNT). All behaviour below is a requirement. Entities are in the [data part](../../02-architecture/data/portfolio-career-mentorship.md), operations in the [API part](../../02-architecture/api/portfolio-career-mentorship.md) and screens in the [screen part](../../03-experience/screens/portfolio-career-mentorship.md).
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## PRJ — Projects and portfolio
 
@@ -24,7 +24,7 @@ A project is a piece of work described well enough that another person can judge
 | PRJ-B10 | A change to the statement, role, dates or skills of a confirmed contribution cancels the confirmation, which must be asked for again. | A confirmation covers exact words |
 | PRJ-B11 | A disputed contribution stops counting as evidence at once. The parties have 14 days (config) to agree. After that either may ask staff for review. If staff cannot establish the facts, the contribution stays unconfirmed. | Staff cannot always know who did what |
 | PRJ-B12 | Repository and deployment signals are indicators. They are shown as facts with a check date and the sentence "These signals do not prove authorship". They never raise an evidence level above E1. | Commit names can be set by anyone, and a repository can be copied |
-| PRJ-B13 | A private portfolio link expires after 30 days by default, 180 days at most (config), and can be withdrawn at any time. | A shared link leaks over time |
+| PRJ-B13 | A private portfolio link expires after 30 days by default, 180 days at most (config), and can be withdrawn at any time. The page says before sharing that withdrawal stops later access but cannot undo what was already read. | A shared link leaks over time |
 | PRJ-B14 | View counts leave out the owner, known robots and repeat views from one viewer within 24 hours. The owner sees counts and days, never who viewed. | Useful signal without tracking people |
 | PRJ-B15 | A person can have 3 portfolios and 100 projects (config). A project can hold 20 assets of up to 50 MB each and one video of up to 500 MB (config). | Starting assumptions on storage cost |
 | PRJ-B16 | Project feedback has three parts: what works, what I question, one next step. It has no score and is never evidence. | Feedback helps a person improve; scores would turn it into rating |
@@ -46,7 +46,7 @@ stateDiagram-v2
   draft --> deleted
   archived --> deleted
   published --> deleted
-  deleted --> archived: restored within 30 days
+  deleted --> archived: restored within 30 days, or taken over by a member
   deleted --> [*]: removed after 30 days
 ```
 
@@ -179,8 +179,8 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F01.R5 | Require a note of 20 to 500 characters when AI use is `assisted` or `substantial`, and show the statement and note on every view of the project. |
 | PRJ-F01.R6 | Offer visibility `only_me`, `link`, `signed_in` and `public`, with `only_me` as the default, and apply the narrower of this value and the profile rule. |
 | PRJ-F01.R7 | Create at most one draft for each source record (guided project, contract, competition entry), even when the source event arrives twice. |
-| PRJ-F01.R8 | Remove an archived, deleted or restricted project from search and public pages within 5 minutes (config) and publish PRJ-V04. |
-| PRJ-F01.R9 | Keep a deleted project recoverable by its owner for 30 days, then remove its text and files. |
+| PRJ-F01.R8 | Remove an archived, deleted or restricted project from search within 10 seconds and from public pages within 5 minutes (config) and publish PRJ-V04. |
+| PRJ-F01.R9 | Keep a deleted project recoverable by its owner for 30 days, then remove its text and files, subject to the offer and the kept statements of PRJ-F05. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F01.A3 | Given AI use `assisted` with an empty note, when the owner publishes, then publishing is refused with an error on the note field. | PRJ-F01.T3 | API |
 | PRJ-F01.A4 | Given the same LRN-V04 event is delivered twice, when both are processed, then one draft exists. | PRJ-F01.T4 | integration |
 | PRJ-F01.A5 | Given a signed-in person who is not the owner, when they change a project they can read, then the answer is 403, or 404 when it is `only_me`. | PRJ-F01.T5 | security |
-| PRJ-F01.A6 | Given a published project, when the owner deletes it, then the page answers "not found", evidence built from it is withdrawn, and the owner can restore it for 30 days. | PRJ-F01.T6 | E2E |
+| PRJ-F01.A6 | Given a published project, when the owner deletes it, then the page answers "not found", the owner's evidence and all E1 evidence from it are withdrawn while other members' confirmed E2 stays, and the owner can restore it for 30 days unless a member has taken it over. | PRJ-F01.T6 | E2E |
 | PRJ-F01.A7 | Given a keyboard and screen reader, when a person completes and publishes the form, then every step, upload and error is reachable and announced. | PRJ-F01.T7 | accessibility |
 
 ### PRJ-F02 Portfolio site
@@ -225,6 +225,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F02.R6 | Show the owner daily counts for 90 days by portfolio, project and link, without viewer names, addresses or organizations. |
 | PRJ-F02.R7 | From R5, serve a portfolio on a domain only after a DNS check succeeds, repeat the check weekly, and stop serving there after 14 days of failed checks with two notices before. |
 | PRJ-F02.R8 | Lock a passcode-protected link for 15 minutes after 10 wrong passcodes (config). |
+| PRJ-F02.R9 | say before a portfolio or private link is shared that withdrawing it stops later access but cannot undo what was already read |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -234,6 +235,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F02.A4 | Given the owner saves two portfolios with the same page name from two devices at once, when both arrive, then one succeeds and the other receives 409 `duplicate`. | PRJ-F02.T4 | API |
 | PRJ-F02.A5 | Given the owner opens the page 5 times and one visitor opens it twice within an hour, when counts are read, then the count is 1. | PRJ-F02.T5 | unit |
 | PRJ-F02.A6 | Given each theme with the darkest and lightest accepted accent, when the page is checked, then no contrast, heading or focus fault is found. | PRJ-F02.T6 | accessibility |
+| PRJ-F02.A7 | Given a new private link / When the person is about to share it / Then the warning of PRJ-F02.R9 is shown | PRJ-F02.T7 | UI |
 
 ### PRJ-F03 Source and deployment links
 
@@ -345,7 +347,7 @@ This is a light shared plan, not a project-management product. It exists so that
 | Permissions | `manage`: members, milestones, settings. `edit`: content and milestones. `view`: read. Only the owner publishes, deletes or hands over. |
 | Validation | 2 to 15 members with the owner (config). At most 50 milestones. Milestone title 3 to 120 characters, one responsible person, due date within 2 years. |
 | Errors | Invitee cannot be contacted: "This person can't be invited." Full team: the limit is stated. |
-| Edge cases | The owner's account closes: ownership is offered to members with `manage` access for 30 days; if none accepts, each member keeps their own accepted contribution text and the project is removed. Two members move the same milestone: the later one sees the conflict and chooses. |
+| Edge cases | The owner's account closes: ownership is offered to members with `manage` access for 30 days; if none accepts, each member keeps their own accepted contribution text and the project is removed. The same offer is made when the owner deletes the project. Two members move the same milestone: the later one sees the conflict and chooses. |
 | Depends on | PRJ-F01, MSG-F04. |
 | Integrations (INT and event IDs) | INT-40; consumes EVT-V04 for team results; INT-14 |
 | Screens / Data / API | PRJ-S08 / PRJ-E02, PRJ-E06 / PRJ-P27, PRJ-P28, PRJ-P35, PRJ-P36, PRJ-P37, PRJ-P50, PRJ-P54 |
@@ -357,6 +359,7 @@ This is a light shared plan, not a project-management product. It exists so that
 | PRJ-F05.R3 | Remind the responsible person 2 days before the due date (config) and once after it, and never notify the whole team about one person's late date. |
 | PRJ-F05.R4 | Draft a contribution statement for each member from their finished milestones, for that member to edit; never publish it without their acceptance. |
 | PRJ-F05.R5 | Move ownership only after the new owner accepts. |
+| PRJ-F05.R6 | Offer a deleted or closing owner's project with members to those with `manage` access for 30 days (config); if nobody accepts, remove its content but keep each member's confirmed statement and its E2 evidence, marked "Project no longer available" |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -364,6 +367,7 @@ This is a light shared plan, not a project-management product. It exists so that
 | PRJ-F05.A2 | Given a member with `view` access, when they move a milestone, then the answer is 403 and nothing changes. | PRJ-F05.T2 | security |
 | PRJ-F05.A3 | Given a team with one place left, when two invitations are accepted at once, then one is accepted and the other is told the team is full. | PRJ-F05.T3 | API |
 | PRJ-F05.A4 | Given a phone or a keyboard only, when a member moves a milestone through the menu, then the move works and is announced. | PRJ-F05.T4 | accessibility |
+| PRJ-F05.A5 | Given a project with a confirmed contributor, when the owner deletes it and nobody takes it over, then the contributor's E2 evidence remains and the statement is marked "Project no longer available" | PRJ-F05.T5 | integration |
 
 ### PRJ-F06 Project review and feedback
 
@@ -947,13 +951,13 @@ MNT lets a person get time with someone who has done the thing they want to do, 
 | MNT-B11 | Cancelling by the mentee: full refund until 24 hours before; 50% until 2 hours before; then none. Within 1 hour after booking and more than 2 hours before the start: full. The mentor may always give more. | Default rule of PAY-B25, plus a short time to correct a mistake (config) |
 | MNT-B12 | Cancelling or not coming by the mentor: full refund at any time, and the mentee is offered the next free times. | Fault of the mentor |
 | MNT-B13 | No-show: a person who has not joined 15 minutes after the start (config) while the other is present. Mentee absent: no refund, the mentor is paid. Both absent, or a room failure of more than 10 minutes: full refund or a free new time, by the mentee's choice. | Clear facts from room records |
-| MNT-B14 | Two sessions missed or cancelled under 24 hours by the mentor in 30 days (config) stop new bookings until a named person decides, within 72 hours. Existing bookings stay. | Same limit as the `mentor` capability |
+| MNT-B14 | Two sessions missed or cancelled under 24 hours by the mentor in 30 days (config) stop new bookings until a named person decides, within 72 hours. Existing bookings stay, because this quality stop is not a safety stop (MNT-B20). | Same limit as the `mentor` capability |
 | MNT-B15 | A mentee who misses 3 free sessions in 90 days can hold one open free booking at a time for 30 days (config). They are told why and until when. | Protects volunteers without shutting anyone out |
-| MNT-B16 | Money is released by PAY 3 days after the session. A problem reported within 72 hours after the end pauses the release until it is settled. | PAY-B18 |
+| MNT-B16 | Money is released by PAY 3 days after the session. A problem reported within 72 hours after the end pauses the release until it is settled. If the parties do not settle, a named staff member decides a refund of 0 to 100% within 5 working days (config), gives both sides the reason, and either side can appeal. | PAY-B18 |
 | MNT-B17 | Shared notes and actions belong to both parties. Private notes are seen by their writer only. Recording follows PLT-B40. | Trust in the conversation |
 | MNT-B18 | Programme matching proposes with reasons, a person approves, and both people can refuse once each without a reason. Anyone can leave a programme or its matching at any time. | Matching people is a human decision |
 | MNT-B19 | Mentoring for ages 13 to 17 takes place only inside a programme run by a verified institution, with guardian consent, a mentor who passed the further safeguarding check, a named supervisor who can join any session unannounced, platform rooms only, no exchange of contact details, and no private notes about the minor. No open discovery, payment or public review. | Shared age decision and safeguarding |
-| MNT-B20 | A safeguarding report about a mentor stops all their sessions with minors and all new bookings at once. A named person decides within 72 hours. | Temporary protection, GEN-B26 |
+| MNT-B20 | A safeguarding report about a mentor stops all their sessions with minors and all new bookings at once. A named person with `mentorship.safeguarding.handle` decides within 72 hours. Without a decision the limit on bookings with adults ends after 72 hours; the block on sessions with minors stays until that person decides, and the safeguarding lead is alerted at 24 and 48 hours (config). This is the named exception to GEN-B26 and TRS-B01. A safety stop decided by a person, or a restriction of the mentor's account, cancels every future booking with a full refund. (pending child-safety lead and counsel confirmation) | Temporary protection, GEN-B26 |
 | MNT-B21 | Only a mentee whose session took place can review it, within 14 days. The mentor can answer once. An average appears from 10 reviews; before that the texts are shown with "Too few reviews for an average". | Real experience only; privacy floor |
 | MNT-B22 | Quality signals (missed and late sessions, response time, problems upheld, reviews) open a human review. They never remove a mentor or change list order in secret. | GEN-B25 |
 | MNT-B23 | A group session needs its stated minimum of people 24 hours before. If it is not reached, the mentor chooses to hold it anyway or cancel with full refunds; without a choice it is cancelled. | Attendees learn it in time |
@@ -1099,7 +1103,7 @@ stateDiagram-v2
 | MNT-F01.R4 | Show the mentor, before publishing a paid offering, the price, tax treatment, commission and net amount. |
 | MNT-F01.R5 | Keep a paid offering in `draft` until the seller account is active. |
 | MNT-F01.R6 | Ask for a renewed declaration every 12 months, with notices 30 and 7 days before, and pause new bookings if it is missing. |
-| MNT-F01.R7 | Remove a mentor who is not `approved` from search within 5 minutes and publish MNT-V04. |
+| MNT-F01.R7 | Remove a mentor who is not `approved` from search within 10 seconds and publish MNT-V04. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1206,7 +1210,7 @@ stateDiagram-v2
 | Preconditions | Confirmed booking. |
 | Trigger | Reminder, or "Join". |
 | Main flow | 1. Both see question, shared plan and last actions.<br>2. The room opens 10 minutes before.<br>3. They talk and write shared notes together.<br>4. They agree up to 5 actions, each with a person and date.<br>5. The session ends; the mentee may add actions to the plan.<br>6. The mentee is asked for a review. |
-| Alternative flows | A. External link, phone or place: both confirm that it took place; no answer in 48 hours counts as held.<br>B. One side absent: MNT-B13.<br>C. Room failure: refund or new time.<br>D. Recording, only if all agree.<br>E. "Report a problem" within 72 hours: the parties try to settle for 3 days, then a named person decides.<br>F. Book again. |
+| Alternative flows | A. External link, phone or place: both confirm that it took place; no answer in 48 hours counts as held.<br>B. One side absent: MNT-B13.<br>C. Room failure: refund or new time.<br>D. Recording, only if all agree.<br>E. "Report a problem" within 72 hours: the parties try to settle for 3 days, then a named person decides a refund of 0 to 100% within 5 working days (config) and gives both sides the reason; either side can appeal through support (TRS-F05).<br>F. Book again. |
 | Result | Session `ended`; booking `completed`; MNT-V02 published. |
 | Rules | MNT-B13, MNT-B16, MNT-B17, MNT-B19 |
 | Input | Notes, actions, attendance answers, problem text. |
@@ -1228,6 +1232,7 @@ stateDiagram-v2
 | MNT-F04.R5 | Add an action to a plan only when the plan's owner chooses it. |
 | MNT-F04.R6 | Show who changed a shared note and when, and restore earlier text for 30 days. |
 | MNT-F04.R7 | Tell PAY to pause the release within 5 minutes after a problem is reported. |
+| MNT-F04.R8 | Let a named staff member with `mentorship.mentor.review`, who is not a party, decide a booking problem with a refund of 0 to 100% and a reason shown to both sides, within 5 working days (config) of the request, with an alert to the lead when the time passes. Either side may appeal once through TRS-F05 to a different person; an appeal can raise the refund and never takes back money already refunded, so a mentor's appeal can change the recorded reason but not the amount. (pending finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1237,6 +1242,7 @@ stateDiagram-v2
 | MNT-F04.A4 | Given a problem reported 70 hours after the end, then the release is paused; at 73 hours the form is closed and support is offered. | MNT-F04.T4 | API |
 | MNT-F04.A5 | Given two actions, when the mentee adds one to the plan, then one plan item exists with a link to the session. | MNT-F04.T5 | E2E |
 | MNT-F04.A6 | Given nobody joined for 15 minutes, then the booking is `cancelled` with `both_absent` and the mentee chooses a full refund or a new time | MNT-F04.T6 | integration |
+| MNT-F04.A7 | Given a problem with staff, when a named person decides a refund of 50%, then the problem is `settled`, MNT-V03 carries 50 once and both sides read the reason. | MNT-F04.T7 | integration |
 
 ### MNT-F05 Mentorship programmes
 
@@ -1322,7 +1328,7 @@ stateDiagram-v2
 | Preconditions | A booking for a review; none for a conduct report. |
 | Trigger | End of a session, "Report", or a quality signal. |
 | Main flow | 1. The mentee rates prepared, useful and respectful from 1 to 5 and may write a text.<br>2. The text is checked and published without the mentee's full name.<br>3. The mentor may answer once.<br>4. Quality signals are computed daily.<br>5. When a limit is passed, a reviewer looks at the facts and decides: no action, advice, pause, suspension. |
-| Alternative flows | A. Conduct report: TRS opens a case; the reporter can block the person and get a refund.<br>B. Report about a minor: MNT-B20 and the institution's supervisor is told.<br>C. Mentor reports a mentee: same process.<br>D. Appeal by TRS-F03. |
+| Alternative flows | A. Conduct report: TRS opens a case; the reporter can block the person and get a refund.<br>B. Report about a minor: MNT-B20 and the institution's supervisor is told; sessions with minors stay blocked until a named person decides.<br>C. Mentor reports a mentee: same process.<br>D. Appeal by TRS-F03. |
 | Result | Published review, or a case with a decision and notice. |
 | Rules | MNT-B14, MNT-B19, MNT-B20, MNT-B21, MNT-B22 |
 | Input | Ratings, text, report reason and details. |
@@ -1340,10 +1346,11 @@ stateDiagram-v2
 | MNT-F07.R1 | Accept one review for each completed booking, from its mentee, within 14 days. |
 | MNT-F07.R2 | Show an average only from 10 reviews and always show the number. |
 | MNT-F07.R3 | Never tell the reported person who reported. |
-| MNT-F07.R4 | Stop new bookings and sessions with minors within 1 minute of a report in a safeguarding category, and open a case with the highest priority. |
-| MNT-F07.R5 | End an automatic limit after 72 hours unless a named person has decided. |
+| MNT-F07.R4 | Stop new bookings and sessions with minors within 1 minute of a report in a safeguarding category, and open a case with the highest priority. While sessions with minors are blocked, nobody can join one; when one is due it is cancelled as `safety` and the named supervisor is told. |
+| MNT-F07.R5 | End an automatic limit after 72 hours unless a named person has decided. The 72-hour end applies only to bookings with adults: the block on sessions with minors stays until a named person with `mentorship.safeguarding.handle` decides, and the safeguarding lead is alerted at 24 and 48 hours (config). (pending child-safety lead and counsel confirmation) |
 | MNT-F07.R6 | Show mentors their own quality signals and the limits, before any review starts. |
 | MNT-F07.R7 | Keep reviews by and about people under 18 out of public view. |
+| MNT-F07.R8 | Cancel every future booking of a mentor with a full refund when a person decides a safety stop, or the mentor's account is restricted; the reviewer cannot switch this off. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1351,4 +1358,5 @@ stateDiagram-v2
 | MNT-F07.A2 | Given 9 reviews, then no average is in the page or the API; with the tenth it appears. | MNT-F07.T2 | unit |
 | MNT-F07.A3 | Given a safeguarding report, when it is sent, then within 1 minute no session with a minor can start and a case exists. | MNT-F07.T3 | integration |
 | MNT-F07.A4 | Given a reported mentor, when they read every notice and API answer, then the reporter is not identified. | MNT-F07.T4 | security |
-| MNT-F07.A5 | Given an automatic limit and no decision for 72 hours, then it ends and the case owner's lead is alerted. | MNT-F07.T5 | integration |
+| MNT-F07.A5 | Given a safeguarding report and no decision for 73 hours, when a session with a minor is due, then nobody can join it and the supervisor is told; the lead was alerted at 24 and 48 hours, and the limit on bookings with adults has ended. | MNT-F07.T5 | integration |
+| MNT-F07.A6 | Given a mentor with three future bookings, when a safeguarding analyst suspends them on safety grounds, then all three are cancelled with `safety` and a 100% refund, and a request with `cancel_bookings` false is refused. | MNT-F07.T6 | integration |

@@ -96,7 +96,7 @@ One decision or protective step and its effect.
 | `case_id` | fk(ModerationCase) | |
 | `decision_code` | enum(no_violation, educate, warn, label, hide_until_changed, remove, limit_reach, suspend_feature, hold_payout, revoke_verification, suspend_account, restrict_organization, ban) | |
 | `order`? | enum(label, limit_reach, hide, remove, suspend_feature, restrict_account, restrict_organization) | Sent in TRS-V01; empty when no domain must act |
-| `automatic` | bool | True only for a protective step; `ends_at` then at most 72 hours |
+| `automatic` | bool | True only for a protective step; `ends_at` then at most 72 hours. The block on sessions with minors of MNT-B20 is held on the mentor profile (MNT-E01) and has no automatic end |
 | `target_type`, `target_id` | text(40), uuid | Content, account or organization |
 | `feature_key`? | text(60) | For `suspend_feature` |
 | `policy_document_id`, `clause`? | fk(PolicyDocument), text(40) | Required unless `automatic` or `no_violation` |
@@ -230,7 +230,7 @@ Permission for one staff member to see named areas of one account for a short ti
 | `mode` | enum(view, assisted_change) | Default `view` |
 | `reason` | text(1000) | 20 or more characters |
 | `minutes` | int | 15, 30 or 60; `break_glass` 30 |
-| `answered_by`? | ref(Account) | The person, or the second staff member |
+| `answered_by`? | ref(Account) | The person, or the second staff member; required for `break_glass` and different from `staff_id` |
 | `starts_at`?, `ends_at`? | timestamptz | |
 | `ended_by`? | enum(time, person, staff, ticket, role_change) | |
 | `privacy_reviewed_at`? | timestamptz | Required for `break_glass` in 2 working days |
@@ -387,14 +387,14 @@ A formal complaint to the named officer, or a demand by an authority.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | `reference` | text(12) | |
-| `kind` | enum(content, consumer, data_protection, accessibility, authority_demand) | |
+| `kind` | enum(content, consumer, data_protection, accessibility, authority_demand, nominee_request) | |
 | `complainant_id`? | ref(Account) | |
 | `name`, `email` | text(200), text(254) | P3 |
 | `country` | country | Chooses the clock |
 | `text` | text(5000) | 20 or more characters |
 | `subject_url`?, `file_ids`? | text(2048), ref(FileObject)[] | At most 5 files |
 | `case_id`? | fk(ModerationCase) | |
-| `ack_due_at`, `answer_due_at` | timestamptz | 24 hours and 7 days (config) |
+| `ack_due_at`, `answer_due_at` | timestamptz | 24 hours and 7 days (config; pending counsel confirmation) |
 | `officer_id`? | ref(Account) | |
 | `answer`? | richtext(5000) | |
 | `demand`? | json | For `authority_demand`: authority, legal basis, scope asked, scope given, approval ID |
@@ -447,7 +447,7 @@ Added. Joining two accounts of one person.
 | --- | --- | --- |
 | `kept_account_id`, `merged_account_id` | ref(Account) | Different |
 | `ticket_id` | fk(SupportTicket) | |
-| `kept_proven_at`?, `merged_proven_at`? | timestamptz | Within 30 minutes of each other |
+| `kept_proven_at`?, `merged_proven_at`? | timestamptz | Within 10 minutes of each other |
 | `choices` | json | Field conflicts and the person's choice |
 | `domain_state` | json | Domain, moved count, done_at, error |
 | `undo_until`? | timestamptz | 30 days after completion |

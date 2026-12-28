@@ -191,7 +191,7 @@ Code is split by route; a route's code loads when it is opened, and shared parts
 | Surface | How it is rendered | Cache | Reason |
 | --- | --- | --- | --- |
 | Public profile, job, course, organization, credential, event, article, help | On the server, full content without scripts, structured data for search engines | At the edge, up to 10 minutes (config), purged by event | Found by search engines, fast on small phones |
-| Search results for visitors | On the server; filter combinations are marked not to be indexed | 60 seconds | Avoids endless crawl pages |
+| Search results for visitors | On the server; filter combinations are marked not to be indexed | 10 seconds, so that a removed or hidden item leaves in time (CF-83) | Avoids endless crawl pages |
 | Signed-in app | First view on the server, then client-side navigation | Never at the edge | Fast start and quick work |
 | Tests, code editor, live room, boards | In the browser after a light server frame | Never | Highly interactive |
 | Staff console | Separate entry and host, client-side | Never | No shared session with the public app |

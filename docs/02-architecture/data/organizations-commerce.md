@@ -183,6 +183,7 @@ One request to prove the organization, with its evidence and decision.
 | `question`?, `answer`? | text(1000) | Last exchange; earlier ones in the audit entry |
 | `answer_due`? | date | 14 days after a question |
 | `reviewer_id`?, `second_reviewer_id`? | ref(Account) | Different people |
+| `quality_review`? | json | For a sampled decision: `reviewer_id` (not the first decider), `own_result`, `agrees`, `at` |
 | `decision_reason`? | text(1000) | Required for rejected and revoked |
 | `decided_at`?, `valid_until`? | timestamptz, date | 24 months (config) |
 
@@ -738,7 +739,9 @@ A person or organization that is paid through the platform.
 | `missing_steps` | text(40)[] | From the partner |
 | `bank_last4`?, `bank_changed_at`? | text(4), timestamptz | Payout waits 72 hours after a change |
 | `payout_hold_reason`? | text(500) | P3 |
+| `held_at`?, `review_on`?, `renewed_at`?, `release_ground`? | timestamptz, date, timestamptz, enum(legal_order, partner_block, open_dispute) | A finance hold: `review_on` at most 30 days ahead, one renewal; released after 60 days unless a ground is named |
 | `document_consent` | bool | Agreement that we issue documents in the seller's name |
+| `written_off`? | child list | `amount`, `reason`, evidence files, two people, date; stays visible |
 
 | Aspect | Value |
 | --- | --- |
@@ -815,6 +818,7 @@ One transfer to one seller.
 | `state` | enum(scheduled, held, sent, settled, failed, returned, cancelled) | |
 | `provider_ref`?, `failure_code`? | text(100), text(40) | |
 | `held_by`?, `hold_reason`? | ref(Account), text(500) | |
+| `held_at`?, `review_on`?, `renewed_at`?, `release_ground`? | timestamptz, date, timestamptz, enum(legal_order, partner_block, open_dispute) | A finance hold: `review_on` at most 30 days ahead, one renewal; released after 60 days unless a ground is named |
 | `sent_at`?, `settled_at`? | timestamptz | |
 
 | Aspect | Value |
@@ -891,11 +895,14 @@ A fiscal document: invoice, credit note, commission invoice or statement.
 | `number`? | text(30) | Given on issue, no gap per `legal_entity`, `kind` and `fiscal_year` |
 | `legal_entity`, `fiscal_year` | text(20), text(9) | |
 | `supplier_snapshot`, `buyer_snapshot` | json | P2 |
-| `order_id`?, `corrects_id`? | fk(Order), fk(Invoice) | The second is required for a credit note |
+| `order_id`?, `corrects_id`? | fk(Order), fk(Invoice) | The second is required for a credit note. A corrected document also names it in `replaces_id` |
+| `replaces_id`? | fk(Invoice) | The original that a corrected document replaces |
+| `certificates` | child list | `file_id`, `amount`, `uploaded_by`, `uploaded_at`; each belongs to this invoice |
 | `lines`, `tax_summary` | json | Copied from order lines |
 | `total`, `amount_due` | money | |
 | `po_number`?, `due_on`? | text(40), date | |
 | `state` | enum(draft, issued, part_paid, paid, overdue, credited, written_off) | |
+| `write_off`? | json | Reason, evidence files, two people, date; the amount stays visible |
 | `issued_at`? | timestamptz | |
 | `authority_ref`?, `file_id`? | text(100), ref(FileObject) | |
 
@@ -924,7 +931,8 @@ Our record of money held by the licensed partner for one milestone.
 | `provider_ref`? | text(100) | |
 | `hold_ends_at`? | timestamptz | The partner's longest holding time |
 | `instruction` | json | `kind`, `key`, `to_seller`, `to_client`, `sent_at`, `confirmed_at`? |
-| `decision_ref`? | ref(WorkDispute) | Required to leave `frozen`, unless the dispute is withdrawn |
+| `decision_ref`? | ref(WorkDispute) | Required to leave `frozen`, unless the work dispute is withdrawn or the bank result ends the freeze |
+| `frozen_by`? | enum(work_dispute, bank_dispute)[] | The fund stays `frozen` while the list is not empty |
 
 | Aspect | Value |
 | --- | --- |

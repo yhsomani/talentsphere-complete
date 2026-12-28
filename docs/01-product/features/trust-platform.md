@@ -2,7 +2,7 @@
 
 This file specifies two domains. **Trust, safety and administration (TRS)** receives reports, decides cases, hears appeals, looks for fraud, supports people, and governs what staff may do. **Platform services (PLT)** carries what every other domain needs: notifications, the home view, search, suggestions, files, AI, offline use, analytics, partner access, calendars, languages, help and mobile apps. Neither domain owns the content that it moderates or carries. All numbers marked (config) are starting assumptions held in platform configuration.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## TRS: Trust, safety and administration
 
@@ -14,7 +14,7 @@ TRS decides policy outcomes. The domain that owns the subject carries them out. 
 
 | ID | Rule | Reason or source of the value |
 | --- | --- | --- |
-| TRS-B01 | A person makes every lasting decision. Automation may only hold, hide or slow something for at most 72 hours (config), and always opens a case | Errors by software must not become sanctions |
+| TRS-B01 | A person makes every lasting decision. Automation may only hold, hide or slow something for at most 72 hours (config), and always opens a case. Two named exceptions: a job post held before publication stays unpublished until a named person decides (JOB-B07), and the block on sessions with people under 18 after a safeguarding report about a mentor has no automatic end and stays until a named person with `mentorship.safeguarding.handle` decides (MNT-B20) | Errors by software must not become sanctions |
 | TRS-B02 | The reported person never learns who reported them. A notice says "a report" even when only one person could have made it | Protects reporters from retaliation |
 | TRS-B03 | The reason code sets the first severity and the response clock. Anyone on the case may raise severity. Lowering it needs a written reason. The clock never restarts | Prevents quiet delay |
 | TRS-B04 | Reports about the same subject join its open case. The number of reports raises priority and never decides the outcome | Mass reporting must not work as a weapon |
@@ -39,7 +39,7 @@ TRS decides policy outcomes. The domain that owns the subject carries them out. 
 | TRS-B23 | Data requests are answered within 30 days (config). Requests from a new device or after a changed contact detail wait for an identity check first | Assumption for counsel; prevents theft of data by request |
 | TRS-B24 | A legal hold names the records, the reason and the reviewer, and is reviewed every 180 days (config). The person is told unless the law forbids it | Holds must not become endless storage |
 | TRS-B25 | A transparency report is published every 6 months (config). Counts under 10 are shown as "fewer than 10" | Public accountability with a privacy floor |
-| TRS-B26 | When an organization is restricted, candidates keep their applications, learners keep paid access and credential holders keep verification. The organization alone loses the ability to act | Innocent people must not pay |
+| TRS-B26 | When an organization is restricted, candidates keep their applications, learners keep paid access and credential holders keep verification. The organization alone loses the ability to act, and its running applications are paused (JOB-F06.R9). A permanent ban whose appeal time has ended, or the closing of an insolvent organization, ends undecided applications (JOB-F06.R10) | Innocent people must not pay |
 | TRS-B27 | A block takes effect at once in both directions across profile, messages, invitations, bookings and suggestions, and is never disclosed. Contact needed for a running application, contract or booking continues only in its context thread, and the person is offered another contact | Safety first, without breaking obligations |
 | TRS-B28 | Reporting in bad faith is itself a violation, but only after three reports closed as knowingly false in 90 days (config), decided by a person | Protects honest mistakes |
 | TRS-B29 | Data is given to an authority only for a written, lawful and specific demand checked by privacy staff and approved by a second person. The narrowest set is given and counted in the transparency report | Protection against overreach |
@@ -87,9 +87,9 @@ Clocks run all day, every day. They start when the report is received. "First ac
 | `suspend_feature` | One capability is off, for example posting, messaging new people, publishing jobs, selling | 1 to 90 days | `suspend_feature` | `trust.case.decide` |
 | `hold_payout` | Payouts wait; the reason and review date are shown | At most 30 days, renewable once | `suspend_feature` for payouts, carried out by PAY | `payments.payout.hold` |
 | `revoke_verification` | A verified label or credential status is withdrawn | Until verified again | A call to the owner, ORG or CRD | `organizations.verification.decide` or `credentials.credential.revoke` |
-| `suspend_account` | Read-only account; data export, running paid obligations and appeal stay open | 1 to 90 days | `restrict_account` with an end | `identity.account.restrict` |
-| `restrict_organization` | The organization cannot publish, contact or issue | 1 to 90 days | `restrict_organization` with an end | `organizations.organization.restrict`, two people |
-| `ban` | The account or organization is closed permanently and may not return | Permanent | `restrict_account` or `restrict_organization` without an end | As above, two people (TRS-B08) |
+| `suspend_account` | Read-only account; data export, running paid obligations, answering an open offer or interview (access control §3.1) and appeal stay open | 1 to 90 days | `restrict_account` with an end | `identity.account.restrict` |
+| `restrict_organization` | The organization cannot publish, contact, issue or open candidate applications (JOB-F06.R9) | 1 to 90 days | `restrict_organization` with an end | `organizations.organization.restrict`, two people |
+| `ban` | The account or organization is closed permanently and may not return. For an organization, undecided applications end after the appeal time (JOB-F06.R10) | Permanent | `restrict_account` or `restrict_organization` without an end | As above, two people (TRS-B08) |
 
 ### TRS actions that need two people
 
@@ -97,13 +97,13 @@ The second person holds the same permission, is not the requester and sees the e
 
 | Action | Permission | Extra condition |
 | --- | --- | --- |
-| Permanent ban of a person or an organization; any restriction of an organization | `identity.account.restrict`, `organizations.organization.restrict` | A case decision exists |
+| Permanent ban of a person or an organization; any restriction of an organization; closing an insolvent organization with evidence | `identity.account.restrict`, `organizations.organization.restrict` | A case decision exists |
 | Publication of a changed setting | `trust.config.publish` | Specialist consulted for a critical setting (TRS-B20) |
 | Switching on or widening a feature flag | `trust.flag.manage` | None |
 | Publication of a policy document | `trust.policy.publish` | Counsel's reference recorded |
 | Merge of two accounts | `identity.account.merge` | Proof of control of both |
 | Grant of any staff role | `identity.staff_role.manage` | Nobody approves a role for themselves |
-| Refund outside the automatic rule above INR 50,000 (config); any ledger correction | `payments.refund.approve`, `payments.ledger.adjust` | None |
+| Refund outside the automatic rule above INR 5,000 (config, PAY-F08.R6); any ledger correction | `payments.refund.approve`, `payments.ledger.adjust` | None |
 | Emergency access without the person's consent | `trust.break_glass.use` | Security incident or danger to a person; review by `staff_privacy` within 2 working days |
 | Access grant for a person who cannot sign in to consent | `trust.access_grant.request`, then `trust.access_grant.approve` | Basic account state only; the person is told |
 | Export of more than 1,000 personal records | The export permission of the domain | Approved by `staff_privacy` |
@@ -460,7 +460,7 @@ Detection finds patterns; people decide. A signal is written so that a reviewer 
 | --- | --- |
 | TRS-F04.R1 | Store source, rule version, explanation, confidence (low, medium, high) and expiry of at most 180 days (config) with each signal |
 | TRS-F04.R2 | Check a new job post before publication within 60 seconds and either release it or hold it with a stated review time |
-| TRS-F04.R3 | Lift every automatic hold after its time limit unless a person has confirmed it. Exception: a job post held before publication stays unpublished until a named person decides (JOB-B07, CF-82) |
+| TRS-F04.R3 | Lift every automatic hold after its time limit unless a person has confirmed it. Exception: a job post held before publication stays unpublished until a named person decides (JOB-B07, CF-82). The block on sessions with minors of MNT-B20 is the other exception |
 | TRS-F04.R4 | Refuse a rule that reads an attribute listed in TRS-B13 |
 | TRS-F04.R5 | Measure confirmed, dismissed and expired shares for each rule, and switch a rule to "observe only" when over 40% of its holds in 30 days are dismissed (config) |
 | TRS-F04.R6 | Compare hold rates between new and established, small and large organizations each month and show differences over 20% (config) to the lead |
@@ -488,7 +488,7 @@ Targets for a first human answer (config): account locked or payment problem 4 h
 | Preconditions | For access: an open ticket on which the agent works |
 | Trigger | "Contact support" in help, an error page, a notice or the account menu |
 | Main flow | 1. The person describes the problem; matching help articles are offered and can be skipped.<br>2. The ticket gets a category, priority and target time.<br>3. An agent answers.<br>4. If the agent must see the account, they request named areas for 15, 30 or 60 minutes with a reason.<br>5. The person approves in the app after a step-up check.<br>6. The agent sees the approved areas read-only; the person sees a banner and can end it.<br>7. The access ends, and a list of what was opened is attached to the ticket.<br>8. The ticket is solved and the person rates the help. |
-| Alternative flows | a. **Assisted change:** the agent proposes a change; the person sees it and confirms it on their own screen.<br>b. **Cannot sign in:** email with a code opens a ticket limited to recovery; no account fact is confirmed in the thread.<br>c. **Person cannot consent because they cannot sign in:** a second staff member approves access to basic account state only, and the person is told by email.<br>d. **Emergency access:** two security staff members, a reason, 30 minutes, then the person is told and privacy staff review it.<br>e. **Organization ticket:** an `org_admin` consents for organization settings only, never for a member's personal data. |
+| Alternative flows | a. **Assisted change:** the agent proposes a change; the person sees it and confirms it on their own screen.<br>b. **Cannot sign in:** email with a code opens a ticket limited to recovery; no account fact is confirmed in the thread.<br>c. **Person cannot consent because they cannot sign in:** a second staff member approves access to basic account state only, and the person is told by email.<br>d. **Emergency access:** two security staff members, a reason, at most 30 minutes, then the person is told and privacy staff review it within 2 working days.<br>e. **Organization ticket:** an `org_admin` consents for organization settings only, never for a member's personal data. |
 | Result (postconditions) | Problem answered; access ended; complete record |
 | Rules (IDs) | TRS-B12, TRS-B15, TRS-B16, TRS-B17, TRS-B18 |
 | Input | Category, subject, description, files, consent |
@@ -619,12 +619,12 @@ Configuration replaces constants in code for anything the business, counsel or f
 | Preconditions | Ticket or case reference; permission for the action |
 | Trigger | Ticket, case, verification failure, request to merge |
 | Main flow | 1. Staff search by exact email, phone or account ID, or by name with a second detail.<br>2. The result shows status, creation date, country, roles and open cases; contact details are masked.<br>3. Staff choose an action allowed by policy: restrict, restore, end sessions, start recovery, or merge.<br>4. They give a reason linked to a ticket or case.<br>5. The owning domain applies it, and the person is told. |
-| Alternative flows | a. **Merge:** 1) the person proves control of both accounts by signing in to each with step-up; 2) they choose which account stays and settle conflicts field by field; 3) a preview lists what moves; 4) a second staff member approves; 5) every domain moves its records to the account that stays, and the other becomes a redirect; 6) for 30 days the merge can be undone.<br>b. **Merge not allowed:** either account is suspended, is under an open S0 or S1 case or a legal hold, has an unfinished payout, or belongs to a person under 18 with a different guardian.<br>c. **Organization whose only owner is lost:** ownership is given only after organization verification is repeated. |
+| Alternative flows | a. **Merge:** 1) the person proves control of both accounts by signing in to each with step-up within 10 minutes, under a support ticket; 2) they choose which account stays and settle conflicts field by field; 3) a preview lists what moves; 4) a second staff member approves; 5) every domain moves its records to the account that stays, and the other becomes a redirect; 6) for 30 days the merge can be undone.<br>b. **Merge not allowed:** either account is suspended, is under an open S0 or S1 case or a legal hold, has an unfinished payout, or belongs to a person under 18 with a different guardian.<br>c. **Organization whose only owner is lost:** (dead, incapable or unable to recover the account) two staff members check the evidence, then ORG-B03 applies; without an `org_admin`, staff appoint an owner only after organization verification is repeated and a second staff member approves (ORG-P32). |
 | Result (postconditions) | Action applied, recorded and announced |
 | Rules (IDs) | TRS-B07, TRS-B17, TRS-B22, TRS-B26 |
 | Input | Search term, action, reason, reference, merge choices |
 | Output | Changed status, notice, audit entry |
-| Permissions | `identity.account.read`, `identity.account.read_contact`, `identity.account.restrict`, `identity.account.restore`, `identity.account.merge`, `identity.session.revoke`, `organizations.organization.read`, `organizations.organization.restrict`, `organizations.organization.restore` |
+| Permissions | `identity.account.read`, `identity.account.read_contact`, `identity.account.restrict`, `identity.account.restore`, `identity.account.merge`, `identity.session.revoke`, `identity.security_event.read`, `organizations.organization.read`, `organizations.organization.restrict`, `organizations.organization.restore` |
 | Validation | Reason and reference required; a search by name alone is refused; more than 50 searches an hour by one person raises an alert (config) |
 | Errors (user-visible outcome) | Merge stops half way: finished domains stay consistent through the redirect, the work resumes, and staff see which domain waits |
 | Edge cases | Both accounts applied to the same job (the earlier application stays active and the other is marked as a duplicate, both visible to the candidate); both reviewed the same course (the person picks one); both have subscriptions (PAY keeps the longer one and refunds the rest) |
@@ -637,10 +637,11 @@ Configuration replaces constants in code for anything the business, counsel or f
 | TRS-F08.R1 | Show masked contact details, and reveal one only with a reason that is written to the audit log |
 | TRS-F08.R2 | Apply a restriction in every domain within 10 seconds and list any domain that has not confirmed |
 | TRS-F08.R3 | Keep applications, paid learning, verification of issued credentials and data export working when an organization is restricted |
-| TRS-F08.R4 | Require proof of control of both accounts within the same 30 minutes before a merge |
+| TRS-F08.R4 | Require proof of control of both accounts within the same 10 minutes, a support ticket and a second staff member's approval before any merge, empty accounts included |
 | TRS-F08.R5 | Move records without changing evidence levels, dates or issuers, and keep both original account IDs resolvable |
 | TRS-F08.R6 | Undo a merge within 30 days; records created since the merge stay on the account that stayed |
 | TRS-F08.R7 | Give staff no operation that edits profile text, scores, evidence, applications or reviews |
+| TRS-F08.R8 | Show the security events of one account to a holder of `identity.security_event.read` only with an open ticket, case or incident for that account, with device and city and never a full network address, and log each read |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -650,6 +651,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | TRS-F08.A4 | Given one domain fails during a merge, when it recovers, then the merge completes without duplicate records | TRS-F08.T4 | integration |
 | TRS-F08.A5 | Given a support agent, when they search by name only, then the search is refused and says which second detail is needed | TRS-F08.T5 | API |
 | TRS-F08.A6 | Given any staff role, when the list of staff operations is checked against TRS-F08.R7, then none can change an evidence level or score | TRS-F08.T6 | security |
+| TRS-F08.A7 | Given a trust analyst with the permission and no open ticket, case or incident for the account, when the events are requested, then the answer is 403; with one, each read is logged and no full network address is returned | TRS-F08.T7 | security |
 
 ### TRS-F09 Platform health and business dashboard
 
@@ -697,7 +699,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | Preconditions | IDN-F08 handles the ordinary self-service cases; this feature handles exceptions and oversight |
 | Trigger | Data request that needs a person, grievance, legal claim, lawful demand, reporting date, suspected breach |
 | Main flow | 1. The queue shows requests by deadline.<br>2. Staff check identity where TRS-B23 requires it.<br>3. The system shows the state of each domain (collected, erased, held, refused with reason).<br>4. Staff resolve exceptions, for example data about another person in a file.<br>5. The answer goes to the person with what was done, what was kept and why.<br>6. The proof of completion is stored. |
-| Alternative flows | a. **Legal hold:** staff define the scope by person, organization, case or date; retention stops for those records; release resumes it.<br>b. **Grievance:** acknowledged within 24 hours and answered within 7 days (config; the reported Indian periods need confirmation by counsel; consumer complaints are reported to need acknowledgement in 48 hours and redress in one month).<br>c. **Lawful demand:** checked, narrowed, approved by two people, recorded and counted.<br>d. **Transparency report:** figures are drawn, checked and published. |
+| Alternative flows | a. **Legal hold:** staff define the scope by person, organization, case or date; retention stops for those records; release resumes it.<br>b. **Grievance:** acknowledged within 24 hours and answered within 7 days (config; pending counsel confirmation: the reported Indian periods need confirmation by counsel; consumer complaints are reported to need acknowledgement in 48 hours and redress in one month).<br>c. **Lawful demand:** checked, narrowed, approved by two people, recorded and counted.<br>d. **Transparency report:** figures are drawn, checked and published. |
 | Result (postconditions) | Request closed with proof; holds visible; report published |
 | Rules (IDs) | TRS-B17, TRS-B23, TRS-B24, TRS-B25, TRS-B29 |
 | Input | Request, identity proof result, hold scope, grievance text, demand document |
@@ -705,7 +707,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | Permissions | `identity.data_request.manage`, `trust.legal_hold.manage`, `trust.grievance.handle`, `trust.transparency.publish`, `trust.incident.manage` |
 | Validation | A hold needs reason, scope and review date; a refusal needs a legal ground from the approved list |
 | Errors (user-visible outcome) | Domain does not answer in 5 days: alert to its owner; the person's date never changes without telling them |
-| Edge cases | Erasure asked while a payout, dispute, S0 case or hold is open (the rest is erased and the held part is named); request by a guardian; request for a person who has died, by a nominated person; two requests at once |
+| Edge cases | Erasure asked while a payout, dispute, S0 case or hold is open (the restriction applies at once; a hold or open S0 case keeps only what it names and the rest is erased; a payout or dispute is settled first, and after 30 days blocked staff decide within 5 working days (config) as in IDN-B33); request by a guardian; request for a person who has died or is incapable, by a nominee without an account (IDN-F08.R11: proof checked by two staff, only what was allowed, no sign-in, no message text); two requests at once |
 | Depends on | IDN-F08, TRS-F06 |
 | Integrations (INT and event IDs) | INT-36, INT-37; consumes IDN-V03, IDN-V04; produces TRS-V05; INT-60 |
 | Screens / Data / API (IDs) | TRS-S22, TRS-S23, TRS-S24 / TRS-E11, TRS-E12, TRS-E13, and IDN-E11 read through IDN / TRS-P56, TRS-P57, TRS-P58, TRS-P59, TRS-P60, TRS-P61, TRS-P62, TRS-P63, TRS-P64 |
@@ -1017,6 +1019,7 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | PLT-F01.R9 | Show the unread count as the number of items that wait, across contexts, updated within 5 seconds on open devices |
 | PLT-F01.R10 | Replay failed events only to the consumer that failed, in order per subject, with a reason and with a second person above 1,000 events; refuse an event older than 25 days and name the reconciliation job instead |
 | PLT-F01.R11 | Show the state of work that takes longer than 2 seconds to the person who started it, and let that person or a holder of `platform.job.manage` cancel it |
+| PLT-F01.R12 | Register one notification type, with owner, audience, time and category, for every notice that a requirement names, and refuse a release in which a requirement names a notice without a registered type |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1029,6 +1032,7 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | PLT-F01.A7 | Given an account of a person aged 15, when a marketing message is requested, then nothing is created | PLT-F01.T7 | security |
 | PLT-F01.A8 | Given 1,000 failed events that are replayed twice, when both runs finish, then each effect exists once | PLT-F01.T8 | integration |
 | PLT-F01.A9 | Given a failed event 26 days old, when a replay is asked for, then it is refused with the name of the reconciliation job | PLT-F01.T9 | API |
+| PLT-F01.A10 | Given a requirement that names a notice, when the release check runs without a registered type, then the check fails with the requirement ID | PLT-F01.T10 | integration |
 
 #### All notification types
 
@@ -1089,6 +1093,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `course_review_decision` | Call, LRN-F12 | Instructor | App, email | No | transaction |
 | `course_published` | LRN-V01 | Followers of the instructor | App, D | Off | learning |
 | `training_assigned` | ORG-V04 | Employee | App, email | No | transaction |
+| `cohort_cancelled` | LRN-V06 | Members and staff of the cohort | App, email | No | transaction |
+| `course_withdrawn` | LRN-V07 | Learners with access | App, email | No | transaction |
 | `goal_next_step` | CAR-V01, CAR-V02 | Person | App | Off | learning |
 | `outcome_check_in` | CAR-V03, and call at 30, 90 and 180 days | Person with a goal | App, email | Off | learning |
 | `connection_request` | Call, SOC-F01 | Person asked | App, D | Off | social |
@@ -1099,19 +1105,24 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `message_received` | MSG-V01 | Participant | App, push; email after 30 minutes unread | Off | social |
 | `message_request` | Call, MSG-F02 | Person asked | App, D | Off | social |
 | `community_joined` | COM-V01 | New member, moderators if approval is needed | App | Off | community |
+| `community_ownership_offer` | Call, COM-F01 | Moderators, then members | App, email | Off | community |
 | `answer_accepted` | COM-V02 | Answer author | App | Off | community |
 | `thread_activity` | Call, COM-F02 | Follower of the thread | App, D | Off | community |
 | `event_published` | EVT-V01 | Followers and community members | App, D | Off | community |
 | `event_registration` | EVT-V02 | Attendee | App, email with calendar file | No | transaction |
 | `event_reminder` | Call, EVT-F02, 24 hours and 15 minutes before | Attendee | App, email, push | Off | community |
 | `event_cancelled` | EVT-V05 | Attendee | App, email, push | No | transaction |
+| `event_changed` | EVT-V06 | Registered people | App, email, push | No | transaction |
+| `registration_decided` | Call, EVT-F02, also when no answer came in time | Person who asked | App, email | No | transaction |
 | `event_result` | EVT-V04 | Participant | App, email | Off | community |
 | `project_confirmation_request` | Call, PRJ-F04 | Named collaborator | App, email | Off | social |
 | `project_published` | PRJ-V01 | Co-contributors | App | Off | social |
+| `project_handover_offer` | Call, PRJ-F05 | Members with `manage` access | App, email | No | transaction |
 | `booking_confirmed` | MNT-V01 | Mentee, mentor | App, email with calendar file | No | transaction |
 | `session_reminder` | Call, MNT-F03, 24 hours and 15 minutes before | Mentee, mentor | App, push; email at 24 hours | Off | learning |
 | `session_follow_up` | MNT-V02 | Mentee, mentor | App, email | Off | learning |
-| `booking_cancelled` | MNT-V03 | Other party | App, email, push | No | transaction |
+| `booking_cancelled` | MNT-V03 | Other party; both parties when the platform cancels; the named supervisor when a minor takes part and the cause is `safety` | App, email, push | No | transaction |
+| `booking_problem_decided` | Call, MNT-F04 | Mentee, mentor | App, email | No | transaction |
 | `contract_activated` | FRL-V01 | Client, freelancer | App, email | No | transaction |
 | `milestone_accepted` | FRL-V02 | Freelancer | App, email | No | transaction |
 | `work_dispute_step` | FRL-V04, and calls from FRL-F06 | Client, freelancer | App, email | No | transaction |
@@ -1119,6 +1130,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `organization_verified` | ORG-V01 | Owners, admins | App, email | No | transaction |
 | `organization_restricted` | ORG-V02 | Owners, admins | App, email | No | security |
 | `membership_changed` | ORG-V03 | Member | App, email | No | transaction |
+| `application_closed_without_decision` | JOB-F06.R10 | Candidate | App, email | No | transaction |
+| `candidates_reassigned` | ORG-V03, REC-F08.R6 | New owner of the candidates | App, email | No | transaction |
 | `order_receipt` | PAY-V01 | Buyer | App, email | No | transaction |
 | `refund_completed` | PAY-V02 | Buyer | App, email | No | transaction |
 | `payment_failed` | Call, PAY-F02, PAY-F04 | Buyer, billing manager | App, email | No | transaction |
@@ -1135,6 +1148,7 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `information_request` | Call, TRS-F02 | Person asked | App, email | No | transaction |
 | `payout_settled` | PAY-V04 | Seller | App, email | No | transaction |
 | `held_fund_released` | PAY-V06 | Freelancer, client | App, email | No | transaction |
+| `held_fund_bank_dispute` | Call, PAY-F07, when a bank dispute opens or ends | Freelancer, client | App, email | No | transaction |
 | `report_received` | Call, TRS-F01 | Reporter | App, email if no account | No | transaction |
 | `report_decided` | Call, TRS-F02 | Reporter | App | No | transaction |
 | `moderation_decision` | TRS-V01, and call for `warn` and `educate` | Person or organization affected | App, email | No | security |
@@ -1149,6 +1163,20 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `connection_needs_attention` | Call, PLT-F10 | Person or organization admin | App, email | Repeat reminder only | transaction |
 | `webhook_disabled` | Call, PLT-F10 | Organization admin | App, email | No | transaction |
 | `offline_pack_expiring` | Call, PLT-F08, 3 days before | Person | App, push | Off | learning |
+| `guardian_renewal_due` | Call, IDN-F09, before the 12-month consent ends (lead time config) | Guardians of the person | Email, SMS | No | transaction |
+| `adulthood_approaching` | Call, IDN-F09, 30 days before the 18th birthday | Person and guardians | App, email | No | transaction |
+| `correction_answered` | Call, IDN-F08, when the record owner answers | Person who asked for the correction | App, email | No | transaction |
+| `sso_certificate_expiring` | Call, IDN-F10, 30, 14 and 3 days before the certificate ends | Organization admins who manage enterprise sign-in | App, email | No | transaction |
+| `open_to_work_ending` | Call, PRO-F07, 7 days before it ends | Person | App, email | Off | hiring |
+| `posting_date_needed` | Call, JOB-F01, when the closing date passes during review | Author of the job post | App, email | No | transaction |
+| `organization_closing` | Call, ORG-F01, when closing starts | All members | App, email | No | transaction |
+| `membership_ending` | Call, ORG-F02, 7 days before a membership end date | Organization admins | App, email | No | transaction |
+| `credit_limit_reached` | Call, PAY-F05, when an order on account is refused for the approved limit | Organization billing admins | App, email | No | transaction |
+| `grant_limit` | Call, PAY-F03, at 80% and 100% of a grant balance | Sponsor of the grant | App, email | No | transaction |
+| `payout_waiting` | Call, PAY-F06, when a payout is delayed or held (the notice of a hold is left out if it would harm an investigation) | Seller | App, email; every verified channel after a change of bank details | No | transaction |
+| `holding_time_ending` | Call, PAY-F07, 14 days before the partner's holding limit | Client, freelancer, `staff_finance` | App, email | No | transaction |
+| `refund_refused` | Call, PAY-F08, when a refund request is refused or the bank refuses the money back | Buyer | App, email | No | transaction |
+| `storage_limit` | Call, PLT-F06, at 80% and 100% of the storage limit | Person, or organization admins for organization storage | App, email | No | transaction |
 | `product_news` | Call, staff broadcast | People who opted in | Email | Yes, opt-in | marketing |
 
 Three `transaction` types have a part that can be switched off, as their row says, because nothing is lost at that moment.
@@ -1366,6 +1394,7 @@ Storage limits (config): person 2 GB, instructor 100 GB, organization by plan, s
 | PLT-F06.R7 | Block publication of a video without the captions that PLT-B23 asks for, and say which video |
 | PLT-F06.R8 | Erase original, renditions, extracted text and caches within 24 hours of deletion, and files without a reference after 30 days |
 | PLT-F06.R9 | Show used and available storage and warn at 80% and 100% |
+| PLT-F06.R10 | after an upheld privacy report, replace the file in every application snapshot that holds it by "Removed for privacy", refuse to open it, and leave the application's stage unchanged (pending counsel confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1376,6 +1405,7 @@ Storage limits (config): person 2 GB, instructor 100 GB, organization by plan, s
 | PLT-F06.A5 | Given a person without access to an application, when they ask for a link to its résumé, then the answer is "not found" | PLT-F06.T5 | security |
 | PLT-F06.A6 | Given a paid course with one video without checked captions, when it is submitted, then the course page names the video and stops | PLT-F06.T6 | E2E |
 | PLT-F06.A7 | Given a deleted file, when 24 hours have passed, then neither original nor rendition can be fetched | PLT-F06.T7 | integration |
+| PLT-F06.A8 | Given a file in a snapshot that shows another person's data / When a privacy report is upheld / Then the hiring team sees "Removed for privacy", the file cannot be opened and the stage is the same | PLT-F06.T8 | security |
 
 ### PLT-F07 AI service
 
@@ -1553,19 +1583,12 @@ First metric definitions:
 
 ### PLT-F10 Connections and developer platform
 
+A scope is listed only when an operation requires it (GAP-438). No scope reads a person's data today, so the authorization screen for a person has nothing to grant until such an operation exists.
+
 | Scope | Allows | Needs the person's authorization |
 | --- | --- | --- |
-| `jobs.read` | Read own organization's posts; open posts for approved boards | No |
 | `jobs.write` | Create, change and close own organization's posts | No |
-| `applications.read` | Read applications to own organization's posts, without protected data | No; the candidate's notice names the connected system |
 | `applications.stage.write` | Move a stage. A rejection or offer also needs the ID of the person who decided | No |
-| `hires.read` | Read accepted hires for hand-over | No |
-| `learning.read` | Read assigned training and completion of own organization | No |
-| `credentials.issue` | Issue credentials in the organization's name | No |
-| `credentials.verify` | Ask for the status of a credential by code | No |
-| `profile.basic` | Name, headline, picture | Yes |
-| `profile.evidence` | Evidence that the person selected | Yes |
-| `profile.resume` | One résumé version that the person selected | Yes |
 
 | Aspect | Specification |
 | --- | --- |

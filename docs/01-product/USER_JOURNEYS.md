@@ -162,7 +162,7 @@ flowchart LR
 | 6 | Saves three roles and prints a one-page summary for her school adviser | Creates the page without public sharing | CAR-F01, CAM-F10 | A useful talk with an adult she trusts |
 
 **Main alternative.** She is not invited by a school. She can join with guardian consent alone; the school parts are absent.
-**Failure and recovery.** The guardian does not answer. After 3 days and again after 7 days (config) the guardian gets one reminder. Meera sees "Waiting for your guardian", can correct the contact, and can read public pages meanwhile. After 30 days (config) the unfinished account and its data are removed.
+**Failure and recovery.** The guardian does not answer. After 3 days and again after 7 days (config) the guardian gets one reminder. Meera sees "Waiting for your guardian", can correct the contact, and can read public pages meanwhile. After 14 days (config) the unfinished account and its data are removed.
 **End state.** A private account, three saved roles, one completed lesson, one summary.
 **Evidence of success.** Share of invited students who receive guardian consent; share who save at least one role in the first two sessions; adviser rating of the summary. No behavioural analytics are collected for this age group; counts come from operational records only.
 **Releases.** R3: steps 1, 2, 4, 5 with consent. R4: steps 3 and 6 with the school explorer.
@@ -619,7 +619,7 @@ flowchart LR
 | 8 | Charges for a small premium group | Shows what stays free; handles payment and cancellation | COM-F07, PAY-F04 | Members do not feel sold |
 
 **Main alternative.** A private community for one institution, with membership from its records (ORG-F07, COM-F06).
-**Failure and recovery.** Imran must stop. He passes ownership to a named person who accepts. If no owner answers for 60 days (config), members are asked, and the community becomes read-only rather than being deleted.
+**Failure and recovery.** Imran must stop. He passes ownership to a named person who accepts. If no owner answers for 60 days (config), moderators are offered ownership and then members are asked; if nobody takes over, the community becomes read-only rather than being deleted (COM-B04).
 **End state.** Active members, reusable answers, fair rules.
 **Evidence of success.** Share of questions with an accepted answer; time to first answer; returning members; removed posts upheld on appeal.
 **Releases.** R3: steps 1 to 7. R5: step 8.

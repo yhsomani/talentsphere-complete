@@ -32,7 +32,7 @@ flowchart LR
 | Sections and components | Drafts from finished work (CMP-23); tabs Projects, Portfolios, Requests to me (CMP-20); rows with title, status, visibility, evidence, confirmation state (CMP-25, CMP-32, CMP-36) |
 | Data | PRJ-E01, PRJ-E02, PRJ-E05 |
 | Actions | Add (PRJ-P02), archive (PRJ-P06), delete (PRJ-P07), restore (PRJ-P55), list (PRJ-P01, PRJ-P12, PRJ-P34), new portfolio (PRJ-P13) |
-| Validation | Delete asks for confirmation and names lost evidence (PAT-08) |
+| Validation | Delete asks for confirmation and names lost evidence; with members it says that those with `manage` access are offered the project and that confirmed statements stay (PAT-08) |
 | States | Empty: "Show something you made, fixed, organized or cared for. It does not need a file." Action: "Add project" |
 | Small screen | Cards; actions in a menu |
 | Accessibility extras | Status is text, not only colour |
@@ -112,7 +112,7 @@ flowchart LR
 | Sections and components | Tabs Content, Look, Address and links, Views (CMP-20); section list; preview at two widths; link list with expiry; day chart with table (CMP-54) |
 | Data | PRJ-E05, PRJ-E09, PRJ-E01 |
 | Actions | Save (PRJ-P14), publish (PRJ-P15), unpublish (PRJ-P16), delete (PRJ-P49), links (PRJ-P18, PRJ-P19, PRJ-P20), views (PRJ-P22), domain from R5 (PRJ-P53) |
-| States | Empty views: "No views yet. Your own visits are not counted." New link: shown once with "Copy" |
+| States | Empty views: "No views yet. Your own visits are not counted." New link: shown once with "Copy". Before publishing or creating a link: "Withdrawing it stops later access. It cannot undo what was already read." |
 | Small screen | Preview is a separate tab |
 | Accessibility extras | Sections move with buttons; contrast result is announced |
 | Analytics events | `portfolio_published`, `portfolio_link_created` |
@@ -828,7 +828,7 @@ flowchart LR
 | Sections and components | Both local times; state timeline (CMP-41); question; shared plan; payment state; dialogs Move, Cancel, Problem, Report conduct (CMP-48) |
 | Data | MNT-E03, MNT-E04 |
 | Actions | Load (MNT-P17), move (MNT-P18, MNT-P19), quote and cancel (MNT-P20, MNT-P21), problem (MNT-P29), report (MNT-P51), attendance (MNT-P24) |
-| States | Cancel dialog: "You get back {amount} ({percent}%). After {time} it is {next}%." Quote changed: the new amount and a new confirmation |
+| States | Cancel dialog: "You get back {amount} ({percent}%). After {time} it is {next}%." Quote changed: the new amount and a new confirmation. Problem with staff: the decision date. Decided: the refund, the reason and "Appeal" |
 | Small screen | "Join" fixed when open |
 | Accessibility extras | Amount is read before the button |
 | Analytics events | `booking_cancelled` with side and refund step; `booking_moved` |
@@ -900,7 +900,7 @@ flowchart LR
 | Data | MNT-E01, MNT-E03, MNT-E08 |
 | Actions | Load (MNT-P50), pause or stop (MNT-P04), answer review (MNT-P49) |
 | Validation | Stop names the number of bookings that will be cancelled |
-| States | Limited: "New bookings are paused until a person has looked at this, by {time}." |
+| States | Limited: "New bookings are paused until a person has looked at this, by {time}." After a safeguarding report: "Sessions with people under 18 stay stopped until a person has decided." |
 | Small screen | Priority order |
 | Analytics events | `mentor_paused` |
 | Features | MNT-F01, MNT-F07 |
@@ -1056,14 +1056,14 @@ flowchart LR
 | Aspect | Specification |
 | --- | --- |
 | Route | Staff host `/mentor-reviews`, `/mentor-reviews/{mentorId}` |
-| Purpose | Decide applications, renewals, quality and safety reviews |
+| Purpose | Decide applications, renewals, quality and safety reviews, and booking problems |
 | Persona and access | STF:`mentorship.mentor.review`; safety: `mentorship.safeguarding.handle`; step-up sign-in |
 | Reached from / leads to | TRS-S21, TRS-S05 / TRS-S05, TRS-S15 |
 | Layout | LT-LIST with preview |
 | Sections and components | Queue by priority and age; one page with proof, declarations, checks, history and facts behind signals; decision panel |
 | Data | MNT-E01, MNT-E08, TRS-E02 |
-| Actions | Queue (MNT-P05), decide (MNT-P06), pause, suspend or restore (MNT-P52) |
-| States | Own application: "You can't decide your own case." Safety items show the end of the 72 hours |
+| Actions | Queue (MNT-P05), decide (MNT-P06), pause, suspend or restore (MNT-P52), decide a booking problem (MNT-P29) |
+| States | Own application: "You can't decide your own case." Safety items show the end of the 72 hours for adults, and that the block on sessions with minors has no end until decided |
 | Small screen | Reading only; decisions need a medium or wide screen |
 | Analytics events | None; access is in the audit log |
 | Features | MNT-F01, MNT-F07 |
@@ -1072,5 +1072,6 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | MNT-S17.decision | Decision | Radio | Yes | — | By type of review | Choose a decision | No default |
 | MNT-S17.parts | Parts to change | Checkboxes | Changes | — | At least 1 | Mark the parts | |
-| MNT-S17.reason | Reason for the person | Text area | Yes | — | 20 to 1,000 | Give a reason in plain words | Sent as written |
-| MNT-S17.cancel_bookings | Cancel future bookings | Checkbox | No | Off; on for safety | — | — | Full refunds |
+| MNT-S17.reason | Reason for the person | Text area | Yes | — | 20 to 1,000 | Give a reason in plain words | Sent as written; for a booking problem, to both sides |
+| MNT-S17.cancel_bookings | Cancel future bookings | Checkbox | No | Off; on and locked for safety | — | — | Full refunds |
+| MNT-S17.refund_percent | Refund | Number | Booking problem | — | 0 to 100% | Enter 0 to 100 | Due date shown; 5 working days (config) |

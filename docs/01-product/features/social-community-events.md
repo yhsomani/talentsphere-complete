@@ -2,7 +2,7 @@
 
 This group covers how people meet, talk, share knowledge and take part in events: the professional network (SOC), private messaging (MSG), communities (COM), and events and competitions (EVT). It exists to help people reach work, knowledge and help. It is not built to hold attention for its own sake. Entities are in the [data part](../../02-architecture/data/social-community-events.md), operations in the [API part](../../02-architecture/api/social-community-events.md), and screens in the [screen part](../../03-experience/screens/social-community-events.md). Values marked "(config)" are starting assumptions.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## SOC — Professional network
 
@@ -312,7 +312,7 @@ This feature gives a verified result reach. The card is read live from its owner
 | --- | --- |
 | SOC-F05.R1 | Create no post and no notification to other people when an achievement arises |
 | SOC-F05.R2 | Fill the card from the owning domain's current record and allow no edit of issuer, title, date or evidence level |
-| SOC-F05.R3 | Withdraw every post that relies on a revoked credential within 5 minutes of CRD-V02 and tell the author why in private |
+| SOC-F05.R3 | Withdraw every post that relies on a revoked credential within 5 minutes of CRD-V02, and from search within 10 seconds, and tell the author why in private |
 | SOC-F05.R4 | Suggest sharing at most once for each item and stop when the person says so |
 | SOC-F05.R5 | Leave the score out unless the person adds it to this post |
 
@@ -465,7 +465,7 @@ ORG-F06 owns the page and its facts. This feature adds the organization's posts,
 | SOC-F09.R2 | Store the acting person and show them only in the organization's desk |
 | SOC-F09.R3 | Require a different person's approval when the organization's policy asks for it |
 | SOC-F09.R4 | Name the publishing identity in the composer and in the final button, for example "Post as Acme Labs" |
-| SOC-F09.R5 | Hide the organization's posts from the public within 5 minutes when ORG-V02 restricts it |
+| SOC-F09.R5 | Hide the organization's posts from the public within 5 minutes, and from search within 10 seconds, when ORG-V02 restricts it |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -845,7 +845,7 @@ In a community that belongs to an organization, its `community_manager` has the 
 | COM-B01 | Community types are `public` (anyone reads, members write), `private` (listed, members read, joining by request or invitation), `unlisted` (invitation only, not listed) and `institution` (membership from the institution's or a course's records) | Clear expectations before joining |
 | COM-B02 | A person can create a community with a verified contact, an account older than 30 days and fewer than 3 communities owned. An organization must be verified (config) | Reduces throwaway communities |
 | COM-B03 | A community is listed only with a purpose, at least one rule, an owner and 3 starting threads (config) | An empty place helps nobody |
-| COM-B04 | A community always has an owner. When the last one is erased or restricted, moderators are offered ownership for 14 days in order of service; if nobody accepts, it is archived read-only after 30 days (config) | Unowned places become unsafe |
+| COM-B04 | A community always has an owner. When the last one is erased or restricted, or no owner answers for 60 days (config), moderators are offered ownership for 14 days (config) in order of service and then members are asked. If nobody has taken over 30 days (config) after the offers began, it is archived read-only and not deleted for that reason. An owner who answers first ends the offers. Within 12 months a former moderator or member of an ownerless archived community who meets COM-B02 and is not suspended or removed may ask to take it over; `staff_moderator` confirms, and it is active again with that person as owner | Unowned places become unsafe |
 | COM-B05 | When a community changes from `private` to `public`, only new content is public. Old content stays readable by members only | People wrote for a known audience |
 | COM-B06 | A space is of kind `discussion`, `questions` or `announcements`. It states who may write: members, experts and moderators, or moderators. At most 50 spaces (config) | Structure follows purpose |
 | COM-B07 | A thread has replies with one further level | Readable on small screens |
@@ -876,7 +876,7 @@ stateDiagram-v2
   active --> restricted: TRS action
   restricted --> active: TRS reversal
   active --> archived: owner archives or no owner
-  archived --> active: owner restores within 12 months
+  archived --> active: owner restores, or takeover confirmed, within 12 months
   archived --> deleted: owner deletes or 12 months
   restricted --> deleted: TRS decision
   deleted --> [*]
@@ -896,6 +896,8 @@ stateDiagram-v2
   invited --> lapsed: 30 days
   active --> suspended: moderator action
   suspended --> active: time over or appeal
+  suspended --> left: member leaves, end date kept
+  left --> suspended: joins again before the end date
   active --> left
   active --> removed: moderator action or record ended
   active --> payment_ended: paid period over
@@ -944,6 +946,9 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 | COM-F01.R5 | Answer "not found" for an unlisted community to anyone without a membership or invitation |
 | COM-F01.R6 | Keep content written while a community was private readable by members only after it becomes public |
 | COM-F01.R7 | Add and remove members of an institution community within 5 minutes of the record change |
+| COM-F01.R8 | Ask moderators and then members to take over a community without an answering owner before archiving it, and reactivate an ownerless archived community for a former moderator or member only after `staff_moderator` confirms, within 12 months |
+| COM-F01.R9 | Show the owner of a community the figures of members, active members, share of questions with an accepted answer, time to first answer, returning members and removals upheld on appeal, suppressing every group under 10 and every total that would reveal one |
+| COM-F01.R10 | Let a suspended member leave, keep the end date of the suspension on the record, and apply it again when the person joins before that date |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -954,6 +959,10 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 | COM-F01.A5 | Given a private community becomes public, when a visitor reads it, then old threads are absent | COM-F01.T5 | security |
 | COM-F01.A6 | Given a member is erased, when others open their threads, then the author is "Former member" and no personal data of the author remains | COM-F01.T6 | integration |
 | COM-F01.A7 | Given a removed member of a public community whose time under COM-B17 is over, when they join, then the same membership record is active with role `member`; before that time the answer is 422 with the date | COM-F01.T7 | API |
+| COM-F01.A8 | Given a community whose only owner is erased and whose moderators do not accept, when a member accepts within 30 days, then the community stays active with that member as owner; when nobody accepts, it is archived read-only | COM-F01.T8 | integration |
+| COM-F01.A9 | Given an ownerless archived community, when a former moderator asks in month 3 and staff confirm, then it is `active` with that person as owner | COM-F01.T9 | integration |
+| COM-F01.A10 | Given a community with 9 active members, when the owner opens the figures, then the number is suppressed | COM-F01.T10 | API |
+| COM-F01.A11 | Given a member suspended for 10 more days who left, when they join again, then they are suspended until the same date | COM-F01.T11 | API |
 
 ### COM-F02 Discussion spaces
 
@@ -1194,9 +1203,9 @@ EVT owns events from first draft to final result: webinars, workshops, hackathon
 | EVT-B01 | A verified organization can run every kind of event. A person can run a free webinar, workshop or meeting for up to 100 places, for a community they own (config). Paid tickets, contests, hackathons and fairs need a verified organization | Accountability grows with risk |
 | EVT-B02 | A session stores its local date and time, its IANA time zone and the resulting UTC time. If the zone's rules change, the local time holds and the UTC time is computed again. Every reader sees their own time and, for places, the local time | A door opens at local time |
 | EVT-B03 | A published event states organizer, format, times, language, price, refund rule, access needs that are met, whether it is recorded, and who can attend | People plan from facts |
-| EVT-B04 | A change of start by more than 15 minutes, of place, of format or of price tells every registered person. Paid attendees may cancel with a full refund for 7 days or until the start, whichever is first (config) | They bought something else |
+| EVT-B04 | A change of start by more than 15 minutes, of place, of format or of price tells every registered person. Paid attendees may cancel with a full refund for 7 days or until the start, whichever is first (config). After a postponement without a date this right stays open until 7 days after a new date is announced, or until the new start if that is earlier (config). A postponed event with no date after 90 days (config) is cancelled and refunded in full. Pending finance confirmation | They bought something else |
 | EVT-B05 | Capacity counts confirmed registrations, held seats and open waiting-list offers. It never goes below zero free seats, whatever arrives at once | No overbooking by accident |
-| EVT-B06 | A seat is held for 15 minutes during payment (config). The person can extend it once by 15 minutes, for accessibility. A payment that arrives after the hold ended takes a seat if one is free; otherwise it is refunded in full at once | Fair to buyers and to the queue |
+| EVT-B06 | A seat is held for 15 minutes during payment (config). The person can extend it once by 15 minutes, for accessibility. A paid seat held after an organizer's approval is held for 24 hours instead (config), or until the start if earlier. A payment that arrives after the hold ended takes a seat if one is free; otherwise it is refunded in full at once | Fair to buyers and to the queue |
 | EVT-B07 | The waiting list is served in order of joining for each ticket type. An offer lasts 24 hours, or 2 hours when the event starts within 48 hours; no offers are made in the last 2 hours (config) | Predictable and quick |
 | EVT-B08 | An organizer chooses one refund rule: full until 7 days before, full until 24 hours before, or none. A cancelled event is always refunded in full, without a request | Clear before payment |
 | EVT-B09 | The organizer's payout waits until the event has ended (INT-30) | Money for refunds stays available |
@@ -1235,7 +1244,7 @@ stateDiagram-v2
   live --> ended: last session ends
   ended --> completed: attendance and results closed
   published --> cancelled
-  postponed --> cancelled
+  postponed --> cancelled: by the organizer, or no date in 90 days
   live --> cancelled: stopped before the end
   published --> restricted: TRS action
   postponed --> restricted: TRS action
@@ -1255,14 +1264,14 @@ stateDiagram-v2
   [*] --> confirmed: free place
   [*] --> waitlisted: full
   held --> confirmed: paid
-  held --> released: 15 minutes or payment failed
+  held --> released: hold time over or payment failed
   waitlisted --> offered: seat free
   offered --> confirmed: accepted
   offered --> held: accepted and payment due
   offered --> released: time over
   awaiting_approval --> confirmed: approved, free ticket
   awaiting_approval --> held: approved, payment due
-  awaiting_approval --> declined
+  awaiting_approval --> declined: refused, or no answer in time
   awaiting_approval --> cancelled: by the person
   confirmed --> cancelled: person or organizer
   waitlisted --> cancelled
@@ -1322,7 +1331,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F01.R1 | Store local time, zone and UTC time for each session and show the reader's time with the zone name |
 | EVT-F01.R2 | Refuse to publish an event that lacks a fact named in EVT-B03 |
 | EVT-F01.R3 | Tell every registered person within 10 minutes of a change named in EVT-B04, and open the refund right |
-| EVT-F01.R4 | On cancellation stop registration at once, publish EVT-V05 and show "Cancelled" on the page |
+| EVT-F01.R4 | On cancellation stop registration at once, publish EVT-V05 and show "Cancelled" on the page; cancel by itself, with full refunds, an event still without a date 90 days (config) after its postponement |
 | EVT-F01.R5 | Show a speaker's or judge's name only after that person agreed |
 | EVT-F01.R6 | Keep the page of a past event with its status, and offer similar open events |
 
@@ -1333,6 +1342,8 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F01.A3 | Given 50 registered people, when the start moves by one hour, then each gets one message and paid ones may cancel for a full refund | EVT-F01.T3 | integration |
 | EVT-F01.A4 | Given an event with sold tickets, when it is cancelled without a recent second factor, then the answer is 401 `step_up_required` | EVT-F01.T4 | security |
 | EVT-F01.A5 | Given a person without organization, when they publish a paid event, then it is refused with rule EVT-B01 | EVT-F01.T5 | API |
+| EVT-F01.A6 | Given an event postponed without a date 40 days ago, when a paid attendee cancels, then the refund is 100% | EVT-F01.T6 | integration |
+| EVT-F01.A7 | Given an event postponed 90 days ago with no new date, when the timer runs, then it is cancelled, every paid attendee is refunded in full and each is told once | EVT-F01.T7 | integration |
 
 ### EVT-F02 Registration and ticketing
 
@@ -1360,12 +1371,13 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | ID | The system must |
 | --- | --- |
 | EVT-F02.R1 | Take or hold a seat in one atomic step, so that confirmed, held and offered seats never exceed capacity |
-| EVT-F02.R2 | Release a held seat after 15 minutes, or 30 when extended, and offer it to the first person on the waiting list |
+| EVT-F02.R2 | Release a held seat after 15 minutes, or 30 when extended, or 24 hours (config) after an organizer's approval, and offer it to the first person on the waiting list |
 | EVT-F02.R3 | Confirm a paid registration only from PAY-V01 |
 | EVT-F02.R4 | Refund at once and in full a payment for which no seat is left |
 | EVT-F02.R5 | Show the full price with tax and the refund rule before payment |
 | EVT-F02.R6 | Show the person their waiting-list place and the end of an offer |
 | EVT-F02.R7 | Give organizers answers only for the stated purpose and delete them 90 days after the event (config) |
+| EVT-F02.R8 | Show an applicant for a ticket that needs approval the date by which the organizer must answer, and decline the request with the reason "no answer" after 7 days or 24 hours before the start, whichever is first (config), telling the person; take no request that needs approval later than that |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1375,8 +1387,9 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F02.A4 | Given PAY-V01 arrives twice, when both are handled, then one confirmed registration exists | EVT-F02.T4 | integration |
 | EVT-F02.A5 | Given a buyer inside the refund period, when they cancel, then the refund amount is shown before confirming and the seat is freed | EVT-F02.T5 | E2E |
 | EVT-F02.A6 | Given a member of another organization, when they read the registrations, then the answer is 404 | EVT-F02.T6 | security |
-| EVT-F02.A7 | Given a paid ticket that needs approval, when the organizer approves, then the registration is `held`, not `confirmed`, and becomes `confirmed` only from PAY-V01 (how long the seat is held then is open, GAP-417) | EVT-F02.T7 | integration |
+| EVT-F02.A7 | Given a paid ticket that needs approval, when the organizer approves, then the registration is `held`, not `confirmed`, and becomes `confirmed` only from PAY-V01 and the seat is held for 24 hours (config) | EVT-F02.T7 | integration |
 | EVT-F02.A8 | Given 5 people waiting when offers end before the start (EVT-B07), then each registration is `released` and each person is told once | EVT-F02.T8 | integration |
+| EVT-F02.A9 | Given a request without an answer for 7 days, when the timer runs, then it is `declined` with the reason "no answer" and the person is told | EVT-F02.T9 | integration |
 
 ### EVT-F03 Attendance and participation record
 
@@ -1470,7 +1483,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | Input | Team, entry (title, summary, links, files, video, contributions, third-party work and AI use), scores |
 | Output | Ranking, awards, feedback for each team |
 | Permissions | `events.registration.create` for participants; `events.entry.judge`; `events.result.publish` |
-| Validation | Summary 100 to 3,000 characters; at least one link or file; every member confirms their contribution; score inside the rubric scale with a comment of at least 30 characters for each criterion below half |
+| Validation | Summary 100 to 3,000 characters; at least one link or file; a part that its member has not confirmed is marked "not confirmed" and does not block submitting; score inside the rubric scale with a comment of at least 30 characters for each criterion below half |
 | Errors | "Submissions closed at 18:00. Your last complete version from 17:42 counts" |
 | Edge cases | Two members submit at once: the later complete version counts. The deadline is extended for all or for nobody. Every judge of an entry has a conflict: a new judge is named. A member is erased before results: the team stays, the name goes |
 | Depends on | EVT-F02, PRJ-F05 |
@@ -1485,6 +1498,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F05.R4 | Hide other judges' scores until a judge has locked their own |
 | EVT-F05.R5 | Refuse results while an entry has fewer locked judgements than the published number, or an open review in a prize place |
 | EVT-F05.R6 | Show each team its scores by criterion and the comments, without judge names |
+| EVT-F05.R7 | Accept a complete entry when some members have not confirmed their part, mark those parts "not confirmed", and give evidence only to members who confirm before the end of 48 hours (config) after the submission deadline |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1493,6 +1507,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F05.A3 | Given a judge calls the entry operation, when scores are open, then no name, photo, school or employer is in the answer | EVT-F05.T3 | security |
 | EVT-F05.A4 | Given two judges differ by 40% of the scale, when results are computed, then a further judge is required first | EVT-F05.T4 | unit |
 | EVT-F05.A5 | Given provisional results, when a participant appeals within 48 hours, then that place does not become final before a decision | EVT-F05.T5 | integration |
+| EVT-F05.A6 | Given a team of 4 with one unconfirmed part, when the lead submits before the deadline, then the entry is received and that member gets no evidence until they confirm | EVT-F05.T6 | integration |
 
 ### EVT-F06 Coding competitions
 

@@ -82,7 +82,7 @@ An indicator is the share of good events among valid events. Client mistakes (4x
 | Journey | From | Good event | Objective |
 | --- | --- | --- | --- |
 | Register and sign in | R0 | Valid attempt ends in a session without error; a code is accepted by the provider within 10 s | Core availability; 98% of codes delivered within 60 s |
-| Edit and hide a profile | R1 | Saved change is shown; a narrower audience holds on the page at once and in search within 60 s | Core availability; freshness 60 s for 95% |
+| Edit and hide a profile | R1 | Saved change is shown; a narrower audience holds on the page at once and in search within 10 s | Core availability; freshness 60 s for 95%, hiding 10 s always |
 | Search | R1 | Result without error | p95 500 ms; core availability |
 | Apply to a job | R1 | Accepted application has a stored snapshot and a candidate record within 60 s | Core availability; 99.9% of records within 60 s and all after the hourly comparison |
 | Follow an application | R1 | The status shown agrees with the pipeline within 60 s | 99.9% |
@@ -153,7 +153,7 @@ Severity follows the [incident levels](DEPLOYMENT_AND_OPERATIONS.md#severity). S
 | ALT-28 | Answers of a running test cannot be saved for 1 minute | SEV-1 | RB-22 |
 | ALT-29 | Joining rooms fails for 5% over 10 minutes with at least 10 joins | SEV-2 | RB-15 |
 | ALT-30 | Scan queue older than 10 minutes, scanner signatures older than 24 hours, or malware found in a file already in use | SEV-3; the last case SEV-2 | RB-16 |
-| ALT-31 | Search freshness p95 above 5 minutes, or hiding later than 60 seconds | SEV-3; hiding SEV-2 | RB-13 |
+| ALT-31 | Search freshness p95 above 5 minutes, or hiding later than 10 seconds | SEV-3; hiding SEV-2 | RB-13 |
 | ALT-32 | Comparison job finds more than 10 differences in one integration | SEV-3 | RB-05 |
 | ALT-33 | AI errors above 10% for 15 minutes, or 80% of the monthly budget used | SEV-3 | RB-18 |
 | ALT-34 | Domain has not answered an erasure by day 21, or a retention job left records past their period | SEV-3; from day 28 SEV-2 | RB-19 |

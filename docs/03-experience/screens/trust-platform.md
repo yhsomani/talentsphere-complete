@@ -129,9 +129,9 @@ flowchart LR
 | Persona and access | `trust.case.read`; decision needs `trust.case.decide`; no conflict of interest |
 | Reached from / leads to | TRS-S04, TRS-S06, TRS-S08 / TRS-S12, TRS-S19, TRS-S14, MNT-S17 |
 | Layout | LT-DETAIL, three areas: evidence, context and history, decision panel |
-| Sections and components | Clock; reports (reporter shown as "Reporter 1"); evidence with blur and version comparison (CMP-57); thread context; signals with explanations; earlier decisions; notes; information requests; confirmations by domain; decision form with notice preview |
+| Sections and components | Clock; reports (reporter shown as "Reporter 1"); evidence with blur and version comparison (CMP-57); thread context; signals with explanations; earlier decisions; notes; information requests; confirmations by domain; decision form with notice preview; for an interview experience, "Approve", "Ask for changes" or "Reject" with a note (CAR-P42) |
 | Data | TRS-E02, TRS-E03, TRS-E05, TRS-E11 |
-| Actions | TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13 |
+| Actions | TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, CAR-P42 |
 | Validation | TRS-F02 table; "Save decision" lists what is missing |
 | States | Held by another: "Another reviewer is working on this case." Not applied: "JOB has not confirmed yet. Trying again." Conflict: PAT-23 |
 | Small screen | Read only, with "Decide on a wider screen" |
@@ -302,9 +302,9 @@ flowchart LR
 | Persona and access | `identity.account.read`; each action by its own permission |
 | Reached from / leads to | TRS-S05, TRS-S11 / TRS-S20 |
 | Layout | Search form, then LT-DETAIL |
-| Sections and components | State; masked contacts with "Show"; capabilities; memberships; actions in force; tickets and cases ("Trust case open" only for support); areas of an active grant with a timer |
-| Data | IDN-E01 by its interface, TRS-E03, TRS-E07 |
-| Actions | TRS-P30, TRS-P31, TRS-P32, TRS-P33 |
+| Sections and components | State; masked contacts with "Show"; capabilities; memberships; actions in force; tickets and cases ("Trust case open" only for support); areas of an active grant with a timer; security events (`identity.security_event.read`, only with an open ticket, case or incident: device and city, no full network address, each read logged); recovery requests waiting for review with "Accept" and "Refuse" (`identity.recovery.review`, second person); evidence named by a case with "Revoke" (`skills.evidence.revoke`, step-up, second person) |
+| Data | IDN-E01 by its interface, IDN-E14 and SKL evidence by their interfaces, TRS-E03, TRS-E07 |
+| Actions | TRS-P30, TRS-P31, TRS-P32, TRS-P33, IDN-P83, SKL-P34 |
 | Validation | Name needs a second detail; reason and reference for each action |
 | States | No result: "No account matches. Check the spelling or use the account ID." |
 | Small screen | Read only |
@@ -495,7 +495,7 @@ flowchart LR
 | Sections and components | Proof state for both; which account stays; conflicts field by field; list of what moves; state by domain (staff); "Undo" with last date |
 | Data | TRS-E15 |
 | Actions | TRS-P37, TRS-P38, TRS-P39 |
-| Validation | Both proofs within 30 minutes; every conflict chosen |
+| Validation | Both proofs within 10 minutes; every conflict chosen |
 | States | Blocked: "These accounts cannot be joined now, because a payout is still open. Try again after it is settled." |
 | Small screen | Person's steps work fully |
 | Accessibility extras | Comparison as a list with both values read |
@@ -588,7 +588,7 @@ flowchart LR
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| TRS-S24.kind | Type of complaint | Radio | Yes | — | Content, purchase, personal data, accessibility | Choose a type | |
+| TRS-S24.kind | Type of complaint | Radio | Yes | — | Content, purchase, personal data, accessibility, nominee request | Choose a type | |
 | TRS-S24.name | Your name | Text | Yes | From account | 1 to 200 | Enter your name | |
 | TRS-S24.email | Email | Email | Yes | From account | Shared type, code | Enter a valid email address | |
 | TRS-S24.country | Country | Select | Yes | From region | List | Choose a country | |

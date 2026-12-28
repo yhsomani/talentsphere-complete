@@ -181,7 +181,9 @@ A person's application to one posting, and the status shown to that person.
 | `withdraw_reason`? | enum(other_job, pay, place, process_too_long, changed_mind, not_said) | — |
 | `reminder_sent_at`? | timestamptz | Candidate's reminder |
 | `deletion_requested_at`? | timestamptz | JOB-F06.R7 |
-| `paused_by_candidate_at`? | timestamptz | Set while an account deletion waits; the status itself does not change (JOB-F06.R8) |
+| `paused_by_candidate_at`? | timestamptz | Set while an account deletion waits; the status itself does not change (JOB-F06.R8). Open dates move by the paused days (JOB-F06.R12) |
+| `paused_by_restriction_at`? | timestamptz | Set while the organization is restricted; open dates move by the paused days, counted once if both pauses overlap (JOB-F06.R9) |
+| `reopened_by`? | enum(platform, institution) | Campus reopening (CAM-F05.R12) |
 
 | Aspect | Value |
 | --- | --- |
@@ -196,7 +198,7 @@ A person's application to one posting, and the status shown to that person.
 
 ### JOB-E06 ApplicationSnapshot
 
-What the candidate sent. Not changed, except for revocation marks.
+What the candidate sent. Not changed, except for revocation marks and the replacement of a file by "Removed for privacy" after an upheld privacy report (PLT-F06).
 
 | Attribute | Type | Rule |
 | --- | --- | --- |
@@ -204,7 +206,7 @@ What the candidate sent. Not changed, except for revocation marks.
 | `display_name` | text(200) | As chosen |
 | `contact` | json | `email`?, `phone`?; at least one |
 | `profile_sections` | json | Chosen sections as text with source IDs |
-| `resume_version_id`?, `resume_file_id`?, `resume_sha256`? | ref(ResumeVersion), ref(FileObject), char(64) | A frozen file copy |
+| `resume_version_id`?, `resume_file_id`?, `resume_sha256`? | ref(ResumeVersion), ref(FileObject), char(64) | A frozen file copy. `privacy_removed_at`? on a removed file |
 | `evidence` | json[] | `evidence_id`, `skill_id`, `level` E0 to E4, `status`, `observed_on`, `source_name`, `revoked_at`?; at most 10 |
 | `answers` | json[] | `question_id`, `question_text`, `answer`, `provided` bool |
 | `cover_note`? | text(3000) | — |
@@ -489,6 +491,7 @@ One candidate in one requisition, as the employer works on them.
 | `scheduled_messages` | child list | `message_id`, `text` text(5000), `template_key`?, `send_at`, `author_id`, `state` enum(scheduled, sent, cancelled, stopped); class P3 |
 | `earlier_record_ids` | uuid[] | Earlier applications in this organization |
 | `paused_by_candidate_at`? | timestamptz | Copied from the application. The team sees "Paused by the candidate" |
+| `paused_by_restriction_at`? | timestamptz | Copied from the application. The team cannot open the record while it is set |
 | `submission_id`? | fk(CandidateSubmission) | — |
 
 | Aspect | Value |
@@ -609,7 +612,7 @@ A named person's decision with its reason.
 | `one_assessor` | bool | Derived |
 | `message_text`?, `send_at`? | text(5000), timestamptz | `send_at` at most 3 days later |
 | `feedback`? | json | `items` [`skill_id`, `result` enum(met, partly, not_met, not_assessed)], `comment` text(1000) |
-| `review_request`? | json | `text`, `requested_at`, `answered_by`, `answer`, `answered_at` |
+| `review_request`? | json | `text`, `requested_at`, `answered_by`, `answer`, `answered_at`, `answered_as` enum(organization, platform_staff), `ticket_id`? |
 | `replaces_id`? | fk(HiringDecision) | — |
 
 | Aspect | Value |

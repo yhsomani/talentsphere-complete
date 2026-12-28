@@ -140,7 +140,7 @@ flowchart TD
 **Entry/navigation:** Sign-in, switcher / every ORG screen  
 **Route:** o/home (block on the organization home), closing at o/settings?section=close · **Features:** ORG-F01 · **Actions:** ORG-P02, ORG-P03, ORG-P05, ORG-P06  
 **Fields:** 0 · **Validation:** Field constraints in source.  
-**States:** Unverified: 'Verify {name} to publish jobs and issue certificates'. Closing: '{name} closes on {date}. Cancel closing'. Blocked: 'You can't close yet: 2 unpaid invoices, 1 open offer', each with a link
+**States:** Unverified: 'Verify {name} to publish jobs and issue certificates'. Closing: '{name} closes on {date}. Cancel closing'. Blocked: 'You can't close yet: 2 unpaid invoices, 1 open offer', each with a link Undecided applications, accepted offers not yet started, paid learners, booked sessions, open refunds and a seller balance also block.
 
 ```mermaid
 flowchart TD

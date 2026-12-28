@@ -39,8 +39,10 @@ Every signed-in person holds a base set of permissions without a role (section 9
 | Visitor | Not signed in | Read P0 Public pages, verify a credential, register, report illegal content | Rate limits by IP address |
 | Adult | 18 or older | The full base set, and any capability | Declared date of birth at registration; a stronger check where a capability or payment needs it |
 | Supervised minor | 13 to 17, from R3, with active guardian consent | The reduced base set | Declared date of birth, verified guardian link (`IDN-E12`), consent record |
-| Restricted account | A person under a sanction | Read own data, export, appeal, contact support, pay what is owed, withdraw applications. Every other write is refused | `TRS-E03` action in force |
+| Restricted account | A person under a sanction | Read own data, export, appeal, contact support, pay what is owed, withdraw applications, and answer an open offer or interview. Submitted applications are kept and the employer is never told of the restriction. Every other write is refused | `TRS-E03` action in force |
 | Account in deletion | A person who asked for deletion | Cancel the request within the cooling-off time, download the export | `IDN-E11` state |
+
+No adult acts or gives consent for another adult: a helper, relative or staff member cannot answer a consent, apply or share in a person's name. The guardian of a supervised minor (section 3.3) is not this case. Whether a helper may be named, for which actions and how the record shows who acted, is not decided, so no such role or delegation exists.
 
 People under 13 are not accepted. Until R3, people under 18 are not accepted, and R3 opens to them only after the owner decision OD-A14 and its legal, guardian-consent, safeguarding and independent-review conditions. The age of majority is 18 in every region. Configuration may set a higher age for a region or a feature, never a lower one.
 
@@ -55,7 +57,7 @@ A capability is gained once and used in the personal context. A person can also 
 | `learner` | Automatic at registration | Nobody | Account restricted | Account closed | Progress is kept until erasure |
 | `candidate` | Automatic for adults | Declared age of 18 or more | Account restricted, or application abuse confirmed | Account closed | Open applications are withdrawn with a neutral notice |
 | `instructor` | Application: profile, sample lesson, instructor terms. Selling also needs the CRD-F05 identity check and an approved seller account | `staff_content_reviewer` for content, `staff_verification` for identity | Upheld quality or conduct case; new terms not accepted within 30 days (config); expired seller check (selling only) | Given up, or permanent sanction | No new enrolments. Current learners keep the access they bought |
-| `mentor` | Application: expertise with evidence at E2 or higher, conduct terms, identity check. A further safeguarding check before mentoring minors | `staff_verification` | Safeguarding report under review: new bookings pause at once and a person decides within 72 hours; expired identity check; two missed sessions in 30 days (config) | Given up, or permanent sanction | Future sessions are cancelled and refunded |
+| `mentor` | Application: expertise with evidence at E2 or higher, conduct terms, identity check. A further safeguarding check before mentoring minors | `staff_verification` | Safeguarding report under review: new bookings and sessions with minors stop at once; a person decides within 72 hours, after which the stop for adults ends and the block on minors stays until decided (MNT-B20); expired identity check; two missed sessions in 30 days (config) | Given up, or permanent sanction | Future sessions are cancelled and refunded in full, also on a safety suspension |
 | `freelancer` | From R5: identity check, seller account, freelance terms | `staff_verification` | Unresolved payment or identity problem; upheld fraud case | Given up after open contracts end, or permanent sanction | No new contracts. Open contracts follow the dispute rules |
 | `creator` | Self-activated by adults with a public profile who accept the creator terms | Automatic check: no sanction in the last 90 days (config) | Repeated content sanctions | Given up, or permanent sanction | Scheduled posts stop. Published items stay unless a case removes them |
 | `founder` | From R5: self-activated by adults | Nobody. Claims about investors or revenue are labelled "not verified" | Upheld misrepresentation case | Given up | The venture passes to another member or closes |
@@ -64,7 +66,8 @@ A capability is gained once and used in the personal context. A person can also 
 Rules for all capabilities:
 
 - Gaining, suspending and losing a capability writes an audit entry. The person is told the reason and how to appeal.
-- An automatic suspension lasts at most 72 hours (config) without a human decision (GEN-B26).
+- An automatic suspension lasts at most 72 hours (config) without a human decision (GEN-B26). One exception: the block on sessions with people under 18 after a safeguarding report about a mentor has no automatic end and stays until a named person with `mentorship.safeguarding.handle` decides (MNT-B20).
+- A suspended `candidate` capability, or a restricted account, keeps submitted applications and can still answer an open offer or interview (with step-up to accept). On permanent closure the neutral withdrawal above applies.
 - Suspension stops new activity first. It does not cut off people who have paid or are in the middle of something, unless safety requires it.
 - A capability is never a statement of quality. Evidence levels and credentials do that.
 
@@ -88,7 +91,7 @@ A guardian sees which features are on, who can contact the minor, enrolled cours
 | --- | --- | --- |
 | Unverified | Set up, invite up to 10 members (config), prepare drafts | Publish jobs, contact candidates, issue credentials, receive money (GEN-B30) |
 | Verified | Everything that their roles and the plan allow | — |
-| Restricted | Read, answer existing candidates, refund, export | Publish, search candidates, start outreach, issue, receive payouts |
+| Restricted | Read own records other than candidate applications, refund, export without candidate data | Publish, search candidates, start outreach, issue, receive payouts, open, answer or decide running applications (they are paused, JOB-F06.R9) |
 | Closed | An owner downloads the export for 30 days (config) | Everything else |
 
 Every organization has at least one `org_owner` (GEN-B34). The last owner cannot leave, be removed or be downgraded before passing ownership on. An organization with more than 10 members (config) is asked to name a second owner.
@@ -124,7 +127,7 @@ flowchart TD
 | Step | Input | Rule |
 | --- | --- | --- |
 | 1 Identity | Session, token or client credential | Expired, revoked or wrong-audience credentials fail |
-| 2 Age and restriction | Age band, region, guardian consent, sanctions | Read from current data, not from the session |
+| 2 Age and restriction | Age band, region, guardian consent, sanctions | Read from current data, not from the session. Answering an open offer or interview is the exception of section 3.1 |
 | 3 Active context | `X-Acting-Context` | The membership must be active. A context that the person does not hold fails. The server never falls back to another context |
 | 4 Permission | Grants of that context only | A deny in an organization policy wins over an allow in a role |
 | 5 Scope and unit | `org_id`, `unit_id`, job, course, client | `org_id` in the path, the context and the record must be equal |
@@ -283,7 +286,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `identity.account.merge` | Join two accounts of one person | S | 4 | RS, 2P |
 | `identity.recovery.review` | Decide a recovery request that automation could not | S | 4 | RS, 2P |
 | `identity.session.revoke` | End sessions and tokens of an account | S | 3 | RS |
-| `identity.security_event.read` | Read security events | S | 3 | LG |
+| `identity.security_event.read` | Read security events of one account with an open ticket, case or incident; device and city, never a full network address | S | 3 | LG |
 | `identity.consent.read` | Read a person's consent history | S | 3 | RS, LG |
 | `identity.data_request.manage` | Process data requests | S | 4 | RS |
 | `identity.guardian_link.review` | Decide guardian link exceptions | S | 4 | RS |
@@ -301,7 +304,6 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `profile.recommendation.create` | Write a recommendation for someone with a stated relationship | P | 2 | — |
 | `profile.analytics.read` | See figures about views of the own profile | P | 1 | — |
 | `profile.person.read` | Open a person's profile for the organization, limited to what the person shows to that audience | O | 2 | — |
-| `profile.profile.read_private` | Open non-public profile sections for a support or trust case | S | 3 | RS, LG, access grant |
 
 ### 8.5 Skills and evidence (SKL)
 
@@ -311,7 +313,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `skills.endorsement.create` | Confirm a skill of a known person in a stated context | P | 2 | — |
 | `skills.evidence.read` | Read evidence that a person shared with the organization, or that a case needs | O S | 2 | — |
 | `skills.role_profile.manage` | Edit role requirement maps of the organization or platform | O S | 2 | — |
-| `skills.demand.read` | See skill demand figures | O S | 1 | — |
+| `skills.demand.read` | Download skill demand figures as a file | O S | 1 | — |
 | `skills.taxonomy.manage` | Draft changes to skills, synonyms and relations | S | 2 | — |
 | `skills.taxonomy.publish` | Release a taxonomy version | S | 3 | RS, 2P |
 | `skills.evidence.revoke` | Mark evidence as false or withdrawn | S | 4 | RS, 2P |
@@ -393,7 +395,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `learning.aid.decide` | Decide an aid application | O S | 3 | RS |
 | `learning.interop.manage` | Set up external learning tools and packages | O | 3 | SU |
 | `learning.quality_review.decide` | Decide the platform's quality review | S | 3 | RS |
-| `learning.course.unpublish` | Take a course down | S | 4 | RS |
+| `learning.course.unpublish` | Take a course down, or stop a cohort | S | 4 | RS |
 
 ### 8.9 Network (SOC) and messaging (MSG)
 
@@ -599,7 +601,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `mentorship.programme.manage` | Run an organization's mentoring programme | O | 2 | — |
 | `mentorship.match.decide` | Confirm programme matches | O | 2 | — |
 | `mentorship.report.read` | See group figures of a programme | O | 2 | — |
-| `mentorship.mentor.review` | Decide mentor applications and quality reviews | S | 3 | RS |
+| `mentorship.mentor.review` | Decide mentor applications, quality reviews and booking problems | S | 3 | RS |
 | `mentorship.safeguarding.handle` | Handle safeguarding reports | S | 4 | RS, LG |
 
 ### 8.16 Organizations (ORG)
@@ -633,9 +635,9 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `organizations.analytics.read` | See figures of the organization for groups | O | 2 | — |
 | `organizations.organization.read` | See an organization's record and state | S | 2 | LG |
 | `organizations.verification.decide` | Decide organization verification | S | 4 | RS |
+| `organizations.ownership.appoint` | Appoint an owner to an organization that lost its last owner (ORG-B03) | S | 4 | RS, 2P |
 | `organizations.organization.restrict` | Restrict or suspend an organization | S | 4 | RS, 2P |
 | `organizations.organization.restore` | Lift a restriction | S | 4 | RS |
-| `organizations.organization.merge` | Join two records of one organization | S | 4 | RS, 2P |
 
 ### 8.17 Commerce (PAY)
 
@@ -663,7 +665,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `payments.dispute.manage` | Answer card and bank disputes | S | 3 | — |
 | `payments.seller_account.review` | Decide seller checks that the provider sends back | S | 4 | RS, LG |
 | `payments.ledger.read` | Read the ledger | S | 3 | LG |
-| `payments.ledger.adjust` | Post a reversing or correcting entry | S | 4 | RS, 2P |
+| `payments.ledger.adjust` | Post a reversing, correcting or write-off entry | S | 4 | RS, 2P |
 | `payments.ledger.export` | Export finance data | S | 4 | RS, LG |
 | `payments.reconciliation.run` | Run and resolve reconciliation | S | 3 | — |
 | `payments.period.close` | Close an accounting period | S | 4 | RS, 2P |
@@ -682,7 +684,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `trust.case.decide` | Decide a case and apply the action | S | 4 | RS; 2P for permanent removal of an account or organization |
 | `trust.action.reverse` | Reverse an action after a new fact or an appeal | S | 4 | RS |
 | `trust.appeal.decide` | Decide an appeal; never by the first decider | S | 4 | RS |
-| `trust.quality.review` | Sample decisions for quality | S | 3 | LG |
+| `trust.quality.review` | Sample decisions for quality, verification decisions included; a holder sees only samples of decisions their own role may take | S | 3 | LG |
 | `trust.signal.read` | Read risk signals and links between accounts | S | 3 | LG |
 | `trust.rule.manage` | Change detection rules | S | 4 | RS, 2P |
 | `trust.ticket.read` | Read tickets | S | 3 | LG |
@@ -945,7 +947,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `platform.ai_policy.manage` | Y | Y | – | – | – | – | – |
 
 - L for `org_admin`: not for a person who holds `org_owner`, and never to give `org_owner`.
-- L for the data export: candidate and student records are included only when the person also holds the matching export permission.
+- L for the data export: candidate and student records are included only when the person also holds the matching export permission (`recruitment.candidate.export`, `organizations.student.export`), and the file names what was left out. Candidate and application records are never included while the organization is restricted or after a permanent ban (JOB-F06.R9). The export stays open while the organization is restricted, unpaid or closing (ORG-F01).
 - `identity.delegation.create` is also held by RC, HM, PO, CM and EO.
 
 **Jobs and recruitment**
@@ -1185,7 +1187,6 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `identity.data_request.manage` | – | – | – | – | – | – | Y | – | – | – |
 | `identity.guardian_link.review` | – | – | – | – | Y | – | Y | – | – | – |
 | `identity.staff_role.manage` | – | – | – | – | – | – | – | Y | Y | – |
-| `profile.profile.read_private` | L | – | L | – | L | – | L | – | – | – |
 | `skills.evidence.read` | – | – | Y | – | Y | – | – | – | – | – |
 | `skills.role_profile.manage` | – | – | – | Y | – | – | – | – | – | – |
 | `skills.demand.read` | – | – | – | Y | – | – | – | – | – | – |
@@ -1233,9 +1234,9 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `mentorship.safeguarding.handle` | – | – | Y | – | – | – | – | – | – | – |
 | `organizations.organization.read` | Y | Y | Y | – | Y | Y | Y | – | – | – |
 | `organizations.verification.decide` | – | – | – | – | Y | – | – | – | – | – |
+| `organizations.ownership.appoint` | – | – | – | – | Y | – | – | – | – | – |
 | `organizations.organization.restrict` | – | – | Y | – | Y | – | – | – | – | – |
 | `organizations.organization.restore` | – | – | Y | – | Y | – | – | – | – | – |
-| `organizations.organization.merge` | – | – | – | – | Y | – | – | – | – | – |
 | `payments.product.manage` | – | – | – | – | – | Y | – | – | – | – |
 | `payments.price.publish` | – | – | – | – | – | Y | – | – | – | – |
 | `payments.commission.manage` | – | – | – | – | – | Y | – | – | – | – |
@@ -1260,14 +1261,14 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `trust.case.decide` | – | Y | Y | – | – | – | – | – | – | – |
 | `trust.action.reverse` | – | Y | Y | – | – | – | – | – | – | – |
 | `trust.appeal.decide` | – | Y | Y | – | – | – | – | – | – | – |
-| `trust.quality.review` | – | – | Y | – | – | – | – | – | – | Y |
+| `trust.quality.review` | – | – | Y | – | Y | – | – | – | – | Y |
 | `trust.signal.read` | – | – | Y | – | – | – | – | – | Y | – |
 | `trust.rule.manage` | – | – | Y | – | – | – | – | – | Y | – |
 | `trust.ticket.read` | Y | – | – | – | – | – | Y | – | – | – |
 | `trust.ticket.reply` | Y | – | – | – | – | – | Y | – | – | – |
 | `trust.access_grant.request` | Y | – | Y | – | Y | – | Y | – | Y | – |
 | `trust.access_grant.approve` | – | – | Y | – | – | – | Y | – | Y | – |
-| `trust.break_glass.use` | – | – | – | – | – | – | – | Y | Y | – |
+| `trust.break_glass.use` | – | – | – | – | – | – | – | – | Y | – |
 | `trust.audit.read` | – | – | – | – | – | – | Y | – | Y | Y |
 | `trust.audit.export` | – | – | – | – | – | – | – | – | – | Y |
 | `trust.config.read` | – | – | – | – | – | Y | – | Y | Y | Y |
@@ -1296,7 +1297,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `platform.event.replay` | – | – | – | – | – | – | – | Y | – | – |
 | `platform.health.read` | – | – | – | – | – | – | – | Y | Y | – |
 
-- L for `profile.profile.read_private` and `identity.account.read_contact`: only with an approved access grant for the person of the case or ticket (section 14.2).
+- L for `identity.account.read_contact`: only with an approved access grant for the person of the case or ticket (section 14.2).
 - L for orders and support: state, date and product, no payment details.
 - L for freelance disputes: `staff_trust_analyst` decides; `staff_finance` is the second person above the limit, and carries out the money part with `payments.held_fund.release`.
 
@@ -1320,7 +1321,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 
 - Leaving an organization ends access at once. Work that was made in its context stays with it. The person keeps the own profile, credentials and evidence (GEN-B02).
 - When an owner's account is erased, a jointly owned record passes to the other owner. A record of only that person is removed or anonymized by its deletion rule.
-- Changing the owner of an organization record needs a permission holder in the same organization. Records never move between organizations, except in a staff merge.
+- Changing the owner of an organization record needs a permission holder in the same organization. Records never move between organizations. Two organization records cannot be merged: no operation, permission or staff action exists for it.
 
 ## 11. Tenant boundaries
 
@@ -1397,16 +1398,16 @@ stateDiagram-v2
   Revoked --> [*]
 ```
 
-A grant covers one person or one organization, named record types and one case. It lasts 60 minutes by default and 8 hours at most (config). When the person asked for help, the person's own confirmation in the ticket replaces the approver for P2 and P3 data. P4 data always needs an approver.
+A grant covers one person or one organization, named record types and one case. It lasts at most 60 minutes (config), also by default (TRS-B15). When the person asked for help, the person's own confirmation in the ticket replaces the approver for P2 and P3 data. P4 data always needs an approver.
 
 ### 14.3 Break-glass
 
 Break-glass is for a threat to life, an active attack or an outage that normal grants cannot serve in time.
 
-1. The holder of `trust.break_glass.use` states the reason and incident, and passes step-up.
+1. Two different security staff members who hold `trust.break_glass.use` act together: one states the reason and incident, the other confirms, and each passes step-up.
 2. The security on-call, the platform on-call and the auditor are alerted at once.
-3. Access lasts at most 60 minutes (config), covers what the incident names, and every action is recorded.
-4. A person who did not use it reviews it on the next working day. The review records whether it was justified and what would make it unnecessary next time.
+3. Access lasts at most 30 minutes (config), covers what the incident names, and every action is recorded.
+4. The person concerned is told, and `staff_privacy`, who did not use it, reviews it within 2 working days. The review records whether it was justified and what would make it unnecessary next time.
 5. Credentials that were exposed are rotated.
 
 Direct access to the production database is not part of normal work. When it is needed, it follows the production access path in [deployment and operations](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md#2-access-to-production): reason, second person, read-only role, at most 4 hours, recorded.
@@ -1434,20 +1435,12 @@ Direct access to the production database is not part of normal work. When it is 
 
 | Scope | Allows | Also needed |
 | --- | --- | --- |
-| `profile.basic` | Read name, headline and picture | Person's authorization |
-| `profile.resume` | Read one résumé version that the person selected | Person's authorization |
-| `profile.evidence` | Read evidence that the person selected | Person's authorization |
-| `credentials.issue` | Issue credentials for the client's own organization | Verified organization; `credentials.credential.issue` held by the creator |
-| `credentials.verify` | Check the status of a credential by its code | — |
-| `jobs.read` | Read the own organization's posts, and open posts for approved boards | — |
 | `jobs.write` | Create, change and close the own organization's posts | Verified organization |
-| `applications.read` | Read applications to the own organization's posts, without protected characteristics | Employer field rules; the candidate's notice names the connected system |
 | `applications.stage.write` | Report a stage back | A rejection or offer needs the ID of the person who decided |
-| `hires.read` | Read accepted hires for handover | `recruitment.handover.send` held by the creator |
-| `learning.read` | Read assigned training and completion of the own organization | — |
 | `learning.launch` | Launch learning and receive results through learning-tool standards | Institution or enterprise agreement |
 | `directory.sync` | Create, change and end members | Enterprise sign-in; can never give `org_owner` |
 
+- A scope is listed only when an operation requires it. No scope reads a person's data today, so no person authorization can be granted until such an operation and its scope are added.
 - A client never has more rights than the person or organization that authorized it. When that person's right ends, the client's access ends.
 - Personal scopes last 90 days (config) without use, then need new authorization. People see and end every connection in one place.
 - No partner scope gives access to private messages, integrity signals, minors' data, identity documents, internal notes or scorecards.

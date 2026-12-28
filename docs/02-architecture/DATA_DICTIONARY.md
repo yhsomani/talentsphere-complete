@@ -58,7 +58,7 @@ Unless its entry says otherwise, every entity has these attributes and rules. En
 | P1 Internal | Operational, not personal | Staff and system use |
 | P2 Personal | Identifies or describes a person | Purpose, access check, erasure and export apply |
 | P3 Sensitive | Harm if exposed: pay, scores, application decisions, reports, location, minors' data | P2 plus field-level access, no analytics copy, access to staff is logged |
-| P4 Restricted | Secrets, identity documents, payout details, health or disability adjustments | P3 plus separate encryption key, no display after entry, step-up for access |
+| P4 Restricted | Secrets, payout details, health or disability adjustments | P3 plus separate encryption key, no display after entry, step-up for access |
 
 An entity's class is the highest class of its attributes. An attribute with another class is marked.
 

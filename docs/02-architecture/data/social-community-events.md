@@ -559,6 +559,8 @@ erDiagram
 | `paid_from?` | timestamptz | At least 30 days after notice |
 | `invitation_links` | child table | `id`, `token_hash`, `max_uses`, `used_count`, `expires_at`, `created_by`, `revoked_at`? |
 | `pending_owner_account_id`? | ref(IDN-E01) | Hand-over offered and not yet answered |
+| `ownerless_since`? | timestamptz | Starts the offers and the 30 days of COM-B04 |
+| `takeover_request`? | json | Ownerless archived community: `account_id`, `requested_at`, `decided_by`?, `decided_at`? (COM-B04) |
 
 | Aspect | Value |
 | --- | --- |
@@ -582,7 +584,7 @@ erDiagram
 | `state` | enum(requested,invited,active,suspended,declined,lapsed,left,removed,payment_ended) | |
 | `source` | enum(joined,invitation,institution_record,course_record,payment) | |
 | `join_answers?` | json | P3; removed 30 days after the decision |
-| `suspended_until?`, `rejoin_after?` | timestamptz | |
+| `suspended_until?`, `rejoin_after?` | timestamptz | `suspended_until` is kept when a suspended member leaves |
 | `rejoin_barred` | bool | Default false |
 | `entitlement_id?`, `paid_until?` | ref(PAY-E08), timestamptz | |
 | `notify_level` | enum(all,mine,digest,none) | Default `mine` |
@@ -810,7 +812,8 @@ erDiagram
 | `state` | enum(draft,published,postponed,live,ended,completed,restricted,cancelled) | |
 | `cancel_reason?` | text(500) | |
 | `cancel_reason_class`? | enum(organizer, platform_policy, provider_failure) | — |
-| `refund_until`? | timestamptz | Set on reschedule or postponement |
+| `refund_until`? | timestamptz | Set when new dates are announced (EVT-B04); empty while postponed without a date, when the full refund stays open |
+| `postponed_at`? | timestamptz | Starts the 90 days of EVT-B04 |
 
 | Aspect | Value |
 | --- | --- |
@@ -882,6 +885,7 @@ erDiagram
 | `event_id`, `ticket_type_id` | fk(EVT-E01), fk(EVT-E03) | |
 | `account_id` | ref(IDN-E01) | |
 | `state` | enum(held,awaiting_approval,waitlisted,offered,confirmed,declined,released,cancelled) | |
+| `answer_by`? | timestamptz | For approval: 7 days after the request or 24 hours before the start, whichever is first (config) |
 | `held_until?`, `offered_until?` | timestamptz | |
 | `hold_extended` | bool | Default false; one extension |
 | `waitlist_no?` | bigint | Rising number for the ticket type |
@@ -937,7 +941,7 @@ erDiagram
 | `name` | text(60) | |
 | `join_code_hash` | text(64) | Renewable |
 | `looking_for?` | text(300) | On the board only if set |
-| `members` | child table | `registration_id`, `is_lead`, `contribution`? text(500), `confirmed_at`? |
+| `members` | child table | `registration_id`, `is_lead`, `contribution`? text(500), `confirmed_at`?; without it the part shows "not confirmed" |
 | `conversation_id?` | ref(MSG-E01) | |
 | `state` | enum(forming,fixed,dissolved) | |
 

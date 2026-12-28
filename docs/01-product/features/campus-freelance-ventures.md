@@ -2,7 +2,7 @@
 
 This group covers three ways into work that differ from an ordinary job: a first supervised step (CAM), independent paid work (FRL) and starting something new with others (VEN). All three reuse the platform's hiring, payment, project and evidence domains, and add only the rules that those domains do not have. The general [business rules](../BUSINESS_RULES.md) apply; the tables here hold what is particular. Values marked "(config)" are starting assumptions.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## CAM Early careers and campus
 
@@ -22,7 +22,7 @@ CAM takes a student from study to work and shows an institution what really happ
 | CAM-B08 | A report about harassment, discrimination or safety goes to the trust team at once. It is never shown to the person named in it, nor to the host without the reporter's agreement | Fear of retaliation stops reports |
 | CAM-B09 | Evaluations by intern and supervisor are revealed together: when both are submitted, or 14 days (config) after the end date | Neither side can answer in revenge |
 | CAM-B10 | The completion record states facts: role, organization, dates, hours and skills confirmed. It cannot be withheld because of a poor evaluation, an issue report or a declined job offer. A placement that ended early gets no completion record; the host can still confirm the dates worked | The record belongs to the person who did the work, and says only what happened |
-| CAM-B11 | With a verified host, role and dates are E4 and each skill that the supervisor confirms is E2. With an unverified host, both are E1 | Common evidence scale |
+| CAM-B11 | With a verified host, role and dates are E4 and each skill that the supervisor confirms is E2. With an unverified host, both are E1. A supervisor with a declared family or money tie confirms no skill above E1; another mentor of the host confirms if there is one | Common evidence scale |
 | CAM-B12 | Apprentices on the platform are 18 or older. An apprenticeship becomes active only after its government registration number is recorded | Platform age rule; it is reported that Indian law allows a lower age and requires registration, an assumption for counsel |
 | CAM-B13 | The platform never asks for or stores a national identity number for an apprenticeship. It records only that the government portal confirmed identity, and when | Least data |
 | CAM-B14 | A drive may filter only on programme, batch, marks, open backlogs, past backlogs, study gap and earlier campus offers. Filters on sex, caste, religion, disability, marital status, birthplace or age are refused | Protected characteristics are never used for matching |
@@ -41,7 +41,7 @@ CAM takes a student from study to work and shows an institution what really happ
 | CAM-B27 | The strongest penalty for missed rounds is exclusion from the next 1 to 3 drives (config). An appeal suspends the penalty until it is decided | One bad week must not end a career start |
 | CAM-B28 | People aged 13 to 17 see no employers, posts, applications, adverts or adult strangers in the explorer, and nobody can search for them | Shared rule for minors |
 | CAM-B29 | Explorer reflections are visible only to the student. A guardian and a school see completion, not text | Honest thinking needs privacy |
-| CAM-B30 | An appeal is decided by a person who did not take the original decision, within 5 working days (config), with written reasons | Fair process |
+| CAM-B30 | An appeal is decided by a person who did not take the original decision, within 5 working days (config), with written reasons. Where the institution has nobody else who can decide, platform staff check the process and the reasons and never make the choice about a candidate | Fair process |
 | CAM-B31 | A trainee always has one programme owner and one named supervisor for the current rotation | Rotations otherwise leave people without support |
 | CAM-B32 | Slots are given by a method shown to students: registration order, random, or by programme group. No method uses marks or fit | No hidden ranking |
 | CAM-B33 | An officer may grant an eligibility exception or decide a "cannot be checked" case by hand, with a written reason. The drive page shows how many exceptions were granted | Records are sometimes wrong or late; the count keeps exceptions honest |
@@ -336,6 +336,7 @@ Internships do not get their own posting or application system. A second system 
 | CAM-F02.R8 | escalate an ordinary issue to the institution, or to support when there is none, after 5 working days (config) without an answer |
 | CAM-F02.R9 | end a placement early only with a last day, a reason category and a named person, and publish CAM-V05 |
 | CAM-F02.R10 | limit a self-arranged supervisor's link to that one placement and expire it 30 days after the end date |
+| CAM-F02.R11 | send no mail to a supervisor address that has answered "not the right person" or "do not contact me again" (CRD-B09), say who named the supervisor, why and how long the address is kept, and tell the intern only "This contact can't be used" |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -346,6 +347,7 @@ Internships do not get their own posting or application system. A second system 
 | CAM-F02.A5 | Given a faculty guide of another unit, when they open the placement, then "not found" is returned | CAM-F02.T5 | security |
 | CAM-F02.A6 | Given an active placement, when the host ends it early, then the intern sees reason and last day and can ask the host to confirm the dates | CAM-F02.T6 | E2E |
 | CAM-F02.A7 | Given a log form at 400% zoom with keyboard only, when the intern submits, then every step works and the result is announced | CAM-F02.T7 | accessibility |
+| CAM-F02.A8 | Given a supervisor address that chose "do not contact me again", when an intern names it for a self-arranged internship, then no mail is sent and the intern sees only "This contact can't be used" | CAM-F02.T8 | security |
 
 ### CAM-F03 Internship completion and evaluation
 
@@ -379,6 +381,7 @@ Internships do not get their own posting or application system. A second system 
 | CAM-F03.R5 | let the institution confirm facts when the host has not answered for 14 days (config) |
 | CAM-F03.R6 | publish an employer's internship summary only from at least 10 revealed intern evaluations, without quotations |
 | CAM-F03.R7 | add the record to the profile only after the intern chooses to |
+| CAM-F03.R8 | ask the supervisor to declare a family or money tie to the intern with every evaluation. With a tie, another mentor of the host confirms the skills; with none, role, dates and skills are recorded at E1 at most |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -388,6 +391,7 @@ Internships do not get their own posting or application system. A second system 
 | CAM-F03.A4 | Given an unverified host, when the placement completes, then the evidence is E1 | CAM-F03.T4 | unit |
 | CAM-F03.A5 | Given 9 evaluations for an employer, when the summary is read, then figures are hidden with the reason | CAM-F03.T5 | API |
 | CAM-F03.A6 | Given the intern's account is erased, when the institution reads the placement, then name and texts are gone and only the anonymous row remains | CAM-F03.T6 | integration |
+| CAM-F03.A7 | Given a supervisor who declares a tie and a host with no other mentor, when the placement completes, then its evidence is E1 at most | CAM-F03.T7 | unit |
 
 ### CAM-F04 Apprenticeships
 
@@ -451,7 +455,7 @@ With a verified employer, a drive wraps the employer's own posting and pipeline,
 | Permissions | Set-up: `campus.drive.manage`; opening: `campus.drive.publish`; exceptions: `campus.eligibility.override`; rounds, slots, attendance and removal: `campus.participation.manage`; policy: `campus.policy.manage`; appeals: `campus.appeal.decide`, not the first decider. Employer: `campus.drive.participate` and REC permissions on its posting. Student: `campus.drive.join` |
 | Validation | At least one role, programme and batch; deadline at least 48 hours after publishing (config); marks with their scale; rounds in time order; policy rules without contradiction |
 | Errors | "You can't register: this drive needs 60% and your record shows 58.4%. Ask for a record check" |
-| Edge cases | A record changes before the deadline: the new value applies. It changes later: the registration stays and the officer decides. Offer withdrawn by the employer: the student is free again, limits caused by it end, and closed registrations reopen where the drive still accepts. Two offers at once: both stay open until the student decides; of two acceptances within a moment the first by time stands and the second is refused with the policy as reason. Posting closed by TRS: registration stops |
+| Edge cases | A record changes before the deadline: the new value applies. It changes later: the registration stays and the officer decides. Offer withdrawn by the employer: the student is free again, limits caused by it end, and closed registrations reopen where the drive still accepts, with their linked applications (CAM-F05.R12). Two offers at once: both stay open until the student decides; of two acceptances within a moment the first by time stands and the second is refused with the policy as reason. Posting closed by TRS: registration stops |
 | Depends on | ORG-F07, REC-F02, JOB-F05 |
 | Integrations | INT-24, INT-25; consumes JOB-V02, JOB-V03, JOB-V04, REC-V01, REC-V03, REC-V04, REC-V05, ORG-V05; produces CAM-V03, CAM-V04 |
 | Screens / Data / API | CAM-S11, CAM-S12, CAM-S13, CAM-S14, CAM-S16, CAM-S17, CAM-S18, CAM-S27 / CAM-E06, CAM-E07, CAM-E08, CAM-E10, CAM-E12, CAM-E13 / CAM-P24, CAM-P25, CAM-P26, CAM-P27, CAM-P28, CAM-P29, CAM-P34, CAM-P35, CAM-P37, CAM-P38, CAM-P39, CAM-P40, CAM-P41, CAM-P42, CAM-P43, CAM-P48, CAM-P49, CAM-P74 |
@@ -483,6 +487,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.R9 | accept an appeal within 7 days (config) of a decision and block the first decider from deciding it |
 | CAM-F05.R10 | show round results of a registered employer from REC only, after the employer releases them; officers cannot change them |
 | CAM-F05.R11 | when an employer withdraws an accepted offer before the start, free the student and reopen each registration that this acceptance closed, while the drive still accepts; list the others with the reason |
+| CAM-F05.R12 | when a participation is restored after a withdrawn offer or an upheld appeal, reopen its linked application with the same content and tell the employer that the platform or the institution reopened it; a student with another active application for the post is not given a second one |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -494,6 +499,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.A6 | Given an unregistered employer, when the officer exports the list, then a student who did not agree is missing from it and the export is audited | CAM-F05.T6 | security |
 | CAM-F05.A7 | Given an officer applied a penalty, when the same officer sends a decision on the appeal, then 403 is returned | CAM-F05.T7 | security |
 | CAM-F05.A8 | Given two registrations ended by an acceptance, when the employer ends that offer and one drive is still open, then that registration is active again and the other is listed as closed | CAM-F05.T8 | integration |
+| CAM-F05.A9 | Given a student whose participation is restored in an employer pipeline / When the employer opens the drive / Then the student is listed once, with who reopened the application | CAM-F05.T9 | integration |
 
 ### CAM-F06 Student placement workspace
 
@@ -729,7 +735,7 @@ FRL lets a person or a small team sell a clear piece of work to a client, and le
 | FRL-B13 | Freelancer late by more than 3 days (config): the client may agree on a new date, accept part of the work, or cancel the milestone with its money returned in full. With part of the work delivered, the return needs agreement or a dispute decision | Lateness has a known result |
 | FRL-B14 | Client late with money by 5 days (config), or with agreed input by its date: the freelancer may pause without blame. Due dates move by the days lost | The freelancer must not pay for the client's delay |
 | FRL-B15 | Secured money can be released in full, returned in full, or split. A split needs the signed agreement of both parties or a dispute decision, and its parts must add up to the held amount | No one-sided reduction |
-| FRL-B16 | A dispute can be opened while money is held, from the delivery or a missed date until release. Opening it stops automatic acceptance and release | After release the platform has no money to decide on |
+| FRL-B16 | A dispute can be opened while money is held, from the delivery or a missed date until release, also after acceptance. Opening it stops automatic acceptance and release. When no money is held, no payment is in progress and no delivery waits for an answer, either party may end the contract alone after 14 days (config) without an answer to an end request; no dispute arises | After release the platform has no money to decide on |
 | FRL-B17 | Dispute deadlines: answer 5 days, talks 7 days, staff decision 10 working days, request for a review 7 days (all config). A missed answer does not decide the case; staff decide on the evidence present | Clear times without a win by silence |
 | FRL-B18 | A dispute is decided by a trust analyst with written reasons. A second staff member approves it when the amount is above INR 50,000 (config), and a different person handles a review | Two pairs of eyes on money |
 | FRL-B19 | Reviews are revealed together: when both are in, or 14 days (config) after the contract ends. A party may answer once. A review is never traded for money or for a dispute result | Honest feedback |
@@ -797,7 +803,7 @@ stateDiagram-v2
   active --> paused: agreed, or client late
   paused --> active
   active --> completed: every milestone is final
-  active --> ended_early: end terms agreed or decided
+  active --> ended_early: end terms agreed or decided, or no answer in 14 days with no money held
   paused --> ended_early
   completed --> [*]
   ended_early --> [*]
@@ -820,6 +826,12 @@ stateDiagram-v2
   funded --> disputed
   submitted --> disputed
   changes_requested --> disputed
+  accepted --> disputed: before release
+  disputed --> accepted: withdrawn after acceptance
+  funded --> settled: bank dispute lost
+  submitted --> settled: bank dispute lost
+  changes_requested --> settled: bank dispute lost
+  accepted --> settled: bank dispute lost
   disputed --> funded: withdrawn, work goes on
   disputed --> settled: decision carried out
   funded --> settled: agreed split or return
@@ -1012,7 +1024,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Preconditions | A selected proposal or a requested package |
 | Trigger | A contract draft is opened |
 | Main flow | 1. The parties complete scope, milestones, acceptance period, change rounds, client input, rights and confidentiality.<br>2. One signs a version; the other signs the same version. The contract is `active` (FRL-V01).<br>3. The client secures milestone 1 (FRL-F05).<br>4. The freelancer works and delivers files or links with a note for each criterion.<br>5. The client accepts, or asks for changes and names the criterion that is not met.<br>6. On acceptance the money is released (FRL-V02).<br>7. After the last milestone the client confirms skills and disclosure; the contract is `completed` (FRL-V03) |
-| Alternative flows | **Silent client:** reminders at delivery, half-time and 48 and 24 hours before the end; then automatic acceptance under FRL-B11.<br>**Late freelancer:** options of FRL-B13.<br>**Late client:** options of FRL-B14.<br>**Change request:** price, scope, date or a new milestone.<br>**Partial release:** either proposes a split; both sign.<br>**End early:** one party proposes an amount for work done; the other accepts, or after 14 days (config) a dispute opens |
+| Alternative flows | **Silent client:** reminders at delivery, half-time and 48 and 24 hours before the end; then automatic acceptance under FRL-B11.<br>**Late freelancer:** options of FRL-B13.<br>**Late client:** options of FRL-B14.<br>**Change request:** price, scope, date or a new milestone.<br>**Partial release:** either proposes a split; both sign.<br>**End early:** one party proposes an amount for work done; the other accepts, or after 14 days (config) without agreement a dispute opens while money is held. When no money is held, no payment is in progress and no delivery waits, either party ends the contract alone after 14 days (config) without an answer |
 | Result | A completed or ended contract with final milestones |
 | Rules | FRL-B06, FRL-B07, FRL-B08, FRL-B09, FRL-B10, FRL-B11, FRL-B12, FRL-B13, FRL-B14, FRL-B15, FRL-B21, FRL-B22, FRL-B25 |
 | Input | Fields of FRL-S09, FRL-S11 and FRL-S12 |
@@ -1047,6 +1059,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | FRL-F04.R8 | offer both parties the actions of FRL-B13 and FRL-B14 on the day they become available |
 | FRL-F04.R9 | publish FRL-V03 only with skills that the client confirmed and the disclosure that the client chose |
 | FRL-F04.R10 | let each party download the signed contract and its history in a printable form |
+| FRL-F04.R11 | when no money is held, no payment is in progress and no delivery waits, let either party end the contract as `ended_early` once an end request has had no answer for 14 days (config), cancel the planned milestones and open no dispute |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1057,6 +1070,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | FRL-F04.A5 | Given an open change request, when 7 days pass, then it is `expired` and the terms are unchanged | FRL-F04.T5 | unit |
 | FRL-F04.A6 | Given a member without `freelance.milestone.accept`, when they accept for the client, then 403 is returned and no money moves | FRL-F04.T6 | security |
 | FRL-F04.A7 | Given client input 4 days late, when it arrives, then the due date moves by 4 days and both see why | FRL-F04.T7 | unit |
+| FRL-F04.A8 | Given an active contract with only planned milestones, when an end request has no answer for 14 days and the requester ends it, then the contract is `ended_early` and no dispute exists | FRL-F04.T8 | integration |
 
 ### FRL-F05 Protected payment
 
@@ -1076,7 +1090,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Permissions | Secure: client with `freelance.milestone.accept`, or `billing_manager`. State: both parties |
 | Validation | Amount equals the milestone price plus the shown lines; currency equals the contract currency |
 | Errors | "The payment was not completed. No money was taken" or "We are waiting for the bank. Don't pay again" |
-| Edge cases | Card dispute while money is held: PAY freezes it, the milestone shows "Bank review" and automatic acceptance stops. The partner is down: securing is queued only by the client's own retry; releases retry by themselves. A freelancer delivers before funding: delivery is possible as a draft and the warning of FRL-B08 is shown |
+| Edge cases | Card dispute while money is held: PAY freezes it, the milestone shows "Bank review" and automatic acceptance stops. If the bank dispute is won, the fund is secured again and a waiting acceptance period starts again with new reminders; if lost, the money goes back to the client, the milestone is `settled` and any work dispute on it is closed; both are told (PAY-B27). The partner is down: securing is queued only by the client's own retry; releases retry by themselves. A freelancer delivers before funding: delivery is possible as a draft and the warning of FRL-B08 is shown |
 | Depends on | FRL-F04, PAY-F07 |
 | Integrations | INT-31, INT-49; consumes PAY-V05, PAY-V06; produces FRL-V02 |
 | Screens / Data / API | FRL-S10, FRL-S12, FRL-S13, FRL-S17 / FRL-E05, PAY-E16 / FRL-P33, FRL-P34, FRL-P54 |
@@ -1107,8 +1121,8 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Objective | Settle a disagreement about held money by evidence, in known time |
 | Users | Freelancers, clients, `staff_trust_analyst`, `staff_finance` |
 | User story | **FRL-F06.U1** As a party, I want to show my side with the contract and files in one place.<br>**FRL-F06.U2** As a party, I want to know every deadline and what happens if I miss it.<br>**FRL-F06.U3** As a trust analyst, I want the agreed criteria beside the delivery, so that I decide on facts |
-| Preconditions | A milestone in `funded`, `submitted` or `changes_requested` with money held |
-| Trigger | A party chooses "Open a dispute"; or no agreement on ending the contract in 14 days |
+| Preconditions | A milestone in `funded`, `submitted`, `changes_requested` or `accepted` (not yet released) with money held |
+| Trigger | A party chooses "Open a dispute"; or no agreement on ending the contract in 14 days while money is held |
 | Main flow | 1. The opener picks a reason, names the criterion or date, and proposes a result.<br>2. FRL-V04 blocks release.<br>3. The other party answers within 5 days with a proposal.<br>4. They have 7 days for talks; either may offer a split.<br>5. Without agreement a trust analyst reviews contract, deliveries, messages in the contract thread and statements.<br>6. The analyst decides: release, return or split, with reasons for each criterion.<br>7. After 7 days without a request for review, PAY carries it out |
 | Alternative flows | **No answer:** straight to staff review on the evidence present.<br>**Agreement at any time:** a signed split ends it.<br>**Withdrawn:** work goes on and the due date moves by the days lost.<br>**Review:** another analyst decides once more; that decision is final on the platform. Rights outside the platform are not affected, and the page says so |
 | Result | Milestone `settled` or back to `funded`; both know why |
@@ -1118,7 +1132,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Permissions | Parties: `freelance.dispute.create`. Staff: `freelance.dispute.decide`; money: `payments.held_fund.release` with a second person |
 | Validation | Statement 100 to 5,000 characters; at most 20 files of 50 MB; one open dispute per milestone |
 | Errors | After release: "This milestone is already paid. You can review the contract or contact support" |
-| Edge cases | Opened one second before automatic acceptance: no release. Evidence contains another person's private data: staff can hide it from the other party with a note. A party is sanctioned during the case: it goes on. Both open at once: one case with both reasons |
+| Edge cases | Opened one second before automatic acceptance: no release. Evidence contains another person's private data: staff can hide it from the other party with a note. A party is sanctioned during the case: it goes on. Both open at once: one case with both reasons. Opened after acceptance: the release waits; a release instruction already sent to the partner cannot be stopped, and if the partner confirms it the case closes as already paid |
 | Depends on | FRL-F05, TRS-F05 |
 | Integrations | INT-31, INT-35; produces FRL-V04; consumes PAY-V06 |
 | Screens / Data / API | FRL-S14, FRL-S15 / FRL-E08 / FRL-P39, FRL-P40, FRL-P41, FRL-P42, FRL-P43, FRL-P44, FRL-P45, FRL-P46, FRL-P47 |
@@ -1141,6 +1155,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | FRL-F06.A4 | Given the analyst who decided, when they open the review, then they cannot decide it | FRL-F06.T4 | security |
 | FRL-F06.A5 | Given a party proposes a split and the other signs, when it is recorded, then the case is `agreed` and staff review stops | FRL-F06.T5 | E2E |
 | FRL-F06.A6 | Given an amount of INR 50,001, when one analyst decides, then nothing is carried out until a second approves | FRL-F06.T6 | API |
+| FRL-F06.A7 | Given an accepted milestone whose release is not yet sent, when the freelancer opens a dispute, then it is opened and no release is sent until it ends. | FRL-F06.T7 | integration |
 
 ### FRL-F07 Two-way reviews
 

@@ -152,7 +152,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0056 | COM-S05 | COM-S07 | COM | R3 | COM-F02, COM-F03, COM-F05 | As the community | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0057 | COM-S06 | COM-S05 | COM | R3 | COM-F02, COM-F03 | Members, by the space's rule | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0058 | COM-S08 | COM-S05 | COM | R3 | COM-F05 | community.content.moderate | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0059 | COM-S09 | COM-S10 | COM | R3, R4, R5 | COM-F01, COM-F02, COM-F06, COM-F07 | community.community.manage; plan community.plan.manage; transfer and archive: owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0059 | COM-S09 | COM-S10 | COM | R3, R4, R5 | COM-F01, COM-F02, COM-F06, COM-F07 | community.community.manage; plan community.plan.manage; figures community.analytics.read; transfer and archive: owner | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0060 | COM-S10 | MSG-S04 | COM | R3, R4 | COM-F01, COM-F06 | Members; requests and roles with community.member.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0061 | COM-S11 | COM-S03 | COM | R5 | COM-F07 | Adults | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0062 | CRD-S01 | CRD-S02 | CRD | R1 | CRD-F01, CRD-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |
@@ -1959,7 +1959,7 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 | Permission and preconditions | Active membership with a workforce record; the plan includes workforce; the employee alone controls sharing (ORG-F09) |
 | Data | Chosen shared skills: all, some or none. The choice is recorded as consent with purpose `workforce_skills` for that organization (ORG-F09.R1) |
 | Validation and rules | ORG-B19, ORG-B20, ORG-B23, ORG-B27; sharing stays off until the employee turns it on (ORG-F09.R1) |
-| System behaviour | [stay] saved on ORG-S20. Withdrawn skills leave search, lists and future exports within 24 hours (ORG-F09.R3). Sharing status is never a filter, an export column or a statistic by unit (ORG-F09.R5) |
+| System behaviour | [stay] saved on ORG-S20. Withdrawn skills leave search within 10 seconds, and lists and future exports within 24 hours (ORG-F09.R3). Sharing status is never a filter, an export column or a statistic by unit (ORG-F09.R5) |
 | Success | First: "{name} cannot see your skills. You can share all, some or none. If you share none, it shows 'Not shared', the same as for anyone who has not answered." |
 | Failure and recovery | After withdrawal: "Removed from search by {time}." People who refused, withdrew or never answered all show "Not shared" (ORG-F09.R2). The employee leaves: sharing ends that day |
 | Back, deep link, session | [return] IDN-S14 |
@@ -2004,7 +2004,7 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 | Permission and preconditions | `identity.data_request.create`; step-up; duties settled (IDN-B33) |
 | Data | Deletion request; the feature publishes IDN-V03 and IDN-V04, and domains confirm erasure against the order (IDN-F08.A3) |
 | Validation and rules | Confirmation text is exact (IDN-F08 validation); IDN-B32, IDN-B33 |
-| System behaviour | The account is hidden from search, profile pages and new contact within 5 minutes (IDN-F08.R4); sessions end; the 14-day grace period starts; each domain's confirmation is tracked and the order repeated daily (IDN-F08.R6); erasure completes within 30 days of confirmation (IDN-F08.R7) |
+| System behaviour | The account is hidden from search, profile pages and new contact within 10 seconds (IDN-F08.R4); sessions end; the 14-day grace period starts; each domain's confirmation is tracked and the order repeated daily (IDN-F08.R6); erasure completes within 30 days of confirmation (IDN-F08.R7) |
 | Success | IDN-S24: "Your account will be deleted on 24 January, 14:00. Nobody can see it now." with "Keep my account" |
 | Failure and recovery | Requested twice at once: one request exists (IDN-F08.A7). A domain silent after 5 days: request stays `in_progress` and privacy staff are alerted (IDN-F08.A3). Legal hold: held records stay and are restricted, and the person is told unless the law forbids it (IDN-F08.A6) |
 | Back, deep link, session | Signing in during the grace period lands on IDN-S24 (IDN-F02.A6) |
@@ -2267,7 +2267,7 @@ Shared facts: every profile write needs an `active` account and acts only on the
 | Validation and rules | PRO-B18–B21; name 1 to 80 characters; at most 10 pages; one contact method or the platform link |
 | System behaviour | Building a résumé never changes the profile (PRO-F04.R1); drafts save 2 seconds after typing stops (PRO-F04.R8) |
 | Success | PRO-S07 with the draft |
-| Failure and recovery | Limit reached: "You have 20 résumés. Archive one first." AI draft with an invented fact: not shown, and "No good suggestion this time." (PRO-F04.R7, A4) |
+| Failure and recovery | Limit reached: "You have {limit} résumés. Archive one first." AI draft with an invented fact: not shown, and "No good suggestion this time." (PRO-F04.R7, A4) |
 | Back, deep link, session | Another member's résumé ID answers 404 (PRO-F04.A6) |
 | Requirements and tests | PRO-F04.R1, R2, R7, R8; PRO-F04.A1/T1, A4/T4, A6/T6 |
 
@@ -2450,14 +2450,14 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Preconditions/data/validation | COMPLETE-DRAFT for 90 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2), 11 learning and organizations (§5.3), 14 privacy requests (§5.4), 18 profile (§5.5); OPEN for the remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
-| External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in is INT-62, PROPOSED (UXF-024, CF-62) | Choice of consumer sign-in providers; owner review |
+| External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in is INT-62, PROPOSED (UXF-024); none offered at R0 | Owner review; vendor approval under OD-A15 before any provider |
 | Mermaid render/accessibility | Render result in the [coverage register](FLOW_COVERAGE_REGISTER.md#4-evidence-status); readability and accessibility NOT RUN | Visual and accessibility review |
 | Owner approval | NOT GRANTED | Decision Register update and SSOT acceptance |
 
 ## 9. Immediate work queue
 
 1. Complete the remaining transition contracts, grouped by domain. The main sign-in, payment, assessment, hiring, support, learning, organization-creation, privacy-request and profile paths are drafted in §5.1 to §5.5; next are the remaining links of those domains and the other domains.
-2. Have the drafted consumer sign-in contract INT-62 reviewed and the providers chosen (UXF-024, CF-62).
+2. Have the drafted consumer sign-in contract INT-62 reviewed before any vendor is approved under OD-A15; R0 offers none (UXF-024).
 3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; see [flow standards](FLOW_STANDARDS.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
 5. Join every transition to the parent/child `FLOW-GF`, canonical UJ/JRN/BP, feature, FR/BR, data, INT/EVT, TC and release.

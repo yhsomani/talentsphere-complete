@@ -2,7 +2,7 @@
 
 This file specifies the Learning domain (LRN): finding a course, taking it, being assessed on it, teaching it, and running it for a cohort, an institution or an employer. Entities are in the [data part](../../02-architecture/data/learning.md), operations in the [API part](../../02-architecture/api/learning.md), screens in the [screen part](../../03-experience/screens/learning.md) and tasks in the [backlog part](../../05-project-management/backlog/learning.md).
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## LRN — Learning
 
@@ -44,11 +44,11 @@ Values marked (config) are starting assumptions that `TRS-F07` can change withou
 | LRN-B22 | Peer review is double-blind. Each submission gets 3 reviews and each author gives 3 (config). Names stay hidden from both sides for good. Instructors see both | Reduces favour and retaliation |
 | LRN-B23 | Before the first real review of an assignment a person scores 2 calibration samples. If both total scores are within 15 percentage points of the reference (config) their reviews carry weight 1, otherwise 0.5, and they see an explanation and may try again once | Makes reviewers comparable |
 | LRN-B24 | The peer score is the weighted median for each rubric criterion. If the reviews of a criterion differ by more than 40 points of 100 (config), the submission goes to a named grader | One harsh or generous review should not decide |
-| LRN-B25 | If a review is missing 5 days after assignment (config) it is given to another person. If fewer than 2 reviews exist 10 days after submission (config) the work goes to the instructor. If the instructor has not graded it after 7 more days (config) it is accepted without a score, its weight leaves the course score, and it gives no graded evidence | A learner is never blocked by the silence of others |
+| LRN-B25 | If a review is missing 5 days after assignment (config) it is given to another person. If fewer than 2 reviews exist 10 days after submission (config) the work goes to the instructor. If the instructor has not graded it after 7 more days (config) it is accepted without a score, its weight leaves the course score, and it gives no graded evidence. Work that waits for a named grader from the start follows the same times: it is due 10 days after submission (config) and, 7 days later (config), is accepted without a score. A capstone is never accepted without a score (LRN-B29): 17 days after submission (config) another grader named by the course staff takes it | A learner is never blocked by the silence of others |
 | LRN-B26 | A similarity result is an indicator with the matched passages. It never changes a grade by itself. The learner sees it and can answer within 7 days (config); a named person decides and gives a reason; the decision can be appealed under TRS-F03 | Platform rule on integrity signals |
 | LRN-B27 | A guided project belongs to the learner. It becomes a private draft in PRJ, and only the learner publishes it. The course is always named. Supplied material is marked, and material that the course may not share is left out | Learners must not present a template as their own design |
 | LRN-B28 | A prerequisite is advice by default. A path may enforce one only with a stated reason, and always accepts E3 or E4 evidence of the same skill or an approved exemption instead | Do not make people relearn what they can prove |
-| LRN-B29 | A path credential needs every required step and the capstone. Capstones are graded by a named person | The capstone is the proof |
+| LRN-B29 | A path credential needs every required step and the capstone. Capstones are graded by a named person and are never `accepted_ungraded` | The capstone is the proof |
 | LRN-B30 | A cohort has a minimum and a maximum size. If the minimum is not met 3 days before the start (config), the organizer moves the date or cancels. Learners choose between the new date, self-paced access and a refund request | Fair handling of cancellations |
 | LRN-B31 | Attendance needs presence for 75% (config) of the held time. The host may correct a record with a reason for 7 days (config). Watching a recording is recorded separately as "watched later", and counts only if the course said so before enrolment | Attendance means something only if it is defined |
 | LRN-B32 | A session may be recorded only if this was announced on its page before it began. Everyone sees a notice before joining and an indicator while recording. A person who does not agree joins with camera and microphone off, under a neutral name, and is left out of the published chat. Sessions with anyone aged 13 to 17 are not recorded. Recordings are removed 90 days after the cohort ends (config) | Consent has to be real, so refusing must not exclude |
@@ -64,7 +64,7 @@ Values marked (config) are starting assumptions that `TRS-F07` can change withou
 | LRN-B42 | Imported packages and external tools run on a separate origin without access to the session. They receive a course-specific pseudonymous ID, and a name or email only when the organization's registration states the need and the learner has seen the notice | Untrusted content must not reach accounts |
 | LRN-B43 | Review cards return after 1, 3, 7, 21 and 60 days when answered correctly, and restart at 1 day when not (config). They change no grade, certificate or evidence | Practice loses its value when it is judged |
 | LRN-B44 | Aid criteria, amount, number of places, deadline and decision date are published before applications open. A named person decides within 10 working days after the deadline (config) and every applicant gets an answer with a reason. The sponsor sees totals only, above the privacy floor. Aid is never shown on a profile, course list or certificate | Dignity and equal treatment |
-| LRN-B45 | A withdrawn course takes no new learners. Current learners keep it for 12 months (config) unless law or safety forbids it; then PAY is told so that refunds can be made | People paid for access |
+| LRN-B45 | A withdrawn course takes no new learners. Current learners keep it for 12 months (config) unless law or safety forbids it; then PAY is told so that refunds can be made. A course that has had no instructor who can teach or grade it for 14 days (config) is withdrawn under this rule, and learners who can no longer finish it are offered a refund | People paid for access |
 | LRN-B46 | The learning helper (PLT-F07) may explain a lesson, give examples and draft practice questions, with a label and links to the lesson. It is off in course tests, exams, peer reviews and any assignment marked "no AI help". It never grades | Platform AI policy |
 
 ### Life cycles
@@ -128,7 +128,7 @@ stateDiagram-v2
   in_grading --> held: similarity needs a decision
   held --> in_grading: decided
   in_grading --> graded
-  in_grading --> accepted_ungraded: nobody graded in time
+  in_grading --> accepted_ungraded: nobody graded in time, never a capstone
   graded --> returned: resubmission allowed
   returned --> submitted
   graded --> in_grading: regrade accepted
@@ -154,7 +154,7 @@ stateDiagram-v2
     open --> running: start date and minimum met
     open --> cancelled
     planned --> cancelled
-    running --> cancelled: in the first 7 days
+    running --> cancelled: stopped with a reason
     running --> ended
   }
   state "Live session" as LS {
@@ -241,7 +241,7 @@ The catalogue competes with sites where every course claims to be the best. Its 
 | LRN-F01.R4 | Label paid positions "Promoted" in text, limit them to 1 in every 10 results (config), and leave all their figures unchanged |
 | LRN-F01.R5 | Compare 2 to 4 courses by outcomes, skills covered, effort, graded work, evidence level it can give, language, price, access length, last update, completion rate and rating |
 | LRN-F01.R6 | Show the total media size in each offered quality on the comparison and course page |
-| LRN-F01.R7 | Remove a withdrawn course from results within 60 seconds, and a sales-paused course from promoted positions at once |
+| LRN-F01.R7 | Remove a withdrawn course from results within 10 seconds, and a sales-paused course from promoted positions at once |
 | LRN-F01.R8 | Return to CAR at most 5 options for a skill (config), graded proof first, at least one free option when one exists, and no promoted position |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -250,7 +250,7 @@ The catalogue competes with sites where every course claims to be the best. Its 
 | LRN-F01.A2 | Given a course with 9 starters in the period, when its card is shown, then it says "Not enough learners yet" and the API returns no number | LRN-F01.T2 | API |
 | LRN-F01.A3 | Given a promoted course, when the list is read by a screen reader, then "Promoted" is announced with its title | LRN-F01.T3 | accessibility |
 | LRN-F01.A4 | Given a patch published today and a minor version published in June, when the card is shown, then "last updated" shows June | LRN-F01.T4 | unit |
-| LRN-F01.A5 | Given a course withdrawn by trust staff, when 60 seconds have passed, then it is absent from search and its old address explains that it is no longer offered | LRN-F01.T5 | E2E |
+| LRN-F01.A5 | Given a course withdrawn by trust staff, when 10 seconds have passed, then it is absent from search and its old address explains that it is no longer offered | LRN-F01.T5 | E2E |
 | LRN-F01.A6 | Given the search service is unavailable, when the catalogue opens, then a list by skill is shown with a notice | LRN-F01.T6 | integration |
 
 ### LRN-F02 Course page and enrolment
@@ -400,7 +400,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Preconditions | Published assignment with rubric; learner has access; a reviewer has submitted their own work first |
 | Trigger | Opening the assignment; submitting; a review being assigned |
 | Main flow | 1. The learner reads task, rubric, due date, late rule, AI rule and grading method.<br>2. The learner works; the draft saves itself.<br>3. The learner confirms authorship and submits.<br>4. The system scans files and runs the similarity check if the task uses it.<br>5. Peer path: the learner calibrates, gives 3 reviews and receives 3.<br>6. The system combines the reviews; a grader handles disagreement.<br>7. The learner reads scores by criterion and comments, and rates the usefulness of each review |
-| Alternative flows | Grading by a named person: straight to the queue. Resubmission allowed: `returned`, then a new submission. Team work: one submission lists its members, and each confirms their part. Extension: asked for on the assignment page |
+| Alternative flows | Grading by a named person: straight to the queue, with the times of LRN-B25. Resubmission allowed: `returned`, then a new submission. Team work: one submission lists its members, and each confirms their part; an unconfirmed part does not block submitting. Extension: asked for on the assignment page |
 | Result | Grade by criterion with grader type, or `accepted_ungraded`; progress updated |
 | Rules | LRN-B16, LRN-B20, LRN-B21, LRN-B22, LRN-B23, LRN-B24, LRN-B25, LRN-B26, LRN-B46 |
 | Input | Text, files, links, declaration of sources and AI use; review scores and comments; grade |
@@ -422,9 +422,10 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F05.R5 | Never assign a review of one's own or a team member's work, or of a person whom either side has blocked |
 | LRN-F05.R6 | Require 2 calibration samples and weight reviews as LRN-B23 states |
 | LRN-F05.R7 | Compute the peer score as the weighted median by criterion, and send differences above 40 points to a named grader |
-| LRN-F05.R8 | Reassign, escalate and finally accept without a score at the times of LRN-B25, and tell the learner at each step what happens next |
+| LRN-F05.R8 | Reassign, escalate and finally accept without a score at the times of LRN-B25, for peer reviewed work and for work graded by a named person, but never a capstone, which goes to another named grader; tell the learner at each step what happens next |
 | LRN-F05.R9 | Present similarity as matched passages with sources and the sentence "This is an indicator, not a finding", and block a penalty until the learner has answered or 7 days have passed |
 | LRN-F05.R10 | Keep every grade change with grader, time and reason, and allow one regrade request within 14 days (config) |
+| LRN-F05.R11 | Accept a complete team submission when some members have not confirmed their part, mark those parts "not confirmed", and give evidence from it only to members who confirm before the end of 48 hours (config) after the deadline, or after submitting when the task has none |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -436,6 +437,10 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F05.A6 | Given two graders with the same submission open, when both save, then the second sees the first grade and chooses | LRN-F05.T6 | integration |
 | LRN-F05.A7 | Given a person without the grading permission in this course, when they open the queue, then they get "not found" | LRN-F05.T7 | security |
 | LRN-F05.A8 | Given a reviewer who hands work back because they know the author, then the review is `returned`, another person gets the work and the reviewer is not marked as late | LRN-F05.T8 | integration |
+| LRN-F05.A9 | Given a task graded by a named person and no grade 17 days after submission, when the timer runs, then it is `accepted_ungraded`, its weight leaves the score and the course can be completed | LRN-F05.T9 | integration |
+| LRN-F05.A10 | Given a capstone with no grade 17 days after submission, when the timer runs, then it is not `accepted_ungraded` and another grader named by the course staff has it | LRN-F05.T10 | integration |
+| LRN-F05.A11 | Given a course whose only instructor has been restricted for 14 days, when the timer runs, then it is withdrawn under LRN-B45 and each learner who can no longer finish is offered a refund | LRN-F05.T11 | integration |
+| LRN-F05.A12 | Given a team of 4 with one unconfirmed part, when the lead submits before the deadline, then the submission is received and that member gets no evidence until they confirm | LRN-F05.T12 | integration |
 
 ### LRN-F06 Guided projects
 
@@ -526,12 +531,12 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Preconditions | Published course; organizer permission |
 | Trigger | Organizer creates a cohort; learner picks a date |
 | Main flow | 1. The organizer sets dates, time zone, size, language, facilitators and price product.<br>2. The system makes a schedule from the course outline.<br>3. Learners enrol; a community space opens.<br>4. The cohort starts if the minimum is met.<br>5. Lessons open by date, and deadlines apply.<br>6. The cohort ends; unfinished learners continue at their own pace |
-| Alternative flows | Minimum missed: move, start anyway, or cancel with choices. Join late: possible until day 7 (config) with adjusted dates. Change of cohort: once without a fee if a place is free |
+| Alternative flows | Minimum missed: move, start anyway, or cancel with choices. Join late: possible until day 7 (config) with adjusted dates. Change of cohort: once without a fee if a place is free. A facilitator leaves or the course is withdrawn: course staff or platform staff may stop the running cohort |
 | Result | A running group with a schedule; results by learner |
 | Rules | LRN-B10, LRN-B20, LRN-B21, LRN-B30 |
 | Input | Dates, size, release plan, facilitators |
 | Output | Schedule, calendar entries, space, reminders |
-| Permissions | `learning.cohort.manage`; `learning.enrolment.manage` to move people; facilitators see their group only |
+| Permissions | `learning.cohort.manage`; platform staff with `learning.course.unpublish` may stop a cohort; `learning.enrolment.manage` to move people; facilitators see their group only |
 | Validation | Start at least 3 days ahead; size 2 to 500; end after start; at least one facilitator |
 | Errors | Full: "This cohort is full" and the next dates. Maximum set below current members: refused |
 | Edge cases | Several time zones: deadlines are stored in UTC and shown locally. A holiday shift moves all later dates together. A person aged 13 to 17 can join only a cohort of their own institution |
@@ -543,7 +548,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | --- | --- |
 | LRN-F08.R1 | Pin every learner of a cohort to the course version named by the cohort |
 | LRN-F08.R2 | Check the minimum 3 days (config) before the start and ask the organizer to start anyway, move or cancel; without an answer within 24 hours the cohort is cancelled |
-| LRN-F08.R3 | On a move or cancellation let each learner choose the new date, self-paced access or a refund request for 7 days (config), and keep access until they choose |
+| LRN-F08.R3 | Let course staff or platform staff stop a running cohort at any time with a reason, and cancel its future live sessions. On a move, cancellation or stop let each learner choose the new date, self-paced access or a refund request for 7 days (config), and keep access until they choose. A choice that is no longer possible, such as a withdrawn course, is not offered. A stop caused by the provider or the platform allows a full refund (PAY-B25; pending finance confirmation) |
 | LRN-F08.R4 | Never give more places than the maximum, also under simultaneous orders |
 | LRN-F08.R5 | Open a private cohort space for members and facilitators, and close it to new posts 90 days (config) after the end |
 
@@ -553,6 +558,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F08.A2 | Given a cancelled cohort, when a learner chooses a refund, then PAY receives one request with the cohort as reason | LRN-F08.T2 | integration |
 | LRN-F08.A3 | Given a facilitator of group A, when they request the list of group B, then they get "not found" | LRN-F08.T3 | security |
 | LRN-F08.A4 | Given a running cohort, when a new major version is published, then its members see no change | LRN-F08.T4 | integration |
+| LRN-F08.A5 | Given a cohort in its third week, when it is stopped, then its future live sessions are cancelled and each member can choose a new date, self-paced access or a refund for 7 days | LRN-F08.T5 | integration |
 
 ### LRN-F09 Live sessions
 
@@ -648,7 +654,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Input | Course facts, outline, lessons, files, rubric, rules, author shares |
 | Output | Draft version, readiness list, difference list, preview link |
 | Permissions | `learning.course.create`, `learning.course.update`, `learning.course.submit`. Course roles: owner (all), co-author (content), assistant (grade and answer) |
-| Validation | Fields as in LRN-S20 and LRN-S21; video up to 10 GB and 4 hours (config); 1 to 50 modules; 1 to 500 lessons |
+| Validation | Fields as in LRN-S20 and LRN-S21; video up to 5 GB and 3 hours (config, PLT-F06); 1 to 50 modules; 1 to 500 lessons |
 | Errors | Upload interrupted: resumes. Conversion failed: reason and accepted formats. Someone else changed the lesson: both versions side by side |
 | Edge cases | A co-author leaves: content stays, shares follow LRN-B34. The owner's account closes: an organization's course stays with it; an independent course passes to a co-author who accepts, otherwise it is withdrawn under LRN-B45. A lesson is deleted while learners are on it: it stays in their version |
 | Depends on | PLT-F06; ASM-F05; PAY-F06 for paid courses |
@@ -751,7 +757,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | Permissions | The instructor. Earnings: each seller sees only their own |
 | Validation | Summary 50 to 1,500 characters; 1 to 10 subjects |
 | Errors | PAY not available: the earnings card says so; the rest works |
-| Edge cases | A restricted instructor: the page is hidden, learners keep access, and a co-author or the organization takes over support. A verified claim is revoked: it leaves the page within 60 seconds |
+| Edge cases | A restricted instructor: the page is hidden, learners keep access, and a co-author or the organization takes over support; if nobody can for 14 days, the course is withdrawn under LRN-B45. A verified claim is revoked: it leaves the page within 60 seconds |
 | Depends on | LRN-F11; PAY-F06; CRD-F04 |
 | Integrations | PAY interface for the earnings summary; consumes CRD-V02, CRD-V03, PAY-V04; INT-41 |
 | Screens / Data / API | LRN-S26, LRN-S27, LRN-S32 / LRN-E24 / LRN-P04, LRN-P21, LRN-P44, LRN-P51, LRN-P69 |

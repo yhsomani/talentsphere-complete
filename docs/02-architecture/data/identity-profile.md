@@ -309,10 +309,12 @@ A request about one's own data, with one line per domain.
 | `other_account_id`? | fk(Account) | Account to close, for `merge`; both proofs are in `proofs` |
 | `proofs`? | json | `{account_id, method, proved_at}` list, for `merge` |
 | `nominee_name`?, `nominee_contact`? | text(120), text(320) | P3, encrypted |
+| `nominee_may`? | enum(close, export, both) | What this nominee may ask for; required with a nomination |
 | `erase_after`? | timestamptz | End of the grace period |
+| `duty_ends_on`? | date | Named by `staff_privacy` for a referred deletion, with the reason in `answer`; shown to the person |
 | `file_id`? | ref(FileObject) | Export file |
 | `due_at` | timestamptz | Promise shown to the person |
-| `answer`? | text(2000) | Reason of a refusal or result of a correction |
+| `answer`? | text(2000) | Reason of a refusal or result of a correction; for a blocked deletion, the reason for what stays |
 | `domain_lines` | json | Child table: `domain`, `state` enum(waiting, blocked, done, failed), `blockers`, `erased`, `anonymized`, `kept`, `finished_at` |
 
 | Aspect | Value |
@@ -576,7 +578,7 @@ A named line of résumé versions for one purpose.
 | Aspect | Value |
 | --- | --- |
 | Unique | `(account_id, lower(name))` while active |
-| Relationships | ResumeVersion; at most 20 active |
+| Relationships | ResumeVersion; at most 3 active on the free plan and 20 with Plus (PRO-B20) |
 | Indexes | `(account_id, state, updated_at)` |
 | Life cycle | `active` ↔ `archived`; removed when no version is used by an application |
 | Privacy class | P2 |

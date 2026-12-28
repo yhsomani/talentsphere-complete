@@ -14,7 +14,7 @@ The operations of PRJ-F01 and PRJ-F04 belong to R1.
 | PRJ-P04 | `PATCH /v1/projects/{projectId}` | Change content or visibility | USR + OWN, or PTY with `edit` for content | Changed fields | 200 project | 403 on visibility by a member; 409 when restricted | V |
 | PRJ-P05 | `POST /v1/projects/{projectId}/publish` | Publish | USR + OWN `projects.project.publish` | `visibility`, `rights_confirmed` true, `rights_text_version` | 200 project | 422 missing items, listed by field | IK, audit `project.published` |
 | PRJ-P06 | `POST /v1/projects/{projectId}/archive` | Take down | USR + OWN | — | 200 project | 409 not published | — |
-| PRJ-P07 | `DELETE /v1/projects/{projectId}` | Delete | USR + OWN | — | 204 | 409 when restricted by an open case | V, audit `project.deleted` |
+| PRJ-P07 | `DELETE /v1/projects/{projectId}` | Delete | USR + OWN | — | 204; with members, ownership is offered to those with `manage` for 30 days (PRJ-F05) | 409 when restricted by an open case | V, audit `project.deleted` |
 | PRJ-P08 | `POST /v1/projects/{projectId}/assets` | Attach an uploaded file | OWN or `edit` | `file_id`, `kind`, `caption?`, `alt_text?`, `is_decorative` | 201 asset | 409 scan not clean; 422 limit | — |
 | PRJ-P09 | `PATCH /v1/projects/{projectId}/assets/{assetId}` | Text or order | OWN or `edit` | `caption`, `alt_text`, `is_decorative`, `position` | 200 asset | — | V |
 | PRJ-P10 | `DELETE /v1/projects/{projectId}/assets/{assetId}` | Remove a file | OWN or `edit` | — | 204 | — | V |
@@ -62,7 +62,7 @@ The operations of PRJ-F01 and PRJ-F04 belong to R1.
 | PRJ-P52 | `POST /v1/contributions/{contributionId}/settle` | End a dispute by agreement | PTY: both must agree | `agreed_text?`, `outcome=renew,unconfirmed,withdraw` | 200; status changes when both sent the same outcome | 409 a case is open | IK, audit `contribution.settled` |
 | PRJ-P53 | `PUT /v1/me/portfolios/{portfolioId}/domain` | Own domain, R5; empty value removes it | USR + OWN | `domain` | 202 with DNS record | 402; 409 domain in use | RL-HEAVY, audit `portfolio.domain_changed` |
 | PRJ-P54 | `POST /v1/projects/{projectId}/team` | Turn teamwork on, end it, leave, or hand over | OWN; leave and accept: member; remove and cancel: `manage` | `action=start,end,leave,remove_member,cancel_invite,offer_ownership,accept_ownership`, `member_id?`, `create_conversation?` | 200 project | 409 | IK, audit on ownership |
-| PRJ-P55 | `POST /v1/projects/{projectId}/restore` | Restore a deleted project | USR + OWN | — | 200 `archived` | 409 after 30 days | — |
+| PRJ-P55 | `POST /v1/projects/{projectId}/restore` | Restore a deleted project | USR + OWN | — | 200 `archived` | 409 after 30 days, or a member took it over | — |
 
 Example, PRJ-P05:
 
@@ -106,7 +106,7 @@ POST /v1/me/portfolios/0193a1c0-3333-7000-8000-000000000001/links
 | PRJ-V01 | `projects.project.published` | PRJ-P05, or a published project's skills, assets or links change | `project_id, owner_account_id, visibility, skill_ids, has_asset, has_link, has_checked_source, version` | SKL: E1 for the skills when `has_asset` or `has_link`. PLT: index by visibility. SOC: offers sharing, posts nothing by itself. CAR (added consumer): completes linked plan items | Consumers read the visibility again before showing |
 | PRJ-V02 | `projects.contribution.confirmed` | Status `confirmed` | `contribution_id, project_id, person_account_id, confirmer_account_id, relation, skill_ids, is_mutual, confirmed_at` | SKL: E2. PRO: shows the line | SKL keys on contribution and `confirmed_at` |
 | PRJ-V03 | `projects.contribution.withdrawn` (added) | A confirmed contribution is edited, disputed, withdrawn or restricted, or its confirmer is erased | `contribution_id, person_account_id, reason=edited,disputed,withdrawn,restricted,confirmer_erased` | SKL: stops the E2 evidence and publishes SKL-V02. PRO: removes the line | Wins over an earlier PRJ-V02 by `occurred_at` |
-| PRJ-V04 | `projects.project.unpublished` (added) | Archived, deleted, restricted, or visibility narrowed | `project_id, owner_account_id, status, visibility` | PLT: removes from the index within 5 minutes. SKL: ends E1 from the project. SOC: shows "no longer available" | Priority queue |
+| PRJ-V04 | `projects.project.unpublished` (added) | Archived, deleted, restricted, or visibility narrowed | `project_id, owner_account_id, status, visibility` | PLT: removes from the index within 10 seconds. SKL: ends E1 from the project; E2 of confirmed contributors stays (PRJ-F05). SOC: shows "no longer available" | Priority queue |
 
 ## CAR — Career development
 
@@ -217,7 +217,7 @@ POST /v1/me/offer-comparisons
 | MNT-P02 | `PUT /v1/me/mentor-profile` | Create or change | USR `mentorship.offering.manage` | MNT-E01 editable fields | 200; new topics or scope of an approved mentor go to review while the old ones stay | 422 topic without proof; 422 MNT-B04 with position | V when it exists |
 | MNT-P03 | `POST /v1/me/mentor-profile/submit` | Submit | USR | `terms_version` | 200 `submitted` | 422 missing parts; 409 within 30 days of refusal | IK |
 | MNT-P04 | `POST /v1/me/mentor-profile/state` | Pause, resume or stop | USR | `action=pause,resume,close`, `until?`, `confirm_cancel_count?` | 200 | 409 count of future bookings changed | IK, audit `mentor.state_changed` |
-| MNT-P05 | `GET /v1/staff/mentor-reviews` | Queue of applications and quality reviews | STF:`mentorship.mentor.review` | `type=application,renewal,quality,safety`, `status`; sort `submitted_at`, `priority` | 200 | — | audit read |
+| MNT-P05 | `GET /v1/staff/mentor-reviews` | Queue of applications and quality reviews | STF:`mentorship.mentor.review` | `type=application,renewal,quality,safety,problem`, `status`; sort `submitted_at`, `priority` | 200 | — | audit read |
 | MNT-P06 | `POST /v1/staff/mentor-applications/{mentorId}/decide` | Decide | STF:`mentorship.mentor.review` | `decision=approve,changes,reject`, `reason` (20 to 1,000), `parts[]` | 200 | 403 own application; 409 | IK, audit `mentor.decided` |
 | MNT-P07 | `GET /v1/me/mentor-offerings` | Own offerings | USR | `status` | 200 with net amount | — | — |
 | MNT-P08 | `POST /v1/me/mentor-offerings` | Create | USR `mentorship.offering.manage` | MNT-E02 fields | 201 `draft` | 422 MNT-B06 | IK |
@@ -241,7 +241,7 @@ POST /v1/me/offer-comparisons
 | MNT-P26 | `POST /v1/mentoring-sessions/{sessionId}/notes` | Add | PTY; mentor needs `mentorship.session.host` | `kind`, `body`, action fields | 201 | 422 MNT-B19 private note about a minor; 422 limit of 5 actions | IK |
 | MNT-P27 | `PATCH /v1/session-notes/{noteId}` | Change or tick | PTY; private: author | `body`, `action_done`, `restore_version?` | 200 | — | V |
 | MNT-P28 | `DELETE /v1/session-notes/{noteId}` | Delete private note or own action | Author | — | 204 | 409 shared note | V |
-| MNT-P29 | `POST /v1/bookings/{bookingId}/problem` | Report a problem, answer, settle | PTY | `action=open,answer,settle,ask_staff`, `text`, `refund_percent?` | 200 | 409 after 72 hours, or before the 3 days for `ask_staff` | IK, audit `booking.problem` |
+| MNT-P29 | `POST /v1/bookings/{bookingId}/problem` | Report a problem, answer, settle, decide | PTY; `decide`: STF:`mentorship.mentor.review` | `action=open,answer,settle,ask_staff,decide`, `text` (the reason on `decide`), `refund_percent?` (0 to 100) | 200 | 409 after 72 hours, or before the 3 days for `ask_staff`, or `decide` when not `with_staff` and no appeal is open; 403 decider is a party or decided the appealed decision | IK, audit `booking.problem` |
 | MNT-P30 | `GET /v1/orgs/{orgId}/mentorship-programmes` | Programmes | ORG:`mentorship.programme.manage` | `status`, `unit_id` | 200 | — | — |
 | MNT-P31 | `POST /v1/orgs/{orgId}/mentorship-programmes` | Create | same | MNT-E06 fields | 201 | 402; 403 minors without a verified institution | IK, audit `programme.created` |
 | MNT-P32 | `PATCH /v1/orgs/{orgId}/mentorship-programmes/{programmeId}` | Change | same | Fields | 200 | 409 minors setting after opening | V, audit `programme.changed` |
@@ -264,7 +264,7 @@ POST /v1/me/offer-comparisons
 | MNT-P49 | `POST /v1/mentor-reviews/{reviewId}/reply` | Answer once; `withdraw` by the author | Mentor, or author for `withdraw` | `reply` (1,000) or `withdraw` | 200 | 409 answered | IK |
 | MNT-P50 | `GET /v1/me/mentor-dashboard` | Sessions, actions, quality signals, limits | USR, mentor | `period` | 200 | — | — |
 | MNT-P51 | `POST /v1/bookings/{bookingId}/conduct-report` | Report conduct | PTY, supervisor or guardian | `category`, `details` (2,000), `block` | 201 `report_id` | — | IK, audit `booking.conduct_reported`; creates TRS-E01 in the same request |
-| MNT-P52 | `POST /v1/staff/mentors/{mentorId}/state` | Pause, suspend or restore | STF:`mentorship.mentor.review`; safety cases STF:`mentorship.safeguarding.handle` | `action`, `reason`, `case_id?`, `cancel_bookings` | 200 | 403 own profile | IK, audit `mentor.restricted` |
+| MNT-P52 | `POST /v1/staff/mentors/{mentorId}/state` | Pause, suspend or restore | STF:`mentorship.mentor.review`; safety cases STF:`mentorship.safeguarding.handle` | `action`, `reason`, `case_id?`, `cancel_bookings` | 200 | 403 own profile; 422 `cancel_bookings` false on a safety suspension. Only the safeguarding permission clears the block on sessions with minors | IK, audit `mentor.restricted` |
 | MNT-P53 | `GET /v1/orgs/{orgId}/mentorship-programmes/{programmeId}/sessions` | Session dates for supervisors | ORG: named supervisor | `from`, `to` | 200 times and pairs, no questions | — | audit read |
 | MNT-P54 | `GET /v1/mentoring-sessions/{sessionId}/export` | Own copy of shared notes | PTY | `format=pdf,html` | 200 file | — | RL-HEAVY |
 
@@ -314,4 +314,4 @@ Example, MNT-P37, one match:
 | MNT-V01 | `mentorship.booking.confirmed` | Status `confirmed`, or a confirmed booking moved | `booking_id, session_id, mentor_account_id, mentee_account_id, starts_at, ends_at, order_line_id, programme_id, involves_minor, change=new,moved` | PAY: notes the date from which release is counted. PLT: calendar, room, reminders. MSG: thread, with supervisor when a minor takes part | `moved` replaces the earlier times by version |
 | MNT-V02 | `mentorship.session.completed` | Booking `completed` or `mentee_no_show` | `booking_id, session_id, mentee_account_id, order_line_id, ended_at, outcome=held,mentee_no_show, release_paused` | PAY: release after the hold unless paused. CAR: completes the linked item when `held`. PLT: follow-up when `held` | Published again with a higher version when a problem opens or is settled |
 | MNT-V03 | `mentorship.booking.cancelled` | A confirmed booking ends without a session by any other cause, or a problem is settled with a refund | `booking_id, session_id, order_line_id, end_kind, refund_percent, starts_at` | PAY: refunds that share once. PLT: frees time, tells the other party | PAY keys on `booking_id` and version |
-| MNT-V04 | `mentorship.mentor.status_changed` (added) | Approved, paused, suspended, restored or closed | `mentor_id, account_id, status, reason_class` | IDN: capability `mentor`. PLT: index. PAY: seller offers | Priority queue; a suspension must reach search in 5 minutes |
+| MNT-V04 | `mentorship.mentor.status_changed` (added) | Approved, paused, suspended, restored or closed | `mentor_id, account_id, status, reason_class` | IDN: capability `mentor`. PLT: index. PAY: seller offers | Priority queue; any state that leaves search must reach it within 10 seconds |
