@@ -56,7 +56,7 @@ One statement by one person that something is wrong.
 
 ### TRS-E02 ModerationCase
 
-The work item that leads to one decision about one subject. Child lists: `case_evidence` (kind, frozen content or file hash, source version, captured_at, graphic flag), `case_note` (author, text(4000)), `case_information_request` (to party, question, due_at, answer) and `case_quality_review` (reviewer_id, own_outcome, agrees, comment, decided_at).
+The work item that leads to one decision about one subject. Child lists: `case_evidence` (kind, frozen content or file hash, source version, captured_at, graphic flag), `case_note` (author, text(4000)), `case_information_request` (id, to party, question, due_at, answer text(3000), file_ids ref(FileObject)[], answered_at) and `case_quality_review` (reviewer_id, own_outcome, agrees, comment, decided_at).
 
 | Attribute | Type | Rule |
 | --- | --- | --- |
@@ -128,7 +128,8 @@ One request for a second look.
 
 | Attribute | Type | Rule |
 | --- | --- | --- |
-| `action_id`? | fk(ModerationAction) | This or `report_id` is required |
+| `action_id`? | fk(ModerationAction) | Set for an appeal against a moderation action |
+| `verification_id`? | ref(ORG-E06) | Appeal of a rejected or revoked verification; exactly one of `action_id`, `report_id`, `verification_id` |
 | `report_id`? | fk(Report) | Reporter's appeal on an S0 or S1 report |
 | `appellant_id`? | ref(Account) | Empty for a banned person with a signed link |
 | `party` | enum(affected, organization, reporter) | |
@@ -144,7 +145,7 @@ One request for a second look.
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (`action_id`, `party`); (`report_id`) |
+| Unique | (`action_id`, `party`); (`report_id`); (`verification_id`) |
 | Relationships | Leads to a new or reversed action |
 | Indexes | (`status`, `due_at`); (`appellant_id`) |
 | Life cycle | submitted → in_review → decided; submitted or in_review → withdrawn |

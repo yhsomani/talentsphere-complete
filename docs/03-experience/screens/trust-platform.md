@@ -87,7 +87,7 @@ flowchart LR
 | Layout | LT-DETAIL: decision in the main column, dates and appeal in the side column |
 | Sections and components | What we decided; content concerned; rule with link to its version; facts; whether software helped; effect and end; what still works; appeal form or status (CMP-41); outside routes; a question from us with its answer form |
 | Data | TRS-E03, TRS-E04, TRS-E11 |
-| Actions | TRS-P04, TRS-P05, TRS-P06 |
+| Actions | TRS-P04, TRS-P05, TRS-P06, TRS-P12 |
 | Validation | TRS-F03 table |
 | States | Too late: "The time to appeal ended on 9 February 2027. If you have new facts, contact support." Sent: "Your appeal is in. A person who did not take part in the decision will answer by 16 January." |
 | Small screen | Appeal button fixed at the bottom |

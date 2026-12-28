@@ -45,7 +45,7 @@ flowchart TD
 | Layout | LT-FOCUS, two steps: "About it", "Is it one of these?" (only when there are matches) |
 | Components | CMP-04, CMP-08 type with one-line explanations, CMP-06, match cards CMP-24 with "Ask to join" |
 | Data | ORG-E01, ORG-E02, ORG-E03 |
-| Actions | Create: ORG-P01 |
+| Actions | Create: ORG-P01; ask to join: ORG-P12 |
 | States | Success: ORG-S02 with "Only your team can see this until you verify and publish" |
 | Analytics events | `organization_created` with type and country |
 | Features | ORG-F01 |

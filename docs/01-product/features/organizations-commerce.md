@@ -30,7 +30,7 @@ The type selects which modules are offered and which verification evidence is as
 | ORG-B04 | Every organization record carries `org_id`. A request reads or writes only the organization of the active context. No context covers two organizations | Tenant isolation |
 | ORG-B05 | One account has at most one membership in one organization. Several roles and units sit inside that membership | One place to remove access |
 | ORG-B06 | A person can grant only permissions they hold themselves, and only inside their own unit scope. Only an owner can grant or remove `org_owner` | Stops privilege escalation |
-| ORG-B07 | An invitation is bound to one email address, works once and expires after 14 days (config). Its secret is stored only as a hash | A forwarded or old link must not open a tenant |
+| ORG-B07 | An invitation is bound to one email address, works once and expires after 14 days (config), 7 days for an ownership transfer (config). Its secret is stored only as a hash | A forwarded or old link must not open a tenant |
 | ORG-B08 | Units form one tree, at most 6 levels deep including the root (config). A role granted at a unit applies to that unit and everything below it, never upwards or sideways | Predictable scope |
 | ORG-B09 | A unit policy may be stricter than its parent's, never looser. No organization policy can weaken a platform rule | Central control; lawful operation |
 | ORG-B10 | An unverified organization may have at most 10 members (config). It cannot publish jobs, issue credentials, confirm claims about people, sell, have its page indexed or contact candidates | An unproven body must not reach the public in its own name |

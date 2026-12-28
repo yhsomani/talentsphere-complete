@@ -49,6 +49,9 @@ The tenant. Every other organization record points to it.
 | `verified_until`? | date | |
 | `logo_file_id`? | ref(FileObject) | |
 | `domains` | child list | `domain` text(253), `method` enum(dns, mailbox), `state` enum(waiting, proven, lost), `proven_at`?, `last_checked_at`?, `fail_days` int |
+| `close_requested_by`? | ref(Membership) | The owner who asked to close |
+| `close_answer`? | enum(waiting, agreed, refused) | Set when another owner must answer |
+| `access_requests` | child list | `account_id`, `note`? text(500), `state` enum(open, accepted, declined), `decided_by`?, `invitation_id`?, `created_at` |
 
 | Aspect | Value |
 | --- | --- |
@@ -125,7 +128,7 @@ A one-time offer of membership to one address.
 | `message`? | text(500) | |
 | `membership_ends_on`? | date | |
 | `state` | enum(pending, accepted, declined, revoked, expired) | |
-| `opens_at`?, `expires_at` | timestamptz | `opens_at` is used after an accepted offer; expiry 14 days after opening (config) |
+| `opens_at`?, `expires_at` | timestamptz | `opens_at` is used after an accepted offer; expiry 14 days after opening, 7 days for an ownership transfer (config) |
 | `resend_count` | int | 0 to 3 |
 | `replaces_owner_id`? | fk(Membership) | Ownership transfer: this owner's role ends on acceptance |
 | `offer_id`? | ref(Offer) | When made from REC-V04 |
@@ -201,7 +204,7 @@ One version of the public page.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | `page_version` | int | |
-| `state` | enum(draft, published, superseded) | |
+| `state` | enum(draft, published, superseded, unpublished) | |
 | `summary` | text(2000) | 50 or more to publish |
 | `sections` | json | Up to 12 blocks: text, benefits, places, media, programmes |
 | `links` | child list | Up to 5: `label` text(60), `url` |
@@ -214,7 +217,7 @@ One version of the public page.
 | Unique | `(org_id, language, page_version)`; one `published` and one `draft` per language |
 | Relationships | Organization |
 | Indexes | `(org_id, state)` |
-| Life cycle | draft → published → superseded; the last 20 versions are kept |
+| Life cycle | draft → published → superseded; published → unpublished; the last 20 versions are kept |
 | Privacy class | P0 when published |
 | Retention | With the organization |
 | On erasure | DEL-OWNER |
@@ -312,7 +315,7 @@ Learning that an organization gives to people, with one child row per recipient.
 | `standing` | bool | New unit members are added |
 | `seat_source` | enum(licence, purchase, free) | |
 | `state` | enum(draft, active, closed, cancelled) | |
-| `recipients` | child list | `account_id`, `state` enum(waiting_seat, assigned, started, completed, waived, ended), `cause`?, `entitlement_id`?, `enrolment_id`?, `reports_result` (copied at start), `percent` int, `completed_on`?, `passed`?, `waive_reason`? |
+| `recipients` | child list | `account_id`, `state` enum(waiting_seat, assigned, started, completed, waived, ended), `cause`?, `entitlement_id`?, `enrolment_id`?, `reports_result` (copied at start), `completed_on`?, `passed`?, `waive_reason`? |
 
 | Aspect | Value |
 | --- | --- |
@@ -339,6 +342,7 @@ Work facts of one member and the skills they agreed to share.
 | `starts_on`, `ends_on`? | date | |
 | `sharing` | child list | `person_skill_id` ref(PersonSkill), `shared_since`. Only the person writes it. No row is kept for a refusal |
 | `sharing_consent_id`? | ref(ConsentRecord) | Purpose `workforce_skills`. Never returned to the employer |
+| `corrections` | child list | `field`, `note` text(1000), `state` enum(open, corrected, kept), `opened_at`, `closed_at`?, `answer`? |
 
 | Aspect | Value |
 | --- | --- |
