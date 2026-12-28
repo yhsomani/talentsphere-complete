@@ -103,7 +103,7 @@ flowchart TD
 **Purpose:** Open a private workspace  
 **Access:** Adult with verified email and second factor; others are taken there first and return  
 **Entry/navigation:** Context switcher, employer and institution pages / ORG-S02  
-**Route:** /organizations/new · **Features:** ORG-F01 · **Actions:** Create: ORG-P01  
+**Route:** /organizations/new · **Features:** ORG-F01 · **Actions:** Create: ORG-P01; ask to join: ORG-P12  
 **Fields:** 6 · **Validation:** Field constraints in source.  
 **States:** Success: ORG-S02 with 'Only your team can see this until you verify and publish'
 
@@ -117,7 +117,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/provider error; preserve safe inputs; retry or check status"]
  G -->|Retry/status| E
  F -->|Yes| H["ORG-S01 — Create organization"]
- H --> I["User interaction: Create: ORG-P01"]
+ H --> I["User interaction: Create: ORG-P01; ask to join: ORG-P12"]
  I --> J{Input, business and financial validation passes?}
  J -->|No| K["Show source field errors; retain safe inputs; do not initiate payment/write"]
  K --> H

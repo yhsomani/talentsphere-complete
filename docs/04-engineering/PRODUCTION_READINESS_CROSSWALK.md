@@ -2,7 +2,8 @@
 
 **Status:** proposed documentation index and traceability aid  
 **Scope:** supplied production-readiness requirements, interaction catalogue and launch checklist  
-**As-of date for external legal-source check:** 2026-12-26
+**As-of date for external legal-source check:** 2026-12-26  
+**Launch-item titles:** read from the source video frames; the numbering matches [requirements traceability §7](../05-project-management/REQUIREMENTS_TRACEABILITY.md#launch-checklist)
 
 ## 1. Purpose and authority
 
@@ -152,41 +153,41 @@ The canonical launch gate is `docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md` 
 
 | # | Source launch point | Canonical owner and mapping | Coverage |
 |---:|---|---|---|
-| 1 | Privacy policy | Security Specification §12; Deployment and Operations §17 | Covered as a required launch artifact; lawyer approval and publication evidence required. |
-| 2 | Terms of service | Security Specification §12; Deployment and Operations §17 | Covered as a required launch artifact; lawyer approval and acceptance evidence required. |
-| 3 | Unsubscribe mechanism | Deployment and Operations §17 (one-step marketing unsubscribe); notification/email rules in UX and platform features | Covered for marketing messages; verify each channel and message type before launch. |
-| 4 | Compliant unsubscribe for marketing email | Deployment and Operations §17; Security Specification §12 | Covered; test that the control works and that suppression takes effect. |
-| 5 | Data-retention limits | Data Architecture §§13–15; Data Dictionary retention classes; NFR privacy/recovery requirements | Covered |
-| 6 | Remove misleading countdown mechanisms | Deployment and Operations §17 (no false countdown/scarcity claims); UX ethical principles | Covered |
-| 7 | Eliminate manipulative countdown timers | Deployment and Operations §17; UX ethical principles | Covered |
-| 8 | Keyboard navigation | Accessibility §§3–9; Design System component rules | Covered |
-| 9 | Do not display third-party customer logos without authorisation | Deployment and Operations §17 (no unsupported customer-logo claims); licensing governance | Covered as a prohibition; evidence of logo permission remains a launch artefact. |
-| 10 | Verify applicable legal and content requirements; source-video title unreadable | Security Specification §§11–13; Risks and Open Decisions §7 | **Open source item**; the video does not identify the exact legal/content label. Do not guess it. Resolve from the original source before claiming closure. |
-| 11 | Verify image, font and code licences | Deployment and Operations §17; Security Specification §9.3/§12 | Covered |
-| 12 | Remove dark patterns | UX Specification §10 (ED-01 to ED-16 and reviewer checklist); Deployment and Operations §17 (independent review record required before public launch); G.S.R. 789(E) where e-commerce rules apply | Covered as an internal design gate; the review must be performed and evidenced for each applicable journey. Where counsel classifies TalentSphere as an e-commerce entity, the annual self-audit and prominently displayed certificate effective 1 January 2027 must also be assessed and completed. |
-| 13 | Label AI-generated content where appropriate | Security Specification §8.11, CTL-36/37; Business Rules AI provisions; G.S.R. 120(E) applicability review below | Covered as a product principle; the legal definition, exceptions, intermediary scope and exact label/provenance duties require counsel review. |
-| 14 | Obtain explicit acknowledgement of applicable terms | Deployment and Operations §17; Business Rules consent rules; Data Dictionary consent record | Covered |
-| 15 | Provide accessible links to privacy policy and terms | Deployment and Operations §17; Accessibility; Design System link rules | Covered |
-| 16 | Establish a refund policy | Business Model; domain feature specifications for commerce/payments; Deployment and Operations §17 | Covered as policy scope; commercial values require owner approval. |
-| 17 | Make subscriptions easy to cancel | Business Model; payment/entitlement features; Deployment and Operations §17 | Covered as a launch condition; verify end-to-end behaviour and cancellation evidence. |
-| 18 | Stop collecting unnecessary personal information | Data Architecture §§2, 13–15; Security Specification §§7–8 | Covered |
-| 19 | Remove fake reviews | Business Rules; Security Specification §8.12; Deployment and Operations §17 | Covered |
-| 20 | Remove unsupported product and marketing claims | Business Rules; BRD assumptions; Deployment and Operations §17 | Covered |
-| 21 | Parental consent before collecting children's data where required | Business Rules GEN-B06/07; Security Specification §8.14; Access Control guardian rules | Covered as a strict product rule; legal age/consent applicability needs counsel review. |
-| 22 | Maintain evidence of terms acceptance | Data Dictionary consent record; Business Rules; Deployment and Operations §17 | Covered |
-| 23 | Audit open-source licence obligations | Deployment and Operations §17; Security Specification §9.3 | Covered |
-| 24 | Keep marketing consent separate from service consent | Business Rules GEN-B03/04; Security Specification §§8.15 and 12; Deployment and Operations §17 | Covered |
-| 25 | Never claim SOC 2 certification without proof | Deployment and Operations §17; Security Specification §12 | Covered |
-| 26 | Prevent unauthorised use of customer data | Business Rules; Data Architecture; Security Specification §§7–8 | Covered |
-| 27 | Define customer-data use for AI training | Business Model; Business Rules; Security Specification §8.11 (supplier no-training and data controls) | Covered; contractual permission and legal basis must be verified for each provider/use case. |
-| 28 | Disclose automatic subscription renewals | Business Model; commerce/payment feature specifications; Deployment and Operations §17 | Covered as a launch disclosure; price, period and renewal date require owner approval. |
-| 29 | Audit third-party SDKs | Security Specification §9.3; Deployment and Operations §§9 and 17 | Covered |
-| 30 | Establish data-processing agreements | Security Specification §§9.3 and 12; Deployment and Operations §17 | Covered as a launch prerequisite. |
-| 31 | Prevent non-essential trackers before required consent | Business Rules; Security Specification §§7–8; Deployment and Operations §17 | Covered |
-| 32 | Publish accurate subprocessor list | Security Specification §9.3; Deployment and Operations §17 | Covered as a launch prerequisite; list must match signed processor records. |
-| 33 | Publish realistic uptime commitments | NFR; Observability and Reliability §§3–5; Deployment and Operations §17 | Covered; do not publish a commitment until measurement, dependencies, exclusions and approval are defined. |
-| 34 | Remove hidden fees | Business Model; commerce/payment feature specifications; UX payment pattern; Deployment and Operations §17 | Covered |
-| 35 | Publish genuine business contact information | Deployment and Operations §17; Security Specification §12 | Covered as a launch prerequisite; verify legal entity and contact channel. |
+| 1 | Privacy policy | Security Specification §8.15 and §12; Deployment and Operations §17 | Covered as a required launch artifact; lawyer approval and publication evidence required. |
+| 2 | Terms of service | Security Specification §12; TRS-F07; Deployment and Operations §17 | Covered as a required launch artifact; lawyer approval and acceptance evidence required. |
+| 3 | Cookie banner | Security Specification §8.15; CTL-71; Deployment and Operations §17 | Covered; banner obligation is open in CF-19. |
+| 4 | Unsubscribe option in marketing e-mail | PLT-F01; Deployment and Operations §17 | Covered; the link expiry is open in CF-30. |
+| 5 | Data-retention limits | Security Specification §8.16; Data Architecture §§13–15; Data Dictionary retention classes | Covered; open points in CF-20. |
+| 6 | Colour contrast | Accessibility AX-09; Design System §2 | Covered; verify on every theme and in e-mail. |
+| 7 | No fake countdown timers | UX Specification §10; Deployment and Operations §17 | Covered |
+| 8 | Alternative text | Accessibility Specification | Covered; verify on published content. |
+| 9 | Keyboard navigation | Accessibility AX-04; Design System component rules | Covered |
+| 10 | Permission for third-party logos | Business Rules GEN-B55; Deployment and Operations §17 | Covered as a rule; no record field for the permission is defined yet. |
+| 11 | Image, font and code licences | CTL-51; Security Specification §9.3 and §12; Deployment and Operations §17 | Covered |
+| 12 | Data access and deletion requests | Security Specification §8.15; CTL-57; Deployment and Operations §17 | Covered; verify export and erasure end to end. |
+| 13 | No dark patterns | UX Specification §10 (ED-01 to ED-16 and reviewer checklist); Deployment and Operations §17; G.S.R. 789(E) where e-commerce rules apply | Covered as an internal design gate; the review must be performed and evidenced for each applicable journey. Where counsel classifies TalentSphere as an e-commerce entity, the annual self-audit and prominently displayed certificate effective 1 January 2027 must also be assessed and completed. |
+| 14 | Labels on AI-generated content | Business Rules GEN-B53; Security Specification §8.11, CTL-36/37; G.S.R. 120(E) note below | Covered as a product principle; the legal definition, exceptions, intermediary scope and exact label/provenance duties require counsel review. |
+| 15 | Agreement to privacy policy and terms, both linked | Security Specification §12; information architecture §2; Deployment and Operations §17 | Covered; open points in CF-18. |
+| 16 | Refund policy | PAY-B02; Security Specification §12; Deployment and Operations §17 | Covered as policy scope; commercial values require owner approval. |
+| 17 | Easy cancellation | PAY-B15; Deployment and Operations §17 | Covered as a launch condition; verify end-to-end behaviour and cancellation evidence. |
+| 18 | Only necessary data | Business Rules GEN-B06; Security Specification §8.15 | Covered |
+| 19 | No fake reviews | Business Rules GEN-B56; Security Specification §8.12; Deployment and Operations §17 | Covered |
+| 20 | No unsupported claims | Business Rules GEN-B56; Deployment and Operations §17 | Covered; no claims register is defined yet. |
+| 21 | Parental consent where required | Business Rules GEN-B07; Security Specification §8.14; Access Control guardian rules | Covered as a strict product rule; legal age/consent applicability needs counsel review. |
+| 22 | Records of terms acceptance | Security Specification §8.15; Data Dictionary consent record; Deployment and Operations §17 | Partial; the record of each accepted document version is open in CF-18. |
+| 23 | Open-source licences | CTL-51; Security Specification §9.3; Deployment and Operations §17 | Covered |
+| 24 | Separate marketing consent | Business Rules GEN-B54; Security Specification §8.15; Deployment and Operations §17 | Covered; the consent record lacks channel (CF-31). |
+| 25 | No false SOC 2 claim | Business Rules GEN-B56; Security Specification §12; Deployment and Operations §17 | Covered |
+| 26 | Copyright agent registration (DMCA) | Security Specification §8.6 and §12; Deployment and Operations §17 | Covered as a launch item; whether it applies needs counsel review. |
+| 27 | No unauthorised AI training | Business Rules GEN-B57; Security Specification §8.11 | Covered; contractual permission and legal basis must be verified for each provider and use case (CF-31). |
+| 28 | Disclosure of automatic renewal | PAY-B25; Deployment and Operations §17 | Covered as a launch disclosure; price, period and renewal date require owner approval. |
+| 29 | Audit of SDKs and tracking | CTL-71; Security Specification §9.3; Deployment and Operations §17 | Covered |
+| 30 | Data-processing agreements | Security Specification §9.3 and §12; Deployment and Operations §17 | Covered as a launch prerequisite. |
+| 31 | Trackers wait for consent | CTL-71; Security Specification §8.15; Deployment and Operations §17 | Covered |
+| 32 | Subprocessor list | Security Specification §9.3 and §12; Deployment and Operations §17 | Covered as a launch prerequisite; no publication page is defined yet. |
+| 33 | Realistic uptime commitment | Business Rules GEN-B58; Observability and Reliability §§3–5; Deployment and Operations §17 | Covered; do not publish a commitment until measurement, dependencies, exclusions and approval are defined. |
+| 34 | No hidden fees | Business Rules GEN-B40; Deployment and Operations §17 | Covered |
+| 35 | Business contact details | Security Specification §12; Deployment and Operations §17 | Covered as a launch prerequisite; verify legal entity and contact channel. |
 
 ## 6. Specific gaps and owner actions
 
@@ -197,7 +198,6 @@ The following are the concrete gaps identified by this crosswalk. These are reco
 | Password-reset link decision | The conditional technical lifecycle is now specified in Security §8.1 and CTL-73; the choice to offer links remains unresolved in CF-22. | Owner decides whether link-based reset is offered. Until approved, retain the existing code-based flow and CTL-05. If approved, implement and verify CTL-73 before enabling it. | `docs/02-architecture/SECURITY_SPECIFICATION.md`; `docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md` |
 | CDN decision and evidence | Edge caching and public delivery exist in the architecture; a concrete supplier is not necessarily selected. | Keep provider-neutral requirements; record provider choice, purge propagation, private-content exclusion, origin protection, failover and cost evidence before procurement. | `docs/02-architecture/SYSTEM_ARCHITECTURE.md` |
 | MI-09 particle feedback | The design-system record calls it proposed and links CF-21. | Resolve CF-21 with the product owner; otherwise keep the effect out of implementation. | `docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md` and Design System |
-| Source checklist item 10 | Original video title is unreadable in the supplied source. | Reinspect the original video/source and record the exact point; do not infer the missing title. | `docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md` |
 | Legal source currency and applicability | A limited official-source check of the DPDP Act commencement notification, DPDP Rules 2025 commencement schedule and 2026 IT Rules amendment is recorded in this file and linked from the risk register. This is not a complete jurisdictional review and does not determine TalentSphere's legal role or compliance. | Maintain dated primary-source references; have qualified Indian counsel assess TalentSphere's actual processing, intermediary and product roles, later notices, required documents and launch obligations; repeat the review before entering another jurisdiction. | `docs/02-architecture/SECURITY_SPECIFICATION.md` and `docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md` |
 
 ## 7. India legal-source verification note

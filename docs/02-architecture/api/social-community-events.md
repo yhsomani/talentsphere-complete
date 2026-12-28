@@ -39,16 +39,16 @@ Three rules hold for every operation here. A record of a blocked pair answers 40
 | SOC-P29 | DELETE `/v1/comments/{commentId}` | Delete own comment | USR OWN | — | 204 | — | RL-WRITE |
 | SOC-P30 | GET `/v1/me/shareable-achievements` | What can be shared now | USR OWN | `proof_type`; sort `-awarded_at` | 200 items with state | — | RL-READ |
 | SOC-P31 | POST `/v1/me/achievement-drafts` | Prepare a card | `social.post.create` OWN of proof | `proof_type`, `proof_id` | 201 private draft post with live card | 409 `state_conflict` when not current | RL-WRITE |
-| SOC-P32 | POST `/v1/articles` | Start a draft | `social.article.publish` | `title`? and any draft attribute | 201 article | — | RL-WRITE / IK |
+| SOC-P32 | POST `/v1/articles`; `DELETE /v1/articles/{articleId}` by the author deletes a draft or published article and the online copy of its issue; `GET /v1/me/articles` and `/v1/me/articles/{articleId}` read own drafts, scheduled and published items | Start a draft | `social.article.publish` | `title`? and any draft attribute | 201 article | — | RL-WRITE / IK |
 | SOC-P33 | PATCH `/v1/articles/{articleId}` | Save or change | USR OWN, or `social.org_update.manage` | Attributes of SOC-E09; `correction_note` | 200 article | 422 note missing | RL-WRITE / v |
 | SOC-P34 | POST `/v1/articles/{articleId}/publish` | Publish or unpublish | `social.article.publish` OWN, or `social.org_update.publish` | `action` publish or unpublish; `announce` bool | 200 article | 422 missing declarations | RL-WRITE / IK |
 | SOC-P35 | GET `/v1/public/articles/{articleId}` | Read an article | PUB when `public`, else USR | — | 200 article, sources, correction note | — | RL-READ |
-| SOC-P36 | POST `/v1/newsletters` | Create | `social.newsletter.publish` | `name`, `description`, `lang`, `rhythm` | 201 newsletter | 409 `duplicate`; 422 no article yet | RL-WRITE / IK |
+| SOC-P36 | POST `/v1/newsletters`; `GET /v1/me/newsletters` lists own newsletters with issues and delivery counts | Create | `social.newsletter.publish` | `name`, `description`, `lang`, `rhythm` | 201 newsletter | 409 `duplicate`; 422 no article yet | RL-WRITE / IK |
 | SOC-P37 | PATCH `/v1/newsletters/{newsletterId}` | Change, pause, close | As SOC-P36, OWN | `description`, `rhythm`, `state` | 200 newsletter with `subscriber_count` | — | RL-WRITE / v |
 | SOC-P38 | POST `/v1/newsletters/{newsletterId}/issues` | Send an issue or a test | As SOC-P36, OWN | `article_id`, `test` bool | 202 operation | 422 SOC-B26 | RL-HEAVY / IK / `social.newsletter.send` |
 | SOC-P39 | POST `/v1/public/newsletters/{newsletterId}/subscriptions` | Subscribe | PUB; `platform` needs USR | `channel`, `email`? | 202, always the same words | — | 5 an hour per IP address |
 | SOC-P40 | POST `/v1/public/newsletter-subscriptions/confirm` | Confirm from the mailbox | PUB with token | `token` | 200 newsletter name | 404 used or older than 7 days | RL-AUTH |
-| SOC-P41 | POST `/v1/public/newsletter-subscriptions/{token}/unsubscribe` | One-click leave | PUB with token | Empty body, or the one-click form body from a mail program | 200, also when repeated | — | RL-READ; no CSRF check |
+| SOC-P41 | POST `/v1/public/newsletter-subscriptions/{token}/unsubscribe`; a signed-in subscriber leaves with `DELETE /v1/me/newsletter-subscriptions/{newsletterId}` | One-click leave | PUB with token; the signed-in route: USR OWN | Empty body, or the one-click form body from a mail program | 200, also when repeated | — | RL-READ and no CSRF check for the token route; the signed-in route: RL-WRITE with the CSRF check |
 | SOC-P42 | GET `/v1/topics` | Find topics | PUB | `q`, `skill_id`, `followed` | 200 list | — | RL-SEARCH |
 | SOC-P43 | GET `/v1/topics/{slug}/posts` | Topic content | PUB for public items | `mode`, `kind` | 200 items | 404 blocked topic; 301 merged | RL-READ |
 | SOC-P44 | GET `/v1/me/mention-suggestions` | Who can be mentioned | `social.post.create` | `q` 2 or more characters; limit 10 | 200 people and organizations | — | RL-SEARCH |
@@ -143,7 +143,7 @@ Context threads are opened, reopened and ended by an interface call in the same 
 | MSG-P08 | PUT `/v1/conversations/{id}/read` | Mark read | USR PTY | `message_id` | 204 | — | RL-WRITE |
 | MSG-P09 | PATCH `/v1/conversations/{id}/me` | Mute, archive, clear, leave | USR PTY | `muted_until`, `archived`, `clear`, `leave` | 200 own view | 409 leaving a context thread | RL-WRITE |
 | MSG-P10 | GET `/v1/me/messages/search` | Search own messages | USR | `q` 2 or more, `person_id`, `file`, `after`, `before` | 200 hits with conversation | — | RL-SEARCH |
-| MSG-P11 | GET `/v1/me/message-requests` | Requests received or sent | USR OWN | `direction`, `source`; sort `-created_at` | 200 list with shared facts and sender age of account | — | RL-READ |
+| MSG-P11 | GET `/v1/me/message-requests` | Requests received or sent. `source` includes group invitations, with group name, inviter and member count | USR OWN | `direction`, `source`; sort `-created_at` | 200 list with shared facts and sender age of account | — | RL-READ |
 | MSG-P12 | POST `/v1/me/message-requests/{id}/accept` | Accept | USR PTY recipient | — | 200 `{conversation}` | 409 `state_conflict` | RL-WRITE / IK |
 | MSG-P13 | POST `/v1/me/message-requests/{id}/decline` | Decline | USR PTY recipient | `block` bool | 204 | 409 `state_conflict` | RL-WRITE |
 | MSG-P14 | GET `/v1/me/contact-rule` | Read choices | USR OWN | — | 200 MSG-E05 | — | RL-READ |
@@ -155,7 +155,7 @@ Context threads are opened, reopened and ended by an interface call in the same 
 | MSG-P20 | POST `/v1/conversations/{id}/participants` | Add or invite | Group administrator | `account_ids` | 200 `added`, `invited` | 422 over 50 | RL-OUT / IK |
 | MSG-P21 | DELETE `/v1/conversations/{id}/participants/{accountId}` | Remove from a group | Group administrator | — | 204 | — | RL-WRITE |
 | MSG-P22 | POST `/v1/conversations/{id}/reports` | Report messages | `trust.report.create` PTY | `message_ids` 1 to 50, `include_neighbours` bool, `reason`, `text`? 1,000 | 201 `report_ref`, copied messages | — | RL-WRITE / IK |
-| MSG-P23 | POST `/v1/messages/{id}/link-check` | Check a link before opening | USR PTY | `url` | 200 `safety`, reason | — | RL-SEARCH |
+| MSG-P23 | POST `/v1/messages/{id}/link-check` | Check a link before opening. `disputed` true records that the person says the warning on this message is wrong | USR PTY | `url`, `disputed`? | 200 `safety`, reason | — | RL-SEARCH |
 | MSG-P24 | WebSocket `/v1/conversations/socket` | Live messages, read state, presence | USR | Client: `subscribe`, `delivered`, `ping`. Server: `message`, `state`, `access_ended` | 101 | Close code 4401 without session, 4403 after access ends | 1 socket per device |
 | MSG-P25 | POST `/v1/me/message-requests/{id}/cancel` | Take back a request | USR PTY sender | — | 204 | 409 `state_conflict` | RL-WRITE |
 | MSG-P26 | POST `/v1/me/group-invitations/{conversationId}/respond` | Join or refuse a group | USR invited | `action` accept or decline | 200 conversation, or 204 | 422 group full | RL-WRITE |
@@ -209,12 +209,12 @@ MSG-P22:
 | COM-P03 | GET `/v1/communities/{id}` | Page before and after joining | PUB when listed, else member or invited | — | 200 community, own membership, `missing` for a draft | — | RL-READ |
 | COM-P04 | PATCH `/v1/communities/{id}` | Edit, list, change type | `community.community.manage` | Attributes of COM-E01; `state` active | 200 community | 422 COM-B03 with `missing` | RL-WRITE / v |
 | COM-P05 | POST `/v1/communities/{id}/archive` | Archive or restore | Role owner | `action` archive or restore | 200 community | 409 after 12 months | RL-WRITE / `community.community.archive` |
-| COM-P06 | POST `/v1/communities/{id}/transfer` | Hand over | Role owner +SU | `account_id` of a member | 202 waits for acceptance | 422 not a member for 30 days | RL-WRITE / IK / `community.community.transfer` |
+| COM-P06 | POST `/v1/communities/{id}/transfer`; the named member answers with `POST …/transfer/respond` (`action` accept or decline) | Hand over | Role owner +SU | `account_id` of a member | 202 waits for acceptance | 422 not a member for 30 days | RL-WRITE / IK / `community.community.transfer` |
 | COM-P07 | POST `/v1/communities/{id}/memberships` | Join, ask, accept or decline an invitation | `community.membership.join` | `answers`?, `invitation_token`?, `decline` bool, `rules_accepted` true | 201 active or requested | 402 paid; 422 COM-B17 with date | RL-WRITE / IK |
 | COM-P08 | GET `/v1/communities/{id}/memberships` | Members | Members; answers `community.member.manage` | `q`, `role`, `state`; sort `name`, `-created_at` | 200 list, minors hidden from outsiders | — | RL-READ |
 | COM-P09 | PATCH `/v1/communities/{id}/memberships/{membershipId}` | Approve, decline, set role | `community.member.manage` | `state` active or declined; `role`, `role_reason` | 200 membership | 409 last owner | RL-WRITE / v / `community.member.role_changed` |
 | COM-P10 | DELETE `/v1/communities/{id}/memberships/me` | Leave | USR OWN | `keep_name` bool | 204 | 409 last owner | RL-WRITE |
-| COM-P11 | POST `/v1/communities/{id}/invitations` | Invite people or make a link | `community.member.manage` | `account_ids` up to 50, or `link` with `max_uses` and `expires_at` | 201 invitations | — | RL-OUT / IK |
+| COM-P11 | POST `/v1/communities/{id}/invitations`; `GET` lists open invitations and links with uses and expiry; `POST …/invitations/{invitationId}/revoke` ends one at once | Invite people or make a link | `community.member.manage` | `account_ids` up to 50, or `link` with `max_uses` and `expires_at` | 201 invitations | — | RL-OUT / IK |
 | COM-P12 | GET `/v1/communities/{id}/spaces` | List spaces | As COM-P03 | sort `position` | 200 list with unread counts | — | RL-READ |
 | COM-P13 | POST `/v1/communities/{id}/spaces` | Add a space | `community.community.manage` | `name`, `description`, `kind`, `who_can_write`, `position` | 201 space | 422 over 50 | RL-WRITE |
 | COM-P14 | PATCH `/v1/spaces/{spaceId}` | Change or archive | `community.community.manage` | Attributes of COM-E03 | 200 space | 409 change of `kind` with threads | RL-WRITE / v |
@@ -223,7 +223,7 @@ MSG-P22:
 | COM-P17 | GET `/v1/threads/{threadId}` | Thread and replies | As community | `parent_id` for further replies; sort `useful` for questions, `created_at` | 200 thread, first replies | — | RL-READ |
 | COM-P18 | PATCH `/v1/threads/{threadId}` | Edit; or pin, lock, move | Author; `community.content.moderate` for `pinned`, `locked`, `space_id` | `title`, `body`, `skill_ids`, `pinned`, `locked`, `space_id` | 200 thread | — | RL-WRITE / v |
 | COM-P19 | DELETE `/v1/threads/{threadId}` | Delete own thread | Author | — | 204 | — | RL-WRITE |
-| COM-P20 | POST `/v1/threads/{threadId}/replies` | Reply or answer | `community.thread.create`, member | `body`, `parent_id`?, `sources`, `ai_written` | 201 reply | 409 locked; the text is returned | RL-WRITE / IK |
+| COM-P20 | POST `/v1/threads/{threadId}/replies`; `PUT`, `DELETE /v1/threads/{threadId}/follow` follows or leaves a thread; starting or replying follows it | Reply or answer | `community.thread.create`, member | `body`, `parent_id`?, `sources`, `ai_written` | 201 reply | 409 locked; the text is returned | RL-WRITE / IK |
 | COM-P21 | PATCH `/v1/replies/{replyId}` | Edit | Author | `body`, `sources`, `ai_written` | 200 reply | — | RL-WRITE / v |
 | COM-P22 | DELETE `/v1/replies/{replyId}` | Delete own reply | Author | — | 204 | — | RL-WRITE |
 | COM-P23 | PUT `/v1/votes/{subjectType}/{subjectId}` | Vote | Member, not author | `value`, `reason`? | 200 own vote, useful count | 422 COM-B08 | RL-WRITE |
@@ -315,7 +315,7 @@ An organizer acts through the context named in `X-Acting-Context`. The permissio
 | EVT-P22 | POST `/v1/event-sessions/{sessionId}/join` | Enter the room | Confirmed registration or event role | `recording_seen` true | 200 room token, state | 409 not open yet with time | RL-WRITE |
 | EVT-P23 | POST `/v1/event-sessions/{sessionId}/questions` | Ask, or mark a question useful | In the session | `text`, `anonymous`; or `useful_for` question ID | 201 question | 409 questions closed | RL-WRITE |
 | EVT-P24 | PATCH `/v1/session-questions/{questionId}` | Answer or dismiss | `events.session.host` by event role | `state`, `answer` | 200 question | — | RL-WRITE |
-| EVT-P25 | POST `/v1/events/{eventId}/teams` | Create a team | `events.registration.create`, registered | `name`, `looking_for`? | 201 team and join code | 409 already in a team | RL-WRITE / IK |
+| EVT-P25 | POST `/v1/events/{eventId}/teams`; `GET` lists teams that filled `looking_for` and returns the caller's own team, entry and versions | Create a team | `events.registration.create`, registered | `name`, `looking_for`? | 201 team and join code | 409 already in a team | RL-WRITE / IK |
 | EVT-P26 | POST `/v1/event-teams/{teamId}/members` | Join by code or invitation | Registered | `join_code` | 200 team | 409 full, fixed or already in a team | RL-WRITE / IK |
 | EVT-P27 | DELETE `/v1/event-teams/{teamId}/members/{registrationId}` | Leave or remove | Member for self, lead for others | — | 204 | 409 after the deadline | RL-WRITE |
 | EVT-P28 | PUT `/v1/event-teams/{teamId}/entry` | Save the draft entry | Team member | A version of EVT-E07 `versions` | 200 entry, missing parts | 409 after the deadline | RL-WRITE / v |
@@ -324,7 +324,7 @@ An organizer acts through the context named in `X-Acting-Context`. The permissio
 | EVT-P31 | POST `/v1/judgements/{judgementId}/conflict` | Declare none, or a conflict | As EVT-P30 | `conflict` none or declared, `conflict_kind`? | 200 judgement; declared: recused | 409 locked | RL-WRITE |
 | EVT-P32 | PUT `/v1/judgements/{judgementId}` | Save or lock scores | As EVT-P30 | `scores`, `lock` bool | 200 judgement; others' scores after lock | 409 conflict undeclared or locked; 422 comment missing | RL-WRITE / v / `events.entry.judge` |
 | EVT-P33 | POST `/v1/events/{eventId}/judging/assignments` | Assign judges | `events.event.manage` | `auto` with `per_entry`, or pairs | 200 assignments, proposed conflicts, gaps | 422 fewer judges than published | RL-HEAVY / IK |
-| EVT-P34 | POST `/v1/events/{eventId}/results/compute` | Compute ranks | `events.result.publish` | — | 200 preview with blockers | — | RL-HEAVY |
+| EVT-P34 | POST `/v1/events/{eventId}/results/compute`; `GET /v1/events/{eventId}/results/desk` returns judge assignments, gaps, open integrity reviews and appeals | Compute ranks | `events.result.publish` | — | 200 preview with blockers | — | RL-HEAVY |
 | EVT-P35 | POST `/v1/events/{eventId}/results/publish` | Publish provisional or final | `events.result.publish`; 2P with prize or credential | `stage`, `accepted_exceptions` | 200 result version | 409 open reviews, missing judgements, running evaluations | RL-WRITE / IK / `events.result.publish` |
 | EVT-P36 | GET `/v1/public/events/{eventId}/results` | Results | PUB for chosen names; USR sees own row | `version`? | 200 rows, method, version, reason of change | — | RL-READ |
 | EVT-P37 | POST `/v1/competition-entries/{entryId}/appeals` | Appeal or answer a review | Entry member | `text` 50 to 2,000, `file_ids`? | 201 appeal | 422 after 48 hours | RL-WRITE / IK |
@@ -333,9 +333,9 @@ An organizer acts through the context named in `X-Acting-Context`. The permissio
 | EVT-P40 | POST `/v1/events/{eventId}/contest/rejudge` | Judge again after a task error | `events.result.change` | `question_version_id`, `action` rejudge or remove_task, `reason` | 202 operation, attempts affected | — | RL-HEAVY / IK / `events.result.change` |
 | EVT-P41 | GET `/v1/leaderboards/{leaderboardId}` | Read a board | PUB | — | 200 rows, method, period, participants; own rank for USR | 404 while under 10 rows | RL-READ |
 | EVT-P42 | PUT `/v1/leaderboards/{leaderboardId}/participation` | Choose how to appear | `events.leaderboard.join` | `display`, `alias`? | 200 own row | 403 name or alias under 18; 422 alias refused | RL-WRITE |
-| EVT-P43 | POST `/v1/events/{eventId}/booths` | Invite or create a booth | `events.event.manage`, or ORG:`events.booth.manage` for own | Attributes of EVT-E10 | 201 booth | 409 organization not verified | RL-WRITE / IK |
+| EVT-P43 | POST `/v1/events/{eventId}/booths`; `GET` of the same route lists open booths with jobs and expected wait | Invite or create a booth | `events.event.manage`, or ORG:`events.booth.manage` for own; GET: registered attendees of the fair | Attributes of EVT-E10 | 201 booth | 409 organization not verified | RL-WRITE / IK |
 | EVT-P44 | PATCH `/v1/fair-booths/{boothId}` | Edit, open, pause, close | ORG:`events.booth.manage` | Attributes; `state` | 200 booth | — | RL-WRITE / v |
-| EVT-P45 | POST `/v1/fair-booths/{boothId}/queue` | Join the queue or take a slot | Registered, 18 or older | `share_profile` true, `share_resume_version_id`?, `share_contact`, `slot_at`? | 201 place and expected wait | 422 EVT-B26 | RL-WRITE / IK |
+| EVT-P45 | POST `/v1/fair-booths/{boothId}/queue`; `GET` for booth staff returns the queue count, the current visitor and visitors who agreed to contact | Join the queue or take a slot | Registered, 18 or older; GET: ORG:`events.booth.manage`, booth staff | `share_profile` true, `share_resume_version_id`?, `share_contact`, `slot_at`? | 201 place and expected wait | 422 EVT-B26 | RL-WRITE / IK |
 | EVT-P46 | GET `/v1/me/fair-queue` | My places | USR OWN | `event_id` | 200 places, call, meeting link | — | RL-READ |
 | EVT-P47 | PATCH `/v1/me/fair-queue/{queueEntryId}` | Accept a call, leave, change sharing | USR OWN | `action` accept, more_time (once) or leave; sharing attributes | 200 place | 409 call ended | RL-WRITE |
 | EVT-P48 | POST `/v1/fair-booths/{boothId}/call-next` | Call the next visitor | ORG:`events.booth.manage`, booth staff | — | 200 visitor with shared data; 204 empty queue | 409 own meeting still open | RL-WRITE / IK |

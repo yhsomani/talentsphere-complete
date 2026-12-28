@@ -542,7 +542,7 @@ erDiagram
 | `starts_on`?, `needed_by`?, `closes_on` | date | Closes 2–60 days ahead |
 | `client_provides`? | text(1000) | — |
 | `visibility` | enum(public, invited) | — |
-| `invited_account_ids` | child: `account_id`, `state` enum(sent, declined, proposed) | At most 25 |
+| `invited_account_ids` | child: `account_id`, `state` enum(sent, declined, proposed), `decline_reason`? text(500) | At most 25 |
 | `places` | int | 1–10, default 1 |
 | `questions` | child: `asked_by`, `text`, `answer`?, `at` | Shown to every reader |
 | `proposal_count` | int | Derived; pause at 50 (config) |

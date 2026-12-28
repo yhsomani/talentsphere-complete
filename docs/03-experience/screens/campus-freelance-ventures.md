@@ -386,7 +386,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | Route, layout | `/campus/season/{seasonCode}` · LT-SETTINGS |
 | Purpose, access | Own choice, facts, offers and appeals · `campus.drive.join` |
 | Path | From CAM-S15, CAM-S16 → CAM-S15 |
-| Sections | Policy text; choice; academic facts with date of import and "Something is wrong"; offers (platform, own, "Your institution says you accepted… Is this right?"); appeals with status and due date; history |
+| Sections | Policy text; choice; academic facts with date of import and "Something is wrong"; offers (platform, own, "Your institution says you accepted… Is this right?"); appeals with status, due date and "Withdraw"; history |
 | Data · actions | CAM-E10, CAM-E12, CAM-E13 · CAM-P41, CAM-P45, CAM-P46, CAM-P47, CAM-P51 |
 | States | Success after opting out: "You are opted out. You can come back until 2027-06-30" |
 | Features | CAM-F06, CAM-F05 |
@@ -1102,7 +1102,7 @@ flowchart TD
 | Route, layout | `/ventures/people` · LT-LIST with tabs Find, Sent, Received, Contacts |
 | Purpose, access | Find someone by mutual interest · `ventures.match.use`, preference on |
 | Path | From VEN-S01 → MSG-S02 thread, VEN-S04, VEN-S05 |
-| Sections | Cards without name: brings, looks for, hours, region, reasons and unknowns (PAT-18); "I'm interested" with note; received with "Interested" and "No thanks"; contacts with names, thread, "Invite to venture", "Try a two-week project" |
+| Sections | Cards without name: brings, looks for, hours, region, reasons and unknowns (PAT-18); "I'm interested" with note; received with "Interested" and "No thanks"; contacts with names, thread, "Invite to venture", "Try a two-week project"; each received card has "Block" and "Report" |
 | Data · actions | VEN-E07 · VEN-P14, VEN-P15, VEN-P16, VEN-P17 |
 | States | Empty: "Nobody matches all conditions. Widening the region would show more people." Preference off: explanation and link to VEN-S05 |
 | Extras | Accessibility: cards have headings by skill, not "Person 1". Analytics: `founder_interest_sent` without the other person |

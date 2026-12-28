@@ -120,6 +120,7 @@ A short update by a person or organization.
 | `published_at?` | timestamptz | |
 | `revision_no` | int | Default 1 |
 | `lang?` | lang | Detected, correctable |
+| `return_comment`? | text(500) | Why the post was returned; seen by the editor |
 
 | Aspect | Value |
 | --- | --- |
@@ -244,6 +245,7 @@ Long-form writing, also used as a newsletter issue.
 | `newsletter_id?` | fk(SOC-E10) | |
 | `issue_state?` | enum(queued,sending,sent,stopped) | Only with `newsletter_id` |
 | `issue_sent_at?` | timestamptz | |
+| `delivery_counts`? | json | `queued`, `sent`, `bounced`; only with `newsletter_id` |
 
 | Aspect | Value |
 | --- | --- |
@@ -429,6 +431,7 @@ erDiagram
 | `visible_from` | timestamptz | Start of thread for context, joining time for groups |
 | `last_read_message_id?`, `last_delivered_message_id?` | uuid | Give Read and Delivered |
 | `muted_until?`, `archived_at?`, `cleared_before?` | timestamptz | Own view only |
+| `invited_by`?, `invited_at`? | ref(IDN-E01), timestamptz | Groups; shown with the invitation |
 
 | Aspect | Value |
 | --- | --- |
@@ -459,6 +462,7 @@ erDiagram
 | `state` | enum(held,sent,discarded,deleted) | |
 | `edited_at?`, `deleted_at?` | timestamptz | |
 | `prior_bodies` | child table | Earlier text with time, 30 days, read only by the report operation |
+| `warning_disputed_by` | ref(IDN-E01)[] | People who said the warning on this message is wrong |
 
 | Aspect | Value |
 | --- | --- |
@@ -553,6 +557,8 @@ erDiagram
 | `product_id?`, `refund_rule?` | ref(PAY-E01), text(500) | Required when paid |
 | `free_space_ids` | uuid[] | Readable without payment |
 | `paid_from?` | timestamptz | At least 30 days after notice |
+| `invitation_links` | child table | `id`, `token_hash`, `max_uses`, `used_count`, `expires_at`, `created_by`, `revoked_at`? |
+| `pending_owner_account_id`? | ref(IDN-E01) | Hand-over offered and not yet answered |
 
 | Aspect | Value |
 | --- | --- |
@@ -637,6 +643,7 @@ erDiagram
 | `pinned` | bool | |
 | `last_activity_at` | timestamptz | |
 | `edited_at?` | timestamptz | |
+| `followers` | child table | `account_id`, `following` bool; starting or replying sets true |
 
 | Aspect | Value |
 | --- | --- |
@@ -802,6 +809,8 @@ erDiagram
 | `result_version` | int | Default 0 |
 | `state` | enum(draft,published,postponed,live,ended,completed,restricted,cancelled) | |
 | `cancel_reason?` | text(500) | |
+| `cancel_reason_class`? | enum(organizer, platform_policy, provider_failure) | — |
+| `refund_until`? | timestamptz | Set on reschedule or postponement |
 
 | Aspect | Value |
 | --- | --- |
@@ -907,6 +916,7 @@ erDiagram
 | `share_attended` | int | 0 to 100 |
 | `duplicate_scans` | int | Default 0 |
 | `state` | enum(recorded,needs_review,confirmed,disputed,void) | |
+| `dispute_text`?, `disputed_at`? | text(500), timestamptz | 20 or more characters; P3 |
 
 | Aspect | Value |
 | --- | --- |
@@ -955,7 +965,7 @@ erDiagram
 | `rank?`, `award?` | int, text(80) | |
 | `review_state` | enum(none,open,cleared,confirmed) | |
 | `decision_by?`, `decision_reason?` | ref(IDN-E01), text(1000) | For review and disqualification |
-| `appeal` | child table | Text, state enum(open,upheld,refused), decided by, reason |
+| `appeal` | child table | Text, files, state enum(open,upheld,refused), decided by, reason |
 | `project_id?` | ref(PRJ-E01) | |
 | `state` | enum(draft,submitted,under_review,scored,provisional,final,disqualified) | |
 

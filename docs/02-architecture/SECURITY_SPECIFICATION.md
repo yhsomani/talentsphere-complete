@@ -194,7 +194,7 @@ Verification names: **auto** (runs in the pipeline), **test** (scheduled or rele
 | CTL-13 | Browser policy | Content security policy with nonces and without inline script, no framing by others, strict transport security, no type sniffing, limited referrer, limited device permissions. Third-party script only on a list with an owner and reason, and none on sign-in, test, staff and payment steps except the partner's | R0 | auto, monitor |
 | CTL-14 | Outgoing requests | User-given addresses are fetched only by a separate fetch role: public addresses only, checked after name resolution and after each redirect, size and time limits, no credentials | R0 | auto, pen |
 | CTL-15 | Upload | Allow-list per purpose, type taken from content, size and count limits, quarantine, malware scan, archives limited in depth and expanded size, macro files refused. Conversion in a fresh process without network | R0 | auto, test |
-| CTL-16 | Delivery of files | Separate domain, random keys, signed address for 5 minutes (config), forced download for types that are not safe to show, hidden location and device data removed | R0 | auto |
+| CTL-16 | Delivery of files | Separate domain, random keys, signed address for 5 minutes (config), forced download for types that are not safe to show, hidden location, device and author data removed (CF-08) | R0 | auto |
 | CTL-17 | Rate and cost limits | Classes RL- of the API by person, address, client and organization; limits on depth, page size and filter cost; extra limits on people search and contact views | R0 | auto, monitor |
 | CTL-18 | Partner clients | OAuth 2.1 with PKCE, exact redirect addresses, narrow scopes, short access tokens (60 minutes) and rotating refresh tokens with reuse detection. Review before personal scopes | R4 | auto, review |
 | CTL-19 | Incoming webhooks | Signature over the raw body, 5-minute time window, message ID stored once, and a query to the provider before money, identity or status changes | R2 | auto |
@@ -241,12 +241,12 @@ Verification names: **auto** (runs in the pipeline), **test** (scheduled or rele
 | CTL-60 | Backup safety | Separate credentials and account, encrypted, write-once period of 35 days, weekly automatic restore, erasure register applied after each restore | R0 | auto, drill |
 | CTL-61 | Live room access | Token for one person, room and role; lobby; host can remove; recording only with the consent of all, a constant sign and a stop on withdrawal; no recording of minors | R1 | auto |
 | CTL-62 | Data on devices | The list of kept and not kept data in the system architecture; local data removed at sign-out; notices on a locked screen without content | R1 | auto |
-| CTL-63 | Secret boundary | No secret is in browser or app code, bundles or build-time settings. Only values listed as public are built in. Calls that need a provider key are made by the service. Built bundles are scanned for secrets | R0 | auto, review |
+| CTL-63 | Secret boundary | No secret is in browser or app code, bundles or build-time settings. Only values listed as public are built in. Calls that need a provider key are made by the service. Built bundles are scanned for secrets. No static API key for customers is specified: partners use CTL-18. Adding one needs a `DEC` entry that states hashing, scope, rotation and withdrawal | R0 | auto, review |
 | CTL-64 | Content security policy | `default-src 'self'`; scripts by a fresh nonce on uncached pages and by hash on cached pages (CF-25); `object-src 'none'`; `base-uri 'none'`; `form-action 'self'` plus the listed identity and payment origins; `frame-ancestors 'none'` except named embeds; other sources list only needed origins. Violations are reported. The file domain has its own policy that runs no script | R0 | auto, monitor |
 | CTL-65 | Transport | HTTP redirects to HTTPS. TLS 1.2 or later, 1.3 preferred, current cipher suites. HSTS for 1 year (config) with subdomains; preload only after every subdomain is checked. Certificates renew automatically and expiry raises an alert | R0 | auto, monitor |
 | CTL-66 | Password hashing | Argon2id, starting at 19 MiB, 2 iterations, parallelism 1 (config), raised to what the service can bear and checked against current public guidance before release. Rehash at sign-in when parameters rise. One Unicode form before hashing; length limits as CTL-01. When the leaked-password check cannot answer, a local list is used and the full check runs at the next sign-in, where a hit forces a change (Assumption) | R0 | auto, review |
 | CTL-67 | File inspection | Type read from content and confirmed by a safe parser; files that do not parse or carry a second type are refused. Limits on bytes, pixels, frames, pages, unpacked size, entry count and nesting. Archive entries with absolute paths, `..` or links are refused. Images are decoded and encoded again, and other people are served only the new file; SVG is not accepted. Converters have processor, memory and time limits | R0 | auto, pen |
-| CTL-68 | File answers | The service sets `Content-Type` from the detected type, `Content-Disposition` from the purpose (the caller cannot widen it), a safely encoded name and `nosniff`. Storage names are random, never the given name. A link is issued only after an ownership and permission check. Issued links live until they expire; this remaining risk is accepted only because the lifetime is short | R0 | auto, pen |
+| CTL-68 | File answers | The service sets `Content-Type` from the detected type, `Content-Disposition` from the purpose (the caller cannot widen it), a safely encoded name and `nosniff`. Storage names are random, never the given name. A link is issued only after an ownership and permission check. Issued links live until they expire; this remaining risk is accepted only because the lifetime is short. A signed upload address writes one new object, within the stated type and size, for a short time (config). A public copy is removed and purged from the edge when its file is unpublished, quarantined or deleted | R0 | auto, pen |
 | CTL-69 | Upload abuse and record | Limits per account and organization on uploads per day, open uploads and stored bytes. The audit log records request, refusal with reason, scan result, download of P3 and P4 files and removal. When the scanner is unavailable or its signatures are old, files stay in quarantine | R0 | auto, monitor |
 | CTL-70 | Patch priority | Known-exploited and reachable weaknesses first, on the clocks of §9.2. Operating system, base image and file parsers follow the same clocks. A part without support has an end date | R0 | review |
 | CTL-71 | Third-party code and services | Every SDK and script, in browser, app and server, has a record of what data it sends, where, why, its owner and last review. Non-essential ones do not load before consent | R0 | auto, review |
@@ -341,6 +341,12 @@ The upload threats are THR-11 and THR-49 to THR-54. A file name such as `photo.j
 | A link after its lifetime | Refused |
 | Headers of each served type | As CTL-68 |
 | Quota or daily limit reached | Refused with a clear message |
+| An SVG file; a file above the size limit, also when the stated size is smaller | Refused |
+| A picture with location, device and author data | The served copy is newly encoded and carries none of them |
+| A name with path parts, control characters or markup | Not used as storage name; shown safely |
+| A later scan signature matches a file that was ready | Quarantined everywhere, public copies purged |
+| A file is deleted, or its account erased | Object and copies gone within the time of PLT-F06.R8; no new link issued |
+| Request, refusal, scan result, restricted download and removal | Each is in the audit log |
 
 ### 8.6 API, webhooks, secrets and keys
 
@@ -349,6 +355,7 @@ Controls CTL-10 to CTL-20 and CTL-28 to CTL-30 apply. In addition:
 - The published OpenAPI document is compared with the running service. An operation that is not in it fails the build.
 - Staff operations are not in the public document and do not exist on the public host.
 - No secret is ever sent back by the API after it was created. It is shown once.
+- Copyright complaints have one published address and form. A valid notice hides the content until it is decided, the uploader is told and can answer, and notice, decision and times are recorded.
 - A test key and a live key look different and cannot be used in the other environment.
 
 ### 8.7 Isolation of submitted code
@@ -725,6 +732,7 @@ Drafted by counsel in plain words, in English and Hindi, versioned as `TRS-E11 P
 | Grievance officer notice and complaint procedure | Everyone | R1 |
 | Accessibility statement | Everyone | R1 |
 | Security disclosure policy | Researchers | R1 |
+| Copyright complaint and counter-notice procedure. Where a country gives protection only to a registered agent, that registration (in the United States, a DMCA designated agent with the Copyright Office, 17 U.S.C. §512(c); not verified, counsel decides whether it applies) | Rights holders, uploaders | R1 |
 | Records of processing, impact assessments, breach register, supplier list | Internal; list public | R0, complete for R1 |
 | Purchase, subscription, cancellation and refund terms | Buyers | R2 |
 | Seller terms: instructors, mentors, creators | Sellers | R2; mentors R3 |
@@ -742,7 +750,7 @@ Drafted by counsel in plain words, in English and Hindi, versioned as `TRS-E11 P
 | Service contract terms and dispute rules | Freelancers, clients | R5 |
 | Transparency report | Public | Yearly from R1; more often if law asks |
 
-A qualified lawyer checks the legal texts and these points for each country before public launch, and the result is recorded in the launch list of [deployment and operations](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md#17-launch-readiness): privacy notice, cookie consent, terms, refund and cancellation terms, business identity and contact details, supplier list, service commitments, security and marketing claims, support channels, licences, and rules for minors. Nothing in this blueprint states that the product complies with a law. Counsel sets the outline of the privacy notice and terms (required sections, liability, termination, disputes, acceptable use). The data processing agreement states subject, duration, data, purpose, further suppliers, security, breach notice, help with rights requests, audit, and return or deletion at the end.
+A qualified lawyer checks the legal texts and these points for each country before public launch, and the result is recorded in the launch list of [deployment and operations](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md#17-launch-readiness): privacy notice, cookie consent, terms, refund and cancellation terms, business identity and contact details, supplier list, service commitments, security and marketing claims, support channels, licences, copyright complaints, and rules for minors. For each country the record names the reviewer, the date, the texts and versions seen and the outcome. Nothing in this blueprint states that the product complies with a law. Counsel sets the outline of the privacy notice and terms (required sections, liability, termination, disputes, acceptable use). The data processing agreement states subject, duration, data, purpose, further suppliers, security, breach notice, help with rights requests, audit, and return or deletion at the end.
 
 ## 13. Security conditions for each release
 

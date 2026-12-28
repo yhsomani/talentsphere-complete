@@ -86,6 +86,8 @@ What one person did in a project, and who stands behind it. Also the team member
 | requested_at?, dispute_opened_at? | timestamptz | |
 | dispute_by_account_id?, dispute_reason? | ref(IDN-E01), text(500) | P3 |
 | case_id? | ref(TRS-E02) | Staff review |
+| team_left_at? | timestamptz | Set by `leave` or `remove_member`; team access ends then and the statement is kept. `cancel_invite` sets a proposed row to `withdrawn` |
+| hidden_by_owner_at? | timestamptz | Not shown on the project page; the person still sees it |
 
 | Aspect | Value |
 | --- | --- |
@@ -226,14 +228,14 @@ One request to one reviewer and the answer.
 | helpful? | bool | Set by the owner |
 | owner_agrees_public, reviewer_agrees_public | bool | Default false; both needed |
 | expires_at | timestamptz | 21 days (config) |
-| status | enum(requested,given,declined,expired,retracted,restricted) | |
+| status | enum(requested,given,declined,expired,cancelled,retracted,restricted) | |
 
 | Aspect | Value |
 | --- | --- |
 | Unique | (project_id, reviewer_account_id) where `requested` |
 | Relationships | Belongs to PRJ-E01 |
 | Indexes | (reviewer_account_id, status) |
-| Life cycle | requested → given, declined or expired; given → retracted or restricted |
+| Life cycle | requested → given, declined, expired or cancelled; given → retracted or restricted |
 | Privacy class | P2 |
 | Retention | With the project; unanswered 90 days |
 | On erasure | Owner: DEL-ERASE. Reviewer: DEL-ANON |
@@ -313,6 +315,7 @@ One person's answer to an opportunity. Added to the register because it has its 
 | status | enum(sent,accepted,declined,withdrawn) | |
 | decided_by?, decided_at? | ref(IDN-E01), timestamptz | |
 | contribution_id? | fk(PRJ-E02) | Created on acceptance |
+| decision_note? | text(500) | Read by the applicant |
 
 | Aspect | Value |
 | --- | --- |

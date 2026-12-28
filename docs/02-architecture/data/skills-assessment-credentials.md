@@ -442,6 +442,8 @@ One sitting.
 | status | enum(ready, in_progress, submitted, grading, evaluated, voided, cancelled) | |
 | void_reason? | enum(integrity, technical, item_error, withdrawn) | |
 | result_released_at? | timestamptz | |
+| regrade_requests | child table | `id`, `item_key`?, `reason`, `due_at`, `status` enum(open, answered), `answer`?, `answered_by`? |
+| fault_action? | json | `by`, `kind` enum(credit, void), `reason`, `at` |
 
 | Aspect | Value |
 | --- | --- |
@@ -602,7 +604,7 @@ A shared room for a mock or a live interview.
 | origin_id? | ref(REC-E06) or ref(MNT-E03) | Live or mentor |
 | topic, language, level? | text(120), lang, int | |
 | offered_times | json | Peers: up to 10 |
-| participants | child table | `account_id`, `part` enum(candidate, interviewer, observer, peer), `joined_at`? |
+| participants | child table | `account_id`, `part` enum(candidate, interviewer, observer, peer), `joined_at`?, `removed_at`? |
 | starts_at?, length_minutes | timestamptz, int | 20 to 180 |
 | meeting_room_id? | ref(PLT-E19) | Audio and video |
 | document_state | json reference | Shared code or canvas |
@@ -663,6 +665,8 @@ A confidential adjustment for tests. Added to the register because it has its ow
 | decided_by?, decision_reason? | ref(IDN-E01), text(1000) | Empty for the standard extra time |
 | valid_until? | date | Default 24 months |
 | status | enum(requested, more_information, granted, declined, ended) | |
+| org_id? | ref(ORG-E01) | The institution that decides; empty for staff |
+| questions | json[] | `text`, `asked_by`, `asked_at`, `answer`?, `answered_at`? |
 
 | Aspect | Value |
 | --- | --- |
@@ -796,6 +800,7 @@ A person asks an organization to confirm one claim.
 | sent_at?, due_at? | timestamptz | 14 days (config) |
 | reminders_sent | int | 0 to 2 |
 | status | enum(sent, confirmed, confirmed_with_changes, declined, unable, expired, cancelled, in_document_review, document_reviewed) | |
+| changes_accepted_at?, accepted_claim_version? | timestamptz, int | Set by CRD-P28 `accept-changes` |
 
 | Aspect | Value |
 | --- | --- |

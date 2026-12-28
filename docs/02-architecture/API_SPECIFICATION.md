@@ -61,7 +61,8 @@ Permissions are defined in [access control](ACCESS_CONTROL.md). A person who may
 - Cursor pagination: `?limit=` (default 25, maximum 100) and `?cursor=`. Response: `{ "data": [], "page": { "next_cursor": null, "has_more": false } }`. Totals appear only where a part says so, because they are costly and can reveal private data.
 - Filtering: named parameters, repeated for "any of" (`?skill=a&skill=b`). Ranges use `_min`, `_max`, `_after`, `_before`.
 - Sorting: `?sort=-created_at`. Each operation lists allowed keys. The default is newest first unless stated.
-- A cursor is valid for 24 hours and only with the same filters.
+- A cursor is valid for 24 hours and only with the same filters. An expired, altered or mismatched cursor is refused with its own problem type, and the client loads the first page again.
+- A `limit` outside 1 to 100 is refused as invalid input; it is never silently enlarged.
 
 ## 6. Errors
 

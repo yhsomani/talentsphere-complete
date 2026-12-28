@@ -398,33 +398,74 @@ Every later release also passes all earlier journeys.
 
 Where each item of the owner's brief of 2026-12-25 is specified. "CF" means a part waits for a decision. Specified is not built.
 
-| Source items | Specified in |
-| --- | --- |
-| Caching, browser caching, CDN | System architecture §11; API specification §3 |
-| Search debounce, virtual scrolling, duplicate requests, parallel requests | NFR-PERF-17, NFR-PERF-18, NFR-PERF-22; API specification §8 |
-| Lazy images, WebP, Brotli, code splitting | NFR-PERF-19, NFR-PERF-20, NFR-PERF-12; system architecture §6, §12 |
-| Pagination, N+1, indexes, pooling | API specification §5; data architecture §6 to §8; NFR-PERF-21 |
-| Skeletons, optimistic UI, layout shift, transitions, scroll position | PAT-30, PAT-29, PAT-31; NFR-PERF-05 |
-| Responsive, empty states, dark mode, toasts, form errors, undo, retry, button feedback | UX specification §11; PAT-09; design system §2.2, §3, §5 (CMP-22); screen specifications §3, §4 |
-| Design tokens, contrast, keyboard, reduced motion | Design system §2; accessibility specification |
-| Password hashing, secrets, roles, injection, rate limits, cookies | CTL-01, CTL-66, CTL-63, CTL-28, CTL-11, CTL-17, CTL-06; access control |
-| Two-factor, row-level security, webhooks, dependencies | CTL-02, CTL-21, CTL-22, CTL-19, CTL-72, CTL-51, CTL-70 |
-| CSRF, content security policy, validation, refresh tokens, conditional reset links, HTTPS | CTL-10, CTL-64, CTL-11, CTL-12, CTL-18, CTL-65, conditional CTL-73; IDN-F04; Security §8.1/8.2; CF-22, CF-25 |
-| Secure file upload | Security §8.5; CTL-15, CTL-16, CTL-67, CTL-68, CTL-69; THR-11, THR-49 to THR-54; PLT-F06 |
-| Scaling, stateless servers, load balancing, autoscaling, replicas, partitioning, object storage | System architecture §12, §22, §23; data architecture §4, §7; NFR-SCAL-02, NFR-SCAL-07 |
-| Job queues, circuit breakers, idempotency, backoff, backpressure, dead letters | System architecture §10, §23; engineering standards §4; NFR-REL-02 |
-| Backups, restore, recovery targets | Deployment and operations §10, §11; NFR-REC-01 to NFR-REC-06; CTL-60 |
-| Logging, tracing, latency percentiles, error tracking, health, uptime alerts | Observability and reliability §2 to §9 |
-| Time limits, graceful stop, error boundaries | System architecture §6, §23; engineering standards §4 |
-| Integration and load tests | Test strategy §2; observability and reliability §8 |
-| Feature flags, staging first, rollback, versioned migrations | Deployment and operations §4 to §8 |
-| Interactions 1 to 11 | Design system §2.9, MI-01 to MI-11 |
-| Launch items 1 to 5 (privacy, terms, unsubscribe, retention) | Security §8.15, §8.16, §12; PLT-F01; CF-18, CF-20 |
-| Launch items 6 to 15 (countdowns, keyboard, logos, licences, dark patterns, AI label, acceptance, links) | GEN-B53, GEN-B55; UX specification §10; information architecture §2; accessibility specification; CF-24 |
-| Launch items 16 to 27 (refunds, cancellation, minimisation, reviews, claims, parents, consent, SOC 2, data use) | PAY-B02, PAY-B15, PAY-B25; GEN-B06, GEN-B07, GEN-B56, GEN-B57; security §8.14, §8.15 |
-| Launch items 28 to 35 (renewals, SDKs, agreements, trackers, suppliers, uptime, fees, contact) | GEN-B40, GEN-B58; CTL-71; security §9.3, §12; deployment and operations §17 |
-| TalentSphere-specific cross-domain engineering and verification | System Architecture §26; Test Strategy TSP-01 to TSP-07; related INT, CTL and NFR owners named in those rows |
+Priority is a proposal for the owner: **Critical** must hold before any real person's data is handled; **High** before the first public release that uses it; **Medium** when the feature it serves arrives. The first release of a single target or control is in its own row (NFR, CTL).
 
+| Source items | Specified in | Priority (proposed) | Applies to |
+| --- | --- | --- | --- |
+| Caching, browser caching, CDN, Redis suitability | System architecture §11, DEC-10; API specification §3 | High | All domains; learning progress stays personal |
+| Search debounce, virtual scrolling, duplicate requests, parallel requests | NFR-PERF-17, NFR-PERF-18, NFR-PERF-22; API specification §8 | Medium | Search, lists, dashboards |
+| Lazy images, WebP, Brotli, code splitting | NFR-PERF-19, NFR-PERF-20, NFR-PERF-12; system architecture §6, §12 | High | Every page; course and profile media |
+| Pagination, N+1, indexes, pooling | API specification §5; data architecture §6 to §8; NFR-PERF-21 | High | Every list and detail view |
+| Skeletons, optimistic UI, layout shift, transitions, scroll position | PAT-30, PAT-29, PAT-31; NFR-PERF-05 | Medium | Every screen |
+| Responsive, empty states, dark mode, toasts, form errors, undo, retry, button feedback | UX specification §11; PAT-09; design system §2.2, §3, §5 (CMP-22); screen specifications §3, §4 | High; dark mode Medium | Every screen |
+| Design tokens, contrast, keyboard, reduced motion | Design system §2; accessibility specification | High | Every screen and e-mail |
+| Password hashing, secrets, roles, injection, rate limits, cookies | CTL-01, CTL-66, CTL-63, CTL-28, CTL-11, CTL-17, CTL-06; access control | Critical | Identity; every operation |
+| Two-factor, row-level security, webhooks, dependencies | CTL-02, CTL-21, CTL-22, CTL-19, CTL-72, CTL-51, CTL-70; engineering standards §10 | Critical | Identity, organizations, payments |
+| CSRF, content security policy, validation, refresh tokens, conditional reset links, HTTPS | CTL-10, CTL-13, CTL-64, CTL-11, CTL-12, CTL-18, CTL-65, conditional CTL-73; IDN-F04; security §8.1, §8.2; CF-22, CF-25 | Critical | Web, API, partner clients |
+| Secure file upload | Security §8.5; CTL-15, CTL-16, CTL-67, CTL-68, CTL-69; THR-11, THR-49 to THR-54; PLT-F06; CF-26 to CF-29 | Critical | Profiles, projects, courses, assignments, messages, evidence |
+| Scaling, stateless servers, load balancing, autoscaling, replicas, partitioning, object storage | System architecture §12, §22, §23; data architecture §4, §7; NFR-SCAL-02, NFR-SCAL-07 | Stateless High; the rest Medium, when measurement asks | Platform |
+| Job queues, circuit breakers, idempotency, backoff, backpressure, dead letters | System architecture §10, §23; engineering standards §4; NFR-REL-02 | Critical for money and enrolment; otherwise High | Payments, notices, media, reports |
+| Backups, restore, recovery targets | Deployment and operations §10, §11; NFR-REC-01 to NFR-REC-06; CTL-60 | Critical | All stored data |
+| Logging, tracing (OpenTelemetry), latency percentiles, error tracking, health, uptime alerts | Observability and reliability §2 to §9; DEC-23 | High | Every service and worker |
+| Time limits, graceful stop, error boundaries | System architecture §6, §23; engineering standards §4; test strategy §5 | High | Web, API, workers |
+| Integration and load tests | Test strategy §2; observability and reliability §8 | High | Core journeys; simultaneous lessons and tests |
+| Feature flags, staging first, rollback, versioned migrations | Deployment and operations §4 to §8 | High; migrations Critical | Delivery |
+| Interactions 1 to 11 | Design system §2.9, MI-01 to MI-11; CF-21 | Medium | Screens that use each pattern |
+| TalentSphere-specific cross-domain engineering and verification | System Architecture §26; Test Strategy TSP-01 to TSP-07; related INT, CTL and NFR owners named in those rows | High | Platform, all domains |
+
+### Launch checklist
+
+The 35 items as the source video lists them. All are Critical before a public launch except where the feature they guard does not exist yet; then they are due with that feature.
+
+| No. | Item | Specified in |
+| --- | --- | --- |
+| 1 | Privacy policy | Security §8.15, §12 |
+| 2 | Terms of service | Security §12; TRS-F07 |
+| 3 | Cookie banner | Security §8.15; CTL-71; CF-19 |
+| 4 | Unsubscribe option | PLT-F01; launch list; CF-30 |
+| 5 | Data retention limits | Security §8.16; CF-20 |
+| 6 | Colour contrast | AX-09; design system §2 |
+| 7 | No fake countdown timers | UX specification §10 |
+| 8 | Alternative text | Accessibility specification |
+| 9 | Keyboard navigation | AX-04 |
+| 10 | Logo permissions | GEN-B55 |
+| 11 | Image, font and code licences | CTL-51; launch list |
+| 12 | Data access and deletion | Security §8.15; CTL-57 |
+| 13 | No dark patterns | UX specification §10; launch list |
+| 14 | Labels on AI-generated content | GEN-B53 |
+| 15 | Agreement to privacy policy and terms, both linked | Security §12; information architecture §2; CF-18 |
+| 16 | Refund policy | PAY-B02; security §12 |
+| 17 | Easy cancellation | PAY-B15 |
+| 18 | Only necessary data | Security §8.15; GEN-B06 |
+| 19 | No fake reviews | GEN-B56; launch list |
+| 20 | No unsupported claims | GEN-B56 |
+| 21 | Parental consent | Security §8.14; GEN-B07 |
+| 22 | Records of terms acceptance | Security §8.15; CF-18 |
+| 23 | Open-source licences | CTL-51; launch list |
+| 24 | Separate marketing consent | Security §8.15; GEN-B54; CF-31 |
+| 25 | No false SOC 2 claim | GEN-B56 |
+| 26 | Copyright agent registration (DMCA) | Security §8.6, §12; launch list |
+| 27 | No unauthorized AI training | GEN-B57; CF-31 |
+| 28 | Disclosure of automatic renewal | PAY-B25 |
+| 29 | Audit of SDKs and tracking | CTL-71 |
+| 30 | Data processing agreements | Security §9.3, §12 |
+| 31 | Trackers wait for consent | CTL-71; security §8.15 |
+| 32 | Subprocessor list | Security §9.3, §12 |
+| 33 | Realistic uptime commitment | GEN-B58 |
+| 34 | No hidden fees | GEN-B40; launch list |
+| 35 | Business contact details | Security §12; launch list |
+
+The closing advice of the source, a review by a qualified lawyer before launch, is the first line of the [launch list](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md#before-any-public-launch).
 
 ## 8. UX user-flow and screen traceability
 

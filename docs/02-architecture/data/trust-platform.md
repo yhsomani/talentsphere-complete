@@ -30,7 +30,7 @@ One statement by one person that something is wrong.
 | `reporter_id`? | ref(Account) | Empty for a report without account. P3 |
 | `reporter_email`? | text(254) | Only without account; verified. P3, encrypted |
 | `on_behalf_of`? | enum(self, child, other_person, organization) | Default `self` |
-| `subject_type` | enum(account, profile, post, comment, article, message, community, thread, event, job, employer_review, course, course_review, mentor_review, project, file, organization, meeting, service, brief, other_url) | |
+| `subject_type` | enum(account, profile, post, comment, article, message, community, thread, event, job, employer_review, course, course_review, mentor_review, project, file, organization, meeting, service, brief, other_url, showcase, venture, proposal, contract, work_review, founder_interest, course_question, course_answer, peer_review, practice_question) | |
 | `subject_id`? | uuid | Required except for `other_url` |
 | `subject_url`? | text(2048) | Platform address, for `other_url` |
 | `subject_version`? | int | Version seen by the reporter |
@@ -56,7 +56,7 @@ One statement by one person that something is wrong.
 
 ### TRS-E02 ModerationCase
 
-The work item that leads to one decision about one subject. Child lists: `case_evidence` (kind, frozen content or file hash, source version, captured_at, graphic flag), `case_note` (author, text(4000)), `case_information_request` (to party, question, due_at, answer) and `case_quality_review` (reviewer_id, own_outcome, agrees, comment, decided_at).
+The work item that leads to one decision about one subject. Child lists: `case_evidence` (kind, frozen content or file hash, source version, captured_at, graphic flag), `case_note` (author, text(4000)), `case_information_request` (id, to party, question, due_at, answer text(3000), file_ids ref(FileObject)[], answered_at) and `case_quality_review` (reviewer_id, own_outcome, agrees, comment, decided_at).
 
 | Attribute | Type | Rule |
 | --- | --- | --- |
@@ -128,7 +128,8 @@ One request for a second look.
 
 | Attribute | Type | Rule |
 | --- | --- | --- |
-| `action_id`? | fk(ModerationAction) | This or `report_id` is required |
+| `action_id`? | fk(ModerationAction) | Set for an appeal against a moderation action |
+| `verification_id`? | ref(ORG-E06) | Appeal of a rejected or revoked verification; exactly one of `action_id`, `report_id`, `verification_id` |
 | `report_id`? | fk(Report) | Reporter's appeal on an S0 or S1 report |
 | `appellant_id`? | ref(Account) | Empty for a banned person with a signed link |
 | `party` | enum(affected, organization, reporter) | |
@@ -144,7 +145,7 @@ One request for a second look.
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (`action_id`, `party`); (`report_id`) |
+| Unique | (`action_id`, `party`); (`report_id`); (`verification_id`) |
 | Relationships | Leads to a new or reversed action |
 | Indexes | (`status`, `due_at`); (`appellant_id`) |
 | Life cycle | submitted → in_review → decided; submitted or in_review → withdrawn |
@@ -660,11 +661,11 @@ One row for each person.
 | Unique | `storage_key` |
 | Relationships | Has renditions |
 | Indexes | (`owner_domain`, `owner_type`, `owner_id`); (`uploader_id`, `status`); (`status`, `delete_after`) |
-| Life cycle | awaiting_upload → scanning → ready ⇄ quarantined; scanning → rejected; ready or quarantined → deleted; awaiting_upload → expired |
+| Life cycle | awaiting_upload → scanning → ready ⇄ quarantined; scanning → rejected → deleted; ready or quarantined → deleted; awaiting_upload → expired |
 | Privacy class | As the purpose; `verification_document` P4 |
 | Retention | With the owner record; unreferenced 30 days; verification document 30 days after the decision |
 | On erasure | By the owner record; bytes removed within 24 hours |
-| Audit | `platform.file.quarantine`, `platform.file.release`; reads of P3 and P4 files |
+| Audit | As CTL-69: upload request, refusal with reason, scan result, `platform.file.quarantine`, `platform.file.release`, reads of P3 and P4 files, removal |
 
 ### PLT-E08 MediaRendition
 

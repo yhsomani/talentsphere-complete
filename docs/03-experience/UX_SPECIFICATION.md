@@ -95,7 +95,7 @@ A destructive button never stands beside the primary button without space, is ne
 
 ### PAT-09 Undo
 
-Offered for 10 seconds in a toast that can be reached by keyboard and paused by focus or pointer, and afterwards in the object's history or "Recently deleted" for 30 days where the data allows it. Undo is preferred to asking "Are you sure?". Not offered for sent messages that were read, payments, submissions of tests, or offers; those use PAT-10 before the action.
+Offered for 10 seconds in a toast that can be reached by keyboard and paused by focus or pointer, and afterwards in the object's history or "Recently deleted" for 30 days where the data allows it. Undo is preferred to asking "Are you sure?". Not offered for sent messages that were read, payments, submissions of tests, or offers; those use PAT-10 before the action. If undo fails or comes too late, a message says that the action still stands, offers to try again where that is safe, and names where the object can be restored.
 
 ### PAT-10 Confirmation
 
