@@ -285,7 +285,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `identity.account.merge` | Join two accounts of one person | S | 4 | RS, 2P |
 | `identity.recovery.review` | Decide a recovery request that automation could not | S | 4 | RS, 2P |
 | `identity.session.revoke` | End sessions and tokens of an account | S | 3 | RS |
-| `identity.security_event.read` | Read security events | S | 3 | LG |
+| `identity.security_event.read` | Read security events of one account with an open ticket, case or incident; device and city, never a full network address | S | 3 | LG |
 | `identity.consent.read` | Read a person's consent history | S | 3 | RS, LG |
 | `identity.data_request.manage` | Process data requests | S | 4 | RS |
 | `identity.guardian_link.review` | Decide guardian link exceptions | S | 4 | RS |
@@ -303,7 +303,6 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `profile.recommendation.create` | Write a recommendation for someone with a stated relationship | P | 2 | — |
 | `profile.analytics.read` | See figures about views of the own profile | P | 1 | — |
 | `profile.person.read` | Open a person's profile for the organization, limited to what the person shows to that audience | O | 2 | — |
-| `profile.profile.read_private` | Open non-public profile sections for a support or trust case | S | 3 | RS, LG, access grant |
 
 ### 8.5 Skills and evidence (SKL)
 
@@ -638,7 +637,6 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `organizations.ownership.appoint` | Appoint an owner to an organization that lost its last owner (ORG-B03) | S | 4 | RS, 2P |
 | `organizations.organization.restrict` | Restrict or suspend an organization | S | 4 | RS, 2P |
 | `organizations.organization.restore` | Lift a restriction | S | 4 | RS |
-| `organizations.organization.merge` | Join two records of one organization | S | 4 | RS, 2P |
 
 ### 8.17 Commerce (PAY)
 
@@ -948,7 +946,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `platform.ai_policy.manage` | Y | Y | – | – | – | – | – |
 
 - L for `org_admin`: not for a person who holds `org_owner`, and never to give `org_owner`.
-- L for the data export: candidate and student records are included only when the person also holds the matching export permission.
+- L for the data export: candidate and student records are included only when the person also holds the matching export permission (`recruitment.candidate.export`, `organizations.student.export`), and the file names what was left out. The export stays open while the organization is restricted, unpaid or closing (ORG-F01).
 - `identity.delegation.create` is also held by RC, HM, PO, CM and EO.
 
 **Jobs and recruitment**
@@ -1188,7 +1186,6 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `identity.data_request.manage` | – | – | – | – | – | – | Y | – | – | – |
 | `identity.guardian_link.review` | – | – | – | – | Y | – | Y | – | – | – |
 | `identity.staff_role.manage` | – | – | – | – | – | – | – | Y | Y | – |
-| `profile.profile.read_private` | L | – | L | – | L | – | L | – | – | – |
 | `skills.evidence.read` | – | – | Y | – | Y | – | – | – | – | – |
 | `skills.role_profile.manage` | – | – | – | Y | – | – | – | – | – | – |
 | `skills.demand.read` | – | – | – | Y | – | – | – | – | – | – |
@@ -1239,7 +1236,6 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `organizations.ownership.appoint` | – | – | – | – | Y | – | – | – | – | – |
 | `organizations.organization.restrict` | – | – | Y | – | Y | – | – | – | – | – |
 | `organizations.organization.restore` | – | – | Y | – | Y | – | – | – | – | – |
-| `organizations.organization.merge` | – | – | – | – | Y | – | – | – | – | – |
 | `payments.product.manage` | – | – | – | – | – | Y | – | – | – | – |
 | `payments.price.publish` | – | – | – | – | – | Y | – | – | – | – |
 | `payments.commission.manage` | – | – | – | – | – | Y | – | – | – | – |
@@ -1300,7 +1296,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `platform.event.replay` | – | – | – | – | – | – | – | Y | – | – |
 | `platform.health.read` | – | – | – | – | – | – | – | Y | Y | – |
 
-- L for `profile.profile.read_private` and `identity.account.read_contact`: only with an approved access grant for the person of the case or ticket (section 14.2).
+- L for `identity.account.read_contact`: only with an approved access grant for the person of the case or ticket (section 14.2).
 - L for orders and support: state, date and product, no payment details.
 - L for freelance disputes: `staff_trust_analyst` decides; `staff_finance` is the second person above the limit, and carries out the money part with `payments.held_fund.release`.
 
@@ -1324,7 +1320,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 
 - Leaving an organization ends access at once. Work that was made in its context stays with it. The person keeps the own profile, credentials and evidence (GEN-B02).
 - When an owner's account is erased, a jointly owned record passes to the other owner. A record of only that person is removed or anonymized by its deletion rule.
-- Changing the owner of an organization record needs a permission holder in the same organization. Records never move between organizations, except in a staff merge.
+- Changing the owner of an organization record needs a permission holder in the same organization. Records never move between organizations. Two organization records cannot be merged: no operation, permission or staff action exists for it.
 
 ## 11. Tenant boundaries
 
@@ -1401,16 +1397,16 @@ stateDiagram-v2
   Revoked --> [*]
 ```
 
-A grant covers one person or one organization, named record types and one case. It lasts 60 minutes by default and 8 hours at most (config). When the person asked for help, the person's own confirmation in the ticket replaces the approver for P2 and P3 data. P4 data always needs an approver.
+A grant covers one person or one organization, named record types and one case. It lasts at most 60 minutes (config), also by default (TRS-B15). When the person asked for help, the person's own confirmation in the ticket replaces the approver for P2 and P3 data. P4 data always needs an approver.
 
 ### 14.3 Break-glass
 
 Break-glass is for a threat to life, an active attack or an outage that normal grants cannot serve in time.
 
-1. The holder of `trust.break_glass.use` states the reason and incident, and passes step-up.
+1. Two different security staff members who hold `trust.break_glass.use` act together: one states the reason and incident, the other confirms, and each passes step-up.
 2. The security on-call, the platform on-call and the auditor are alerted at once.
-3. Access lasts at most 60 minutes (config), covers what the incident names, and every action is recorded.
-4. A person who did not use it reviews it on the next working day. The review records whether it was justified and what would make it unnecessary next time.
+3. Access lasts at most 30 minutes (config), covers what the incident names, and every action is recorded.
+4. The person concerned is told, and `staff_privacy`, who did not use it, reviews it within 2 working days. The review records whether it was justified and what would make it unnecessary next time.
 5. Credentials that were exposed are rotated.
 
 Direct access to the production database is not part of normal work. When it is needed, it follows the production access path in [deployment and operations](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md#2-access-to-production): reason, second person, read-only role, at most 4 hours, recorded.
@@ -1438,20 +1434,12 @@ Direct access to the production database is not part of normal work. When it is 
 
 | Scope | Allows | Also needed |
 | --- | --- | --- |
-| `profile.basic` | Read name, headline and picture | Person's authorization |
-| `profile.resume` | Read one résumé version that the person selected | Person's authorization |
-| `profile.evidence` | Read evidence that the person selected | Person's authorization |
-| `credentials.issue` | Issue credentials for the client's own organization | Verified organization; `credentials.credential.issue` held by the creator |
-| `credentials.verify` | Check the status of a credential by its code | — |
-| `jobs.read` | Read the own organization's posts, and open posts for approved boards | — |
 | `jobs.write` | Create, change and close the own organization's posts | Verified organization |
-| `applications.read` | Read applications to the own organization's posts, without protected characteristics | Employer field rules; the candidate's notice names the connected system |
 | `applications.stage.write` | Report a stage back | A rejection or offer needs the ID of the person who decided |
-| `hires.read` | Read accepted hires for handover | `recruitment.handover.send` held by the creator |
-| `learning.read` | Read assigned training and completion of the own organization | — |
 | `learning.launch` | Launch learning and receive results through learning-tool standards | Institution or enterprise agreement |
 | `directory.sync` | Create, change and end members | Enterprise sign-in; can never give `org_owner` |
 
+- A scope is listed only when an operation requires it. No scope reads a person's data today, so no person authorization can be granted until such an operation and its scope are added.
 - A client never has more rights than the person or organization that authorized it. When that person's right ends, the client's access ends.
 - Personal scopes last 90 days (config) without use, then need new authorization. People see and end every connection in one place.
 - No partner scope gives access to private messages, integrity signals, minors' data, identity documents, internal notes or scorecards.

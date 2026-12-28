@@ -513,7 +513,7 @@ flowchart TD
 **Purpose:** Write, check and publish a post, or change a live one  
 **Access:** jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish  
 **Entry / exits:** JOB-S12, REC-S02 / JOB-S14, REC-S03  
-**Route:** /o/{orgHandle}/jobs/{jobId}/edit · **Features:** JOB-F01, REC-F03 · **Actions:** JOB-P01, JOB-P03, JOB-P04, JOB-P05, JOB-P06, REC-P40  
+**Route:** /o/{orgHandle}/jobs/{jobId}/edit · **Features:** JOB-F01, REC-F03 · **Actions:** JOB-P01, JOB-P03, JOB-P04, JOB-P05, JOB-P06  
 **Input fields:** 43 · **Validation:** Drafts save incomplete; publishing checks everything  
 **States:** Held: 'Our team checks this post by 13 January, 18:00. Reason: it mentions a deposit.' Published: 'Your job is live.'
 
@@ -527,7 +527,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["JOB-S13 — Post editor"]
- H --> I["User interaction: JOB-P01, JOB-P03, JOB-P04, JOB-P05, JOB-P06, REC-P40"]
+ H --> I["User interaction: JOB-P01, JOB-P03, JOB-P04, JOB-P05, JOB-P06"]
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H

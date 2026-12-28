@@ -68,7 +68,7 @@ flowchart TD
 | Access | All members; actions by permission |
 | From / to | IDN-S03 sign-in, IDN-S09 switcher / [rail] organization navigation by type: ORG-S03, ORG-S08, ORG-S11, ORG-S07, REC-S01, LRN-S19, CAM-S11; closing in ORG-S07 |
 | Layout | LT-DASH: state banner, set-up list, then the home blocks of PLT-F02 |
-| Components | CMP-46, CMP-23, checklist CMP-25: verify, invite, page, first post or programme. Closing: CMP-17 with blocker list and typed name; for the other owner, "Agree to close" and "Refuse" |
+| Components | CMP-46, "Export records" link to the Data settings of ORG-S07, shown also in a restricted, unpaid or closing state, CMP-23, checklist CMP-25: verify, invite, page, first post or programme. Closing: CMP-17 with blocker list and typed name; for the other owner, "Agree to close" and "Refuse" |
 | Data | ORG-E01, ORG-E03 |
 | Actions | ORG-P02, ORG-P03, ORG-P05, ORG-P06 |
 | States | Unverified: "Verify {name} to publish jobs and issue certificates". Closing: "{name} closes on {date}. Cancel closing". Blocked: "You can't close yet: 2 unpaid invoices, 1 open offer", each with a link |
@@ -176,9 +176,9 @@ flowchart TD
 | Access | `organizations.settings.read`; changes by `organizations.settings.manage` or `organizations.policy.manage` with PAT-16 |
 | From / to | [rail] Manage / ORG-S08, PLT-S15, IDN-S21, LRN-S36, REC-S17, TRS-S15, JOB-S16 |
 | Layout | LT-SETTINGS: Profile, Domains, Security, Hiring, Data, Learning, AI, Close |
-| Components | Per policy: value, "Set by TalentSphere / {name} / {unit}", last change, history CMP-18; domain wizard CMP-16; "Remove" on each domain |
+| Components | Per policy: value, "Set by TalentSphere / {name} / {unit}", last change, history CMP-18; in Data, "Export organization records" (owner with `organizations.data.export`, step-up) with the list of contents, what is left out and why, and the download when ready; domain wizard CMP-16; "Remove" on each domain |
 | Data | ORG-E01, ORG-E05 |
-| Actions | ORG-P04, ORG-P24, ORG-P25, ORG-P26, ORG-P27 |
+| Actions | ORG-P03, ORG-P04, ORG-P24, ORG-P25, ORG-P26, ORG-P27 |
 | States | Before saving: "12 people will have 7 days to add a second factor." Too loose: "TalentSphere needs at least 10 people in a group report. You can raise this, not lower it." |
 | Features | ORG-F04 |
 
@@ -200,7 +200,7 @@ flowchart TD
 | ORG-S07.result_visible_to_employer | Allow assignments to report pass or fail | Switch | — | Off | — | — | Employees are told each time |
 | ORG-S07.self_enrol_catalogue | Employees may take a seat themselves | Switch | — | Off | — | — | — |
 | ORG-S07.ai_drafting | Allow AI drafts | Switch | — | On | — | — | Always labelled |
-| ORG-S07.ai_summaries_in_hiring | Allow AI summaries in hiring | Switch | — | Off | — | — | Never decides |
+| ORG-S07.ai_summaries_in_hiring | Allow AI summaries in hiring | Switch | — | Off | — | — | Never decides. Cannot be turned on until the AI quality gate passes; the screen says so |
 | ORG-S07.effective_from | Starts | Now, or date | Yes | Now | Up to 90 days ahead | Choose a date within 90 days | — |
 
 ### ORG-S08 Verification

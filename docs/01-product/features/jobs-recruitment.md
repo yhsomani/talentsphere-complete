@@ -208,7 +208,7 @@ The checks run before publishing because a scam post does its damage in the firs
 | JOB-F01.R6 | refuse a post covered by JOB-B06 while the country setting blocks work abroad; once allowed, require and display the registration or permit reference for a post covered by JOB-B06, and hold it until staff have confirmed the reference |
 | JOB-F01.R7 | create a new immutable version for every change to a published post, refuse changes to locked fields, and notify active applicants of changes under JOB-B10 within 15 minutes |
 | JOB-F01.R8 | ask for confirmation that the job is open every 30 days, pause the post 7 days after an unanswered request, and show "Confirmed open on" with the date on the public page |
-| JOB-F01.R9 | close the post at the end of the closing date in the time zone of the first work location, remove it from search within 5 minutes, and mark its page as closed |
+| JOB-F01.R9 | close the post at the end of the closing date in the time zone of the first work location, remove it from search within 10 seconds, and mark its page as closed |
 | JOB-F01.R10 | show the number of undecided candidates before closing, and never change their status because of the closing itself |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -276,7 +276,7 @@ The checks run before publishing because a scam post does its damage in the firs
 | --- | --- | --- | --- |
 | JOB-F02.A1 | Given open posts in Pune and Mumbai / When a visitor searches "data analyst" within 25 km of Pune / Then only posts inside the radius, or remote for India, appear | JOB-F02.T1 | API |
 | JOB-F02.A2 | Given a post without pay / When "Pay at least" is set and "Include Pay not given" is no / Then the post is not returned | JOB-F02.T2 | unit |
-| JOB-F02.A3 | Given a post is closed / When 5 minutes have passed / Then no search, alert or suggestion returns it | JOB-F02.T3 | integration |
+| JOB-F02.A3 | Given a post is closed / When 10 seconds have passed / Then no search, alert or suggestion returns it | JOB-F02.T3 | integration |
 | JOB-F02.A4 | Given filters with no match / When results load / Then the page names the most limiting filter and removing it shows results | JOB-F02.T4 | UI |
 | JOB-F02.A5 | Given a screen reader user / When they change a filter / Then the new count is announced and focus stays on the filter | JOB-F02.T5 | accessibility |
 | JOB-F02.A6 | Given the planned load / When searches run for 10 minutes / Then the 95th percentile meets JOB-F02.R5 | JOB-F02.T6 | performance |
@@ -1208,7 +1208,7 @@ The product records agreement to the offer. Whether that forms the employment co
 
 | ID | The system must |
 | --- | --- |
-| REC-F09.R1 | return only people under REC-B22 and remove a person within 60 seconds after they switch discovery off |
+| REC-F09.R1 | return only people under REC-B22 and remove a person within 10 seconds after they switch discovery off |
 | REC-F09.R2 | order by "availability confirmed most recently" by default, offer "distance" and "number of required skills shown", and state the order on the page |
 | REC-F09.R3 | show why each person appears and what is not known, without a score |
 | REC-F09.R4 | return no email, phone, exact address, pay expectation, age or photo |
@@ -1217,7 +1217,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | REC-F09.A1 | Given a person who works at company X / When X searches / Then the person is not returned and no count reveals them | REC-F09.T1 | security |
-| REC-F09.A2 | Given discovery is switched off / When 60 seconds pass / Then search and the recruiter view answer as if the person did not exist | REC-F09.T2 | integration |
+| REC-F09.A2 | Given discovery is switched off / When 10 seconds pass / Then search and the recruiter view answer as if the person did not exist | REC-F09.T2 | integration |
 | REC-F09.A3 | Given a filter "SQL, at least E3" / When results load / Then each result names the evidence and its date | REC-F09.T3 | API |
 | REC-F09.A4 | Given an account aged 17 / When any search runs / Then it is never returned | REC-F09.T4 | security |
 

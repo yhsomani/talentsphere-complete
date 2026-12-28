@@ -312,7 +312,7 @@ This feature gives a verified result reach. The card is read live from its owner
 | --- | --- |
 | SOC-F05.R1 | Create no post and no notification to other people when an achievement arises |
 | SOC-F05.R2 | Fill the card from the owning domain's current record and allow no edit of issuer, title, date or evidence level |
-| SOC-F05.R3 | Withdraw every post that relies on a revoked credential within 5 minutes of CRD-V02 and tell the author why in private |
+| SOC-F05.R3 | Withdraw every post that relies on a revoked credential within 5 minutes of CRD-V02, and from search within 10 seconds, and tell the author why in private |
 | SOC-F05.R4 | Suggest sharing at most once for each item and stop when the person says so |
 | SOC-F05.R5 | Leave the score out unless the person adds it to this post |
 
@@ -465,7 +465,7 @@ ORG-F06 owns the page and its facts. This feature adds the organization's posts,
 | SOC-F09.R2 | Store the acting person and show them only in the organization's desk |
 | SOC-F09.R3 | Require a different person's approval when the organization's policy asks for it |
 | SOC-F09.R4 | Name the publishing identity in the composer and in the final button, for example "Post as Acme Labs" |
-| SOC-F09.R5 | Hide the organization's posts from the public within 5 minutes when ORG-V02 restricts it |
+| SOC-F09.R5 | Hide the organization's posts from the public within 5 minutes, and from search within 10 seconds, when ORG-V02 restricts it |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

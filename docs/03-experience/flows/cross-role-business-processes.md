@@ -401,7 +401,7 @@ sequenceDiagram
 flowchart TD
   START([Process start]) --> S1["Step 1 · Actor: Anyone<br/>Reports from the item itself<br/>Control: Reporter is protected and can block at once"]
   S1 --> D1{Control for step 1 satisfied?}
-  D1 -->|Yes| S2["Step 2 · Actor: System<br/>Sets priority by type of harm and legal time limit<br/>Control: Temporary limits at most 72 hours without a person (GEN-B26)"]
+  D1 -->|Yes| S2["Step 2 · Actor: System<br/>Sets priority by type of harm and legal time limit<br/>Control: Temporary limits at most 72 hours without a person; a held job post waits for a person (GEN-B26)"]
   D1 -->|No / unresolved| OPEN1["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
   S2 --> D2{Control for step 2 satisfied?}
   D2 -->|Yes| S3["Step 3 · Actor: staff_moderator<br/>Reads evidence and context, applies the written policy<br/>Control: Least access; upsetting material is blurred"]
@@ -429,7 +429,7 @@ flowchart TD
 | Step | Responsible actor | Receiver / next actor | Action | Control | Receiver explicit in source? |
 |---|---|---|---|---|---|
 | 1 | Anyone | System | Reports from the item itself | Reporter is protected and can block at once | Sequence adjacency only; explicit handoff confirmation not stated |
-| 2 | System | staff_moderator | Sets priority by type of harm and legal time limit | Temporary limits at most 72 hours without a person (GEN-B26) | Sequence adjacency only; explicit handoff confirmation not stated |
+| 2 | System | staff_moderator | Sets priority by type of harm and legal time limit | Temporary limits at most 72 hours without a person; a held job post waits for a person (GEN-B26) | Sequence adjacency only; explicit handoff confirmation not stated |
 | 3 | staff_moderator | Second person | Reads evidence and context, applies the written policy | Least access; upsetting material is blurred | Sequence adjacency only; explicit handoff confirmation not stated |
 | 4 | Second person | System | Agrees to severe actions | Needed for permanent removal of an account | Sequence adjacency only; explicit handoff confirmation not stated |
 | 5 | System | Affected person | Informs both sides with the rule and the reason | Reporter's identity is not revealed | Sequence adjacency only; explicit handoff confirmation not stated |

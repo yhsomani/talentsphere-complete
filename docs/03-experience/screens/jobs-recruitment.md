@@ -308,7 +308,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Layout | LT-FORM: sections Job, Place, Pay, Needs, Process, Questions, Publish; checks in the side column |
 | Sections and components | Autosave (PAT-05); findings with quote and suggestion (CMP-23); candidate preview (PAT-28); locked fields with a reason; notice to applicants; conflict view (PAT-23, CMP-57) |
 | Data | JOB-E01, JOB-E02 |
-| Actions | JOB-P01, JOB-P03, JOB-P04, JOB-P05, JOB-P06, REC-P40 |
+| Actions | JOB-P01, JOB-P03, JOB-P04, JOB-P05, JOB-P06 |
 | Validation | Drafts save incomplete; publishing checks everything |
 | Loading, empty, error, success | Held: "Our team checks this post by 13 January, 18:00. Reason: it mentions a deposit." Published: "Your job is live." |
 | Accessibility extras | Findings linked to fields and listed in the error summary (CMP-15) |

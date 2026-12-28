@@ -179,7 +179,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F01.R5 | Require a note of 20 to 500 characters when AI use is `assisted` or `substantial`, and show the statement and note on every view of the project. |
 | PRJ-F01.R6 | Offer visibility `only_me`, `link`, `signed_in` and `public`, with `only_me` as the default, and apply the narrower of this value and the profile rule. |
 | PRJ-F01.R7 | Create at most one draft for each source record (guided project, contract, competition entry), even when the source event arrives twice. |
-| PRJ-F01.R8 | Remove an archived, deleted or restricted project from search and public pages within 5 minutes (config) and publish PRJ-V04. |
+| PRJ-F01.R8 | Remove an archived, deleted or restricted project from search within 10 seconds and from public pages within 5 minutes (config) and publish PRJ-V04. |
 | PRJ-F01.R9 | Keep a deleted project recoverable by its owner for 30 days, then remove its text and files, subject to the offer and the kept statements of PRJ-F05. |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -1101,7 +1101,7 @@ stateDiagram-v2
 | MNT-F01.R4 | Show the mentor, before publishing a paid offering, the price, tax treatment, commission and net amount. |
 | MNT-F01.R5 | Keep a paid offering in `draft` until the seller account is active. |
 | MNT-F01.R6 | Ask for a renewed declaration every 12 months, with notices 30 and 7 days before, and pause new bookings if it is missing. |
-| MNT-F01.R7 | Remove a mentor who is not `approved` from search within 5 minutes and publish MNT-V04. |
+| MNT-F01.R7 | Remove a mentor who is not `approved` from search within 10 seconds and publish MNT-V04. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

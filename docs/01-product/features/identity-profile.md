@@ -532,7 +532,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F08.R1 | Prepare an export within 72 hours, keep it for 7 days, and give each download link a life of 15 minutes |
 | IDN-F08.R2 | Leave out other people's private data, hidden reviewer names, security secrets and integrity detection rules, and say that they were left out |
 | IDN-F08.R3 | Show before confirmation each category that is erased, made anonymous or kept, with the reason and the end date of what is kept |
-| IDN-F08.R4 | Hide the account from search, profile pages and new contact within 5 minutes of the deletion request |
+| IDN-F08.R4 | Hide the account from search, profile pages and new contact within 10 seconds of the deletion request |
 | IDN-F08.R5 | Restore the earlier state in full when deletion is cancelled during the grace period |
 | IDN-F08.R6 | Track a confirmation from each domain, repeat the order daily while one is missing, and alert privacy staff 5 days after the erasure order |
 | IDN-F08.R7 | Mark erasure complete only when every domain has confirmed, within 30 days after the person confirmed the request |
@@ -667,7 +667,7 @@ PRO gives a person one place for professional facts and lets them decide, sectio
 | PRO-B06 | A single entry can be more private than its section, never more open | One predictable upper limit |
 | PRO-B07 | Birth date, contact details, exact address, pay expectation, notice period, hidden employers and work restrictions are never available for "public" or "signed-in people" | Privacy class P3 and safety |
 | PRO-B08 | An application freezes what the person chose to send. A later visibility change does not alter it, and the page says so | Snapshot rule |
-| PRO-B09 | A narrower setting takes effect on the profile page with the next request and in search within 10 seconds for 95 of 100 changes. A wider one may take 5 minutes | INT-03 timing |
+| PRO-B09 | A narrower setting takes effect on the profile page with the next request and in search within 10 seconds, always. A wider one may take 5 minutes | INT-03 timing |
 | PRO-B10 | Hidden employers are the organizations of all current experience entries, proposed automatically, plus any that the person adds. Hiding covers the organization, its declared parent and child organizations, and agencies while they act for it | People search discreetly |
 | PRO-B11 | People acting in the context of a hidden employer do not see the person in candidate search, matching, counts or suggestions, nor any open-to-work sign. The page states the limits: a colleague can still see what is public, and an employer that is not on the platform cannot be recognised | Honest limits |
 | PRO-B12 | Open to work is off by default. Its audience is "recruiters of verified organizations" or "signed-in people". It ends after 90 days (config) unless renewed, with a reminder 7 days before. The public page never shows it | Stale signals waste time; public signals reach the employer |
@@ -810,7 +810,7 @@ The first session must give something useful before it asks for much. The person
 | Permissions | `profile.profile.update` on the own profile |
 | Validation | End not before start. Start not in the future, except a role that has been accepted. Headline up to 160, summary up to 2,600, description up to 4,000 characters. Up to 100 entries per section (config). Links pass the unsafe-link check |
 | Errors (user-visible outcome) | "The end date is before the start date."<br>Section full: "You can keep 100 entries here. Remove one to add another." |
-| Edge cases | Two jobs overlap: allowed. Only a year is known: month is optional. The organization is renamed or merged: the entry keeps the name the person knew and links to the current page. Two tabs edit one entry: conflict view. CRD answers after the entry was edited: "Changed since verification" |
+| Edge cases | Two jobs overlap: allowed. Only a year is known: month is optional. The organization is renamed, or has merged outside the platform (organization records are never merged here): the entry keeps the name the person knew and links to the current page. Two tabs edit one entry: conflict view. CRD answers after the entry was edited: "Changed since verification" |
 | Depends on | IDN-F01 |
 | Integrations (INT and event IDs) | INT-02, INT-12, INT-22, INT-45; produces PRO-V01, PRO-V03; consumes CRD-V01, CRD-V02, CRD-V03, CAM-V02, VEN-V01, PRJ-V02, SKL-V01, SKL-V02 |
 | Screens / Data / API (IDs) | PRO-S02, PRO-S03 / PRO-E01, PRO-E02, PRO-E03, PRO-E04 / PRO-P01, PRO-P02, PRO-P05, PRO-P06, PRO-P07, PRO-P08, PRO-P09, PRO-P10, PRO-P11, PRO-P12, PRO-P13, PRO-P14, PRO-P50 |

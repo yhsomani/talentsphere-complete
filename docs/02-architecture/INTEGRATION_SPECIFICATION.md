@@ -43,6 +43,8 @@ All values are starting assumptions (config).
 | TM-3 | Effect visible within 5 minutes |
 | TM-4 | Effect visible within 24 hours; done by a scheduled job |
 
+Whatever the class of an integration, a removal, hiding, restriction or narrowing of visibility leaves search within 10 seconds, always (PLT-B13).
+
 ### 1.4 Retry and recovery classes
 
 | Class | Applies to | Rule |
@@ -199,7 +201,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Permissions | PLT holds a system right to read searchable fields. It stores the audience with the document and filters each query by the reader |
 | Consent | Purpose `recruiter_discovery` for recruiter search. Public search engine listing is a separate choice |
 | Expected behaviour | 1. A narrower change marks the search document hidden first, then rebuilds it.<br>2. A wider change rebuilds the document, then shows it.<br>3. The result page checks the reader's right with PRO again before it shows any person's details.<br>4. Hidden employers stored in work preferences are never returned the person, whatever the query |
-| Timing | Narrower: effective in the profile page at once, in search TM-2. Wider: TM-3 |
+| Timing | Narrower: effective in the profile page at once, in search within 10 seconds, always. Wider: TM-3 |
 | Failure scenarios | The index is behind when a person hides their profile |
 | Recovery | The check in step 3 stops exposure while the index is stale. RC-2 compares profile versions daily |
 | Retry | RY-E |
@@ -971,7 +973,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Audit | Manual grants: `payments.entitlement.grant` |
 | INT-39.T1 | Given one unit left and two simultaneous uses, then one succeeds and one gets 402 |
 | INT-39.T2 | Given a downgrade from 10 to 3 active jobs, then no job is deleted and the admin is asked to choose |
-| INT-39.T3 | Given an expired plan, then data export still works |
+| INT-39.T3 | Given an expired plan, then data export still works, including the export of the organization's own records (ORG-F01) |
 
 ### INT-40 Notifications
 
@@ -1007,7 +1009,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Permissions | The query adds the reader's context as a filter. The result page is checked by the source |
 | Consent | People: INT-03 |
 | Expected behaviour | 1. Only published content enters the index; drafts, messages, notes and scores never do.<br>2. A removal is processed before any other change.<br>3. Counts are computed after the access filter.<br>4. Promotion is a separate labelled block with its own order.<br>5. The complete index can be rebuilt from the sources without a pause in search |
-| Timing | Removal TM-2; other changes within 60 seconds for 95 of 100 |
+| Timing | Removal within 10 seconds, always; other changes within 60 seconds for 95 of 100 |
 | Failure scenarios | The index is not available |
 | Recovery | Each domain's own list still works with basic filters; the search page says "Search is limited at the moment" |
 | Retry | RY-E; RC-2 daily by `entity_version` |
@@ -1790,6 +1792,7 @@ The payload of ORG-V02 is in [INT-59](#int-59-standing-of-an-organization). When
 | Learners with paid access | Keep access. If the course must close, they get a refund by INT-28 |
 | Holders of credentials | Credentials stay valid with the note "Issuer under review". Only a finding of false credentials revokes them |
 | Members of the organization | Read-only access and export of their own data |
+| Owners of the organization | Export of the organization's records stays available (ORG-F01) |
 
 | Reversal after appeal | What is restored |
 | --- | --- |

@@ -242,7 +242,7 @@ flowchart TD
 **Purpose:** Understand, decide and explain  
 **Access:** trust.case.read; decision needs trust.case.decide; no conflict of interest  
 **Entry / exits:** TRS-S04, TRS-S06, TRS-S08 / TRS-S12, TRS-S19, TRS-S14  
-**Route:** staff /cases/{caseId} · **Features:** TRS-F02, TRS-F04 · **Actions:** TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13  
+**Route:** staff /cases/{caseId} · **Features:** TRS-F02, TRS-F04 · **Actions:** TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, CAR-P42  
 **Inputs:** 8 field(s) · **Validation:** TRS-F02 table; 'Save decision' lists what is missing  
 **States:** Held by another: 'Another reviewer is working on this case.' Not applied: 'JOB has not confirmed yet. Trying again.' Conflict: PAT-23
 
@@ -256,7 +256,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/maintenance/error; preserve safe case draft and retry or contact support"]
  G -->|Retry| E
  F -->|Yes| H["TRS-S05 — Case"]
- H --> I["User/system action: TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13"]
+ H --> I["User/system action: TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, CAR-P42"]
  I --> J{Required inputs and policy conditions valid?}
  J -->|No| K["Show source-defined field validation; preserve safe response; no decision/write"]
  K --> H
@@ -462,7 +462,7 @@ flowchart TD
 **Purpose:** Find an account and act under policy  
 **Access:** identity.account.read; each action by its own permission  
 **Entry / exits:** TRS-S05, TRS-S11 / TRS-S20  
-**Route:** staff /accounts, /accounts/{accountId} · **Features:** TRS-F08, TRS-F05 · **Actions:** TRS-P30, TRS-P31, TRS-P32, TRS-P33  
+**Route:** staff /accounts, /accounts/{accountId} · **Features:** TRS-F08, TRS-F05 · **Actions:** TRS-P30, TRS-P31, TRS-P32, TRS-P33, IDN-P83, SKL-P34  
 **Inputs:** 6 field(s) · **Validation:** Name needs a second detail; reason and reference for each action  
 **States:** No result: 'No account matches. Check the spelling or use the account ID.'
 
@@ -476,7 +476,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/maintenance/error; preserve safe case draft and retry or contact support"]
  G -->|Retry| E
  F -->|Yes| H["TRS-S12 — Account (staff)"]
- H --> I["User/system action: TRS-P30, TRS-P31, TRS-P32, TRS-P33"]
+ H --> I["User/system action: TRS-P30, TRS-P31, TRS-P32, TRS-P33, IDN-P83, SKL-P34"]
  I --> J{Required inputs and policy conditions valid?}
  J -->|No| K["Show source-defined field validation; preserve safe response; no decision/write"]
  K --> H

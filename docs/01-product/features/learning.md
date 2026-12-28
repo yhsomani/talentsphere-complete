@@ -241,7 +241,7 @@ The catalogue competes with sites where every course claims to be the best. Its 
 | LRN-F01.R4 | Label paid positions "Promoted" in text, limit them to 1 in every 10 results (config), and leave all their figures unchanged |
 | LRN-F01.R5 | Compare 2 to 4 courses by outcomes, skills covered, effort, graded work, evidence level it can give, language, price, access length, last update, completion rate and rating |
 | LRN-F01.R6 | Show the total media size in each offered quality on the comparison and course page |
-| LRN-F01.R7 | Remove a withdrawn course from results within 60 seconds, and a sales-paused course from promoted positions at once |
+| LRN-F01.R7 | Remove a withdrawn course from results within 10 seconds, and a sales-paused course from promoted positions at once |
 | LRN-F01.R8 | Return to CAR at most 5 options for a skill (config), graded proof first, at least one free option when one exists, and no promoted position |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -250,7 +250,7 @@ The catalogue competes with sites where every course claims to be the best. Its 
 | LRN-F01.A2 | Given a course with 9 starters in the period, when its card is shown, then it says "Not enough learners yet" and the API returns no number | LRN-F01.T2 | API |
 | LRN-F01.A3 | Given a promoted course, when the list is read by a screen reader, then "Promoted" is announced with its title | LRN-F01.T3 | accessibility |
 | LRN-F01.A4 | Given a patch published today and a minor version published in June, when the card is shown, then "last updated" shows June | LRN-F01.T4 | unit |
-| LRN-F01.A5 | Given a course withdrawn by trust staff, when 60 seconds have passed, then it is absent from search and its old address explains that it is no longer offered | LRN-F01.T5 | E2E |
+| LRN-F01.A5 | Given a course withdrawn by trust staff, when 10 seconds have passed, then it is absent from search and its old address explains that it is no longer offered | LRN-F01.T5 | E2E |
 | LRN-F01.A6 | Given the search service is unavailable, when the catalogue opens, then a list by skill is shown with a notice | LRN-F01.T6 | integration |
 
 ### LRN-F02 Course page and enrolment

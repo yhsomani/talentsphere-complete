@@ -230,7 +230,7 @@ Permission for one staff member to see named areas of one account for a short ti
 | `mode` | enum(view, assisted_change) | Default `view` |
 | `reason` | text(1000) | 20 or more characters |
 | `minutes` | int | 15, 30 or 60; `break_glass` 30 |
-| `answered_by`? | ref(Account) | The person, or the second staff member |
+| `answered_by`? | ref(Account) | The person, or the second staff member; required for `break_glass` and different from `staff_id` |
 | `starts_at`?, `ends_at`? | timestamptz | |
 | `ended_by`? | enum(time, person, staff, ticket, role_change) | |
 | `privacy_reviewed_at`? | timestamptz | Required for `break_glass` in 2 working days |
@@ -394,7 +394,7 @@ A formal complaint to the named officer, or a demand by an authority.
 | `text` | text(5000) | 20 or more characters |
 | `subject_url`?, `file_ids`? | text(2048), ref(FileObject)[] | At most 5 files |
 | `case_id`? | fk(ModerationCase) | |
-| `ack_due_at`, `answer_due_at` | timestamptz | 24 hours and 7 days (config) |
+| `ack_due_at`, `answer_due_at` | timestamptz | 24 hours and 7 days (config; pending counsel confirmation) |
 | `officer_id`? | ref(Account) | |
 | `answer`? | richtext(5000) | |
 | `demand`? | json | For `authority_demand`: authority, legal basis, scope asked, scope given, approval ID |

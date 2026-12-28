@@ -204,18 +204,18 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | Preconditions | Verified email; second factor set up (IDN-F03) |
 | Trigger | "Create an organization" in the context switcher or on the employer or institution page |
 | Main flow | 1. Person enters name, type, country, website and their own position<br>2. System looks for verified organizations with the same website domain or a similar name in the country<br>3. No match is found, or the person says "This is a different organization"<br>4. System creates the organization, its root unit, the owner membership and default policies in one transaction<br>5. The person's context switches to the new organization and shows a setup list |
-| Alternative flows | **Match found:** the person can ask that organization's admins for access; the request reveals no member names. **Close:** owner confirms with step-up, sees what blocks closing, and starts the 30-day period; if there is another owner, that owner must agree first. **Cancel closing:** any owner, any time before the date |
+| Alternative flows | **Match found:** the person can ask that organization's admins for access; the request reveals no member names. **Close:** owner confirms with step-up, sees what blocks closing, and starts the 30-day period; if there is another owner, that owner must agree first. **Export:** the owner asks for a copy of the organization's records in the settings, confirms with step-up and downloads it with its list of contents (ORG-F01.R8). **Cancel closing:** any owner, any time before the date |
 | Result | Organization `active`, verification `unverified`, one owner |
 | Rules | ORG-B01, ORG-B02, ORG-B03, ORG-B10, ORG-B25 |
 | Input | Name, type, country, website, size band, own position |
 | Output | Organization, root unit, membership, setup list |
-| Permissions | Create: `organizations.organization.create`, any adult account. Edit: `organizations.settings.manage`. Close: `organizations.organization.close` with step-up |
+| Permissions | Create: `organizations.organization.create`, any adult account. Edit: `organizations.settings.manage`. Close: `organizations.organization.close` with step-up. Export: `organizations.data.export` with step-up, plus the matching export permission for candidate or student records |
 | Validation | Name 2 to 120 characters; web address over `https`; country supported for organizations |
 | Errors | Limit reached: "You already have 3 organizations that are not verified. Verify or close one first." Closing blocked: lists each open item with a link |
 | Edge cases | Two people create the same organization at once: both succeed as unverified; the first to be verified keeps the domain, the second sees a request-access offer. Double submit creates one organization |
 | Depends on | IDN-F02 |
-| Integrations | INT-38, ORG-V02 on closing, ORG-V03 |
-| Screens / Data / API | ORG-S01, ORG-S02 / ORG-E01, ORG-E02, ORG-E03 / ORG-P01, ORG-P02, ORG-P03, ORG-P04, ORG-P05, ORG-P06 |
+| Integrations | INT-38, INT-39, ORG-V02 on closing, ORG-V03 |
+| Screens / Data / API | ORG-S01, ORG-S02, ORG-S07 / ORG-E01, ORG-E02, ORG-E03 / ORG-P01, ORG-P02, ORG-P03, ORG-P04, ORG-P05, ORG-P06 |
 
 | ID | The system must |
 | --- | --- |
@@ -226,6 +226,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.R5 | List every item that blocks closing, by type and count, and start the closing period only when there is none |
 | ORG-F01.R6 | During `closing`, block new posts, orders and invitations, show the closing date to all members and let any owner cancel |
 | ORG-F01.R7 | At closing, end all memberships, publish ORG-V02 with level `closed`, and keep finance and hiring records by their retention class |
+| ORG-F01.R8 | Let an owner who holds `organizations.data.export` get a file of the organization's records with a list of its contents within 72 hours (config), also while the organization is restricted, unpaid or closing; include candidate records only with `recruitment.candidate.export` and student records only with `organizations.student.export`, and name in the list what was left out and why |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -235,6 +236,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.A4 | Given the same idempotency key sent twice at once, when both arrive, then one organization exists | ORG-F01.T4 | API |
 | ORG-F01.A5 | Given an open offer, when an owner closes the organization, then closing is refused and the offer is listed | ORG-F01.T5 | integration |
 | ORG-F01.A6 | Given an `org_admin` who is not an owner, when they call close, then the answer is 403 | ORG-F01.T6 | security |
+| ORG-F01.A7 | Given an owner without `organizations.student.export`, when the export is ready, then it holds no student record and names the omission | ORG-F01.T7 | integration |
 
 ### ORG-F02 Members, invitations and roles
 
@@ -355,7 +357,7 @@ Policy keys. A key appears with the release of the feature that uses it:
 | Hiring | `pay_range_required` true, cannot be turned off, a post may give a stated reason instead; `reapply_wait_days` 0; `offer_approvers_min` 1; `scorecard_before_discussion` true |
 | Data | `candidate_retention_months` 24, may be shortened; `export_allowed_roles` owner and admin; `analytics_min_group` 10 |
 | Learning | `result_visible_to_employer` false; `self_enrol_catalogue` false |
-| AI | `ai_drafting` true; `ai_summaries_in_hiring` false |
+| AI | `ai_drafting` true; `ai_summaries_in_hiring` false; it cannot be turned on until the AI quality gate passes (ORG-F04.R7) |
 | Branding | Logo, colour checked for contrast, email signature |
 
 | ID | The system must |
@@ -366,6 +368,7 @@ Policy keys. A key appears with the release of the feature that uses it:
 | ORG-F04.R4 | Show the number of people affected before a security policy is saved |
 | ORG-F04.R5 | Prove a domain by DNS text record or by a code to `admin`, `hostmaster` or `postmaster` at the domain, and re-check DNS weekly |
 | ORG-F04.R6 | Make a policy change effective in all domains within 60 seconds |
+| ORG-F04.R7 | Keep the `ai_summaries_in_hiring` switch off by default, and refuse to turn it on, at any level, until the AI summary use case has passed its evaluation and release approval (PLT-F07.R8) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -373,6 +376,7 @@ Policy keys. A key appears with the release of the feature that uses it:
 | ORG-F04.A2 | Given a member without a second factor, when the policy starts and 7 days pass, then they reach only the page to add one | ORG-F04.T2 | E2E |
 | ORG-F04.A3 | Given a domain held by a verified organization, when another adds it, then it is refused without naming the holder | ORG-F04.T3 | API |
 | ORG-F04.A4 | Given a `member` role, when they call the policy operation, then the answer is 403 | ORG-F04.T4 | security |
+| ORG-F04.A5 | Given a summary use case that has not passed its evaluation, when an owner turns on `ai_summaries_in_hiring`, then the answer is 422 and the value stays off | ORG-F04.T5 | API |
 
 ### ORG-F05 Organization verification
 
@@ -565,7 +569,7 @@ Employees learn on one account for life. The design question is what the employe
 | Preconditions | Active membership with a workforce record; plan includes workforce |
 | Trigger | "Workforce" in the workspace; "Share skills with {organization}" in the employee's settings |
 | Main flow | 1. Work facts (position, unit, manager, start date) come from the directory sync, an import or a form<br>2. Employee is invited once to share skills<br>3. Employee sees each skill with its evidence level and chooses all, some or none<br>4. HR searches by skill, level and unit<br>5. Results show agreed skills with their evidence level and date |
-| Alternative flows | **Withdraw:** skills disappear from search, exports and saved lists within 24 hours. **Correct work facts:** employee sends a correction. **Employer's confirmation:** a confirmed contribution can be offered to the employee's skill record as E2; the employee accepts or not |
+| Alternative flows | **Withdraw:** skills leave search within 10 seconds, and exports and saved lists within 24 hours. **Correct work facts:** employee sends a correction. **Employer's confirmation:** a confirmed contribution can be offered to the employee's skill record as E2; the employee accepts or not |
 | Result | Directory of work facts for all employees, and skills for those who agreed |
 | Rules | ORG-B19, ORG-B20, ORG-B23, ORG-B27 |
 | Input | Work facts; sharing choice per skill |
@@ -582,7 +586,7 @@ Employees learn on one account for life. The design question is what the employe
 | --- | --- |
 | ORG-F09.R1 | Keep sharing off until the employee turns it on, and record the choice as consent with purpose `workforce_skills` for that organization |
 | ORG-F09.R2 | Show "Not shared" in the same way for people who refused, withdrew or never answered |
-| ORG-F09.R3 | Remove withdrawn skills from search, lists and future exports within 24 hours |
+| ORG-F09.R3 | Remove withdrawn skills from search within 10 seconds, and from lists and future exports within 24 hours |
 | ORG-F09.R4 | Show each skill with evidence level, date and source type, and no total score or rank for the person |
 | ORG-F09.R5 | Never offer sharing status as a filter, a column in an export or a statistic by unit |
 | ORG-F09.R6 | After REC-V04, prepare an invitation that opens 14 days before the start date (config), create the workforce record as `starting` when the person accepts, and set it `active` on the start date |

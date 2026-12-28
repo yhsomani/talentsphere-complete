@@ -24,7 +24,7 @@ These are proposed design targets. None has been measured, because nothing is bu
 | NFR-PERF-05 | Content does not jump | Cumulative Layout Shift p75 at most 0.1 | Requirement | R1 | Lab and field data |
 | NFR-PERF-06 | Signed-in start is fast | First useful view of a home p75 at most 3 s; change of view inside the app p75 at most 1 s | Assumption | R1 | Field data |
 | NFR-PERF-07 | Search answers quickly | p95 500 ms at the service; suggestions p95 200 ms | Requirement; suggestions Assumption | R1 | Load test with the judged query set |
-| NFR-PERF-08 | Search is fresh | A change is found within 60 s, p95. A restricted, hidden or erased item is gone within 60 s, always | Requirement | R1 | Synthetic change every 5 minutes |
+| NFR-PERF-08 | Search is fresh | A change is found within 60 s, p95. A removed, hidden, restricted, narrowed or erased item is gone within 10 s, always | Requirement | R1 | Synthetic change every 5 minutes |
 | NFR-PERF-09 | Notifications arrive | In the app within 5 s of the event, p95. Security messages handed to the provider within 30 s, p95 | Requirement; second value Assumption | R0 | Synthetic event; delivery records |
 | NFR-PERF-10 | Code runs start quickly | 3 s from request to start, p95, also in an announced contest | Requirement | R2 | Load test with the contest profile |
 | NFR-PERF-11 | Messages feel immediate | Stored and shown to an open receiver within 1 s, p95 | Assumption | R1 | Synthetic conversation |
@@ -215,7 +215,7 @@ These are proposed design targets. None has been measured, because nothing is bu
 | AS-N01 | The owner can state users, peak and data volume for each release. Nothing is known yet | NFR-SCAL-01, NFR-SCAL-05, all load tests | Statement by the owner, then measured values | Before each release is built |
 | AS-N02 | The reference phone and connection fit the first audience | NFR-PERF-03, NFR-PERF-06, NFR-COMP-02, NFR-COMP-04 | Device and network statistics from the pilot | First month of R1 |
 | AS-N03 | Speed targets can be met with server rendering and the planned page weight | NFR-PERF-03, NFR-PERF-12 | Prototype of the job page on real phones | R0 |
-| AS-N04 | PostgreSQL search meets 500 ms and 60 s through R2 | NFR-PERF-07, NFR-PERF-08 | Load test with expected volume | End of R1 |
+| AS-N04 | PostgreSQL search meets 500 ms, 60 s for changes and 10 s for removal through R2 | NFR-PERF-07, NFR-PERF-08 | Load test with expected volume | End of R1 |
 | AS-N05 | 99.9% can be reached with two zones and one team on call | NFR-AVL-01 | Error budget in R1 | Before R2 opens |
 | AS-N06 | A full recovery in the second region fits in 4 hours without a running copy there | NFR-REC-02 | Timed drill | Before R1 opens |
 | AS-N07 | Warm machines keep code starts at 3 s in a contest at a cost that can be carried | NFR-PERF-10 | Contest load test with cost record | R2 build |

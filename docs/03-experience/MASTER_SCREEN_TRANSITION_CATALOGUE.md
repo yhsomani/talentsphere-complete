@@ -1959,7 +1959,7 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 | Permission and preconditions | Active membership with a workforce record; the plan includes workforce; the employee alone controls sharing (ORG-F09) |
 | Data | Chosen shared skills: all, some or none. The choice is recorded as consent with purpose `workforce_skills` for that organization (ORG-F09.R1) |
 | Validation and rules | ORG-B19, ORG-B20, ORG-B23, ORG-B27; sharing stays off until the employee turns it on (ORG-F09.R1) |
-| System behaviour | [stay] saved on ORG-S20. Withdrawn skills leave search, lists and future exports within 24 hours (ORG-F09.R3). Sharing status is never a filter, an export column or a statistic by unit (ORG-F09.R5) |
+| System behaviour | [stay] saved on ORG-S20. Withdrawn skills leave search within 10 seconds, and lists and future exports within 24 hours (ORG-F09.R3). Sharing status is never a filter, an export column or a statistic by unit (ORG-F09.R5) |
 | Success | First: "{name} cannot see your skills. You can share all, some or none. If you share none, it shows 'Not shared', the same as for anyone who has not answered." |
 | Failure and recovery | After withdrawal: "Removed from search by {time}." People who refused, withdrew or never answered all show "Not shared" (ORG-F09.R2). The employee leaves: sharing ends that day |
 | Back, deep link, session | [return] IDN-S14 |
@@ -2004,7 +2004,7 @@ Shared facts: a new data request needs step-up within the last 10 minutes (IDN-B
 | Permission and preconditions | `identity.data_request.create`; step-up; duties settled (IDN-B33) |
 | Data | Deletion request; the feature publishes IDN-V03 and IDN-V04, and domains confirm erasure against the order (IDN-F08.A3) |
 | Validation and rules | Confirmation text is exact (IDN-F08 validation); IDN-B32, IDN-B33 |
-| System behaviour | The account is hidden from search, profile pages and new contact within 5 minutes (IDN-F08.R4); sessions end; the 14-day grace period starts; each domain's confirmation is tracked and the order repeated daily (IDN-F08.R6); erasure completes within 30 days of confirmation (IDN-F08.R7) |
+| System behaviour | The account is hidden from search, profile pages and new contact within 10 seconds (IDN-F08.R4); sessions end; the 14-day grace period starts; each domain's confirmation is tracked and the order repeated daily (IDN-F08.R6); erasure completes within 30 days of confirmation (IDN-F08.R7) |
 | Success | IDN-S24: "Your account will be deleted on 24 January, 14:00. Nobody can see it now." with "Keep my account" |
 | Failure and recovery | Requested twice at once: one request exists (IDN-F08.A7). A domain silent after 5 days: request stays `in_progress` and privacy staff are alerted (IDN-F08.A3). Legal hold: held records stay and are restricted, and the person is told unless the law forbids it (IDN-F08.A6) |
 | Back, deep link, session | Signing in during the grace period lands on IDN-S24 (IDN-F02.A6) |
