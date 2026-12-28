@@ -42,7 +42,7 @@ Every signed-in person holds a base set of permissions without a role (section 9
 | Restricted account | A person under a sanction | Read own data, export, appeal, contact support, pay what is owed, withdraw applications. Every other write is refused | `TRS-E03` action in force |
 | Account in deletion | A person who asked for deletion | Cancel the request within the cooling-off time, download the export | `IDN-E11` state |
 
-People under 13 are not accepted. Until R3, people under 18 are not accepted. The age of majority is 18 in every region. Configuration may set a higher age for a region or a feature, never a lower one.
+People under 13 are not accepted. Until R3, people under 18 are not accepted, and R3 opens to them only after the owner decision OD-A14 and its legal, guardian-consent, safeguarding and independent-review conditions. The age of majority is 18 in every region. Configuration may set a higher age for a region or a feature, never a lower one.
 
 When a supervised person turns 18, the guardian link ends, the guardian loses access, every setting stays private, and the person chooses what to open.
 
@@ -728,7 +728,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `platform.partner.approve` | Approve partner clients and scopes | S | 4 | RS, 2P |
 | `platform.search.reindex` | Rebuild search indexes | S | 2 | — |
 | `platform.job.manage` | Pause, retry and cancel background jobs | S | 3 | RS |
-| `platform.event.replay` | Replay failed events | S | 4 | RS |
+| `platform.event.replay` | Replay failed events; more than 1,000 need a second person | S | 4 | RS |
 | `platform.health.read` | See technical health | S | 1 | — |
 
 ## 9. Who holds which permission
@@ -1422,7 +1422,7 @@ Direct access to the production database is not part of normal work. When it is 
 | A community case is escalated | The case file of the community | Unrelated private threads |
 | Serious harm: threat to life, child safety, extortion | What the case needs, through `staff_trust_analyst` | Everything unrelated |
 
-- Community moderators work only in their community and cannot see platform risk signals.
+- People who moderate a community through `community_manager` work only in their community and cannot see platform risk signals.
 - Material that shows child sexual abuse is never copied, exported or shown again. A trained `staff_trust_analyst` follows the law's reporting path.
 - Moderators are assigned; they cannot pick cases about people or organizations they know. They can hand a case back.
 
@@ -1495,7 +1495,7 @@ People can declare a further conflict on any assigned task. Declaring one reassi
 | Service and partner clients | `staff_security`; the organization for its own | Every 6 months | Unused clients are disabled after 90 days |
 | Break-glass and access grants | `staff_auditor` | A sample every month | Reported to the owner of the platform |
 
-An administrator sees at any time: unused rights, people without a second factor, external people, delegations and custom roles with sensitive permissions. Joining, changing role and leaving are handled at the event, not at the review: a leaver loses access in the same transaction, and through directory sync within 5 minutes (config).
+An administrator sees at any time: unused rights, people without a second factor, external people, delegations and custom roles with sensitive permissions. Joining, changing role and leaving are handled at the event, not at the review: a leaver loses access in the same transaction, and through directory sync within 60 seconds (config, IDN-B41).
 
 ## 20. Test expectations
 

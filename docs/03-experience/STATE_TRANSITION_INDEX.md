@@ -50,7 +50,7 @@ The [FRD §24](../01-product/FRD.md#24-shared-state-machines) defines four cross
 | Trigger and event attribution | **OPEN** — validate UI, scheduler, external callback and staff triggers |
 | Postconditions and side effects | **OPEN** — validate audit, notification, ledger, entitlement, access and derived-evidence side effects |
 | Terminal states and recovery | **OPEN** — verify terminal/reopen, expiry, retry, dispute, appeal and deletion behaviours |
-| Diagram rendering | **NOT RUN** |
+| Diagram rendering | Drawn without error; see the [coverage register](FLOW_COVERAGE_REGISTER.md#4-evidence-status) |
 | Owner approval | **NOT GRANTED** |
 
 ## Required transition audit record

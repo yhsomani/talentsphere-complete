@@ -21,7 +21,7 @@ Current source counts:
 
 The 42 user-type records include people who may later act as organization members, staff, partners or external suppliers. Do not sum personas and roles as if they were unique people. Organization and platform roles may be held by the same person, but each task must use one explicit context.
 
-**Taxonomy conflict to resolve:** [ROLE_INVENTORY.md](../03-experience/ROLE_INVENTORY.md) records 35 formal capabilities/roles and seven organization types, while the current greenfield catalogue has 22 organization roles, 15 staff roles and 12 organization types. This crosswalk does not silently replace either source or claim those totals mean the same thing. A final role census requires a formal crosswalk and owner decision.
+**Taxonomy:** the counts here come from the proposed catalogue, not from the authorization model. [User type and role catalogue §10](USER_TYPE_AND_ROLE_CATALOG.md#10-relation-to-the-authorization-model) joins every record to [Access Control](../02-architecture/ACCESS_CONTROL.md) and names the nine records with no equivalent. This crosswalk grants no permission.
 
 ## 2. Universal lifecycle stage contract
 

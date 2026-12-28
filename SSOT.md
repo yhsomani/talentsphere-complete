@@ -56,7 +56,7 @@ The Spec Kit platform specification is a cross-domain layer. The canonical docum
 | [Documentation entry point](docs/README.md) | Deterministic reading order and architecture of the documentation ecosystem; no product authority |
 | [Decision register](docs/00-governance/DECISION_REGISTER.md) | Recorded owner and counsel decisions (`OD-A*`) |
 | [Risk register](docs/00-governance/RISK_REGISTER.md) | Top-level governance risks and mitigations |
-| [Values register](docs/00-governance/VALUES_REGISTER.md) | Non-negotiable product values and ethical boundaries |
+| [Values register](docs/00-governance/VALUES_REGISTER.md) | Thresholds, limits and safety values that several documents use, each with its status |
 | [Documentation governance](docs/governance/GOVERNANCE.md) | Authority, deduplication, change control and hand-authoring rules |
 | [Document registry](docs/00-governance/DOCUMENT_REGISTRY.md) | Canonical document owner, authority, status, update trigger and compatibility lifecycle |
 

@@ -111,7 +111,7 @@ flowchart LR
 
 ## Role-specific destinations
 
-The canonical role/capability/organization model is in [ROLE_INVENTORY.md](../ROLE_INVENTORY.md) and [Access Control](../../02-architecture/ACCESS_CONTROL.md). The 27 narrative journeys and their role-based diagram drafts are in [role-based-journeys.md](role-based-journeys.md).
+The canonical role/capability/organization model is in [Access Control](../../02-architecture/ACCESS_CONTROL.md). The 27 narrative journeys and their role-based diagram drafts are in [role-based-journeys.md](role-based-journeys.md).
 
 ## Exceptions and recovery
 

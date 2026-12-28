@@ -79,3 +79,29 @@ WCAG 2.2 level AA is the target ([accessibility](ACCESSIBILITY.md)). Each screen
 ## 6. Analytics every screen has
 
 `screen_viewed` with the screen ID, context and referrer screen, only with analytics consent, never with free text or personal content. Entries list extra events in the form `object_action`.
+
+## 7. Navigation row of every screen
+
+Each screen has one navigation row, written `Reached from / leads to`, `From / to` or `Path`. The first half names every entry, the second half every exit. Each half names exact screen IDs, one of the tags below, or both. A half that says only "back", "settings" or "the queue" is a defect.
+
+An edge is named on both sides: when a screen names another as its exit, the other names it as an entry, or uses a tag that covers it. The [transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) gives each screen-to-screen edge its number.
+
+### Destination and entry tags
+
+A tag is a kind of destination, not an identifier. Global surfaces are defined in the [information architecture](INFORMATION_ARCHITECTURE.md) §3, §4 and §9.
+
+| Tag | Half | Meaning | Rule that defines the target |
+|---|---|---|---|
+| `[return]` | Exit | Back to the screen or state that opened this one, with filters, position and selection kept | Information architecture §3 rule 4 |
+| `[stay]` | Exit | Terminal result shown on the same screen (saved, sent, reference number) | The screen's own States row |
+| `[next]` | Exit | Next item of the same queue; the queue screen named in the row when none waits | The queue's order and assignment rules |
+| `[external]` | Both | A provider or partner outside TalentSphere, with the return written beside the tag | [Integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services), which names the contract, data, consent, return and failure for each |
+| `[exit]` | Exit | Safety quick exit to a neutral page outside TalentSphere | CAM-S07 |
+| `[any]` | Both | Any page, or a target chosen at run time by a stated rule | The rule named in the row (home blocks, command menu, item menu) |
+| `[rail]` | Entry | First-level or second-level navigation of the active context | Information architecture §2.3–§2.5 and §3 |
+| `[header]` | Entry | Header element: search, create, messages, bell, calendar, help, switcher | Information architecture §3, §4 |
+| `[person menu]` | Entry | Person menu and its settings | Information architecture §2.3 |
+| `[staff rail]`, `[staff sign-in]` | Both | Staff console navigation and its separate sign-in | Information architecture §2.6 |
+| `[footer]` | Entry | Public footer links | Information architecture §2.7 |
+| `[email]`, `[link]` | Entry | A message or a shared or direct address | Information architecture §6, §9 |
+| `[system]` | Entry | The platform opens the screen (age change, ended session) | The owning feature specification |

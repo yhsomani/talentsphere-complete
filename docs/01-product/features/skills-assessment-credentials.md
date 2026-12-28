@@ -2,6 +2,8 @@
 
 This group turns "I can do this" into something another person can check. **SKL** owns the skill vocabulary and the evidence behind each skill. **ASM** runs practice, tests and interviews and produces scores. **CRD** issues, verifies, shares and withdraws credentials. Entity details are in the [data part](../../02-architecture/data/skills-assessment-credentials.md), contracts in the [API part](../../02-architecture/api/skills-assessment-credentials.md), screens in the [screen part](../../03-experience/screens/skills-assessment-credentials.md) and work packages in the [backlog part](../../05-project-management/backlog/skills-assessment-credentials.md). Feature identity and releases are in the [catalogue](../FEATURE_CATALOG.md).
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## Permissions
 
 Permission names, their sensitivity and the roles that hold them are in [access control](../../02-architecture/ACCESS_CONTROL.md) (sections 8.5 to 8.7). The platform's own question bank, exams and certificates belong to the platform organization, so the organization screens and operations serve them too. An independent instructor uses the same tools for questions and tests in a personal context.
@@ -139,7 +141,7 @@ A taxonomy that cannot change becomes wrong; one that changes without care break
 | Edge cases | A chain of merges resolves to the final target. A term proposed by many people is one proposal with a count. A name used by two fields ("Spring") shows a label for each. A release published during a test does not change that test |
 | Depends on | TRS-F07 |
 | Integrations | INT-43, INT-41; SKL-V04 |
-| Screens / Data / API | SKL-S03, SKL-S08, SKL-S09 / SKL-E01, SKL-E02, SKL-E07 / SKL-P01, SKL-P02, SKL-P03, SKL-P15, SKL-P25, SKL-P26, SKL-P27, SKL-P28, SKL-P29, SKL-P30, SKL-P31, SKL-P32, SKL-P33 |
+| Screens / Data / API | SKL-S01, SKL-S03, SKL-S08, SKL-S09 / SKL-E01, SKL-E02, SKL-E07 / SKL-P01, SKL-P02, SKL-P03, SKL-P15, SKL-P25, SKL-P26, SKL-P27, SKL-P28, SKL-P29, SKL-P30, SKL-P31, SKL-P32, SKL-P33 |
 
 | ID | The system must |
 | --- | --- |
@@ -434,7 +436,7 @@ An assessment definition has one purpose: `practice`, `course`, `hiring`, `insti
 | ASM-B21 | The person hears about a review within 1 working day, has 7 days to explain, and gets a decision within 10 working days after that. They can appeal within 14 days to a different person (all config) | Fair hearing |
 | ASM-B22 | Each test states one AI mode: `ai_open` (any tool, use must be described), `ai_platform` (only the platform assistant, whose use is logged and shown to the grader) or `ai_none`. During `ai_none` the AI service refuses the person's requests in every part of the platform | The rule must be the same everywhere and known in advance |
 | ASM-B23 | Practice, mock interviews and live interview rooms never create skill evidence | They have no known conditions |
-| ASM-B24 | A hiring test of more than 90 minutes, or more than 120 minutes in one application (config), shows the recruiter a warning and the candidate the full length before accepting | Proportionate effort |
+| ASM-B24 | A hiring test of more than 90 minutes, or more than 180 minutes in total for one job, is refused (REC-B10). More than 120 minutes in one application (config) shows the recruiter a warning and the candidate the full length before accepting | Proportionate effort |
 | ASM-B25 | Recordings are deleted 30 days after the result is final, or 30 days after an integrity case closes (config). Only the assigned reviewers can open them and each opening is logged | Data minimization |
 | ASM-B26 | Nothing is recorded in a mock or live interview without the visible consent of every participant. Refusing has no effect on the outcome and is not shown in the hiring record | Consent must be free |
 | ASM-B27 | People aged 13 to 17 may practise and take course and institution tests in `open` or `standard` mode. Controlled recording, hiring tests, mock interviews with strangers and live rooms are closed to them | Shared age decision |
@@ -695,7 +697,7 @@ stateDiagram-v2
 | Edge cases | A very long line of output is cut with a notice. Tabs inside the editor are typed only after leaving the default mode where Tab moves focus. A runtime version changes between practice and test: the version is always shown |
 | Depends on | ASM-F03 |
 | Integrations | INT-10, INT-42; no outgoing events |
-| Screens / Data / API | ASM-S04 / ASM-E07, ASM-E08, ASM-E13 / ASM-P09, ASM-P10, ASM-P11, ASM-P12, ASM-P15 |
+| Screens / Data / API | ASM-S04, ASM-S09 / ASM-E07, ASM-E08, ASM-E13 / ASM-P09, ASM-P10, ASM-P11, ASM-P12, ASM-P15 |
 
 | ID | The system must |
 | --- | --- |
@@ -909,7 +911,7 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | Edge cases | A code job ended with `platform_error`: the score waits and the job is repeated. A grader leaves: items return to the queue after 48 hours (config). A regrade crosses the pass mark upwards: evidence and credentials are created; the earlier result stays in the history |
 | Depends on | ASM-F06 |
 | Integrations | INT-07, INT-08, INT-09, INT-10, INT-11; ASM-V02, ASM-V03 |
-| Screens / Data / API | ASM-S10, ASM-S11, ASM-S12 / ASM-E07, ASM-E09 / ASM-P34, ASM-P35, ASM-P36, ASM-P37, ASM-P38, ASM-P39, ASM-P40, ASM-P65 |
+| Screens / Data / API | ASM-S07, ASM-S10, ASM-S11, ASM-S12 / ASM-E07, ASM-E09 / ASM-P34, ASM-P35, ASM-P36, ASM-P37, ASM-P38, ASM-P39, ASM-P40, ASM-P65 |
 
 | ID | The system must |
 | --- | --- |
@@ -1038,7 +1040,7 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | Edge cases | The drawing cannot be loaded in a reviewer's browser: the outline and an image are shown. An object with a comment is deleted in the improved version: the comment stays with a snapshot |
 | Depends on | ASM-F07 |
 | Integrations | INT-10, INT-42; ASM-V02 |
-| Screens / Data / API | ASM-S12, ASM-S16 / ASM-E07, ASM-E09 / ASM-P31, ASM-P36, ASM-P37 |
+| Screens / Data / API | ASM-S09, ASM-S12, ASM-S16 / ASM-E07, ASM-E09 / ASM-P31, ASM-P36, ASM-P37 |
 
 | ID | The system must |
 | --- | --- |
@@ -1151,7 +1153,7 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | Edge cases | Voided and trial attempts are left out. A question used in several tests shows figures for each and overall |
 | Depends on | ASM-F07 |
 | Integrations | INT-41; no outgoing events |
-| Screens / Data / API | ASM-S20, ASM-S21 / ASM-E01, ASM-E06, ASM-E09 / ASM-P61, ASM-P62 |
+| Screens / Data / API | ASM-S01, ASM-S20, ASM-S21 / ASM-E01, ASM-E06, ASM-E09 / ASM-P61, ASM-P62 |
 
 | ID | The system must |
 | --- | --- |
@@ -1325,7 +1327,7 @@ stateDiagram-v2
 | Edge cases | The template changes after issue: earlier credentials keep their version. The same event arrives twice: one credential. The issuer is restricted between event and signing: nothing is issued and the holder sees who must act |
 | Depends on | CRD-F01, ORG-F05 |
 | Integrations | INT-04, INT-08, INT-26, INT-32, INT-33; CRD-V01, ORG-V02 |
-| Screens / Data / API | CRD-S04, CRD-S05, CRD-S06 / CRD-E01, CRD-E02, CRD-E09 / CRD-P10, CRD-P11, CRD-P12, CRD-P13, CRD-P14, CRD-P15, CRD-P22, CRD-P47 |
+| Screens / Data / API | CRD-S02, CRD-S04, CRD-S05, CRD-S06 / CRD-E01, CRD-E02, CRD-E09 / CRD-P10, CRD-P11, CRD-P12, CRD-P13, CRD-P14, CRD-P15, CRD-P22, CRD-P47 |
 
 | ID | The system must |
 | --- | --- |
@@ -1406,7 +1408,7 @@ R1 depends on this feature for its strongest proof, and many organizations will 
 | Edge cases | The verifier is the person: refused. The claim is edited during the check: the result applies to the version sent. Several verifiers answer: the first counts, the second is told. The verifier's organization later turns out to be fake: TRS action revokes its answers. A verifier wants to retract: a new answer with a reason starts a correction. Documents are deleted 30 days after the decision |
 | Depends on | PRO-F02, ORG-F05 |
 | Integrations | INT-02, INT-40; CRD-V03, PRO-V03, REC-V04 |
-| Screens / Data / API | CRD-S08, CRD-S09, CRD-S10, CRD-S14 / CRD-E04, CRD-E05 / CRD-P25, CRD-P26, CRD-P27, CRD-P28, CRD-P29, CRD-P30, CRD-P31, CRD-P32, CRD-P33, CRD-P34 |
+| Screens / Data / API | CRD-S01, CRD-S08, CRD-S09, CRD-S10, CRD-S14 / CRD-E04, CRD-E05 / CRD-P25, CRD-P26, CRD-P27, CRD-P28, CRD-P29, CRD-P30, CRD-P31, CRD-P32, CRD-P33, CRD-P34 |
 
 | ID | The system must |
 | --- | --- |
@@ -1450,7 +1452,7 @@ R1 depends on this feature for its strongest proof, and many organizations will 
 | Errors | "The check could not be completed. This does not affect your account. You can try again or ask for a manual check" |
 | Edge cases | One identity on two accounts: the provider's repeated-person mark opens a case; no automatic block. The person's name has one word or another script: a manual comparison. Withdrawn consent: the result is deleted and roles that need it are paused after notice |
 | Depends on | IDN-F07 |
-| Integrations | Identity-check provider behind the CRD adapter; CRD-V03, IDN-V05 |
+| Integrations | Identity-check provider behind the CRD adapter; CRD-V03, IDN-V05; INT-55 |
 | Screens / Data / API | CRD-S11, CRD-S14 / CRD-E06 / CRD-P35, CRD-P36, CRD-P37, CRD-P38 |
 
 | ID | The system must |
@@ -1491,7 +1493,7 @@ R1 depends on this feature for its strongest proof, and many organizations will 
 | Edge cases | A bulk revocation above 50 (config) needs a second person. A dispute succeeds: a corrected credential is issued and linked to the old one; the revoked record is not reopened. The issuer no longer exists: staff decide |
 | Depends on | CRD-F02 |
 | Integrations | INT-13, INT-35; CRD-V02, CRD-V04, SKL-V02 |
-| Screens / Data / API | CRD-S06, CRD-S12, CRD-S13 / CRD-E03, CRD-E08, CRD-E09 / CRD-P16, CRD-P17, CRD-P18, CRD-P19, CRD-P39, CRD-P40, CRD-P41, CRD-P42, CRD-P43, CRD-P44, CRD-P47 |
+| Screens / Data / API | CRD-S06, CRD-S12, CRD-S13, CRD-S14 / CRD-E03, CRD-E08, CRD-E09 / CRD-P16, CRD-P17, CRD-P18, CRD-P19, CRD-P39, CRD-P40, CRD-P41, CRD-P42, CRD-P43, CRD-P44, CRD-P47 |
 
 | ID | The system must |
 | --- | --- |

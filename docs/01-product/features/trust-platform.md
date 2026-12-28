@@ -2,6 +2,8 @@
 
 This file specifies two domains. **Trust, safety and administration (TRS)** receives reports, decides cases, hears appeals, looks for fraud, supports people, and governs what staff may do. **Platform services (PLT)** carries what every other domain needs: notifications, the home view, search, suggestions, files, AI, offline use, analytics, partner access, calendars, languages, help and mobile apps. Neither domain owns the content that it moderates or carries. All numbers marked (config) are starting assumptions held in platform configuration.
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## TRS: Trust, safety and administration
 
 The platform is useful only if a job is real, a person is who they say, and a decision can be explained. TRS turns a concern into one recorded decision that every surface obeys, and gives the person affected a reason and a way to contest it. It also limits the platform's own staff: each access has a reason, an end and a record.
@@ -400,7 +402,7 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | Edge cases | The action ends before the answer (the appeal continues, since the mark matters); all reviewers took part (a `staff_platform_admin` appoints another person); account erased (the appeal closes as withdrawn) |
 | Depends on | TRS-F02 |
 | Integrations (INT and event IDs) | INT-35, INT-40; produces TRS-V02 |
-| Screens / Data / API (IDs) | TRS-S03, TRS-S06 / TRS-E03, TRS-E04 / TRS-P05, TRS-P06, TRS-P14, TRS-P15 |
+| Screens / Data / API (IDs) | TRS-S02, TRS-S03, TRS-S06 / TRS-E03, TRS-E04 / TRS-P05, TRS-P06, TRS-P14, TRS-P15 |
 
 | ID | The system must |
 | --- | --- |
@@ -425,7 +427,7 @@ Detection finds patterns; people decide. A signal is written so that a reviewer 
 
 | Signal group | Signals used | What it may cause without a person |
 | --- | --- | --- |
-| Fake job | Fee, deposit or purchase asked; pay above 3 times the normal range for the role (config); contact moved to a free mail address or chat application; organization domain younger than 90 days; text copied from another employer; many posts in a short time; overseas job without a recruiter registration number (assumption for counsel) | Post held for review, at most 24 hours (config) |
+| Fake job | Fee, deposit or purchase asked; pay above 3 times the normal range for the role (config); contact moved to a free mail address or chat application; organization domain younger than 90 days; text copied from another employer; many posts in a short time; overseas job without a recruiter registration number (assumption for counsel) | Post held for review; the lead is alerted after 24 hours (config) |
 | Fake person | Same photo or text on several accounts; many accounts from one device; sudden change of name and photo; mass outreach; failed identity check | New outreach limited to 5 a day; identity check offered |
 | Account takeover | IDN-V07 followed by changed contact and payout details | Payout change held for 72 hours; the person warned on old contacts |
 | Payment abuse | Many cards on one account; card tests with small amounts; seller buys own item; refund after full use; coupon farming | Payment or payout held through PAY |
@@ -441,7 +443,7 @@ Detection finds patterns; people decide. A signal is written so that a reviewer 
 | Preconditions | Signal rules approved in configuration; event streams available |
 | Trigger | A post is submitted, an account acts, money moves, a review is written, or a daily pattern search runs |
 | Main flow | 1. A rule or model produces a signal with source, explanation, confidence and expiry.<br>2. The system combines the signals of a subject into a review priority.<br>3. At the hold limit it applies a temporary hold, opens a case and tells the person what is needed.<br>4. An analyst looks at the linked accounts, confirms or dismisses each signal and decides the case. |
-| Alternative flows | a. **Clear false positive:** hold lifted, the person told, and the rule marked.<br>b. **Ring:** the analyst opens a linked case for up to 200 accounts, with one decision for each account.<br>c. **Hold time over:** the hold lifts by itself and the case stays open with an alert. |
+| Alternative flows | a. **Clear false positive:** hold lifted, the person told, and the rule marked.<br>b. **Ring:** the analyst opens a linked case for up to 200 accounts, with one decision for each account.<br>c. **Hold time over:** the hold lifts by itself and the case stays open with an alert. A job post held before publication stays unpublished and the lead is alerted. |
 | Result (postconditions) | Signals resolved; rule quality measured; people protected or released |
 | Rules (IDs) | TRS-B01, TRS-B13, TRS-B14, TRS-B20 |
 | Input | Events, device and network class, text patterns, transaction links |
@@ -451,14 +453,14 @@ Detection finds patterns; people decide. A signal is written so that a reviewer 
 | Errors (user-visible outcome) | Held post: "We are checking this post before it goes live. You will hear from us by 14:00 tomorrow." with a way to add proof |
 | Edge cases | Shared computers in a college laboratory or cyber café (a device signal counts only with another signal); agencies that post the same text for several clients; a mass hiring day; families that share a phone |
 | Depends on | TRS-F02 |
-| Integrations (INT and event IDs) | INT-35, INT-49; consumes IDN-V01, IDN-V07, JOB-V01, SOC-V02, MSG-V01, PAY-V01; produces TRS-V01 for holds |
-| Screens / Data / API (IDs) | TRS-S05, TRS-S08 / TRS-E02, TRS-E05 / TRS-P18, TRS-P19 |
+| Integrations (INT and event IDs) | INT-35, INT-49; consumes IDN-V01, IDN-V07, JOB-V01, SOC-V02, MSG-V01, PAY-V01; produces TRS-V01 for holds; INT-59 |
+| Screens / Data / API (IDs) | TRS-S04, TRS-S05, TRS-S08 / TRS-E02, TRS-E05 / TRS-P18, TRS-P19 |
 
 | ID | The system must |
 | --- | --- |
 | TRS-F04.R1 | Store source, rule version, explanation, confidence (low, medium, high) and expiry of at most 180 days (config) with each signal |
 | TRS-F04.R2 | Check a new job post before publication within 60 seconds and either release it or hold it with a stated review time |
-| TRS-F04.R3 | Lift every automatic hold after its time limit unless a person has confirmed it |
+| TRS-F04.R3 | Lift every automatic hold after its time limit unless a person has confirmed it. Exception: a job post held before publication stays unpublished until a named person decides (JOB-B07, CF-82) |
 | TRS-F04.R4 | Refuse a rule that reads an attribute listed in TRS-B13 |
 | TRS-F04.R5 | Measure confirmed, dismissed and expired shares for each rule, and switch a rule to "observe only" when over 40% of its holds in 30 days are dismissed (config) |
 | TRS-F04.R6 | Compare hold rates between new and established, small and large organizations each month and show differences over 20% (config) to the lead |
@@ -468,7 +470,7 @@ Detection finds patterns; people decide. A signal is written so that a reviewer 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | TRS-F04.A1 | Given a post that asks for a "registration fee", when it is submitted, then it is held, a case opens and the employer sees the reason and a review time | TRS-F04.T1 | integration |
-| TRS-F04.A2 | Given a hold that nobody reviewed, when 24 hours pass, then the post is released, the case stays open and the lead is alerted | TRS-F04.T2 | integration |
+| TRS-F04.A2 | Given a post held before publication that nobody reviewed, when 24 hours pass, then the post stays unpublished, the lead is alerted and the employer sees a new review time | TRS-F04.T2 | integration |
 | TRS-F04.A3 | Given 30 students on one laboratory computer, when they register, then a shared device alone causes no hold | TRS-F04.T3 | unit |
 | TRS-F04.A4 | Given a rule that refers to gender or home region, when it is proposed, then it is refused | TRS-F04.T4 | unit |
 | TRS-F04.A5 | Given a recruiter, when they request a candidate through any API, then no risk signal is present | TRS-F04.T5 | security |
@@ -497,7 +499,7 @@ Targets for a first human answer (config): account locked or payment problem 4 h
 | Edge cases | The person withdraws consent in the middle; the account is under a trust case (the agent sees "Trust case open" only); guardian of a minor; agent changes during access (the grant does not move) |
 | Depends on | TRS-F06 |
 | Integrations (INT and event IDs) | INT-40; account recovery is carried out by IDN-F04 |
-| Screens / Data / API (IDs) | TRS-S09, TRS-S10, TRS-S11, TRS-S13 / TRS-E06, TRS-E07 / TRS-P20, TRS-P21, TRS-P22, TRS-P23, TRS-P24, TRS-P25, TRS-P26, TRS-P27, TRS-P28, TRS-P29 |
+| Screens / Data / API (IDs) | TRS-S02, TRS-S09, TRS-S10, TRS-S11, TRS-S12, TRS-S13 / TRS-E06, TRS-E07 / TRS-P20, TRS-P21, TRS-P22, TRS-P23, TRS-P24, TRS-P25, TRS-P26, TRS-P27, TRS-P28, TRS-P29 |
 
 | ID | The system must |
 | --- | --- |
@@ -528,7 +530,7 @@ Targets for a first human answer (config): account locked or payment problem 4 h
 | Preconditions | Staff identity from the operator's own directory, a phishing-resistant second factor and a managed device |
 | Trigger | Staff sign-in, a sensitive action, an audit question, or the quarterly access review |
 | Main flow | 1. Staff sign in on the separate staff host.<br>2. Permissions follow the staff role; no staff role works on the public host.<br>3. A sensitive action creates an approval request with before and after values and a reason.<br>4. A second person reads and decides after step-up.<br>5. The action runs once.<br>6. Every step writes an audit entry linked by hash. |
-| Alternative flows | a. **Approval expires:** the requester starts again.<br>b. **Target changed meanwhile:** the approved request fails with "changed since approval".<br>c. **Quarterly review:** managers confirm or remove each role; an unanswered role is removed after 14 days.<br>d. **Leaver:** removal in the directory ends sessions and roles within 5 minutes. |
+| Alternative flows | a. **Approval expires:** the requester starts again.<br>b. **Target changed meanwhile:** the approved request fails with "changed since approval".<br>c. **Quarterly review:** managers confirm or remove each role; an unanswered role is removed after 14 days.<br>d. **Leaver:** removal in the directory ends sessions and roles within 60 seconds (config, NFR-SEC-04). |
 | Result (postconditions) | Only approved actions run; the record can be verified |
 | Rules (IDs) | TRS-B12, TRS-B17, TRS-B18 |
 | Input | Role change, reason, decision, search filters |
@@ -559,7 +561,7 @@ Targets for a first human answer (config): account locked or payment problem 4 h
 | TRS-F06.A2 | Given a stored entry altered directly in storage, when the daily check runs, then the first altered position is reported | TRS-F06.T2 | security |
 | TRS-F06.A3 | Given audit storage that refuses writes, when a staff member restricts an account, then the restriction does not happen | TRS-F06.T3 | integration |
 | TRS-F06.A4 | Given an approval clicked twice at once, when both arrive, then the action runs once | TRS-F06.T4 | integration |
-| TRS-F06.A5 | Given a staff member removed from the directory, when 5 minutes have passed, then every session has ended | TRS-F06.T5 | security |
+| TRS-F06.A5 | Given a staff member removed from the directory, when 60 seconds have passed, then every session has ended | TRS-F06.T5 | security |
 | TRS-F06.A6 | Given an organization owner, when they open the organization's audit view, then entries of another organization never appear | TRS-F06.T6 | security |
 
 ### TRS-F07 Platform configuration
@@ -627,7 +629,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | Errors (user-visible outcome) | Merge stops half way: finished domains stay consistent through the redirect, the work resumes, and staff see which domain waits |
 | Edge cases | Both accounts applied to the same job (the earlier application stays active and the other is marked as a duplicate, both visible to the candidate); both reviewed the same course (the person picks one); both have subscriptions (PAY keeps the longer one and refunds the rest) |
 | Depends on | TRS-F06 |
-| Integrations (INT and event IDs) | INT-35, INT-36, INT-38; produces TRS-V01, TRS-V02, TRS-V04; consumes IDN-V02, ORG-V02 |
+| Integrations (INT and event IDs) | INT-35, INT-36, INT-38; produces TRS-V01, TRS-V02, TRS-V04; consumes IDN-V02, ORG-V02; INT-61 |
 | Screens / Data / API (IDs) | TRS-S12, TRS-S19, TRS-S20 / TRS-E03, TRS-E08, TRS-E14, TRS-E15 / TRS-P30, TRS-P31, TRS-P32, TRS-P33, TRS-P34, TRS-P35, TRS-P36, TRS-P37, TRS-P38, TRS-P39 |
 
 | ID | The system must |
@@ -670,7 +672,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | Edge cases | Small countries (the privacy floor applies to staff views of groups too); restated figures (marked with the date of the restatement) |
 | Depends on | PLT-F09 |
 | Integrations (INT and event IDs) | None of its own; reads approved metrics from PLT-F09 |
-| Screens / Data / API (IDs) | TRS-S21 / PLT-E12 / TRS-P55 |
+| Screens / Data / API (IDs) | PLT-S29, TRS-S21 / PLT-E12 / TRS-P55 |
 
 | ID | The system must |
 | --- | --- |
@@ -705,7 +707,7 @@ Configuration replaces constants in code for anything the business, counsel or f
 | Errors (user-visible outcome) | Domain does not answer in 5 days: alert to its owner; the person's date never changes without telling them |
 | Edge cases | Erasure asked while a payout, dispute, S0 case or hold is open (the rest is erased and the held part is named); request by a guardian; request for a person who has died, by a nominated person; two requests at once |
 | Depends on | IDN-F08, TRS-F06 |
-| Integrations (INT and event IDs) | INT-36, INT-37; consumes IDN-V03, IDN-V04; produces TRS-V05 |
+| Integrations (INT and event IDs) | INT-36, INT-37; consumes IDN-V03, IDN-V04; produces TRS-V05; INT-60 |
 | Screens / Data / API (IDs) | TRS-S22, TRS-S23, TRS-S24 / TRS-E11, TRS-E12, TRS-E13, and IDN-E11 read through IDN / TRS-P56, TRS-P57, TRS-P58, TRS-P59, TRS-P60, TRS-P61, TRS-P62, TRS-P63, TRS-P64 |
 
 | ID | The system must |
@@ -750,7 +752,7 @@ PLT carries data and does not decide what it means. A domain asks PLT to notify,
 | PLT-B10 | A home view shows at most 6 blocks and one primary action, in the class order P1 a deadline or a person is waiting, P2 work in progress, P3 a suggestion with its reason, P4 overview | The next useful step comes first |
 | PLT-B11 | P1 items are ordered by due time, then by whether another person waits. Payment never changes a home position | Honest priority |
 | PLT-B12 | Search applies the reader's access inside the query. Counts and suggestions use the same filter. The owning domain checks again when a result is opened | A hidden record must not leak through a number |
-| PLT-B13 | A removal or narrower visibility leaves search within 10 seconds. Other changes appear within 60 seconds for 95 of 100 | Safety first, then freshness |
+| PLT-B13 | A removal or narrower visibility leaves search within 10 seconds for 95 of 100 changes, and always within 60 seconds (NFR-PERF-08). Other changes appear within 60 seconds for 95 of 100 | Safety first, then freshness |
 | PLT-B14 | Order in search comes from text match, stated filters and recency, and the page says so. A promoted item stands in its own labelled place and never changes the order of others | Trust in results |
 | PLT-B15 | Never indexed: drafts, messages, notes, scores, applications, pay expectations, contact details, reports and anything about a person under 18 | Privacy by design |
 | PLT-B16 | Recommendations may use stated goals and preferences, skills with their evidence, language, place chosen for work, items the person saved, dismissed or finished, and the public facts of the item | Useful and explainable |
@@ -760,7 +762,7 @@ PLT carries data and does not decide what it means. A domain asks PLT to notify,
 | PLT-B20 | A file cannot be opened by anyone, including its uploader, until it is scanned. An infected file is never delivered | Safety |
 | PLT-B21 | A private file is read through a link valid for 5 minutes (config), issued after a permission check by the owning domain | Links leak |
 | PLT-B22 | Location, device and author metadata is removed from images, documents and video before anyone else can see them. Marks that show AI origin are kept | Privacy and honest media |
-| PLT-B23 | A video in a published course, event recording or public post longer than 60 seconds needs captions. Automatic captions are labelled until a person has checked them. A paid course needs checked captions | Accessibility |
+| PLT-B23 | Every video in a published course and every event recording needs captions, whatever its length. A video in a public post needs captions or a text summary (SOC-F03.R5). Automatic captions are labelled until a person has checked them. A paid course needs checked captions | Accessibility |
 | PLT-B24 | Storage has a limit for each person, organization and purpose. At the limit new uploads stop; nothing is deleted | No loss by surprise |
 | PLT-B25 | AI runs only for a registered use case with an owner, allowed data classes, prompt version, model class, cost limit, output schema and evaluation set | Governance |
 | PLT-B26 | AI drafts, explains, translates and summarizes. It never ranks or rejects candidates, decides a grade that counts, a sanction or a verification, or infers emotion, personality, health or a protected characteristic | Human accountability |
@@ -777,11 +779,11 @@ PLT carries data and does not decide what it means. A domain asks PLT to notify,
 | PLT-B37 | A webhook carries IDs and state only, is signed, and is retried for 24 hours. An endpoint that fails for 72 hours is switched off and its owner told (config) | Safe delivery |
 | PLT-B38 | From a connected calendar the platform reads only busy start and end times. Titles, guests and places are neither read nor stored. The other party sees "Not available", never the reason | Privacy |
 | PLT-B39 | An appointment is stored as an instant with its IANA time zone. A recurring rule is stored in local time. Each person sees their own time zone, with the other's time beside it. When clock rules change, future recurring times keep their local hour | Daylight saving and travel |
-| PLT-B40 | A recording needs the consent of every participant, shows a constant sign, stops when one person withdraws, and is off by default. Interviews and mentoring with a person under 18 are never recorded, except that a supervised session follows its safeguarding rule | Consent |
+| PLT-B40 | A recording needs the consent of every participant, shows a constant sign, stops when one person withdraws, and is off by default. No session with a person under 18 is recorded (CTL-61) | Consent |
 | PLT-B41 | A missing translation falls back in the order chosen language, base language, English. Legal texts and consent texts never fall back silently: the person sees that the text is not available in the chosen language | Clear consent |
 | PLT-B42 | A name is one field, in any script, 1 to 200 characters, with an optional given name for greetings. No name is refused for its form. Numbers, dates and money follow the locale, for example ₹1,00,000 in India | Names and numbers differ by culture |
 | PLT-B43 | Help never blocks work. A tour runs once, can be left at any step and can be opened again | Respect |
-| PLT-B44 | An old app version keeps working for 6 months (config) after its successor. A forced update is used only for a security or data-loss fault, and shows what still works on the web | People with old phones |
+| PLT-B44 | An old app version keeps working for 12 months (config) after its successor. A forced update is used only for a security or data-loss fault, and shows what still works on the web | People with old phones |
 | PLT-B45 | The main job, learning and application pages load at most 170 KB of compressed script and 300 KB in total on first view without media (config), and work on a connection of 400 kbit/s | Weak connections and paid data |
 | PLT-B46 | A message, file, event or API result that refers to something the reader may no longer see shows "no longer available" and nothing else | One access rule everywhere |
 
@@ -967,7 +969,7 @@ stateDiagram-v2
   approved --> retired
 ```
 
-An outbox event moves `pending → relayed`, or `pending → dead` after 8 failed relays, and `dead → pending` by replay.
+An outbox event moves `pending → relayed`, or `pending → dead`, and `dead → pending` by replay. Retry, dead-letter and replay limits are in the [system architecture](../../02-architecture/SYSTEM_ARCHITECTURE.md) section 9.
 
 ### PLT-F01 Notifications
 
@@ -994,13 +996,13 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | Rules (IDs) | PLT-B01, PLT-B02, PLT-B03, PLT-B04, PLT-B05, PLT-B06, PLT-B07, PLT-B08, PLT-B09, PLT-B46 |
 | Input | Type, recipient, subject, values, not-before, expiry, collapse key |
 | Output | In-app item, outside messages, delivery states |
-| Permissions | Own items and preferences. Staff: `platform.template.manage`, `platform.broadcast.send`, `platform.health.read` |
+| Permissions | Own items and preferences. Staff: `platform.template.manage`, `platform.broadcast.send`, `platform.health.read`, `platform.event.replay`, `platform.job.manage` |
 | Validation | A template may use only registered values; both launch languages must exist before a type goes live |
 | Errors (user-visible outcome) | Preferences cannot be saved: the switch returns to its earlier state with "Not saved. Try again." |
 | Edge cases | Account under deletion (only security and data-request messages); person in two time zones in one day (zone in settings holds until changed); the matter ends before sending (dropped); two emails for one account (primary only, security to both) |
 | Depends on | IDN-F07 |
 | Integrations (INT and event IDs) | INT-40, INT-37; consumes every event in the table of types; produces PLT-V02 |
-| Screens / Data / API (IDs) | PLT-S01, PLT-S02, PLT-S27 / PLT-E01, PLT-E02, PLT-E03, PLT-E24 / PLT-P01, PLT-P02, PLT-P03, PLT-P04, PLT-P05, PLT-P06, PLT-P07, PLT-P08, PLT-P09, PLT-P10 |
+| Screens / Data / API (IDs) | PLT-S01, PLT-S02, PLT-S26, PLT-S27, PLT-S29 / PLT-E01, PLT-E02, PLT-E03, PLT-E22, PLT-E24, PLT-E25 / PLT-P01, PLT-P02, PLT-P03, PLT-P04, PLT-P05, PLT-P06, PLT-P07, PLT-P08, PLT-P09, PLT-P10, PLT-P86, PLT-P87, PLT-P88, PLT-P89 |
 
 | ID | The system must |
 | --- | --- |
@@ -1013,6 +1015,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | PLT-F01.R7 | Mark an address after one permanent failure or complaint, and stop sending to it, except security messages when no other address exists |
 | PLT-F01.R8 | Offer one-click unsubscribe in every email that can be switched off, and record it as the person's choice |
 | PLT-F01.R9 | Show the unread count as the number of items that wait, across contexts, updated within 5 seconds on open devices |
+| PLT-F01.R10 | Replay failed events only to the consumer that failed, in order per subject, with a reason and with a second person above 1,000 events; refuse an event older than 25 days and name the reconciliation job instead |
+| PLT-F01.R11 | Show the state of work that takes longer than 2 seconds to the person who started it, and let that person or a holder of `platform.job.manage` cancel it |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1023,6 +1027,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | PLT-F01.A5 | Given a rejected application, when the email is sent, then its text contains neither the result nor a reason | PLT-F01.T5 | integration |
 | PLT-F01.A6 | Given an unsubscribe link, when it is opened without sign-in, then only that category and channel are off within 1 minute | PLT-F01.T6 | E2E |
 | PLT-F01.A7 | Given an account of a person aged 15, when a marketing message is requested, then nothing is created | PLT-F01.T7 | security |
+| PLT-F01.A8 | Given 1,000 failed events that are replayed twice, when both runs finish, then each effect exists once | PLT-F01.T8 | integration |
+| PLT-F01.A9 | Given a failed event 26 days old, when a replay is asked for, then it is refused with the name of the reconciliation job | PLT-F01.T9 | API |
 
 #### All notification types
 
@@ -1116,7 +1122,7 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `order_receipt` | PAY-V01 | Buyer | App, email | No | transaction |
 | `refund_completed` | PAY-V02 | Buyer | App, email | No | transaction |
 | `payment_failed` | Call, PAY-F02, PAY-F04 | Buyer, billing manager | App, email | No | transaction |
-| `renewal_notice` | Call, PAY-F04, 7 days before (config) | Subscriber | App, email | No | transaction |
+| `renewal_notice` | Call, PAY-F04, 7 days before a monthly and 30 days before a yearly charge (config, PAY-B10) | Subscriber | App, email | No | transaction |
 | `entitlement_limit` | PAY-V03, and call at 80% | Account or organization admin | App, email | The 80% notice only | transaction |
 | `delivery_reminder` | Call, FRL-F04 | Client | App, email | No | transaction |
 | `proposal_result` | Call, FRL-F03 | Freelancer | App, email | No | transaction |
@@ -1256,7 +1262,7 @@ The block content for each context is listed in the [information architecture](.
 | Edge cases | All good candidates dismissed; the goal changed yesterday; a shared family device; an item that becomes unavailable between list and click |
 | Depends on | PLT-F03, IDN-F07 |
 | Integrations (INT and event IDs) | INT-17, INT-18, INT-37; consumes CAR-V01, PRO-V04, SKL-V03, IDN-V05 |
-| Screens / Data / API (IDs) | PLT-S06 / PLT-E06 / PLT-P22, PLT-P23, PLT-P24 |
+| Screens / Data / API (IDs) | PLT-S03, PLT-S06 / PLT-E06 / PLT-P22, PLT-P23, PLT-P24 |
 
 | ID | The system must |
 | --- | --- |
@@ -1465,7 +1471,7 @@ One gateway carries every AI use. A new use begins with a registered use case, n
 | Edge cases | Application written offline for a job that closed meanwhile (kept as a draft, with the reason); two devices offline at once; private browsing (packs are not offered); sign-out with unsent work (asks first) |
 | Depends on | PLT-F06 |
 | Integrations (INT and event IDs) | Uses the interfaces of LRN-F03 and JOB-F05; no event of its own |
-| Screens / Data / API (IDs) | PLT-S13 / PLT-E23, PLT-E24 / PLT-P41, PLT-P42, PLT-P43, PLT-P44 |
+| Screens / Data / API (IDs) | PLT-S13, PLT-S22 / PLT-E23, PLT-E24 / PLT-P41, PLT-P42, PLT-P43, PLT-P44 |
 
 | What | Offline | When back |
 | --- | --- | --- |
@@ -1611,7 +1617,7 @@ First metric definitions:
 | User story | PLT-F11.U1 As a mentor, I set weekly hours, pauses and exceptions once.<br>PLT-F11.U2 As a candidate, I choose a time shown in my own time zone.<br>PLT-F11.U3 As an interviewer, I see my appointments in my own calendar through a private feed, and from R4 I connect that calendar without showing what is in it.<br>PLT-F11.U4 As a participant with a weak connection, I join by audio. |
 | Preconditions | A domain asks for slots or creates an appointment. A connected calendar (R4) needs the connection of PLT-F10 |
 | Trigger | Booking, interview proposal, class or event creation |
-| Main flow | 1. People set weekly hours, minimum notice, pause between meetings and exceptions.<br>2. The domain asks for slots for one or more people, length and window.<br>3. PLT takes rules, own appointments and, from R4, busy times of a connected calendar and returns free slots.<br>4. The other person chooses; PLT holds the slot for 10 minutes, reads busy times again and confirms.<br>5. All get the entry, a calendar file and reminders.<br>6. The room opens 10 minutes before; people test sound and picture and join. |
+| Main flow | 1. People set weekly hours, minimum notice, pause between meetings and exceptions.<br>2. The domain asks for slots for one or more people, length and window.<br>3. PLT takes rules, own appointments and, from R4, busy times of a connected calendar and returns free slots.<br>4. The other person chooses; PLT holds the slot for 15 minutes (config), or 10 minutes for mentoring (MNT-B07), reads busy times again and confirms.<br>5. All get the entry, a calendar file and reminders.<br>6. The room opens 10 minutes before; people test sound and picture and join. |
 | Alternative flows | a. **Slot taken:** the nearest three free times are offered.<br>b. **Move or cancel:** the owning domain's rule applies; the calendar entry updates in place.<br>c. **External room link:** the organizer uses another meeting tool; attendance is then confirmed by people, not by the room.<br>d. **Phone or in person:** place or number instead of a room.<br>e. **Recording:** asked before joining; a person who refuses joins an unrecorded session. |
 | Result (postconditions) | One entry in every calendar; attendance facts in PLT-V03 |
 | Rules (IDs) | PLT-B03, PLT-B38, PLT-B39, PLT-B40 |
@@ -1623,7 +1629,7 @@ First metric definitions:
 | Edge cases | The hour that does not exist or comes twice when clocks change (the missing hour is not offered; the repeated hour shows its offset); zone without daylight saving with one that has it; travel; an all-day busy entry; the host does not come (waiting people are told after 10 minutes and the owning domain decides) |
 | Depends on | PLT-F01 |
 | Integrations (INT and event IDs) | INT-21, INT-50; produces PLT-V03; consumes REC-V02, MNT-V01, MNT-V03, EVT-V02, EVT-V05 |
-| Screens / Data / API (IDs) | PLT-S19, PLT-S20, PLT-S21 / PLT-E13, PLT-E17, PLT-E18, PLT-E19 / PLT-P66, PLT-P67, PLT-P68, PLT-P69, PLT-P70, PLT-P71, PLT-P72, PLT-P73 |
+| Screens / Data / API (IDs) | PLT-S15, PLT-S19, PLT-S20, PLT-S21 / PLT-E13, PLT-E17, PLT-E18, PLT-E19 / PLT-P66, PLT-P67, PLT-P68, PLT-P69, PLT-P70, PLT-P71, PLT-P72, PLT-P73 |
 
 Release split. **R1:** availability, slots, appointments, calendar files, a private subscription feed for each person, and external meeting links, phone or place. **R3:** own live rooms, when mentoring and live learning need them. **R4:** two-way connection with outside calendars, together with PLT-F10 (INT-50). Until R4 "busy times" means the person's appointments on the platform and the exceptions they enter; the slot picker says "Your outside calendar is not checked".
 
@@ -1716,7 +1722,7 @@ Release split. **R1:** availability, slots, appointments, calendar files, a priv
 | Edge cases | Article for a feature the person cannot use (says who can grant it); article older than its review date (marked for the editor, not the reader); person signed out |
 | Depends on | TRS-F05 |
 | Integrations (INT and event IDs) | INT-41 for the article index; INT-42 for the AI answer |
-| Screens / Data / API (IDs) | PLT-S24, PLT-S25 / PLT-E21 / PLT-P78, PLT-P79, PLT-P80, PLT-P81, PLT-P82 |
+| Screens / Data / API (IDs) | PLT-S24, PLT-S25, TRS-S09 / PLT-E21 / PLT-P78, PLT-P79, PLT-P80, PLT-P81, PLT-P82 |
 
 | ID | The system must |
 | --- | --- |

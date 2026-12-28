@@ -2,6 +2,8 @@
 
 This group covers three ways into work that differ from an ordinary job: a first supervised step (CAM), independent paid work (FRL) and starting something new with others (VEN). All three reuse the platform's hiring, payment, project and evidence domains, and add only the rules that those domains do not have. The general [business rules](../BUSINESS_RULES.md) apply; the tables here hold what is particular. Values marked "(config)" are starting assumptions.
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## CAM Early careers and campus
 
 CAM takes a student from study to work and shows an institution what really happened to its students. An internship is a JOB posting with extra terms, and its applicants move through a REC pipeline. CAM starts where hiring ends: agreement, tracking, evaluation and completion. For placement drives, CAM decides who may register, when they are seen and which offer rules of the institution apply. The employer still decides whom to hire. Student enrolment records stay in ORG. School students get exploration only, never recruitment.
@@ -179,6 +181,9 @@ stateDiagram-v2
   registered --> withdrawn
   in_progress --> withdrawn
   registered --> removed: officer, with reason and appeal
+  accepted --> offer_lapsed: offer ended before start
+  withdrawn --> registered: closed by an acceptance that ended
+  removed --> registered: appeal upheld
   accepted --> [*]
   declined --> [*]
   not_selected --> [*]
@@ -477,6 +482,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.R8 | let an officer export participant data for an unregistered employer only for students with a recorded agreement for that drive, and record the export in the audit log |
 | CAM-F05.R9 | accept an appeal within 7 days (config) of a decision and block the first decider from deciding it |
 | CAM-F05.R10 | show round results of a registered employer from REC only, after the employer releases them; officers cannot change them |
+| CAM-F05.R11 | when an employer withdraws an accepted offer before the start, free the student and reopen each registration that this acceptance closed, while the drive still accepts; list the others with the reason |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -487,6 +493,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.A5 | Given a stricter policy version is published, when a student who registered earlier is checked, then the earlier version applies | CAM-F05.T5 | unit |
 | CAM-F05.A6 | Given an unregistered employer, when the officer exports the list, then a student who did not agree is missing from it and the export is audited | CAM-F05.T6 | security |
 | CAM-F05.A7 | Given an officer applied a penalty, when the same officer sends a decision on the appeal, then 403 is returned | CAM-F05.T7 | security |
+| CAM-F05.A8 | Given two registrations ended by an acceptance, when the employer ends that offer and one drive is still open, then that registration is active again and the other is listed as closed | CAM-F05.T8 | integration |
 
 ### CAM-F06 Student placement workspace
 
@@ -603,7 +610,7 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | Errors | "Fewer than 10 students have known pay, so median pay is hidden" |
 | Edge cases | More than 20% unknown (config): the public page shows a warning beside the rate. A student erased after freezing: counts stay, the link to the person goes. Commentary with a percentage that is not in the report is refused |
 | Depends on | CAM-F05, PLT-F09 |
-| Integrations | Inputs are outcomes built from REC-V04 and ORG-V05; CAM-V04 feeds ORG and CAR |
+| Integrations | Inputs are outcomes built from REC-V04 and ORG-V05; CAM-V04 feeds ORG and CAR; INT-24 |
 | Screens / Data / API | CAM-S11, CAM-S21 / CAM-E13, CAM-E14 / CAM-P50, CAM-P57, CAM-P58, CAM-P59, CAM-P60, CAM-P75 |
 
 | ID | The system must |
@@ -643,7 +650,7 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | Errors | "This rotation overlaps the one that ends on 2027-06-30" |
 | Edge cases | A unit closes: its future rotations are marked "Needs a new team". More trainees than places in a unit: a warning, and the owner decides |
 | Depends on | CAM-F01, CAM-F02, REC-F11 |
-| Integrations | Consumes REC-V04; produces CAM-V01, CAM-V02 |
+| Integrations | Consumes REC-V04; produces CAM-V01, CAM-V02; INT-19, INT-26 |
 | Screens / Data / API | CAM-S04, CAM-S06, CAM-S09, CAM-S22, CAM-S23, CAM-S27 / CAM-E15, CAM-E02 / CAM-P61, CAM-P62, CAM-P63, CAM-P64 |
 
 | ID | The system must |
@@ -679,7 +686,7 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | Errors | No guardian link: "A parent or guardian needs to agree first" with the next step |
 | Edge cases | A visitor from a search engine sees a kind of work without an account and without tracking. A sponsored activity is not allowed. Reflections are not scanned; the page always shows help contacts for the country |
 | Depends on | IDN-F09, CAR-F01, ORG-F07 |
-| Integrations | CAR interface for goals; consumes IDN-V03, IDN-V04, IDN-V05 |
+| Integrations | CAR interface for goals; consumes IDN-V03, IDN-V04, IDN-V05; INT-43 |
 | Screens / Data / API | CAM-S24, CAM-S25, CAM-S26, CAM-S28 / CAM-E16, CAM-E17 / CAM-P65, CAM-P66, CAM-P67, CAM-P68, CAM-P69, CAM-P70, CAM-P71, CAM-P72, CAM-P73 |
 
 | ID | The system must |
@@ -759,7 +766,6 @@ stateDiagram-v2
     b_paused --> b_closed
     b_open --> b_restricted: trust action
     b_restricted --> b_open: reversed
-    awarded --> b_open: contract cancelled before it is active
   }
   state "Proposal" as P {
     [*] --> p_draft
@@ -772,6 +778,9 @@ stateDiagram-v2
     p_submitted --> p_withdrawn
     shortlisted --> p_withdrawn
     p_submitted --> p_expired: valid-until date passed
+    shortlisted --> p_expired: valid-until date passed
+    selected --> shortlisted: contract cancelled before it is active
+    selected --> p_submitted: same, if it was never shortlisted
   }
 ```
 
@@ -891,7 +900,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Errors | Publishing without a seller account: "Finish your payout details before clients can buy" |
 | Edge cases | Evidence is revoked: it leaves the page at once and the owner is told. A package changes while a client drafts a contract: the draft keeps the old version and says so. More than 10 published services (config) is refused |
 | Depends on | PRO-F06, PRJ-F02 |
-| Integrations | INT-41; consumes SKL-V02, TRS-V01, PAY-V03 |
+| Integrations | INT-41; consumes SKL-V02, TRS-V01, PAY-V03; INT-43 |
 | Screens / Data / API | FRL-S01, FRL-S02, FRL-S03, FRL-S17 / FRL-E01 / FRL-P01, FRL-P02, FRL-P03, FRL-P04, FRL-P05, FRL-P06, FRL-P07 |
 
 | ID | The system must |
@@ -982,6 +991,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | FRL-F03.R4 | create a contract draft with the milestones of the selected proposal version |
 | FRL-F03.R5 | tell every other proposer the result within 24 hours of the contract becoming active, with the reason category chosen by the client |
 | FRL-F03.R6 | keep prices and texts of proposals from every other freelancer, before and after selection |
+| FRL-F03.R7 | return the proposal to the state it had before selection when its contract is cancelled before it is active, and keep the brief open; a brief is `awarded` only when the contract is active |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -990,6 +1000,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | FRL-F03.A3 | Given a second submit of the same proposal, when it arrives with the same key, then the first result is returned | FRL-F03.T3 | API |
 | FRL-F03.A4 | Given a competing freelancer, when they request the proposal list, then 404 is returned | FRL-F03.T4 | security |
 | FRL-F03.A5 | Given the comparison page, when it is read by a screen reader, then each cell is announced with freelancer and criterion | FRL-F03.T5 | accessibility |
+| FRL-F03.A6 | Given a selected proposal, when the contract draft is declined, then the brief is open and the proposal can be changed and selected again | FRL-F03.T6 | integration |
 
 ### FRL-F04 Contracts and milestones
 
@@ -1305,7 +1316,11 @@ stateDiagram-v2
     waitlisted --> accepted
     waitlisted --> q_declined
     accepted --> confirmed: venture takes the place
+    accepted --> waitlisted: last place taken at the same moment
     accepted --> q_withdrawn
+    waitlisted --> q_withdrawn
+    confirmed --> q_withdrawn: before the start
+    q_submitted --> q_declined: programme cancelled
     q_submitted --> q_withdrawn
     in_review --> q_withdrawn
   }
@@ -1432,6 +1447,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | VEN-F03.R3 | hide a reviewer's scores from the others until each has submitted |
 | VEN-F03.R4 | record decider and reason, and tell every applicant the result by the stated date, or remind the lead |
 | VEN-F03.R5 | give the programme only the summary that the venture chose, for the time of the application or the cohort |
+| VEN-F03.R6 | let a venture withdraw from `waitlisted`, and from `confirmed` before the start, offer the free place to the next venture until the start, and close every open application with a notice when a programme is cancelled |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1439,6 +1455,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | VEN-F03.A2 | Given an open programme, when the lead changes a criterion, then it is refused | VEN-F03.T2 | API |
 | VEN-F03.A3 | Given a reviewer without a submitted score, when they read the application, then others' scores are absent | VEN-F03.T3 | security |
 | VEN-F03.A4 | Given one free place and two confirmations at once, when both arrive, then one is confirmed and the other goes to the waiting list | VEN-F03.T4 | integration |
+| VEN-F03.A5 | Given a confirmed venture and a waiting list, when it withdraws before the start, then its summary is closed to the programme and the next venture is offered the place | VEN-F03.T5 | integration |
 
 ### VEN-F04 Venture showcase
 

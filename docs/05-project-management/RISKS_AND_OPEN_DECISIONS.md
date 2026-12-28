@@ -189,7 +189,7 @@ Formal project-owner decisions are recorded only in the [Decision Register](../0
 
 ## 7. Conflicts between documents and unresolved source items
 
-Found by review on 2026-12-26. None is decided here: each side stays as written until the named person chooses; the choice is then made in the owning document and the line removed. Where a value protects people, build to the stricter side meanwhile.
+Found by review on 2026-12-26 and 2026-12-28. None is decided here: each side stays as written until the named person chooses; the choice is then made in the owning document and the line removed. Where a value protects people, build to the stricter side meanwhile.
 
 | ID | Conflict or gap | Where | Decides |
 | --- | --- | --- | --- |
@@ -253,3 +253,24 @@ Found by review on 2026-12-26. None is decided here: each side stays as written 
 | CF-59 | Whether feedback a person wrote for a mock interview partner stays after that person deletes the session | ASM-P54; ASM data | Product owner with counsel |
 | CF-60 | A recruiter in charge is filtered on but never set, and candidate notes and internal tags have no write operation | REC-E04, REC-E11; REC-P08, REC-P42 | Product owner |
 | CF-61 | How long a declined request to join an organization is kept, and whether the person may ask again | ORG-P12; ORG-E01 | Product owner |
+| CF-62 | Which consumer sign-in providers are offered at R0, if any, and in which countries. The contract INT-62 is proposed only | INT-62; IDN-F01; OD-A15 | Owner with security and privacy leads |
+| CF-63 | Whether the platform may ever hold a personal identity document during a manual check. One side forbids it, the others describe how it is kept | CRD-B15; security §8.5; INT-55; PLT-F06 | Security lead with counsel |
+| CF-64 | How long an unfinished child account waits for a guardian: 14 or 30 days | IDN-F09; security §8.14; UJ-01 | Product owner with counsel |
+| CF-65 | Longest support access grant: 60 minutes, or 8 hours | TRS-B15; access control §14.2 | Security lead |
+| CF-66 | Emergency access: two people, 30 minutes and a review in 2 working days, or one person, 60 minutes and a review on the next working day | TRS-F05 and its two-person table; access control §14.3 | Security lead (see OD-A09) |
+| CF-67 | SMS is prohibited as step-up for sensitivity 4, while the step-up operation accepts it and non-staff hold such permissions. Decide with CF-32 | VAL-003; IDN-F03.R1; IDN-P10 | Security lead |
+| CF-68 | Answer to a grievance: receipt in 48 hours and answer in 7 or 15 days, or 24 hours and 7 days | Security §8.15; TRS-F10 | Counsel (OD-33) |
+| CF-69 | Largest course video: 5 GB and 3 hours, or 10 GB and 4 hours | PLT-F06; LRN-F11; LRN-S21 | Product owner with architect |
+| CF-70 | The Plus plan sells 30 résumé variants, while a person can keep 20; the free limit of 3 is missing in the rule | Business model §5.2; PRO-B20 | Owner with finance (OD-15) |
+| CF-71 | Second person for a refund outside the rule: above INR 5,000 or above INR 50,000 | PAY-F08.R6, PAY-P55; trust two-person table; OD-43 | Finance |
+| CF-72 | What a restricted employer may do with running applications: read and answer them, continue as normal, have them paused, or not open them at all. No text says what happens to reply, test and offer dates meanwhile | Access control §4; ORG-V02; integration §8.6; TRS-B26, TRS-F08.A1 | Product owner with trust lead |
+| CF-73 | A freelancer with an accepted but unpaid milestone: a dispute is possible "until release", or only before acceptance | FRL-B16, FRL-P39; FRL-F06 | Product owner |
+| CF-74 | Deletion with an open payout, held fund or dispute: it must be settled first, or everything else is erased at once | IDN-B33, integration §8.5; TRS-F10 | Product owner with counsel |
+| CF-75 | Joining two accounts: proofs within 10 or 30 minutes; an empty account joins at once or needs two people; it can or cannot be undone; a ticket is or is not required | IDN-F03.R9, IDN-B18; TRS-F08.R4, TRS-B22, TRS-E15 | Product owner with security lead |
+| CF-76 | A deleted project ends all evidence built from it, or only its E1 evidence, so that confirmed E2 stays | PRJ-F01.A6; PRJ-V04 | Product owner |
+| CF-77 | A community without an owner: archived after 30 days, or members are asked after 60 days | COM-B04; UJ-20 | Product owner |
+| CF-78 | Bookings of a suspended mentor: they stay, or all are cancelled with a refund | MNT-B14; MNT-F03 edge cases; MNT-S17 | Product owner with trust lead |
+| CF-79 | A staff merge of two organization records has a permission and is mentioned in three places, but no operation, record or requirement | Access control §8 and §10; PRO-F02; CRD-F04 | Owner |
+| CF-80 | AI summaries in hiring can be switched on by an employer (off by default); the owner has not confirmed that the switch should exist | ORG-F04; ORG-S07 | Owner |
+| CF-81 | Where three described users fit: a programme sponsor who needs group figures from another organization, a group of several legal entities, and a professional body that issues credentials | User type catalogue §10 | Product owner |
+| CF-82 | Whether a job post held before publication may stay held beyond 72 hours without a human decision. The general rule says no; the job rule makes it wait for staff. The stricter side is written meanwhile | TRS-B01, GEN-B26; JOB-B07, TRS-F04.R3 | Product owner with trust lead |

@@ -235,7 +235,7 @@ One request to one reviewer and the answer.
 | Unique | (project_id, reviewer_account_id) where `requested` |
 | Relationships | Belongs to PRJ-E01 |
 | Indexes | (reviewer_account_id, status) |
-| Life cycle | requested → given, declined, expired or cancelled; given → retracted or restricted |
+| Life cycle | requested → given, declined, expired or cancelled; given → retracted; given ↔ restricted |
 | Privacy class | P2 |
 | Retention | With the project; unanswered 90 days |
 | On erasure | Owner: DEL-ERASE. Reviewer: DEL-ANON |
@@ -270,7 +270,7 @@ A call for people to join defined, unpaid work.
 | Unique | external_url where `open` |
 | Relationships | Parent of PRJ-E10 |
 | Indexes | (status, ends_on), skills |
-| Life cycle | draft → open; open ↔ paused; open → filled or closed; open ↔ restricted |
+| Life cycle | draft → open; open ↔ paused; open ↔ filled; open or paused → closed; open ↔ restricted |
 | Privacy class | P0 when open |
 | Retention | 12 months after closing |
 | On erasure | DEL-ERASE; organization posts DEL-OWNER |
@@ -565,7 +565,7 @@ An anonymous account of an interview process. Added to the register because it i
 | Unique | (author_account_id, application_id) |
 | Relationships | No public link to the author |
 | Indexes | (organization_id, status) |
-| Life cycle | draft → in_review → changes_requested, rejected, held or published; held ↔ published; held or published → withdrawn; published → restricted |
+| Life cycle | draft → in_review → changes_requested, rejected, held or published; held ↔ published; in_review, changes_requested, held or published → withdrawn; published ↔ restricted |
 | Privacy class | Text P0 when published; author and application P3 |
 | Retention | 36 months after publishing |
 | On erasure | DEL-ERASE |
@@ -874,7 +874,7 @@ A mentee's review of a held session.
 | Unique | booking_id |
 | Relationships | Belongs to MNT-E03 |
 | Indexes | (mentor_id, status, created_at) |
-| Life cycle | submitted → published or rejected; published → restricted or withdrawn |
+| Life cycle | submitted → published or rejected; published ↔ restricted; published → withdrawn |
 | Privacy class | P0 when published; author ID P2 |
 | Retention | While the mentor profile exists |
 | On erasure | Author: DEL-ANON. Mentor: DEL-ERASE |

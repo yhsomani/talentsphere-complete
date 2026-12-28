@@ -759,4 +759,4 @@ BRD §13 remains the single source of truth for business-process purpose, actors
 - [13 cross-role business-process diagrams](../03-experience/flows/cross-role-business-processes.md)
 - [Screen inventory and feature mapping](../03-experience/SCREEN_INVENTORY.md)
 - [Flow traceability matrix](../03-experience/FLOW_TRACEABILITY_MATRIX.md)
-- [Navigation and interaction audit gaps](../03-experience/NAVIGATION_AUDIT.md) · [interaction contracts](../03-experience/INTERACTION_AUDIT.md)
+- [Navigation tags](../03-experience/SCREEN_SPECIFICATIONS.md#destination-and-entry-tags) · [interaction contract](../03-experience/FLOW_STANDARDS.md#3-interaction-contract)

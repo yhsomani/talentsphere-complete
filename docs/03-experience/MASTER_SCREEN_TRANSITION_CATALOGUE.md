@@ -5,17 +5,17 @@
 **Owner:** Experience Architecture with Identity/Access, Product and domain owners  
 **Parent:** [Master Ecosystem Flow](MASTER_ECOSYSTEM_FLOW.md)  
 **Canonical screen source:** [Screen Inventory](SCREEN_INVENTORY.md) and the nine domain screen specifications  
-**Navigation audit:** [Navigation Audit](NAVIGATION_AUDIT.md)
+**Navigation row and tags:** [Screen Specifications §7](SCREEN_SPECIFICATIONS.md#7-navigation-row-of-every-screen)
 
 ## 1. Purpose and counting rules
 
 This catalogue gives every identified screen-to-screen exit edge a stable transition identifier and separates an identified edge from a complete transition contract.
 
-The source inventory has 405 unique first-class screen IDs and one Path / From-to entry for each. The first version of this catalogue (26 December 2026) parsed only the `Reached from / leads to` and `From / to` row forms, so the 57 CAM, FRL and VEN screens written as `Path` rows contributed no edges, and 150 rows had no screen ID in one half. The 27 December 2026 navigation pass (see [Navigation Audit](NAVIGATION_AUDIT.md)) gave every row an explicit screen ID or a defined destination tag in both halves and re-extracted all three row forms.
+The source inventory has 405 unique first-class screen IDs and one navigation row for each, in one of three row forms. Every row names a screen ID or a defined destination tag in both halves.
 
 This document now assigns unique `NAV-GF-####` identifiers to **927** candidate edges. 894 are named in the source screen's exit half; the other 33 are named only in the destination's entry and leave PLT-S01 Notifications, whose exit is the rule "the item named in the notification". NAV-GF-0001 to NAV-GF-0428 keep their original meaning; NAV-GF-0429 onward were added on 27 December 2026. The 927 are **candidate edges**, not 927 fully specified or validated transitions.
 
-Exits that are not a fixed screen (a parent return, the next item of a queue, a terminal state on the same screen, an external provider or a global navigation surface) are written as bracketed destination tags defined in the [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags). Tags are not edges and are not counted here.
+Exits that are not a fixed screen (a parent return, the next item of a queue, a terminal state on the same screen, an external provider or a global navigation surface) are written as bracketed destination tags defined in the [screen specifications](SCREEN_SPECIFICATIONS.md#destination-and-entry-tags). Tags are not edges and are not counted here.
 
 Definitions:
 
@@ -36,10 +36,10 @@ Definitions:
 | Exit-declared edges | 894 | Screen IDs in a source row's exit half |
 | Entry-declared-only edges | 33 | All leave PLT-S01 and are reached through its notification rule; the other 164 were added to their source exit rows (UXF-023) |
 | Unique candidate edges | 927 | No duplicate source → destination pair |
-| Rows whose exit is a tag only | 12 | Return, terminal, queue or external exits with no fixed screen; listed in the Navigation Audit |
+| Rows whose exit is a tag only | 12 | Return, terminal, queue or external exits with no fixed screen: IDN-S13, PRO-S09, PAY-S18, ASM-S22, CRD-S09, CRD-S11, CRD-S12, CRD-S14, PLT-S09, PLT-S13, PLT-S18, PLT-S22 |
 | Fully validated transition contracts | 0 | None is validated by edge extraction alone |
 
-Resolution of the former text-only rows is recorded in [Navigation Audit](NAVIGATION_AUDIT.md). The exact source wording and role/access context remain in the originating screen specification; this catalogue does not replace those sources.
+The exact source wording and role/access context remain in the originating screen specification; this catalogue does not replace those sources.
 
 ### 2.1 Candidate edge counts by source domain
 
@@ -2408,7 +2408,7 @@ Shared facts: every profile write needs an `active` account and acts only on the
 
 ## 6. Text-only destination resolution
 
-**Status:** RESOLVED at the navigation-row level on 27 December 2026 (UXF-001). Every one of the 405 navigation rows now names a screen ID or a defined tag in both halves. The tag vocabulary and the per-row resolution are in [Navigation Audit](NAVIGATION_AUDIT.md#destination-and-entry-tags).
+**Status:** RESOLVED at the navigation-row level on 27 December 2026 (UXF-001). Every one of the 405 navigation rows now names a screen ID or a defined tag in both halves. The tags are defined in the [screen specifications](SCREEN_SPECIFICATIONS.md#destination-and-entry-tags).
 
 | Former destination wording | Resolution used | Tag |
 |---|---|---|
@@ -2450,15 +2450,15 @@ Each branch needs a `DEC-GF-####` identifier or a reference to the existing cano
 | Preconditions/data/validation | COMPLETE-DRAFT for 90 transitions: 24 sign-in and payment (§5.1), 23 assessment, hiring and support (§5.2), 11 learning and organizations (§5.3), 14 privacy requests (§5.4), 18 profile (§5.5); OPEN for the remainder | Contract fields above and source evidence |
 | Failure/recovery | PARTIAL for critical-path examples; OPEN for remainder | Enumerate all branch outcomes, retries, rollback and human handling |
 | Notifications and analytics | OPEN | Exact event/recipient/channel/preference/delivery and analytics consent |
-| External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in has no contract yet (UXF-024) | Contract for consumer sign-in providers; owner review |
-| Mermaid render/accessibility | NOT RUN | Renderer/version, successful render and visual/a11y review |
+| External destination registry | DRAFTED — [integration specification §7.2](../02-architecture/INTEGRATION_SPECIFICATION.md#72-screen-hand-offs-to-outside-services) joins every `[external]` hand-off to its contract; consumer sign-in is INT-62, PROPOSED (UXF-024, CF-62) | Choice of consumer sign-in providers; owner review |
+| Mermaid render/accessibility | Render result in the [coverage register](FLOW_COVERAGE_REGISTER.md#4-evidence-status); readability and accessibility NOT RUN | Visual and accessibility review |
 | Owner approval | NOT GRANTED | Decision Register update and SSOT acceptance |
 
 ## 9. Immediate work queue
 
 1. Complete the remaining transition contracts, grouped by domain. The main sign-in, payment, assessment, hiring, support, learning, organization-creation, privacy-request and profile paths are drafted in §5.1 to §5.5; next are the remaining links of those domains and the other domains.
-2. Write the consumer sign-in provider contract that IDN-F01 cites but INT-48 does not cover (UXF-024).
-3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; reconcile with [Interaction Audit](INTERACTION_AUDIT.md).
+2. Have the drafted consumer sign-in contract INT-62 reviewed and the providers chosen (UXF-024, CF-62).
+3. Split a screen into a separate UIX interface only when it has an independent purpose, permission, lifecycle or navigation semantics; see [flow standards](FLOW_STANDARDS.md).
 4. Verify every destination permission and negative authorization test against [Access Control](../02-architecture/ACCESS_CONTROL.md).
 5. Join every transition to the parent/child `FLOW-GF`, canonical UJ/JRN/BP, feature, FR/BR, data, INT/EVT, TC and release.
 6. Re-run navigation, ID, local-link, anchor and Mermaid rendering checks after synchronized changes.

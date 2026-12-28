@@ -350,7 +350,7 @@ An organizer acts through the context named in `X-Acting-Context`. The permissio
 | EVT-P57 | POST `/v1/entry-appeals/{appealId}/decide` | Decide an appeal | `events.result.publish`, not the first decider | `outcome` uphold or refuse, `reason` | 200 appeal | 403 GEN-B24 | RL-WRITE / `events.entry.decide` |
 | EVT-P58 | POST `/v1/me/attendance/{attendanceId}/dispute` | Dispute a missing or wrong record | USR OWN | `text` 20 to 500; `session_id` when no record exists | 200 attendance in state `disputed` | 422 after 14 days | RL-WRITE / IK |
 | EVT-P59 | DELETE `/v1/event-attendance/{attendanceId}` | Undo a wrong scan | `events.attendance.record` by event role | `reason` 5 to 200 | 204 | 409 attendance closed | RL-WRITE / `events.attendance.record` |
-| EVT-P60 | PATCH `/v1/event-registrations/{registrationId}` | Approve, decline or cancel for a person | `events.registration.manage` | `state` confirmed, declined or cancelled; `reason` for the last two | 200 registration, refund state | 409 no free seat | RL-WRITE / v |
+| EVT-P60 | PATCH `/v1/event-registrations/{registrationId}` | Approve, decline or cancel for a person | `events.registration.manage` | `state` approved, declined or cancelled; `approved` gives `confirmed` for a free ticket and `held` for a paid one; `reason` for the last two | 200 registration, refund state | 409 no free seat | RL-WRITE / v |
 
 ### Examples
 

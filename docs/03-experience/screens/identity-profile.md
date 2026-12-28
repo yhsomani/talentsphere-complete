@@ -98,7 +98,7 @@ flowchart TD
 | Data | IDN-E02, IDN-E03, IDN-E04 |
 | Actions | IDN-P05, IDN-P06, IDN-P04, IDN-P07, IDN-P08, IDN-P76 |
 | Validation | `next` only to platform paths |
-| States | "Those details don't match. Try again or recover your account." Provider down: "Google sign-in isn't answering. Use another way." |
+| States | "Those details don't match. Try again or recover your account." Provider down: "{provider} sign-in isn't answering. Use another way." |
 | Small screen | Passkey offered first |
 | Accessibility extras | No puzzle to solve. If a robot check is needed it has a non-visual, non-memory way |
 | Features | IDN-F02 |
@@ -855,7 +855,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Small screen | One main action fixed at the bottom |
 | Accessibility extras | "Not verified" is text of normal contrast, not faded |
 | Analytics events | `profile_shared` |
-| Features | PRO-F06 |
+| Features | PRO-F06, PRO-F10 |
 
 ### PRO-S11 Public page settings
 

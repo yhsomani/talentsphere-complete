@@ -186,7 +186,7 @@ flowchart TD
 **Entry/navigation:** Header, protected links, ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24, the wanted page  
 **Route:** /sign-in?next= · **Features:** IDN-F02 · **Actions:** IDN-P05, IDN-P06, IDN-P04, IDN-P07, IDN-P08, IDN-P76  
 **Inputs:** 4 field(s) documented in source; next only to platform paths  
-**States:** 'Those details don't match. Try again or recover your account.' Provider down: 'Google sign-in isn't answering. Use another way.'
+**States:** 'Those details don't match. Try again or recover your account.' Provider down: '{provider} sign-in isn't answering. Use another way.'
 
 ```mermaid
 flowchart TD
@@ -201,7 +201,7 @@ flowchart TD
   VALID -->|No| INVALID["Show source-defined field errors; retain valid entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform conceptual operation; confirm current authorization"]
-  PROCESS -->|Success| SUCCESS["Confirm source-defined result/state: 'Those details don't match. Try again or recover your account.' Provider down: 'Google sign-in isn't answering. Use another way.'"]
+  PROCESS -->|Success| SUCCESS["Confirm source-defined result/state: 'Those details don't match. Try again or recover your account.' Provider down: '{provider} sign-in isn't answering. Use another way.'"]
   PROCESS -->|Failure/conflict/timeout| FAIL["Show failure; do not claim success; retry or check status safely"]
   SUCCESS --> NEXT["Navigate to: IDN-S04, IDN-S05, IDN-S23, IDN-S24"]
   SCREEN --> BACK["Back/cancel to prior safe context"]

@@ -10,14 +10,10 @@
 - [Cross-role business processes — 13 flows](cross-role-business-processes.md)
 - [State transition architecture index — 136 source diagrams](../STATE_TRANSITION_INDEX.md)
 - [Flow traceability matrix](../FLOW_TRACEABILITY_MATRIX.md)
-- [Navigation audit](../NAVIGATION_AUDIT.md)
-- [Interaction audit](../INTERACTION_AUDIT.md)
 - [Open UX-flow items](../FLOW_OPEN_ITEMS.md)
-- [Final documentation audit](../DOCUMENTATION_AUDIT.md)
-- [Flow programme plan](../FLOW_PROGRAM_PLAN.md)
 - [Complete 405-screen inventory](../SCREEN_INVENTORY.md)
-- [Role and account inventory](../ROLE_INVENTORY.md)
 - [Coverage register and audit gates](../FLOW_COVERAGE_REGISTER.md)
+- [Navigation row and destination tags](../SCREEN_SPECIFICATIONS.md#7-navigation-row-of-every-screen)
 - [Diagram and interaction-contract standards](../FLOW_STANDARDS.md)
 
 ## Product-level sources of truth
@@ -55,7 +51,3 @@
 - State architecture: [136 existing state diagrams indexed](../STATE_TRANSITION_INDEX.md) in the nine feature specs and shared FRD; source diagrams remain authoritative.
 - Flow links: [feature→screen→flow and journey/process crosswalk](../FLOW_TRACEABILITY_MATRIX.md).
 - State and interaction contracts: relevant domain screen/feature spec, [UX spec](../UX_SPECIFICATION.md), [screen standards](../SCREEN_SPECIFICATIONS.md), [Access Control](../../02-architecture/ACCESS_CONTROL.md).
-
-## Legacy proposed wedge flow set
-
-[Batch 1/2 files](../user-flows/README.md) remain preserved as a proposed pilot-slice draft. They are not authoritative for full-product scope, full role taxonomy or R1–R5 screen coverage. Do not carry exclusions into canonical product scope without an approved Decision Register entry.

@@ -257,6 +257,7 @@ One student in one drive.
 | `status` | enum(registered, in_progress, offered, accepted, declined, not_selected, offer_lapsed, withdrawn, removed) | — |
 | `rounds` | child: `round_id`, `slot_no`?, `slot_state` enum(none, offered, confirmed, waiting), `slot_changes` int, `attendance` enum(unknown, present, late, absent, excused), `result` enum(none, passed, not_passed), `recorded_by`? | — |
 | `offer_id`? | ref(Offer) | — |
+| `closed_by_offer_id`? | ref(Offer) | Set when an accepted offer closed this registration; used to restore it |
 | `removal_reason`? | text(500) | Required when removed |
 
 | Aspect | Value |
@@ -359,6 +360,7 @@ A problem that a person on a placement reports.
 | `first_decider_id`? | uuid | Copied from the decision |
 | `status` | enum(submitted, in_review, upheld, partly_upheld, not_upheld, withdrawn) | — |
 | `decided_by`?, `reason`? | uuid, text(2000) | `decided_by` differs from `first_decider_id` |
+| `effect`? | enum(admit, end_penalty, restore, correct_record) | Required when upheld or partly upheld |
 | `due_at` | timestamptz | 5 working days (config) |
 
 | Aspect | Value |
@@ -606,7 +608,7 @@ erDiagram
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (`proposal_id`) |
+| Unique | (`proposal_id`) where not cancelled |
 | Relationships | 1 to many milestones, changes, reviews |
 | Indexes | (`client_account_id`, `status`); (`client_org_id`, `status`); (`freelancer_account_id`, `status`) |
 | Life cycle | As in the feature diagram |

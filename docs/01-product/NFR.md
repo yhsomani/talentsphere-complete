@@ -106,7 +106,7 @@ These are proposed design targets. None has been measured, because nothing is bu
 | NFR-SEC-01 | Verification standard | OWASP ASVS level 2 for all parts. Every item is met, not applicable with a reason, or a written exception | Requirement | R1 | Checklist with evidence; outside test |
 | NFR-SEC-02 | Higher standard for the most sensitive parts | ASVS level 3 for payments, credentials and identity checks, staff access, and data of minors | Requirement | Staff access R1; payments, credentials R2; minors R3 | As NFR-SEC-01 |
 | NFR-SEC-03 | Tenants are separated | No successful access across tenants in the generated tests, which cover 100% of organization operations | Requirement | R0 | Pipeline; outside test before R4 |
-| NFR-SEC-04 | Access changes act at once | Next request; open streams within 5 s; people who leave through directory sync within 5 minutes | Requirement | R0; sync R4 | Integration test |
+| NFR-SEC-04 | Access changes act at once | Next request; open streams within 5 s; people who leave through directory sync within 60 seconds | Requirement | R0; sync R4 | Integration test |
 | NFR-SEC-05 | Strong sign-in | 100% of staff with hardware-bound passkeys; 100% of people in the roles named in CTL-02 with a second factor | Requirement | R0 | Weekly report |
 | NFR-SEC-06 | Weaknesses are corrected in time | Critical 7 days, high 30, medium 90, low 180; critical contained within 24 hours | Requirement | R0 | Tracker; none overdue at release |
 | NFR-SEC-07 | Outside test | Before R1 opens, before each later release, at least yearly. No open critical or high finding at opening | Requirement | R1 | Report of the tester |

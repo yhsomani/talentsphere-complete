@@ -106,7 +106,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | CAR | | | | | | INT-16 | | | | | INT-18 |
 | ORG | INT-38 | | | | | INT-27 | | | | | |
 | PAY | | | | | | INT-28 | | | | | INT-29 |
-| Outside | INT-48 | | | | INT-54, INT-55 | INT-52 | | | INT-47 | | |
+| Outside | INT-48, INT-62 | | | | INT-54, INT-55 | INT-52 | | | INT-47 | | |
 
 ### 2.2 Destinations: work and shared
 
@@ -427,7 +427,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | PRJ-V02, PRJ-V01 |
 | Business objective | Work that others confirm counts as proof |
 | Data owner | PRJ owns project and contribution; SKL owns evidence |
-| Data contract | PRJ-V02: `contribution_id` uuid · `project_id` uuid · `account_id` uuid · `confirmed_by` uuid · `confirmer_relation` enum(project_owner, collaborator, client, supervisor) · `skill_ids` uuid[] · `confirmed_at` timestamptz. PRJ-V01: `project_id` · `owner_id` · `skill_ids` · `published_at` |
+| Data contract | PRJ-V02: `contribution_id` · `project_id` · `person_account_id` · `confirmer_account_id` · `relation` enum of PRJ-E02 · `skill_ids` · `is_mutual` · `confirmed_at`. PRJ-V01: `project_id` · `owner_id` · `skill_ids` · `published_at` |
 | Permissions | The confirmer must be a listed collaborator, client or supervisor, and must not be the contributor |
 | Consent | The contributor and the confirmer both see the exact text before confirming |
 | Expected behaviour | 1. A published project without confirmation gives E1.<br>2. A confirmation gives E2, for the named skills only.<br>3. Two confirmations do not make E3.<br>4. A confirmer can withdraw; the evidence returns to E1.<br>5. Pairs of accounts that confirm each other repeatedly create a risk signal for TRS, not an automatic block |
@@ -746,7 +746,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | Call from MNT, "create order"; PAY-V01; MNT-V01, MNT-V02, MNT-V03; PAY-V02 |
 | Business objective | A mentee pays with protection, and the mentor is paid for sessions that took place |
 | Data owner | MNT owns the booking and cancellation facts; PAY owns the money |
-| Data contract | MNT-V01: `booking_id` uuid · `mentor_account_id`, `mentee_account_id` uuid · `order_id`? uuid · `starts_at`, `ends_at` · `programme_id`? uuid. MNT-V02: `booking_id`, `session_id`, `mentor_account_id`, `mentee_account_id`, `order_id`?, `result` enum(held, mentee_absent), `ended_at`. MNT-V03: `booking_id`, `order_id`?, `cancelled_by` enum(mentee, mentor, system), `notice_hours` int, `refund_percent` int(0 to 100), `cancelled_at` |
+| Data contract | MNT-V01: `booking_id`, `session_id`, `mentor_account_id`, `mentee_account_id`, `starts_at`, `ends_at`, `order_line_id`?, `programme_id`?, `involves_minor`, `change` enum(new, moved). MNT-V02: `booking_id`, `session_id`, `mentor_account_id`, `mentee_account_id`, `order_line_id`?, `outcome` enum(held, mentee_no_show), `release_paused`, `ended_at`. MNT-V03: `booking_id`, `session_id`, `order_line_id`?, `end_kind`, `refund_percent` int(0 to 100), `starts_at` |
 | Permissions | Only the two parties and `staff_finance` see the amounts |
 | Consent | The cancellation rule is shown before payment and stored with the booking |
 | Expected behaviour | 1. The slot is held for 10 minutes (config, MNT-B07) during checkout.<br>2. PAY-V01 confirms the booking.<br>3. The mentor's share becomes payable 3 days after the session (config, PAY-B18), unless a problem is reported within 72 hours.<br>4. MNT computes the refund percentage from the stored rule; PAY carries it out. Cancellation by the mentor, or absence of the mentor, always returns 100%.<br>5. Absence is judged from PLT-V03 and can be contested for 72 hours (config) |
@@ -1430,10 +1430,10 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Initiating event or call | ORG-V01 and ORG-V02 |
 | Business objective | Rights that depend on trust open with verification and close together when trust is lost |
 | Data owner | ORG owns the standing; each domain owns the effect on its records |
-| Data contract | ORG-V01: `org_id` · `kind` · `verified_until`. ORG-V02: `org_id` · `limits` set, complete and current · `reason_class` · `effective_at` · `ends_at`? |
+| Data contract | ORG-V01: `org_id` · `kind` · `verified_until`. ORG-V02: `org_id` · `level` enum(none, lapsed, restricted, closed) · `reason_class` |
 | Permissions | Only TRS decisions and expiry of verification change a standing |
 | Consent | Default |
-| Expected behaviour | 1. After ORG-V01 waiting posts go to review and issuing rights open.<br>2. After ORG-V02 each domain applies the limits that concern it: posts pause, outreach stops, issuing stops, new sales stop, payouts wait.<br>3. People with an open application, course or booking are told what changes for them.<br>4. An empty set of limits restores rights. Nothing that ended on its own date is revived |
+| Expected behaviour | 1. After ORG-V01 waiting posts go to review and issuing rights open.<br>2. After ORG-V02 each domain applies the limits that concern it: posts pause, outreach stops, issuing stops, new sales stop, payouts wait.<br>3. People with an open application, course or booking are told what changes for them.<br>4. Level `none` restores rights. Nothing that ended on its own date is revived |
 | Timing | TM-2 |
 | Failure scenarios | One domain is late |
 | Recovery | Each domain asks ORG again before a right is used, so a late event does not leave a right open |
@@ -1484,13 +1484,41 @@ The full sequence of a restriction is in [section 8.6](#86-organization-restrict
 | INT-61.T1 | Given consent to discovery in one account and refusal in the other, then the joined account is not discoverable |
 | INT-61.T2 | Given a domain that is down, then no record is lost and the merge ends once it is back |
 
+### INT-62 Consumer sign-in providers
+
+**PROPOSED.** No provider is chosen (OD-A15, CF-62). The linking, age and recovery rules below are those of the [identity specification](../01-product/features/identity-profile.md); the technical checks and the 10-minute limits are new and need review by the security lead.
+
+| Aspect | Contract |
+| --- | --- |
+| Source → destination | Consumer identity provider → IDN |
+| Initiating event or call | The person chooses a provider on IDN-S01, IDN-S03 or IDN-S06. IDN-P07 starts and IDN-P08 finishes. With no provider configured, no button is shown |
+| Business objective | A person can sign in without a new password and is never locked in to the provider |
+| Data owner | The provider owns its account; IDN owns the TalentSphere account and the link (IDN-E02) |
+| Data contract | Sent: client ID, exact return address, `state`, `nonce`, PKCE challenge, and the scope for the subject. Email and name are asked for only at registration, which starts after the age rule has passed (IDN-B03). Received: `issuer`, `subject`, `email`?, `name`?. Stored: `provider`, `issuer_subject`. Email and name only fill in the form. Provider tokens, picture, contacts and birth date are not asked for or stored |
+| How trust is established | Signature, issuer, audience, expiry and `nonce` are checked. `state` is used once, is bound to the browser and lives 10 minutes (config). The code is exchanged from the server. The pair of issuer and subject identifies the person, never the email address |
+| Permissions | None to start. Linking and unlinking need the person's own session with step-up (IDN-B09, IDN-B16) |
+| Consent | The person chooses the provider. Using it gives no optional consent |
+| Expected behaviour | 1. A linked identity opens a session; a second factor is still asked for by IDN-F02.<br>2. An identity that is not linked opens no account. An equal email address never links by itself (IDN-B16), and the page does not say that an account exists (IDN-B07).<br>3. At registration, birth date and country come first. Until then the answer to a sign-in holds only the subject. It lives behind `provider_token` for 10 minutes (config) and is dropped on refusal.<br>4. An email address from the provider is proved by our own code before it is a contact (IDN-B05).<br>5. An identity linked to another account is refused (IDN-B17).<br>6. Unlinking the last personal way to sign in is refused (IDN-B11) |
+| Limits | Rate class RL-AUTH |
+| Timing | TM-1 for each step on our side |
+| Failure scenarios | The provider is down; the person refuses there; no email comes back; the address belongs to another account; the provider closed the person's account |
+| Recovery | "{provider} sign-in isn't answering. Use another way." A person who lost the provider account uses a proved contact or IDN-F04 |
+| Exit | A provider is switched off after notice. Every linked person already has a proved contact and signs in with a code |
+| Retry | RY-X for the exchange, never with a used code. A new start is always possible |
+| Audit | Security event for sign-in and link |
+| INT-62.T1 | Security: given a wrong signature, issuer, audience or `nonce`, or a reused `state` or code, then no session opens |
+| INT-62.T2 | Security: given a provider email equal to the contact of an existing account, then nothing is linked and the answer does not reveal the account |
+| INT-62.T3 | Given an age refusal after a provider answer, then no store holds the subject, email or name |
+| INT-62.T4 | Given a person whose only personal way in is the provider, when they unlink it, then the answer is 422 IDN-B11 |
+| INT-62.T5 | Given the provider is down, then passkey, password and code sign-in still work |
+
 ### 7.2 Screen hand-offs to outside services
 
-A hand-off is a moment where a person leaves a TalentSphere screen for an outside service, or arrives from one, as part of a flow. This table joins the `[external]` and `[exit]` tags in the screen files (see the [Navigation Audit](../03-experience/NAVIGATION_AUDIT.md#destination-and-entry-tags)) to the contract that governs each one. The INT entry or feature named in the Contract column stays the authority for data, trust, timing and recovery; a row here only says what the person sees on the way out and back. Rows are keyed by contract and screen, so no new ID family is used.
+A hand-off is a moment where a person leaves a TalentSphere screen for an outside service, or arrives from one, as part of a flow. This table joins the `[external]` and `[exit]` tags in the screen files (see the [tag definitions](../03-experience/SCREEN_SPECIFICATIONS.md#destination-and-entry-tags)) to the contract that governs each one. The INT entry or feature named in the Contract column stays the authority for data, trust, timing and recovery; a row here only says what the person sees on the way out and back. Rows are keyed by contract and screen, so no new ID family is used.
 
 | Contract | Screens | Outside party | What leaves TalentSphere | Consent and trust | Way back | When the outside side fails | How it ends |
 |---|---|---|---|---|---|---|---|
-| OPEN (UXF-024); cited as INT-48 by IDN-F01, but INT-48 covers workforce identity only | IDN-S01, IDN-S03 provider buttons; IDN-S06 linked providers | Consumer sign-in provider, for example Google | Nothing until the person chooses the provider; the provider returns a subject, email and maybe a name | The person picks the provider; the data returned and the linking rule are not yet specified | Back to IDN-S01 or IDN-S03 with the `next` address kept | IDN-S03: "Google sign-in isn't answering. Use another way." | Unlink in IDN-S06; the rule that another sign-in way must remain is not yet specified |
+| INT-62 | IDN-S01, IDN-S03 provider buttons; IDN-S06 linked providers | Consumer sign-in provider (none chosen yet) | Nothing until the person chooses the provider; the provider returns a subject, email and maybe a name | The person picks the provider; an equal email address never links by itself (IDN-B16) | Back to IDN-S01 or IDN-S03 with the `next` address kept | IDN-S03: "{provider} sign-in isn't answering. Use another way." | Unlink in IDN-S06; another personal way to sign in must remain (IDN-B11) |
 | INT-48 | IDN-S23 (person), IDN-S21 and IDN-S22 (set-up) | The organization's identity provider | A sign-in request to that provider | Verified organization, proven domain, test sign-in before enforcement; a personal account links only after its owner signs in and agrees | ORG-S02 for the organization context; IDN-S06 to add a personal way to sign in | IDN-S23: "Your organization's sign-in didn't work. Contact your administrator and give this reference." Open sessions continue during an outage | Enforcement switched off in IDN-S21; members set a personal way in by a code |
 | INT-49 | PAY-S02, PAY-S03 | Licensed payment partner | Order ID, amount, currency, split, return address; card data is entered only in the partner's form | Partner licence checked by finance and counsel; every partner message is signed, and PAY reads the payment back before an order counts as paid | PAY-S03, which never marks an order paid from the browser return alone | PAY-S02: "Payments are not available now. You have not been charged"; the price is held for 30 minutes. PAY-S03 shows "Checking" until the partner answers | Not applicable to a single payment; refunds go through the same partner for 12 months after a partner change |
 | INT-49 | PAY-S10 | Payment partner's seller onboarding | Seller details the partner needs for its own checks | The partner runs its seller checks; PAY stores only the seller status | PAY-S11 once the partner answers; PAY-S09 for billing details | PAY-S10: "The payment partner is checking your details." Missing items from the partner are listed in plain words with one link each | Not specified on these screens; open payouts follow INT-49 |
@@ -1753,7 +1781,7 @@ sequenceDiagram
   ORG->>JOB: Offer to resume postings
 ```
 
-ORG-V02 carries `org_id` uuid, `restriction_level` enum(warning, no_new_activity, suspended), `reason_class` enum(fraud, policy, verification_lost, legal, payment), `starts_at`, `ends_at`? and `action_id`? uuid. When a restriction ends, ORG publishes ORG-V02 again with `restriction_level` none.
+The payload of ORG-V02 is in [INT-59](#int-59-standing-of-an-organization). When a restriction ends, ORG publishes ORG-V02 again with `level` none.
 
 | Affected people | Protection |
 | --- | --- |
@@ -1854,7 +1882,7 @@ An integration is delivered with the later of its two sides.
 
 | Release | Integrations |
 | --- | --- |
-| R0 | INT-36, INT-37, INT-38, INT-40 |
+| R0 | INT-36, INT-37, INT-38, INT-40, INT-62 (only if a provider is approved) |
 | R1 | INT-01, INT-02, INT-03, INT-19, INT-20, INT-21, INT-22, INT-35, INT-41, INT-43, INT-59, INT-60, INT-61 |
 | R2 | INT-04, INT-05, INT-06, INT-07, INT-08, INT-09, INT-10, INT-12 (profile), INT-13, INT-14, INT-15, INT-16, INT-17, INT-23, INT-28, INT-39, INT-42, INT-47, INT-49, INT-55, INT-56 |
 | R3 | INT-11, INT-12 (network), INT-18, INT-24, INT-25, INT-26, INT-29, INT-30, INT-33, INT-34, INT-44 |

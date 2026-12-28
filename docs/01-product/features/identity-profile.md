@@ -2,6 +2,8 @@
 
 This group covers who a person is on the platform, how they prove it, what they may do, what they agreed to, and what they choose to show about their working life. IDN holds the account and every access decision. PRO holds the professional facts a person states and the audience for each of them. Names, releases and dependencies come from the [feature catalogue](../FEATURE_CATALOG.md). Every number marked "(config)" is a starting assumption held in platform configuration.
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## IDN Identity and access
 
 IDN gives each person one account that lasts through every job, course and organization. Its value is that people keep control when they change employer, that organizations can trust who acted, and that one place answers "may this person do this now?". IDN does not decide what a profile says (PRO), whether an organization is real (ORG), whether a government document is genuine (CRD with a provider) or how messages are delivered (PLT). It never stores identity documents.
@@ -44,7 +46,7 @@ IDN gives each person one account that lasts through every job, course and organ
 | IDN-B32 | Deletion has a grace period of 14 days (config). The account disappears from view at once. Signing in and choosing "Keep my account" cancels it. Erasure is complete within 30 days after the request was confirmed, grace period included | Mistakes and coercion happen; retention class RT-ACC |
 | IDN-B33 | Duties that involve others are settled before the grace period starts: sole ownership of an organization, active paid contracts, unsettled payouts. A legal hold does not stop deletion of everything that is not held | Protects third parties without trapping the person |
 | IDN-B34 | A guardian is an adult who has passed an accepted adult check and states the relationship. A teen has at most 2 active guardians. More than 6 teens for one guardian (config) needs staff review | Verifiable consent; spots abuse |
-| IDN-B35 | Guardian consent lasts 12 months (config) and is renewed. Withdrawal restricts the teen's account at once and schedules deletion after 30 days (config) unless a guardian consents again | A teen should not lose work over a short lapse |
+| IDN-B35 | Guardian consent lasts 12 months (config) and is renewed. When the last active guardian withdraws or the consent runs out, the teen's account is restricted at once and deleted after 30 days (config) unless a guardian consents again | A teen should not lose work over a short lapse |
 | IDN-B36 | A guardian sees activity summaries, contacts by adults, consents and settings. A guardian never sees message text, private notes or answers. The teen sees the same list of what the guardian can see | Protection without surveillance |
 | IDN-B37 | On the 18th birthday, at 00:00 in the person's time zone, guardian access ends. People born on 29 February turn 18 on 1 March in a common year. Every protective setting stays until the person changes it | Control passes to the adult; nothing becomes public by itself |
 | IDN-B38 | Someone who turns 18 must accept the terms and answer the consents in their own name before adult features open. The guardian's consents end | Consent cannot be inherited |
@@ -189,7 +191,7 @@ The age question comes first because the platform then holds no contact detail o
 | Errors (user-visible outcome) | Age not accepted: "You can't create an account right now." with a link to the age policy.<br>Country closed: "TalentSphere is not open in your country yet."<br>Wrong code: "That code is not right. You have 3 tries left."<br>Delivery failed: offer the other contact type |
 | Edge cases | Two tabs finish the same registration: the second shows the signed-in state. Person moves country later: switches are checked again on the change. Temporary email domains are accepted but raise a risk signal to TRS |
 | Depends on | TRS-F07 for switches; the code-sending part of PLT-F01 |
-| Integrations (INT and event IDs) | INT-01, INT-40, INT-48 (providers); produces IDN-V01 |
+| Integrations (INT and event IDs) | INT-01, INT-40, INT-62; produces IDN-V01 |
 | Screens / Data / API (IDs) | IDN-S01, IDN-S02 / IDN-E01, IDN-E02, IDN-E03, IDN-E10 / IDN-P01, IDN-P02, IDN-P03, IDN-P04, IDN-P07, IDN-P08, IDN-P84 |
 
 | ID | The system must |
@@ -230,11 +232,11 @@ The age question comes first because the platform then holds no contact detail o
 | Input | Contact, passkey assertion, password, code, provider assertion, "Remember this device" choice |
 | Output | Session cookie or token pair; list of sessions |
 | Permissions | Own sessions only |
-| Validation | Passkey challenge is single use and lives 5 minutes. Return address must belong to the platform |
+| Validation | Passkey challenge is single use and lives 5 minutes. Return address must be a path on the platform; any other value is ignored and the home page opens |
 | Errors (user-visible outcome) | Failed proof: "Those details don't match. Try again or recover your account."<br>Too many tries: "Wait 15 minutes, use a passkey, or recover your account."<br>Provider unavailable: other methods stay usable |
 | Edge cases | A flood of wrong passwords slows password sign-in only; passkeys and open sessions still work, so an attacker cannot lock the owner out. A password changed on one device ends all other sessions. "Remember this device" skips the second factor for 30 days on that browser, never the step-up |
 | Depends on | IDN-F01 |
-| Integrations (INT and event IDs) | INT-40, INT-48; produces IDN-V07 for risky sign-ins |
+| Integrations (INT and event IDs) | INT-40, INT-48, INT-62; produces IDN-V07 for risky sign-ins |
 | Screens / Data / API (IDs) | IDN-S03, IDN-S04, IDN-S07, IDN-S24 / IDN-E02, IDN-E03, IDN-E04, IDN-E14 / IDN-P04, IDN-P05, IDN-P06, IDN-P07, IDN-P08, IDN-P09, IDN-P11, IDN-P12, IDN-P13, IDN-P14 |
 
 | ID | The system must |
@@ -278,7 +280,7 @@ The age question comes first because the platform then holds no contact detail o
 | Errors (user-visible outcome) | Last personal method: "Add another way to sign in before you remove this one."<br>Contact in use: "This can't be added. If it's yours, sign in to that account to join them." This text is shown only after control of the contact is proved |
 | Edge cases | Step-up expires during a long form: the form is kept and proof is asked again. A shared family phone cannot be the proved phone of two accounts. A contact change during the post-recovery hold is refused with the end time |
 | Depends on | IDN-F02 |
-| Integrations (INT and event IDs) | INT-40; produces IDN-V07; consumes PLT-V02 to mark a contact unreachable |
+| Integrations (INT and event IDs) | INT-62, INT-40; produces IDN-V07; consumes PLT-V02 to mark a contact unreachable |
 | Screens / Data / API (IDs) | IDN-S04, IDN-S06, IDN-S07, IDN-S08 / IDN-E02, IDN-E03, IDN-E11, IDN-E14 / IDN-P10, IDN-P15, IDN-P16, IDN-P17, IDN-P18, IDN-P19, IDN-P20, IDN-P21, IDN-P22, IDN-P23, IDN-P24, IDN-P25, IDN-P26, IDN-P60 |
 
 | ID | The system must |
@@ -300,7 +302,7 @@ The age question comes first because the platform then holds no contact detail o
 | IDN-F03.A2 | Given a new `org_admin` without two-step sign-in, when 7 days pass, then the organization context is closed with an enrolment link and the personal context works | IDN-F03.T2 | integration |
 | IDN-F03.A3 | Given a new-device alert, when "This wasn't me" is chosen, then all sessions end and recovery starts within 60 seconds | IDN-F03.T3 | security |
 | IDN-F03.A4 | Given a used recovery code, when it is entered again, then it is refused | IDN-F03.T4 | unit |
-| IDN-F03.A5 | Given a provider identity whose email equals an existing account, when it is used to sign in, then it is not linked and the person is asked to prove the account first | IDN-F03.T5 | security |
+| IDN-F03.A5 | Given a provider identity that is not linked, when it is used to sign in, then nothing is linked and the person sees the same two choices, "Sign in and link" and "Create an account", whether or not an account has that email | IDN-F03.T5 | security |
 | IDN-F03.A6 | Given a second account with one application, when the person proves both, then nothing moves yet and a staff merge request is opened with both proofs | IDN-F03.T6 | integration |
 | IDN-F03.A7 | Given one passkey and no other method, when its removal is tried, then it is refused and the passkey still works | IDN-F03.T7 | API |
 
@@ -592,6 +594,7 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | IDN-F09.A5 | Given an 18-year-old who has not done the review, when they try to apply for a job, then they are led to the review first | IDN-F09.T5 | E2E |
 | IDN-F09.A6 | Given a teen, when they change the birth date to an adult one, then nothing changes and an age check is offered | IDN-F09.T6 | API |
 | IDN-F09.A7 | Given an invitation 15 days old without consent, when the daily job runs, then the teen's account and data are gone | IDN-F09.T7 | integration |
+| IDN-F09.A8 | Given two active guardians, when one withdraws, then the account stays `active` and the other guardian is told | IDN-F09.T8 | integration |
 
 ### IDN-F10 Enterprise sign-in and provisioning
 
@@ -1142,7 +1145,7 @@ People think in terms of readers, not of flags. The control therefore names read
 | Edge cases | Right-to-left languages show mixed text in the right order. Name in another script is an own field, not a translation. Audience rules follow the section for all languages |
 | Depends on | PRO-F02, PLT-F12 |
 | Integrations (INT and event IDs) | INT-41, INT-42; produces PRO-V01 |
-| Screens / Data / API (IDs) | PRO-S16 / PRO-E01, PRO-E02, PRO-E03, PRO-E04 / PRO-P46, PRO-P47, PRO-P48, PRO-P49 |
+| Screens / Data / API (IDs) | PRO-S10, PRO-S16 / PRO-E01, PRO-E02, PRO-E03, PRO-E04 / PRO-P46, PRO-P47, PRO-P48, PRO-P49 |
 
 | ID | The system must |
 | --- | --- |

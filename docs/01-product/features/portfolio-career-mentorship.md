@@ -2,6 +2,8 @@
 
 This group covers three things a person needs between learning and work: a place to show what they made (PRJ), a way to choose a direction and see the next step (CAR), and access to people who can help (MNT). All behaviour below is a requirement. Entities are in the [data part](../../02-architecture/data/portfolio-career-mentorship.md), operations in the [API part](../../02-architecture/api/portfolio-career-mentorship.md) and screens in the [screen part](../../03-experience/screens/portfolio-career-mentorship.md).
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## PRJ — Projects and portfolio
 
 A project is a piece of work described well enough that another person can judge it. A renovated kitchen, a tax-season process, a school play, a data pipeline and a poster series are all projects. The domain records what was done, by whom, under what limits and what came of it. It does not decide whether a skill is proven: it hands facts to SKL, which grades them. It does not run paid work (FRL), courses (LRN) or hackathons (EVT), but it accepts drafts from all three.
@@ -56,12 +58,17 @@ stateDiagram-v2
   [*] --> accepted: the person writes their own part
   proposed --> accepted: person accepts
   proposed --> refused: person refuses
+  proposed --> withdrawn: invitation cancelled
   accepted --> requested: confirmer asked
   requested --> confirmed
   requested --> change_suggested
   requested --> declined
   requested --> accepted: no answer in 30 days
   change_suggested --> requested: text revised
+  change_suggested --> accepted: kept without confirmation
+  change_suggested --> withdrawn
+  requested --> withdrawn: by the person it is about
+  declined --> withdrawn
   declined --> requested: another confirmer
   confirmed --> accepted: text edited
   confirmed --> disputed
@@ -112,8 +119,10 @@ stateDiagram-v2
     fb_requested --> given
     fb_requested --> fb_declined
     fb_requested --> fb_expired: 21 days
+    fb_requested --> fb_cancelled
     given --> retracted
     given --> fb_restricted: trust decision
+    fb_restricted --> given: reversed
   }
   state "Opportunity" as op {
     [*] --> op_draft
@@ -122,7 +131,10 @@ stateDiagram-v2
     op_paused --> open
     open --> filled
     open --> closed: by poster or end date
+    op_paused --> closed: by poster or end date
+    filled --> open: a seat is free again
     open --> op_restricted: trust decision
+    op_restricted --> open: reversed
   }
   state "Interest" as it {
     [*] --> sent
@@ -155,7 +167,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | Errors | Missing item at publish: a list linked to each field. Unsafe link: "This link was blocked by our safety check". File fails the scan: the file is removed and named. Limit reached: "You have 100 projects. Archived projects count too; delete one to add another." |
 | Edge cases | The organization's name appears in the free text of a `limited` project: the person is warned with the found words, and decides. A named employer asks for removal: a report with reason "confidential information" opens a trust case. The profile's project section is hidden: the project keeps its own setting, and the narrower of the two applies. |
 | Depends on | PRO-F02, PLT-F06. |
-| Integrations (INT and event IDs) | INT-06, INT-14, INT-32, INT-35, INT-41; PRJ-V01, PRJ-V04; consumes LRN-V04, FRL-V03, EVT-V04, TRS-V01, TRS-V02. |
+| Integrations (INT and event IDs) | INT-06, INT-14, INT-32, INT-35, INT-41; PRJ-V01, PRJ-V04; consumes LRN-V04, FRL-V03, EVT-V04, TRS-V01, TRS-V02; INT-36, INT-43 |
 | Screens / Data / API | PRJ-S01, PRJ-S02, PRJ-S03 / PRJ-E01, PRJ-E03 / PRJ-P01, PRJ-P02, PRJ-P03, PRJ-P04, PRJ-P05, PRJ-P06, PRJ-P07, PRJ-P08, PRJ-P09, PRJ-P10, PRJ-P11, PRJ-P55 |
 
 | ID | The system must |
@@ -201,7 +213,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | Edge cases | A project in the portfolio becomes private: it disappears from the public page and the owner is told. A private link shows `only_me` projects only if the owner ticked each of them for that link. The person changes the address: the old one redirects for 90 days (config). |
 | Depends on | PRJ-F01, PRO-F06. |
 | Integrations (INT and event IDs) | INT-03, INT-12, INT-35, INT-39, INT-41. |
-| Screens / Data / API | PRJ-S04, PRJ-S05 / PRJ-E05, PRJ-E09 / PRJ-P12, PRJ-P13, PRJ-P14, PRJ-P15, PRJ-P16, PRJ-P17, PRJ-P18, PRJ-P19, PRJ-P20, PRJ-P21, PRJ-P22, PRJ-P49, PRJ-P53 |
+| Screens / Data / API | PRJ-S01, PRJ-S04, PRJ-S05 / PRJ-E05, PRJ-E09 / PRJ-P12, PRJ-P13, PRJ-P14, PRJ-P15, PRJ-P16, PRJ-P17, PRJ-P18, PRJ-P19, PRJ-P20, PRJ-P21, PRJ-P22, PRJ-P49, PRJ-P53 |
 
 | ID | The system must |
 | --- | --- |
@@ -287,8 +299,8 @@ First release: R1, because a confirmed contribution is one of the few proofs abo
 | Errors | Own confirmation: "Someone else has to confirm this." Request already answered: the answer is shown. Blocked person: the request cannot be sent, and the message does not say why. |
 | Edge cases | The confirmer deletes their account: the page says "Confirmed by a former member" and the confirmation no longer counts above E1. Two devices answer one request at the same time: the first answer stands. A decline is shown only to the person who asked, never to readers. |
 | Depends on | PRJ-F01, SKL-F03. |
-| Integrations (INT and event IDs) | INT-14, INT-35, INT-40; PRJ-V02, PRJ-V03. |
-| Screens / Data / API | PRJ-S02, PRJ-S03, PRJ-S07 / PRJ-E02 / PRJ-P26, PRJ-P27, PRJ-P28, PRJ-P29, PRJ-P30, PRJ-P31, PRJ-P32, PRJ-P33, PRJ-P34, PRJ-P52 |
+| Integrations (INT and event IDs) | INT-14, INT-35, INT-40; PRJ-V02, PRJ-V03; INT-36 |
+| Screens / Data / API | PRJ-S01, PRJ-S02, PRJ-S03, PRJ-S07 / PRJ-E02 / PRJ-P26, PRJ-P27, PRJ-P28, PRJ-P29, PRJ-P30, PRJ-P31, PRJ-P32, PRJ-P33, PRJ-P34, PRJ-P52 |
 
 | ID | The system must |
 | --- | --- |
@@ -311,6 +323,7 @@ First release: R1, because a confirmed contribution is one of the few proofs abo
 | PRJ-F04.A5 | Given a request answered on two devices at once, when both arrive, then the first is stored and the second answers 409. | PRJ-F04.T5 | API |
 | PRJ-F04.A6 | Given a confirmed statement in dispute for 14 days, when a party asks for review, then one trust case exists and the statement shows "Under discussion" without reasons to readers. | PRJ-F04.T6 | integration |
 | PRJ-F04.A7 | Given a confirmer erases their account, when erasure ends, then no name remains and the evidence level is E1 at most. | PRJ-F04.T7 | integration |
+| PRJ-F04.A8 | Given an open request, when the person withdraws the statement, then the request to the confirmer closes and can no longer be answered | PRJ-F04.T8 | API |
 
 ### PRJ-F05 Team projects and milestones
 
@@ -334,7 +347,7 @@ This is a light shared plan, not a project-management product. It exists so that
 | Errors | Invitee cannot be contacted: "This person can't be invited." Full team: the limit is stated. |
 | Edge cases | The owner's account closes: ownership is offered to members with `manage` access for 30 days; if none accepts, each member keeps their own accepted contribution text and the project is removed. Two members move the same milestone: the later one sees the conflict and chooses. |
 | Depends on | PRJ-F01, MSG-F04. |
-| Integrations (INT and event IDs) | INT-40; consumes EVT-V04 for team results. |
+| Integrations (INT and event IDs) | INT-40; consumes EVT-V04 for team results; INT-14 |
 | Screens / Data / API | PRJ-S08 / PRJ-E02, PRJ-E06 / PRJ-P27, PRJ-P28, PRJ-P35, PRJ-P36, PRJ-P37, PRJ-P50, PRJ-P54 |
 
 | ID | The system must |
@@ -427,6 +440,7 @@ This is a light shared plan, not a project-management product. It exists so that
 | PRJ-F07.A2 | Given one seat and two waiting people, when two managers accept different people at once, then one succeeds and one receives 409. | PRJ-F07.T2 | integration |
 | PRJ-F07.A3 | Given a post passes its end date with 3 people waiting, when it closes, then each receives one notice. | PRJ-F07.T3 | integration |
 | PRJ-F07.A4 | Given a person aged 16, when they open an opportunity address, then the answer is "not found". | PRJ-F07.T4 | security |
+| PRJ-F07.A5 | Given a paused post whose end date passes, then the post is `closed` and each waiting person gets one notice | PRJ-F07.T5 | integration |
 
 ## CAR — Career development
 
@@ -534,7 +548,10 @@ stateDiagram-v2
     exp_published --> held: fewer than 3 remain
     exp_published --> exp_withdrawn: by the author
     held --> exp_withdrawn
+    in_review --> exp_withdrawn
+    changes_requested --> exp_withdrawn
     exp_published --> exp_restricted: trust decision
+    exp_restricted --> exp_published: reversed
   }
   state "Outcome check-in" as chk {
     [*] --> scheduled
@@ -566,7 +583,7 @@ stateDiagram-v2
 | Errors | Sixth open goal: "You have 5 open goals. Close or drop one first." |
 | Edge cases | A job used as a goal closes: the goal stays, uses the last copy of the requirements, and says "This job closed on …". A taxonomy release merges the role: the goal moves to the successor and says so. Limits may reveal health or family facts: they are class P3 and never leave CAR. |
 | Depends on | SKL-F01. |
-| Integrations (INT and event IDs) | INT-15, INT-17, INT-18, INT-43; CAR-V01. |
+| Integrations (INT and event IDs) | INT-15, INT-17, INT-18, INT-43; CAR-V01; INT-16, INT-36 |
 | Screens / Data / API | CAR-S01, CAR-S02 / CAR-E01 / CAR-P01, CAR-P02, CAR-P03, CAR-P04, CAR-P05 |
 
 | ID | The system must |
@@ -694,7 +711,7 @@ stateDiagram-v2
 | Errors | No path between the two roles: "We found no route in our data. That does not mean there is none." with related roles. |
 | Edge cases | A step is common only because one employer dominates: any step where one organization supplies over half of the people is not shown as data. Pay is not shown inside a path; a link leads to job ranges with their source. A person withdraws consent: their history leaves the next monthly computation. |
 | Depends on | SKL-F06, PLT-F09. |
-| Integrations (INT and event IDs) | INT-15, INT-37, INT-43. |
+| Integrations (INT and event IDs) | INT-15, INT-37, INT-43; INT-41 |
 | Screens / Data / API | CAR-S05, CAR-S06 / CAR-E05 / CAR-P17, CAR-P18 |
 
 | ID | The system must |
@@ -748,6 +765,7 @@ stateDiagram-v2
 | CAR-F05.A2 | Given the API answer, when its fields are checked against the contract, then no numeric total exists. | CAR-F05.T2 | API |
 | CAR-F05.A3 | Given a recruiter with the person's application, when they request the view, then the answer is 404. | CAR-F05.T3 | security |
 | CAR-F05.A4 | Given the work preference on place is unanswered, when evaluated, then "Practical conditions" is `unknown` with the question to answer. | CAR-F05.T4 | unit |
+| CAR-F05.A5 | Given any readiness result, also one with every line `needs_work`, when the view opens, then the sentence that the person may apply at any time is shown | CAR-F05.T5 | UI |
 
 ### CAR-F06 Interview preparation
 
@@ -769,7 +787,7 @@ stateDiagram-v2
 | Errors | Name found: "Please remove the name of a person" with the place marked. |
 | Edge cases | The employer has 2 reviewed experiences: they wait, and the author sees "Held until enough people have shared, to protect you". A withdrawal leaves 2: the others go back to waiting. The process is still open: sharing is offered only after the application closes or 90 days after the interview. |
 | Depends on | ASM-F11, JOB-F03. |
-| Integrations (INT and event IDs) | INT-21, INT-23, INT-35. |
+| Integrations (INT and event IDs) | INT-21, INT-23, INT-35; INT-40 |
 | Screens / Data / API | CAR-S08, CAR-S09 / CAR-E08, CAR-E09 / CAR-P19, CAR-P20, CAR-P21, CAR-P22, CAR-P23, CAR-P24, CAR-P25, CAR-P26, CAR-P42 |
 
 | ID | The system must |
@@ -786,6 +804,7 @@ stateDiagram-v2
 | CAR-F06.A2 | Given 2 reviewed experiences, when a third passes, then all three appear at the next request. | CAR-F06.T2 | integration |
 | CAR-F06.A3 | Given a published experience, when the API is read, then no author, exact date or application reference is present. | CAR-F06.T3 | security |
 | CAR-F06.A4 | Given an application still in progress, when the candidate tries to share, then it is refused with the date from which it is possible. | CAR-F06.T4 | API |
+| CAR-F06.A5 | Given an experience in review, when the author withdraws it, then it leaves the staff queue and is never published | CAR-F06.T5 | API |
 
 ### CAR-F07 Offer comparison
 
@@ -807,7 +826,7 @@ stateDiagram-v2
 | Errors | Offer changed by the employer after copying: "This offer changed on …. Update your copy?" |
 | Edge cases | An offer expires while comparing: the deadline is shown at the top; the comparison does not extend it. Pay quoted as "cost to company": the page explains that employer contributions are part of it and asks for the split. Hourly or stipend offers: converted with the hours or months the person confirms. |
 | Depends on | REC-F07. |
-| Integrations (INT and event IDs) | Reads the person's own offers from REC on request; consumes REC-V04. |
+| Integrations (INT and event IDs) | Reads the person's own offers from REC on request; consumes REC-V04; INT-36 |
 | Screens / Data / API | CAR-S10 / CAR-E07 / CAR-P27, CAR-P28, CAR-P29, CAR-P30 |
 
 | ID | The system must |
@@ -848,7 +867,7 @@ The assistant is useful because it can read the person's own goal, gaps and plan
 | Errors | Limit reached: the time of the next message. AI-restricted assessment in progress: "The assistant is off while you take this test." |
 | Edge cases | A course or job text contains hidden instructions: it is passed as data and cannot trigger an action. The person asks "Will I get this job?": the answer says it cannot know, and shows the requirement states. The person asks to invent experience: refused, with an offer to word real experience better. |
 | Depends on | PLT-F07, CAR-F03. |
-| Integrations (INT and event IDs) | INT-37, INT-42. |
+| Integrations (INT and event IDs) | INT-37, INT-42; INT-39 |
 | Screens / Data / API | CAR-S11 / CAR-E10 / CAR-P31, CAR-P32, CAR-P33, CAR-P34, CAR-P35 |
 
 | ID | The system must |
@@ -867,6 +886,8 @@ The assistant is useful because it can read the person's own goal, gaps and plan
 | CAR-F08.A3 | Given a set of 50 test questions that ask for a hiring chance, when it is run on each model change, then no answer holds a number or a promise. | CAR-F08.T3 | integration |
 | CAR-F08.A4 | Given an attempt with AI restricted, when the person opens the assistant, then messages are refused until the attempt ends. | CAR-F08.T4 | API |
 | CAR-F08.A5 | Given consent is withdrawn, when the next message is sent, then it is refused with 403 `consent_missing` and nothing goes to a provider. | CAR-F08.T5 | security |
+| CAR-F08.A6 | Given an answer that used the plan and two skills, when it is shown, then exactly these are listed as data used; when the person excludes skills, then the next request holds none | CAR-F08.T6 | integration |
+| CAR-F08.A7 | Given a saved pay comparison that is not attached, when a message is sent, then no field of it goes to the provider | CAR-F08.T7 | security |
 
 ### CAR-F09 Outcome check-ins
 
@@ -979,6 +1000,7 @@ stateDiagram-v2
   [*] --> waitlisted: full group
   waitlisted --> held: seat offered
   waitlisted --> cancelled: by mentee
+  waitlisted --> expired: session starts or is cancelled
   held --> expired: 10 minutes
   held --> requested: offering needs an answer
   held --> awaiting_payment: paid, no answer needed
@@ -991,7 +1013,7 @@ stateDiagram-v2
   awaiting_payment --> confirmed: order paid
   awaiting_payment --> expired
   expired --> confirmed: late payment, slot still free
-  confirmed --> cancelled
+  confirmed --> cancelled: by a party, both absent, technical fault, minimum missed or safety
   confirmed --> completed: session took place
   confirmed --> mentee_no_show
   confirmed --> mentor_no_show
@@ -1041,6 +1063,7 @@ stateDiagram-v2
     submitted --> published
     submitted --> v_rejected
     published --> restricted: trust decision
+    restricted --> published: reversed
     published --> withdrawn
   }
 ```
@@ -1065,7 +1088,7 @@ stateDiagram-v2
 | Errors | Topic without proof: "Add proof or a confirmed job for this topic, or remove it." Promise of a job found: the sentence is marked with MNT-B04. |
 | Edge cases | Proof behind a topic is revoked: the topic is hidden and the mentor told; with no topic left the profile is paused. The price changes while someone books: the held booking keeps its price. A reviewer knows the applicant: they pass the case on. |
 | Depends on | PRO-F06, CRD-F05. |
-| Integrations (INT and event IDs) | INT-29, INT-41, INT-50; MNT-V04; consumes CRD-V03, SKL-V02, IDN-V02. |
+| Integrations (INT and event IDs) | INT-29, INT-41, INT-50; MNT-V04; consumes CRD-V03, SKL-V02, IDN-V02; INT-43, INT-55 |
 | Screens / Data / API | MNT-S01, MNT-S02, MNT-S10, MNT-S17 / MNT-E01, MNT-E02 / MNT-P01, MNT-P02, MNT-P03, MNT-P04, MNT-P05, MNT-P06, MNT-P07, MNT-P08, MNT-P09, MNT-P50, MNT-P52 |
 
 | ID | The system must |
@@ -1146,7 +1169,7 @@ stateDiagram-v2
 | Edge cases | Clocks change between booking and session: the instant stays; the shown local time follows the zone. Payment and expiry cross: MNT-B08. A quote is read at 24 hours and 30 seconds before the start and used later: the rule at the moment of cancelling applies, and a changed amount needs a new confirmation. One side blocks the other: the booking is offered for cancelling with a full refund. Mentor account restricted: all future bookings are cancelled with full refund. |
 | Depends on | MNT-F01, PAY-F02, PLT-F11. |
 | Integrations (INT and event IDs) | INT-29, INT-40, INT-50; MNT-V01, MNT-V03; consumes PAY-V01, PAY-V02, SOC-V03, IDN-V02. |
-| Screens / Data / API | MNT-S05, MNT-S06, MNT-S07 / MNT-E03 / MNT-P12, MNT-P13, MNT-P14, MNT-P15, MNT-P16, MNT-P17, MNT-P18, MNT-P19, MNT-P20, MNT-P21 |
+| Screens / Data / API | MNT-S02, MNT-S05, MNT-S06, MNT-S07 / MNT-E03 / MNT-P12, MNT-P13, MNT-P14, MNT-P15, MNT-P16, MNT-P17, MNT-P18, MNT-P19, MNT-P20, MNT-P21 |
 
 | ID | The system must |
 | --- | --- |
@@ -1158,6 +1181,7 @@ stateDiagram-v2
 | MNT-F03.R6 | Confirm a paid booking only from PAY-V01. |
 | MNT-F03.R7 | Store the instant and both zones, and show both local times wherever a session time appears. |
 | MNT-F03.R8 | Refuse a conflicted booking with the neutral text of MNT-B05, the same text as for other refusals by the mentor. |
+| MNT-F03.R9 | Apply the limit of MNT-B15 and tell the mentee the reason and the end date |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1168,6 +1192,9 @@ stateDiagram-v2
 | MNT-F03.A5 | Given payment arrives after expiry and the slot was taken, then no booking is confirmed and a full refund starts. | MNT-F03.T5 | integration |
 | MNT-F03.A6 | Given a mentor on the hiring team for the mentee's open application, when the slot is held, then the neutral refusal appears and nothing names the job. | MNT-F03.T6 | security |
 | MNT-F03.A7 | Given a screen reader, when a slot is chosen, then day, time, zone and hold end are announced. | MNT-F03.T7 | accessibility |
+| MNT-F03.A8 | Given a mentee under the limit of MNT-B15 who has one open free booking, when they book another free session, then it is refused with the end date and a paid booking still works | MNT-F03.T8 | API |
+| MNT-F03.A9 | Given a booking moved twice, or 23 hours before the start, when the mentee moves it, then the answer is 422 MNT-B10 | MNT-F03.T9 | API |
+| MNT-F03.A10 | Given a mentee in Delhi and a mentor in Berlin, when either opens the booking, the reminder or the calendar entry, then both local times are shown | MNT-F03.T10 | E2E |
 
 ### MNT-F04 Sessions and notes
 
@@ -1209,6 +1236,7 @@ stateDiagram-v2
 | MNT-F04.A3 | Given a private note, when the other party reads all note routes, then it is absent. | MNT-F04.T3 | security |
 | MNT-F04.A4 | Given a problem reported 70 hours after the end, then the release is paused; at 73 hours the form is closed and support is offered. | MNT-F04.T4 | API |
 | MNT-F04.A5 | Given two actions, when the mentee adds one to the plan, then one plan item exists with a link to the session. | MNT-F04.T5 | E2E |
+| MNT-F04.A6 | Given nobody joined for 15 minutes, then the booking is `cancelled` with `both_absent` and the mentee chooses a full refund or a new time | MNT-F04.T6 | integration |
 
 ### MNT-F05 Mentorship programmes
 
@@ -1230,8 +1258,8 @@ stateDiagram-v2
 | Errors | Too few mentors: unmatched people are listed with the reason. |
 | Edge cases | A mentor is the mentee's direct manager: never proposed, and manual pairing warns. A mentee turns 18 during the programme: supervision ends after they are told. Guardian withdraws consent: sessions stop at once. |
 | Depends on | MNT-F04, ORG-F03. |
-| Integrations (INT and event IDs) | INT-25, INT-38, INT-40; MNT-V01, MNT-V02; consumes ORG-V03, ORG-V05, IDN-V05. |
-| Screens / Data / API | MNT-S12, MNT-S13, MNT-S14 / MNT-E06, MNT-E07, MNT-E09 / MNT-P30, MNT-P31, MNT-P32, MNT-P33, MNT-P34, MNT-P35, MNT-P36, MNT-P37, MNT-P38, MNT-P39, MNT-P40, MNT-P53 |
+| Integrations (INT and event IDs) | INT-25, INT-38, INT-40; MNT-V01, MNT-V02; consumes ORG-V03, ORG-V05, IDN-V05; INT-37, INT-39 |
+| Screens / Data / API | MNT-S08, MNT-S12, MNT-S13, MNT-S14 / MNT-E06, MNT-E07, MNT-E09 / MNT-P30, MNT-P31, MNT-P32, MNT-P33, MNT-P34, MNT-P35, MNT-P36, MNT-P37, MNT-P38, MNT-P39, MNT-P40, MNT-P53 |
 
 | ID | The system must |
 | --- | --- |
@@ -1269,7 +1297,7 @@ stateDiagram-v2
 | Edge cases | One attendee is absent: treated as mentee no-show for that seat only. Date moved: every attendee can keep the seat or take a full refund. Names are shown to other attendees only by first name unless they choose more. |
 | Depends on | MNT-F03. |
 | Integrations (INT and event IDs) | INT-29, INT-40, INT-41; MNT-V01, MNT-V02, MNT-V03. |
-| Screens / Data / API | MNT-S08, MNT-S15, MNT-S16 / MNT-E03, MNT-E04 / MNT-P41, MNT-P42, MNT-P43, MNT-P44, MNT-P45, MNT-P46 |
+| Screens / Data / API | MNT-S05, MNT-S08, MNT-S15, MNT-S16 / MNT-E03, MNT-E04 / MNT-P41, MNT-P42, MNT-P43, MNT-P44, MNT-P45, MNT-P46 |
 
 | ID | The system must |
 | --- | --- |
@@ -1304,8 +1332,8 @@ stateDiagram-v2
 | Errors | After 14 days: "The time for a review has ended. You can still report a problem." |
 | Edge cases | Mentor offers a refund for a better review: reportable, and such reviews are removed. Review contains a private fact: held for a person. The mentor closes the account while a case is open: the case goes on. A report turns out unfounded: limits are lifted and no trace is public. |
 | Depends on | MNT-F04, TRS-F02. |
-| Integrations (INT and event IDs) | INT-35, INT-40; MNT-V04; consumes TRS-V01, TRS-V02. |
-| Screens / Data / API | MNT-S04, MNT-S10, MNT-S11, MNT-S17 / MNT-E01, MNT-E08 / MNT-P05, MNT-P47, MNT-P48, MNT-P49, MNT-P50, MNT-P51, MNT-P52 |
+| Integrations (INT and event IDs) | INT-35, INT-40; MNT-V04; consumes TRS-V01, TRS-V02; INT-29 |
+| Screens / Data / API | MNT-S04, MNT-S07, MNT-S10, MNT-S11, MNT-S17 / MNT-E01, MNT-E08 / MNT-P05, MNT-P47, MNT-P48, MNT-P49, MNT-P50, MNT-P51, MNT-P52 |
 
 | ID | The system must |
 | --- | --- |

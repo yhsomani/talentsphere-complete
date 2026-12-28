@@ -35,7 +35,7 @@ Work packages for the [feature part](../../01-product/features/jobs-recruitment.
 | JOB-W19 | JOB-K03 | JOB-F05.U1, JOB-F05.U2 | Four-step form with evidence choice, preview and sharing notice | JOB-W18, PRO-F04 | JOB-F05.A1, JOB-F05.A7 | UI, accessibility, E2E | L |
 | JOB-W20 | JOB-K03 | JOB-F05.U1 | Handler for revoked evidence that marks snapshots within 5 minutes | JOB-W17, SKL-F03 | JOB-F05.A3 | integration | S |
 | JOB-W21 | JOB-K03 | JOB-F06.U1 | Status projection from REC events with order protection and the fixed wording in both languages | JOB-W17, REC-W04 | JOB-F06.A1, JOB-F06.A2, JOB-F06.A3 | integration, API | M |
-| JOB-W22 | JOB-K03 | JOB-F06.U2, JOB-F06.U3 | Withdraw, reminder and deletion request with effects in REC and proof of completion | JOB-W21, REC-W05 | JOB-F06.A4, JOB-F06.A5 | API, integration, E2E | M |
+| JOB-W22 | JOB-K03 | JOB-F06.U2, JOB-F06.U3 | Withdraw, reminder and deletion request with effects in REC and proof of completion | JOB-W21, REC-W05 | JOB-F06.A4, JOB-F06.A5, JOB-F06.A6 | API, integration, E2E | M |
 | JOB-W23 | JOB-K03 | JOB-F06.U1, JOB-F06.U2 | Application list and detail with timeline, thread and sent content; download a copy (JOB-P24) and remove the own copy (JOB-P29) | JOB-W21, MSG-F03 | JOB-F06.A1, JOB-F06.A4 | UI, accessibility | M |
 | JOB-W24 | JOB-K04 | JOB-F07.U1 | Selection by hard limits, order by allowed signals, true reasons; plain list without consent | JOB-W12, PLT-F04, CAR-F01 | JOB-F07.A1, JOB-F07.A2 | unit, integration | M |
 | JOB-W25 | JOB-K04 | JOB-F07.U2 | Suggestions API, feedback, reset and screen; report on allowed inputs | JOB-W24 | JOB-F07.A2, JOB-F07.A3 | API, UI | M |
@@ -72,7 +72,7 @@ Work packages for the [feature part](../../01-product/features/jobs-recruitment.
 | REC-W03 | REC-K01 | REC-F02.U1, REC-F02.U3 | API for list, candidate page, move, undo, hold, notes; access through the hiring team; access log; set the hiring team (REC-P07) | REC-W02 | REC-F02.A2, REC-F02.A5 | API, security | L |
 | REC-W04 | REC-K01 | REC-F02.U1 | REC-V01 with stage types, first opening, undo delay and closed-post period | REC-W03, JOB-W06 | REC-F02.A1, REC-F02.A2 | integration, contract | M |
 | REC-W05 | REC-K01 | REC-F02.U2 | Bulk preview and run with per-person results; candidate added by invitation; export; effects of withdrawal and erasure | REC-W03 | REC-F02.A3, REC-F02.A4 | API, security, integration | L |
-| REC-W06 | REC-K01 | REC-F02.U1, REC-F02.U2, REC-F02.U3 | Hiring home, board, list and candidate screens with menu alternative to dragging | REC-W03, REC-W05 | REC-F02.A2, REC-F02.A3, REC-F02.A6 | UI, accessibility | L |
+| REC-W06 | REC-K01 | REC-F02.U1, REC-F02.U2, REC-F02.U3 | Hiring home, board, list and candidate screens with menu alternative to dragging | REC-W03, REC-W05 | REC-F02.A2, REC-F02.A3, REC-F02.A6, REC-F02.A7 | UI, accessibility | L |
 | REC-W07 | REC-K01 | REC-F03.U1 | Question types in the post, refused topics, flags on arrival that change no stage or status | JOB-W02, REC-W02 | REC-F03.A1, REC-F03.A2, REC-F03.A3 | unit, integration | M |
 | REC-W08 | REC-K01 | REC-F03.U2 | Resolve operation and check queue screen beside résumé and evidence | REC-W07, REC-W06 | REC-F03.A2, REC-F03.A4 | API, UI | M |
 | REC-W09 | REC-K02 | REC-F05.U1, REC-F05.U2 | Interview data and states; slots held for all or none; moves with sequence | REC-W03, PLT-F11 | REC-F05.A1, REC-F05.A2 | unit, integration | L |
@@ -97,7 +97,7 @@ Work packages for the [feature part](../../01-product/features/jobs-recruitment.
 | REC-W28 | REC-K05 | REC-F12.U1 | Process figures with definitions, from transitions through PLT metrics | REC-W04, PLT-F09 | REC-F12.A1, REC-F12.A4 | unit, integration | M |
 | REC-W29 | REC-K05 | REC-F12.U2, REC-F12.U3 | Equality answers in a separate store with a hashed key; aggregation, suppression and "Look closer" | REC-W28, IDN-F07 | REC-F12.A1, REC-F12.A2, REC-F12.A3 | security, unit | L |
 | REC-W30 | REC-K05 | REC-F12.U1, REC-F12.U2 | Reports screen with tables, fairness tab and export; voluntary questions after applying | REC-W28, REC-W29 | REC-F12.A3, REC-F12.A4 | UI, accessibility | M |
-| REC-W31 | REC-K06 | REC-F01.U1, REC-F01.U2 | Approval chain with delegation, restart on a higher band and block on publishing | REC-W01, ORG-F03 | REC-F01.A1, REC-F01.A2, REC-F01.A3 | integration, security | M |
+| REC-W31 | REC-K06 | REC-F01.U1, REC-F01.U2 | Approval chain with delegation, restart on a higher band and block on publishing | REC-W01, ORG-F03 | REC-F01.A1, REC-F01.A2, REC-F01.A3, REC-F01.A4 | integration, security | M |
 | REC-W32 | REC-K06 | REC-F01.U1, REC-F01.U2, REC-F01.U3 | Requisition list, form, approval view and post from requisition | REC-W31, JOB-W04 | REC-F01.A1 | UI, accessibility | M |
 | REC-W33 | REC-K06 | REC-F11.U1, REC-F11.U2 | Template versions, validation, allowed automations with run records | REC-W01 | REC-F11.A1, REC-F11.A3 | unit, API, integration | L |
 | REC-W34 | REC-K06 | REC-F11.U1 | Hiring settings screen and stage map for running jobs | REC-W33 | REC-F11.A2 | UI, API | M |
