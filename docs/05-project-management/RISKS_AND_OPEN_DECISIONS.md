@@ -251,3 +251,4 @@ Found by review on 2026-12-26. None is decided here: each side stays as written 
 | CF-57 | Who may credit lost time or void an attempt: the assignment creator operation or only a named reviewer | ASM-B20; ASM-P26 | Product owner |
 | CF-58 | Whether a team grade counts for every confirmed team member | LRN-F05; LRN-E08 | Product owner |
 | CF-59 | Whether feedback a person wrote for a mock interview partner stays after that person deletes the session | ASM-P54; ASM data | Product owner with counsel |
+| CF-60 | A recruiter in charge is filtered on but never set, and candidate notes and internal tags have no write operation | REC-E04, REC-E11; REC-P08, REC-P42 | Product owner |

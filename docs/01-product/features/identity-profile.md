@@ -132,6 +132,7 @@ stateDiagram-v2
   received --> action_needed: a duty must be settled first
   action_needed --> received: settled
   action_needed --> cancelled: person withdraws the request
+  completed --> cancelled: nomination ended
   received --> scheduled: deletion, grace period runs
   scheduled --> cancelled: person keeps the account
   scheduled --> in_progress: grace period ends
