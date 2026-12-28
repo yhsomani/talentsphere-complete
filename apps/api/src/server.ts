@@ -2428,8 +2428,7 @@ export async function buildApp(
    * take it as a dependency; it only runs while serving a request.
    */
   function candidateInStealth(profile: { id: string; userId: string }): boolean {
-    const declared =
-      candidateSegmentationsById.get(profile.userId) ?? candidateSegmentationsById.get(profile.id);
+    const declared = candidateSegmentationsById.get(profile.id);
     return (
       (userSettingsByUserId.get(profile.userId) as any)?.stealthMode === true ||
       declared?.engagementSegment === 'stealth'
@@ -2493,7 +2492,8 @@ export async function buildApp(
   const candidateSegmentationsById = new Map<string, CandidateSegmentation>();
 
   // Routes: apps/api/src/talent-segmentation-routes.ts (ADR-022, plan TS-12).
-  registerTalentSegmentationRoutes(app, {
+  const segmentationRoutes = registerTalentSegmentationRoutes(app, {
+    storage,
     extractUser,
     mayProfileCandidate,
     assertMayProfileCandidate,
@@ -3385,9 +3385,7 @@ export async function buildApp(
     for (const [planId, plan] of reputationRecoveryPlansById) {
       if (plan.userId === session.userId) reputationRecoveryPlansById.delete(planId);
     }
-    // Written under whichever id the caller passed.
-    candidateSegmentationsById.delete(profile.id);
-    candidateSegmentationsById.delete(session.userId);
+    await segmentationRoutes.eraseCandidate(profile.id);
     // In place: appendBounded holds this array.
     for (let i = analyticsEvents.length - 1; i >= 0; i--) {
       if (analyticsEvents[i].userId === session.userId) analyticsEvents.splice(i, 1);
@@ -4541,6 +4539,10 @@ export async function buildApp(
       const forCandidate = skillFreshnessByCandidateId.get(record.candidateId) ?? new Map();
       forCandidate.set(record.skillId, record);
       skillFreshnessByCandidateId.set(record.candidateId, forCandidate);
+    }
+    // Talent classifications, a declared stealth among them (F-160).
+    for (const stored of await storage.segmentations.loadAll()) {
+      candidateSegmentationsById.set(stored.profileId, stored.segmentation);
     }
     // Résumés and their exports (F-13, T-007): oldest first, as created;
     // each person's list is newest first, as the routes keep it.

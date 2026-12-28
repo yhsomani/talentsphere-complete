@@ -1,10 +1,10 @@
 /**
  * Talent segmentation and classification (F-160, F-84, F-85, BR-200). Moved out
- * of server.ts with no behaviour change (ADR-022, plan TS-12). The segmentation
- * Map stays owned by server.ts (account erasure clears it, and the candidate
- * access check reads a declared stealth segment from it), and so do the access
- * checks. Activity events are read through a function because their Map is
- * declared later in server.ts.
+ * of server.ts (ADR-022, plan TS-12). The segmentation Map stays owned by
+ * server.ts (boot fills it from storage, and the candidate access check reads a
+ * declared stealth segment from it), and so do the access checks. Activity
+ * events are read through a function because their Map is declared later in
+ * server.ts.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
@@ -33,15 +33,23 @@ import {
   FilterSegmentedTalentQuerySchema,
   QuerySegmentDistributionInputSchema,
 } from '@talentsphere/contracts';
+import { createTurns } from './in-turn.js';
+import type { SegmentationStore } from './storage/segmentation-store.js';
+
+export interface TalentSegmentationRouteHandle {
+  /** Account erasure: drops the candidate's classification. */
+  eraseCandidate(candidateProfileId: string): Promise<void>;
+}
 
 export interface TalentSegmentationRouteDeps {
+  storage: { segmentations: SegmentationStore };
   extractUser(req: FastifyRequest): AuthPayload;
   mayProfileCandidate(session: AuthPayload, candidateId: string): boolean;
   assertMayProfileCandidate(session: AuthPayload, candidateId: string): void;
   activityEventsFor(userId: string): ActivityEvent[] | undefined;
   candidateInStealth(profile: { id: string; userId: string }): boolean;
   candidateSegmentationsById: Map<string, CandidateSegmentation>;
-  usersById: ReadonlyMap<string, { id: string }>;
+  usersById: ReadonlyMap<string, { id: string; status?: string }>;
   profilesByUserId: ReadonlyMap<string, { id: string; userId: string }>;
   evidenceBySubjectId: ReadonlyMap<string, Evidence[]>;
   evidenceSkills: ReadonlyMap<string, Set<string>>;
@@ -55,8 +63,9 @@ export interface TalentSegmentationRouteDeps {
 export function registerTalentSegmentationRoutes(
   app: FastifyInstance,
   deps: TalentSegmentationRouteDeps
-): void {
+): TalentSegmentationRouteHandle {
   const {
+    storage,
     extractUser,
     mayProfileCandidate,
     assertMayProfileCandidate,
@@ -73,6 +82,13 @@ export function registerTalentSegmentationRoutes(
     assessmentSessionsByCandidateId,
     skillFreshnessByCandidateId,
   } = deps;
+
+  // One classification per person, whichever id the caller names: the Map and
+  // the table are keyed by profile id and hold the account id.
+  const turn = createTurns();
+  const profileFor = (candidateId: string) =>
+    profilesByUserId.get(candidateId) ||
+    Array.from(profilesByUserId.values()).find((p) => p.id === candidateId);
 
   function synthesizeCandidateClassificationInput(
     candidateId: string
@@ -207,22 +223,37 @@ export function registerTalentSegmentationRoutes(
         );
       }
 
-      const defaultInput = synthesizeCandidateClassificationInput(targetCandidateId);
-      const classificationParams: CandidateClassificationInput = {
-        candidateId: targetCandidateId,
-        skills: input.skills ?? defaultInput.skills,
-        yearsOfExperience: input.yearsOfExperience ?? defaultInput.yearsOfExperience,
-        lastActiveDays: input.lastActiveDays ?? defaultInput.lastActiveDays,
-        isStealthMode: input.isStealthMode ?? defaultInput.isStealthMode,
-        recentApplicationCount: input.recentApplicationCount ?? defaultInput.recentApplicationCount,
-        verifiedEvidenceCount: input.verifiedEvidenceCount ?? defaultInput.verifiedEvidenceCount,
-        assessmentsPassedCount: input.assessmentsPassedCount ?? defaultInput.assessmentsPassedCount,
-        skillDecayRiskCount: input.skillDecayRiskCount ?? defaultInput.skillDecayRiskCount,
-        milestoneReadinessScore: input.milestoneReadinessScore,
-      };
+      const profile = profileFor(targetCandidateId);
+      const key = profile?.id ?? targetCandidateId;
+      // In turn: a classification that read the old stealth while another was
+      // being saved would write it back.
+      const segmentation = await turn(key, async () => {
+        const defaultInput = synthesizeCandidateClassificationInput(targetCandidateId);
+        const classificationParams: CandidateClassificationInput = {
+          candidateId: targetCandidateId,
+          skills: input.skills ?? defaultInput.skills,
+          yearsOfExperience: input.yearsOfExperience ?? defaultInput.yearsOfExperience,
+          lastActiveDays: input.lastActiveDays ?? defaultInput.lastActiveDays,
+          isStealthMode: input.isStealthMode ?? defaultInput.isStealthMode,
+          recentApplicationCount:
+            input.recentApplicationCount ?? defaultInput.recentApplicationCount,
+          verifiedEvidenceCount: input.verifiedEvidenceCount ?? defaultInput.verifiedEvidenceCount,
+          assessmentsPassedCount:
+            input.assessmentsPassedCount ?? defaultInput.assessmentsPassedCount,
+          skillDecayRiskCount: input.skillDecayRiskCount ?? defaultInput.skillDecayRiskCount,
+          milestoneReadinessScore: input.milestoneReadinessScore,
+        };
 
-      const segmentation = classifyCandidate(classificationParams);
-      candidateSegmentationsById.set(targetCandidateId, segmentation);
+        const classified = classifyCandidate(classificationParams);
+        // Saved first, so a failed write changes nothing. An erased account
+        // (deactivated) gets no new row.
+        const stored = { ...classified, candidateId: profile?.userId ?? targetCandidateId };
+        if (profile && usersById.get(profile.userId)?.status !== 'deactivated') {
+          await storage.segmentations.save(profile.id, stored);
+        }
+        candidateSegmentationsById.set(key, stored);
+        return classified;
+      });
 
       return reply.status(200).send({ segmentation });
     }
@@ -331,7 +362,8 @@ export function registerTalentSegmentationRoutes(
       }
       assertMayProfileCandidate(session, candidateId);
 
-      let segmentation = candidateSegmentationsById.get(candidateId);
+      const key = profileFor(candidateId)?.id ?? candidateId;
+      let segmentation = candidateSegmentationsById.get(key);
       if (!segmentation) {
         const candidateUser = usersById.get(candidateId);
         const candidateProfile =
@@ -342,10 +374,23 @@ export function registerTalentSegmentationRoutes(
         }
         const defaultInput = synthesizeCandidateClassificationInput(candidateId);
         segmentation = classifyCandidate(defaultInput);
-        candidateSegmentationsById.set(candidateId, segmentation);
+        // Derived from records, so not saved: only the classify route writes.
+        segmentation = {
+          ...segmentation,
+          candidateId: profileFor(candidateId)?.userId ?? candidateId,
+        };
+        candidateSegmentationsById.set(key, segmentation);
       }
 
-      return reply.status(200).send({ segmentation });
+      return reply.status(200).send({ segmentation: { ...segmentation, candidateId } });
     }
   );
+
+  return {
+    eraseCandidate: (candidateProfileId) =>
+      turn(candidateProfileId, async () => {
+        await storage.segmentations.eraseCandidate(candidateProfileId);
+        candidateSegmentationsById.delete(candidateProfileId);
+      }),
+  };
 }
