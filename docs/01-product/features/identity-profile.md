@@ -2,7 +2,7 @@
 
 This group covers who a person is on the platform, how they prove it, what they may do, what they agreed to, and what they choose to show about their working life. IDN holds the account and every access decision. PRO holds the professional facts a person states and the audience for each of them. Names, releases and dependencies come from the [feature catalogue](../FEATURE_CATALOG.md). Every number marked "(config)" is a starting assumption held in platform configuration.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## IDN Identity and access
 

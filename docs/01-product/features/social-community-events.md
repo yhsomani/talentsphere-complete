@@ -2,7 +2,7 @@
 
 This group covers how people meet, talk, share knowledge and take part in events: the professional network (SOC), private messaging (MSG), communities (COM), and events and competitions (EVT). It exists to help people reach work, knowledge and help. It is not built to hold attention for its own sake. Entities are in the [data part](../../02-architecture/data/social-community-events.md), operations in the [API part](../../02-architecture/api/social-community-events.md), and screens in the [screen part](../../03-experience/screens/social-community-events.md). Values marked "(config)" are starting assumptions.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## SOC — Professional network
 

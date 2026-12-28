@@ -2,7 +2,7 @@
 
 This group turns "I can do this" into something another person can check. **SKL** owns the skill vocabulary and the evidence behind each skill. **ASM** runs practice, tests and interviews and produces scores. **CRD** issues, verifies, shares and withdraws credentials. Entity details are in the [data part](../../02-architecture/data/skills-assessment-credentials.md), contracts in the [API part](../../02-architecture/api/skills-assessment-credentials.md), screens in the [screen part](../../03-experience/screens/skills-assessment-credentials.md) and work packages in the [backlog part](../../05-project-management/backlog/skills-assessment-credentials.md). Feature identity and releases are in the [catalogue](../FEATURE_CATALOG.md).
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## Permissions
 

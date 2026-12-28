@@ -2,7 +2,7 @@
 
 This group covers three ways into work that differ from an ordinary job: a first supervised step (CAM), independent paid work (FRL) and starting something new with others (VEN). All three reuse the platform's hiring, payment, project and evidence domains, and add only the rules that those domains do not have. The general [business rules](../BUSINESS_RULES.md) apply; the tables here hold what is particular. Values marked "(config)" are starting assumptions.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## CAM Early careers and campus
 

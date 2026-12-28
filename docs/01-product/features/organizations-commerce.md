@@ -2,7 +2,7 @@
 
 This file specifies the features of two domains. ORG covers organizations, institutions, their people and their workforce. PAY covers prices, orders, subscriptions, money owed to sellers, tax documents and the books. Who pays for what, and what is never sold, is in the [business model](../BUSINESS_MODEL.md). All values marked "(config)" are starting assumptions that staff change through TRS-F07 without a release.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## ORG — Organizations and institutions
 

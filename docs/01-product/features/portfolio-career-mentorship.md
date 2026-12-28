@@ -2,7 +2,7 @@
 
 This group covers three things a person needs between learning and work: a place to show what they made (PRJ), a way to choose a direction and see the next step (CAR), and access to people who can help (MNT). All behaviour below is a requirement. Entities are in the [data part](../../02-architecture/data/portfolio-career-mentorship.md), operations in the [API part](../../02-architecture/api/portfolio-career-mentorship.md) and screens in the [screen part](../../03-experience/screens/portfolio-career-mentorship.md).
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## PRJ — Projects and portfolio
 

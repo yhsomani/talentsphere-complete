@@ -2,7 +2,7 @@
 
 This file specifies the Learning domain (LRN): finding a course, taking it, being assessed on it, teaching it, and running it for a cohort, an institution or an employer. Entities are in the [data part](../../02-architecture/data/learning.md), operations in the [API part](../../02-architecture/api/learning.md), screens in the [screen part](../../03-experience/screens/learning.md) and tasks in the [backlog part](../../05-project-management/backlog/learning.md).
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## LRN — Learning
 

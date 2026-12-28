@@ -1268,7 +1268,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `trust.ticket.reply` | Y | – | – | – | – | – | Y | – | – | – |
 | `trust.access_grant.request` | Y | – | Y | – | Y | – | Y | – | Y | – |
 | `trust.access_grant.approve` | – | – | Y | – | – | – | Y | – | Y | – |
-| `trust.break_glass.use` | – | – | – | – | – | – | – | Y | Y | – |
+| `trust.break_glass.use` | – | – | – | – | – | – | – | – | Y | – |
 | `trust.audit.read` | – | – | – | – | – | – | Y | – | Y | Y |
 | `trust.audit.export` | – | – | – | – | – | – | – | – | – | Y |
 | `trust.config.read` | – | – | – | – | – | Y | – | Y | Y | Y |

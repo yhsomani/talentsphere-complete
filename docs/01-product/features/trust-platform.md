@@ -2,7 +2,7 @@
 
 This file specifies two domains. **Trust, safety and administration (TRS)** receives reports, decides cases, hears appeals, looks for fraud, supports people, and governs what staff may do. **Platform services (PLT)** carries what every other domain needs: notifications, the home view, search, suggestions, files, AI, offline use, analytics, partner access, calendars, languages, help and mobile apps. Neither domain owns the content that it moderates or carries. All numbers marked (config) are starting assumptions held in platform configuration.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## TRS: Trust, safety and administration
 

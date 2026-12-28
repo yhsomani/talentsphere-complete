@@ -6,7 +6,7 @@ Entities are in the [data part](../../02-architecture/data/jobs-recruitment.md),
 
 **Access that applies to both domains.** A permission counts only in the active organization. Seeing a candidate also needs a place in the hiring team of that requisition (REC-E02); an interviewer sees only the people assigned to them. Owners and administrators do not see candidates unless they also hold a hiring role and join the team, and joining is recorded and visible to the team.
 
-Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
 ## JOB: Job marketplace
 
