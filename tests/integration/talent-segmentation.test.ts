@@ -382,4 +382,48 @@ describe('Talent Segmentation & Classification Integration (F-160, F-84, F-85, B
     const body = JSON.parse(res.body);
     expect(body.error.code).toBe('VALIDATION_FAILED');
   });
+
+  it('13. Reclassifying without the stealth field keeps a declared stealth', async () => {
+    const reg = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: 'stealth.seg@talentsphere.test',
+        password: 'Password123!Secure',
+        dateOfBirth: '1990-05-17',
+        fullName: 'Quiet Candidate',
+        role: 'candidate',
+      },
+    });
+    const { token, user } = JSON.parse(reg.body);
+    const classify = async (as: string, payload: object) => {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/api/v1/recruiter/talent-segmentation/classify',
+        headers: { authorization: `Bearer ${as}` },
+        payload,
+      });
+      expect(res.statusCode).toBe(200);
+      return JSON.parse(res.body).segmentation.engagementSegment;
+    };
+    const recruiterRead = async () =>
+      (
+        await app.inject({
+          method: 'GET',
+          url: `/api/v1/recruiter/talent-segmentation/candidates/${user.id}`,
+          headers: { authorization: `Bearer ${recruiterToken}` },
+        })
+      ).statusCode;
+
+    expect(await classify(token, { isStealthMode: true })).toBe('stealth');
+    expect(await recruiterRead()).toBe(403);
+
+    expect(await classify(token, {})).toBe('stealth');
+    expect(await classify(adminToken, { candidateId: user.id })).toBe('stealth');
+    expect(await recruiterRead()).toBe(403);
+
+    // Only an explicit choice ends it.
+    expect(await classify(token, { isStealthMode: false })).not.toBe('stealth');
+    expect(await recruiterRead()).toBe(200);
+  });
 });

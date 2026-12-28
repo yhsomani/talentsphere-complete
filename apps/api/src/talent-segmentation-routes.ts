@@ -26,7 +26,6 @@ import {
   type SkillEndorsement,
   type SkillFreshnessRecord,
   type TalentSpecialization,
-  type UserSettings,
   isPlatformAdmin,
 } from '@talentsphere/domain';
 import {
@@ -40,6 +39,7 @@ export interface TalentSegmentationRouteDeps {
   mayProfileCandidate(session: AuthPayload, candidateId: string): boolean;
   assertMayProfileCandidate(session: AuthPayload, candidateId: string): void;
   activityEventsFor(userId: string): ActivityEvent[] | undefined;
+  candidateInStealth(profile: { id: string; userId: string }): boolean;
   candidateSegmentationsById: Map<string, CandidateSegmentation>;
   usersById: ReadonlyMap<string, { id: string }>;
   profilesByUserId: ReadonlyMap<string, { id: string; userId: string }>;
@@ -50,7 +50,6 @@ export interface TalentSegmentationRouteDeps {
   applicationsById: ReadonlyMap<string, JobApplication>;
   assessmentSessionsByCandidateId: ReadonlyMap<string, AssessmentSession[]>;
   skillFreshnessByCandidateId: ReadonlyMap<string, Map<string, SkillFreshnessRecord>>;
-  userSettingsByUserId: ReadonlyMap<string, UserSettings>;
 }
 
 export function registerTalentSegmentationRoutes(
@@ -62,6 +61,7 @@ export function registerTalentSegmentationRoutes(
     mayProfileCandidate,
     assertMayProfileCandidate,
     activityEventsFor,
+    candidateInStealth,
     candidateSegmentationsById,
     usersById,
     profilesByUserId,
@@ -72,7 +72,6 @@ export function registerTalentSegmentationRoutes(
     applicationsById,
     assessmentSessionsByCandidateId,
     skillFreshnessByCandidateId,
-    userSettingsByUserId,
   } = deps;
 
   function synthesizeCandidateClassificationInput(
@@ -139,8 +138,9 @@ export function registerTalentSegmentationRoutes(
       : 0;
 
     // Privacy
-    const userSettings = userSettingsByUserId.get(userId);
-    const isStealthMode = userSettings ? (userSettings as any).stealthMode === true : false;
+    // A stealth the candidate declared earlier counts: a reclassification that
+    // does not mention it must not end it.
+    const isStealthMode = candidateProfile ? candidateInStealth(candidateProfile) : false;
 
     return {
       candidateId,
