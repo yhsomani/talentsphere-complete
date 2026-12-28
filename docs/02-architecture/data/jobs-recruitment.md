@@ -115,19 +115,19 @@ A job a person keeps.
 | --- | --- | --- |
 | `account_id` | ref(Account) | — |
 | `posting_id` | fk(JobPosting) | — |
-| `kind` | enum(saved, hidden_job, hidden_employer) | Default saved. For hidden_employer `hidden_org_id` is set and `posting_id` empty |
+| `kind` | enum(saved, hidden_job, hidden_employer) | Default saved. For hidden_employer `hidden_org_id` is set and `posting_id` holds the post it was hidden from; one entry for each employer |
 | `hidden_org_id`? | ref(Organization) | — |
 | `note`? | text(500) | Private |
 | `reminder_sent_at`? | timestamptz | JOB-F04.R4 |
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (`account_id`, `kind`, `posting_id`, `hidden_org_id`) |
+| Unique | (`account_id`, `kind`, `posting_id`) for saved and hidden_job; (`account_id`, `hidden_org_id`) for hidden_employer |
 | Relationships | Account, posting |
 | Indexes | (`account_id`, `kind`, `created_at`) |
 | Life cycle | Created, deleted |
 | Privacy class | P2 |
-| Retention | RT-ACC; removed 12 months after the post closes |
+| Retention | RT-ACC; a saved or hidden_job entry is removed 12 months after the post closes; a hidden_employer entry stays until the person removes it |
 | On erasure | DEL-ERASE |
 | Audit | None |
 
@@ -485,6 +485,7 @@ One candidate in one requisition, as the employer works on them.
 | `screening_flags` | json[] | `question_id`, `state` enum(check_needed, confirmed, overridden), `by`, `at`, `note` |
 | `assessment_refs` | json[] | `assignment_id`, `state` enum(invited, started, submitted, evaluated, declined, expired, under_review, no_valid_result). No score |
 | `notes` | child list | `author_id`, `text` text(5000), `created_at`, `edited_at`?; class P3 |
+| `scheduled_messages` | child list | `message_id`, `text` text(5000), `template_key`?, `send_at`, `author_id`, `state` enum(scheduled, sent, cancelled, stopped); class P3 |
 | `earlier_record_ids` | uuid[] | Earlier applications in this organization |
 | `submission_id`? | fk(CandidateSubmission) | — |
 
@@ -635,13 +636,14 @@ One version of the terms offered.
 | `components` | json[] | `name`, `amount`, `period`, `guaranteed` bool |
 | `start_date`, `probation_months`? | date, int | Probation 0 to 12 |
 | `notice_period_days`? | int | 0 to 180 |
-| `conditions` | json[] | `text`, `due_on`, `state` enum(open, met, waived), `paid_by` always employer |
+| `conditions` | json[] | `condition_id`, `text`, `due_on`, `state` enum(open, met, waived), `paid_by` always employer |
 | `benefits`? | text(2000) | — |
 | `letter_file_id`?, `letter_sha256`? | ref(FileObject), char(64) | — |
 | `answer_by` | date | 3 to 60 days ahead; can only move later |
 | `answer_tz` | tz | Candidate's zone at sending |
 | `prepared_by`, `approved_by`?, `approval_mode` | ref(Account), ref(Account), enum(second_person, no_second_approver, not_required) | Approver differs from preparer |
 | `sent_at`?, `answered_at`? | timestamptz | — |
+| `legal_name`? | text(200) | P2; given with acceptance, sent in the handover |
 | `change_request`? | json | `text` text(2000), `requested_at`, `answer`? |
 | `end_reason_code`?, `end_reason_text`?, `ended_by`? | enum(budget, position_removed, condition_not_met, false_information, candidate_choice, did_not_start, other), text(1000), enum(employer, candidate) | For withdrawn and ended |
 | `pay_insight_consent_id`? | ref(ConsentRecord) | JOB-F09.R3 |

@@ -1417,7 +1417,7 @@ R1 depends on this feature for its strongest proof, and many organizations will 
 | CRD-F04.R5 | Refuse an answer from the claimant, from a member without the permission or with a used link |
 | CRD-F04.R6 | Give verifiers only the answer fields in CRD-B12 and no free text to employers |
 | CRD-F04.R7 | Create a verified claim automatically when an offer accepted on the platform starts, after both sides confirm the start date |
-| CRD-F04.R8 | Remove the verified mark within 10 seconds when a verified field is edited, and offer a new request |
+| CRD-F04.R8 | Remove the verified mark within 10 seconds when a verified field is edited, and offer a new request; accepting the verifier's own corrected values keeps the mark on the new claim version |
 | CRD-F04.R9 | Let an organization answer up to 200 requests in one list (config) by confirming row by row |
 
 | ID | Given / When / Then | Test ID | Test level |

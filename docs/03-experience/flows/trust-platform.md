@@ -180,7 +180,7 @@ flowchart TD
 **Purpose:** Explain a decision and let the person contest it  
 **Access:** Affected person; organization member with trust.appeal.create  
 **Entry / exits:** Notice, TRS-S02 / TRS-S09  
-**Route:** /settings/safety/decisions/{actionId}; organization /o/{orgHandle}/settings/decisions/{actionId}; si · **Features:** TRS-F02, TRS-F03 · **Actions:** TRS-P04, TRS-P05, TRS-P06  
+**Route:** /settings/safety/decisions/{actionId}; organization /o/{orgHandle}/settings/decisions/{actionId}; si · **Features:** TRS-F02, TRS-F03 · **Actions:** TRS-P04, TRS-P05, TRS-P06, TRS-P12  
 **Inputs:** 3 field(s) · **Validation:** TRS-F03 table  
 **States:** Too late: 'The time to appeal ended on 9 February 2027. If you have new facts, contact support.' Sent: 'Your appeal is in. A person who did not take part in the decision will answer by 16 January.'
 
@@ -194,7 +194,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/maintenance/error; preserve safe case draft and retry or contact support"]
  G -->|Retry| E
  F -->|Yes| H["TRS-S03 — Decision and appeal"]
- H --> I["User/system action: TRS-P04, TRS-P05, TRS-P06"]
+ H --> I["User/system action: TRS-P04, TRS-P05, TRS-P06, TRS-P12"]
  I --> J{Required inputs and policy conditions valid?}
  J -->|No| K["Show source-defined field validation; preserve safe response; no decision/write"]
  K --> H
@@ -933,7 +933,7 @@ flowchart TD
 **Purpose:** Choose what arrives where and when  
 **Access:** Signed-in person; one-click unsubscribe opens a result page without sign-in  
 **Entry / exits:** PLT-S01, email footer / —  
-**Route:** /settings/notifications · **Features:** PLT-F01 · **Actions:** PLT-P03, PLT-P04, PLT-P05, PLT-P83  
+**Route:** /settings/notifications · **Features:** PLT-F01 · **Actions:** PLT-P03, PLT-P04, PLT-P05, PLT-P83, PLT-P84  
 **Inputs:** 6 field(s) · **Validation:** Quiet hours differ  
 **States:** Push blocked by the browser: how to allow it there. Unsubscribed: 'You will get no more emails about courses. Change this'
 
@@ -947,7 +947,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/maintenance/error; preserve safe case draft and retry or contact support"]
  G -->|Retry| E
  F -->|Yes| H["PLT-S02 — Notification settings"]
- H --> I["User/system action: PLT-P03, PLT-P04, PLT-P05, PLT-P83"]
+ H --> I["User/system action: PLT-P03, PLT-P04, PLT-P05, PLT-P83, PLT-P84"]
  I --> J{Required inputs and policy conditions valid?}
  J -->|No| K["Show source-defined field validation; preserve safe response; no decision/write"]
  K --> H

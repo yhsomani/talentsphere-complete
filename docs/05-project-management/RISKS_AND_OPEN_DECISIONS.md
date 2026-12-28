@@ -216,5 +216,40 @@ Found by review on 2026-12-26. None is decided here: each side stays as written 
 | CF-21 | A particle celebration is asked for; the design system avoids confetti. MI-09 stays proposed | Design system §1 and §2.9 | Owner |
 | CF-22 | Product choice remains open: offer password reset by one-time link, or retain code-based recovery. Security §8.1 and CTL-73 now specify the conditional token lifecycle if links are approved; this is not approval to enable the link flow | IDN-F04; Security §8.1; CTL-05/CTL-73 | Owner with security lead |
 | CF-23 | Idempotency keys last 24 hours, the same as the longest offline wait, leaving no margin | API specification §3; NFR-COMP-05 | Architect |
-| CF-24 | Item 10 of the launch checklist video has a title that cannot be read, so its requirement is unknown | Source material | Owner |
 | CF-25 | Scripts run by nonce, while public pages are cached at the edge, where one nonce would be reused | CTL-13; system architecture §11 | Security lead with architect |
+| CF-26 | A file that fails conversion stays available to its owner, while a file that does not parse is refused | PLT-F06 alternative flows; CTL-67 | Security lead |
+| CF-27 | Time until a file is ready: 10 MB in 30 s and a 1-hour video in 60 minutes, or 25 MB in 30 s and a first rendition of a 10-minute video in 10 minutes | NFR-PERF-14; PLT-F06.R2 | Product owner |
+| CF-28 | No values yet for the limits on pixels, frames, pages, unpacked size, entries, nesting, uploads per day and open uploads; no types for recordings, exports and evidence | CTL-67, CTL-69; PLT-F06 | Security lead |
+| CF-29 | Learning packages run active content on an isolated content domain that no architecture or control defines, while the file domain runs no script | PLT-F06; CTL-64 | Architect |
+| CF-30 | An unsubscribe link stops working after 90 days, while every marketing message needs a working unsubscribe | PLT-P05; launch list | Owner with counsel |
+| CF-31 | Consent is required by channel for marketing and separately for model training, but the record holds one marketing purpose and only external training | Security §8.15; GEN-B57; IDN-E10 | Product owner with counsel |
+| CF-32 | A person with only a password or code cannot add a first second factor, export or delete the account, because each needs step-up | IDN-B09, IDN-P16; IDN-S04 | Product owner with security lead |
+| CF-33 | A candidate can ask for a review of a rejection on JOB-S06, but no candidate operation sends the request | JOB-S06; REC-P30 | Product owner |
+| CF-34 | A guardian is offered export and deletion for a child, but the only operation acts on the caller's own account | IDN-S18; IDN-P54 | Product owner with counsel |
+| CF-35 | An approver or hiring manager with a tie to a candidate may not decide, but has no way to declare the tie | REC-B15; REC-S08 | Product owner |
+| CF-36 | An organization must answer a correction request, but no role, queue or screen is named | IDN-F08; TRS-P57 | Product owner |
+| CF-37 | Candidate search lists "saved search" as an output; nothing stores one | REC-F09 | Product owner |
+| CF-38 | Referrals need the employer to allow them; no setting or screen holds that rule | JOB-F11; `jobs.referral.manage` | Product owner |
+| CF-39 | A reporter can be asked a question, but has no screen to answer on | TRS-P12; TRS-S03 | Product owner |
+| CF-40 | Verification evidence is kept 90 days after the decision in one place and 30 in another | ORG-S07 and ORG data; PLT-F06 | Owner with counsel |
+| CF-41 | A guardian can pay for a minor or "Ask your guardian", but no operation sends or pays such a request | PAY-B16, PAY-F02 | Product owner with counsel |
+| CF-42 | An order waiting for organization approval expires after 30 minutes like a checkout | PAY-B05; PAY data | Product owner |
+| CF-43 | The employee can be offered a confirmed contribution (E2), but no operation makes or answers the offer | ORG-F09 | Product owner |
+| CF-44 | A venture adviser "reads and comments", but there is no comment operation or record | VEN-F04; VEN-S roles | Product owner |
+| CF-45 | An alumnus may agree to stay linked, but no operation records that agreement | ORG-B17; ORG-P52 | Product owner with counsel |
+| CF-46 | What an unpublished organization page still shows publicly | ORG-P35 | Product owner |
+| CF-47 | Organization two-person approvals (waivers, large issues) have no approve operation or screen; only staff approvals do | LRN-P37; CRD-P16; ASM-P22; TRS-P41 | Product owner with security lead |
+| CF-48 | Who may grant an extra quiz attempt and how many; whether empty peer reviews are discarded automatically | LRN-F07; LRN-P24 | Product owner |
+| CF-49 | Whether a booked exam can be cancelled or moved, the deadline, the refund and the attempt count | ASM-F08; ASM-P42 | Product owner |
+| CF-50 | Staff action for a platform-exam incident; effect of deleting a mock interview on the partner's copy | ASM-F06; ASM data | Product owner |
+| CF-51 | Whether a community owner may lift a long or permanent bar early | COM-B17; COM-P09 | Product owner |
+| CF-52 | Whether people who have not registered may ask an organizer a question, and how the question opens a thread | EVT-S02; MSG-B09 | Product owner |
+| CF-53 | Whether a draft event can be deleted | EVT-F01 | Product owner |
+| CF-54 | Whether posts, threads and events can be saved, and whether messages take reactions | Design system "bookmark = save"; MSG-F01 | Product owner |
+| CF-55 | "Save a mentor" and "saved mentors" appear with no operation, record or control | MNT-F02; MNT-S03 | Product owner |
+| CF-56 | Following a thread, invitation links and hand-over acceptance have data attributes now; their retention and privacy codes are not reviewed | COM-F02; community data | Data owner |
+| CF-57 | Who may credit lost time or void an attempt: the assignment creator operation or only a named reviewer | ASM-B20; ASM-P26 | Product owner |
+| CF-58 | Whether a team grade counts for every confirmed team member | LRN-F05; LRN-E08 | Product owner |
+| CF-59 | Whether feedback a person wrote for a mock interview partner stays after that person deletes the session | ASM-P54; ASM data | Product owner with counsel |
+| CF-60 | A recruiter in charge is filtered on but never set, and candidate notes and internal tags have no write operation | REC-E04, REC-E11; REC-P08, REC-P42 | Product owner |
+| CF-61 | How long a declined request to join an organization is kept, and whether the person may ask again | ORG-P12; ORG-E01 | Product owner |

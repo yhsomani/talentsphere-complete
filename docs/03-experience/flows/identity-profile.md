@@ -729,7 +729,7 @@ flowchart TD
 **Purpose:** Tell a teen what happens and let them act  
 **Access:** Account awaiting_guardian, or restricted after a withdrawal  
 **Entry/navigation:** IDN-S02, sign-in / PRO-S01 when opened  
-**Route:** /join/waiting · **Features:** IDN-F09 · **Actions:** IDN-P61, IDN-P62, IDN-P59 or sign out  
+**Route:** /join/waiting · **Features:** IDN-F09 · **Actions:** IDN-P61, IDN-P62, IDN-P14 (sign out)  
 **Inputs:** 2 field(s) documented in source; Field-level constraints are in the screen specification.  
 **States:** 'We wrote to m…@example.com. Your guardian hasn't finished yet. If nobody agrees by 24 January, we delete what you entered.'
 
@@ -743,7 +743,7 @@ flowchart TD
   READY -->|No| ERROR["Loading/timeout/system error: preserve safe entries and offer retry"]
   ERROR -->|Retry| LOAD
   READY -->|Yes| SCREEN["IDN-S19 — Waiting for guardian"]
-  SCREEN --> ACT["User action: IDN-P61, IDN-P62, IDN-P59 or sign out"]
+  SCREEN --> ACT["User action: IDN-P61, IDN-P62, IDN-P14 (sign out)"]
   ACT --> VALID{Field/business validation passes?}
   VALID -->|No| INVALID["Show source-defined field errors; retain valid entries"]
   INVALID --> SCREEN
@@ -1105,7 +1105,7 @@ flowchart TD
 **Purpose:** Find, create and reuse résumés  
 **Access:** Owner  
 **Entry/navigation:** Me, application form (JOB) / PRO-S07, PRO-S04  
-**Route:** /resumes · **Features:** PRO-F04 · **Actions:** PRO-P20, PRO-P21, PRO-P24, PRO-P26, PRO-P27  
+**Route:** /resumes · **Features:** PRO-F04 · **Actions:** PRO-P20, PRO-P21, PRO-P24, PRO-P26, PRO-P27, PRO-P23  
 **Inputs:** 3 field(s) documented in source; Field-level constraints are in the screen specification.  
 **States:** Empty: 'Make a résumé from your profile. You can keep one for each kind of role.' Archive: 'Employers keep the version you sent.'
 
@@ -1119,7 +1119,7 @@ flowchart TD
   READY -->|No| ERROR["Loading/timeout/system error: preserve safe entries and offer retry"]
   ERROR -->|Retry| LOAD
   READY -->|Yes| SCREEN["PRO-S06 — Résumés"]
-  SCREEN --> ACT["User action: PRO-P20, PRO-P21, PRO-P24, PRO-P26, PRO-P27"]
+  SCREEN --> ACT["User action: PRO-P20, PRO-P21, PRO-P24, PRO-P26, PRO-P27, PRO-P23"]
   ACT --> VALID{Field/business validation passes?}
   VALID -->|No| INVALID["Show source-defined field errors; retain valid entries"]
   INVALID --> SCREEN

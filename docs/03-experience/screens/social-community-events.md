@@ -186,7 +186,7 @@ flowchart LR
 | Persona and access | Adults who write; organization editors |
 | Reached from / leads to | Feed, SOC-S14, SOC-S12 / SOC-S08 |
 | Layout | LT-FORM; editor in the centre, details in a side panel |
-| Sections and components | Rich text (CMP-13), sources, declarations, check list before publishing, versions |
+| Sections and components | Rich text (CMP-13), sources, declarations, check list before publishing, versions; "Delete" |
 | Data | SOC-E09, SOC-E05, SOC-E12 |
 | Actions | SOC-P32, SOC-P33, SOC-P34, SOC-P49, SOC-P51 |
 | Validation | On publish; drafts accept anything |
@@ -266,7 +266,7 @@ flowchart LR
 | Persona and access | Everyone, without account |
 | Reached from / leads to | SOC-S08, [email] newsletter links / [stay] past issues on this screen; SOC-S08 |
 | Layout | LT-FOCUS |
-| Sections and components | Name, promise, past issues, subscribe form; result messages for confirm and leave |
+| Sections and components | Name, promise, past issues, subscribe form; result messages for confirm and leave; "Unsubscribe" for a signed-in subscriber |
 | Data | SOC-E10, SOC-E11 |
 | Actions | SOC-P58, SOC-P39, SOC-P40, SOC-P41 |
 | Validation | Address form only |
@@ -458,9 +458,9 @@ flowchart LR
 | Persona and access | Adults |
 | Reached from / leads to | MSG-S01 / MSG-S02 |
 | Layout | LT-LIST; tabs Received, Sent |
-| Sections and components | Card with text, who it is, what you share, account age; recruiter label with organization, job and pay |
+| Sections and components | Card with text, who it is, what you share, account age; recruiter label with organization, job and pay; group invitations with "Join" and "Refuse" |
 | Data | MSG-E04 |
-| Actions | Accept, decline, decline and block, report, take back: MSG-P11, MSG-P12, MSG-P13, MSG-P25 |
+| Actions | Accept, decline, decline and block, report, take back: MSG-P11, MSG-P12, MSG-P13, MSG-P25, MSG-P26 |
 | Validation | — |
 | Loading, empty, error, success | Empty: "People you don't know can ask to write to you. Their first message waits here until you decide." Note above the buttons: "They won't know that you have read this" |
 | Small screen | Buttons full width |

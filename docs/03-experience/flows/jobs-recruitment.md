@@ -184,7 +184,7 @@ flowchart TD
 **Purpose:** Return to jobs and control alerts  
 **Access:** Signed-in adults, own data  
 **Entry / exits:** JOB-S01, digests / JOB-S02  
-**Route:** /jobs/saved (tabs Saved, Alerts, Hidden) · **Features:** JOB-F04 · **Actions:** JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21  
+**Route:** /jobs/saved (tabs Saved, Alerts, Hidden) · **Features:** JOB-F04 · **Actions:** JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21, JOB-P15 (note)  
 **Input fields:** 5 · **Validation:** Field constraints in source screen spec.  
 **States:** Saved: 'Save a job to compare it later. We remind you before it closes.' Alerts: 'Turn a search into an alert and we tell you about new jobs.'
 
@@ -198,7 +198,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["JOB-S03 — Saved jobs and alerts"]
- H --> I["User interaction: JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21"]
+ H --> I["User interaction: JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21, JOB-P15 (note)"]
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
@@ -286,7 +286,7 @@ flowchart TD
 **Purpose:** Understand the status and act  
 **Access:** The candidate  
 **Entry / exits:** JOB-S05, notifications / REC-S08, REC-S12, test in ASM, messages  
-**Route:** /applications/{applicationId} · **Features:** JOB-F06, REC-F05, REC-F12 · **Actions:** JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30  
+**Route:** /applications/{applicationId} · **Features:** JOB-F06, REC-F05, REC-F12 · **Actions:** JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application)  
 **Input fields:** 7 · **Validation:** Reminder only 3 days after the reply date  
 **States:** Late: 'The employer planned to answer by 26 January. That date has passed.' Withdrawn: 'You withdrew. The employer can no longer open your résumé.'
 
@@ -300,7 +300,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["JOB-S06 — Application detail"]
- H --> I["User interaction: JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30"]
+ H --> I["User interaction: JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application)"]
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
@@ -548,7 +548,7 @@ flowchart TD
 **Purpose:** See versions, state and figures; pause, confirm or close  
 **Access:** jobs.posting.read; actions by permission  
 **Entry / exits:** JOB-S12, JOB-S13 / JOB-S15, REC-S03, REC-S13  
-**Route:** /o/{orgHandle}/jobs/{jobId}/post · **Features:** JOB-F01, JOB-F12 · **Actions:** JOB-P07, JOB-P08, JOB-P09, JOB-P10, JOB-P11, JOB-P46, JOB-P47, JOB-P50  
+**Route:** /o/{orgHandle}/jobs/{jobId}/post · **Features:** JOB-F01, JOB-F12 · **Actions:** JOB-P07, JOB-P08, JOB-P09, JOB-P10, JOB-P11, JOB-P46, JOB-P47, JOB-P50 (also cancels a schedule or discards a draft)  
 **Input fields:** 2 · **Validation:** Field constraints in source screen spec.  
 **States:** Close dialog: '12 people have no answer yet. Closing does not reject them.'
 
@@ -562,7 +562,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["JOB-S14 — Post overview"]
- H --> I["User interaction: JOB-P07, JOB-P08, JOB-P09, JOB-P10, JOB-P11, JOB-P46, JOB-P47, JOB-P50"]
+ H --> I["User interaction: JOB-P07, JOB-P08, JOB-P09, JOB-P10, JOB-P11, JOB-P46, JOB-P47, JOB-P50 (also cancels a schedule or discards a draft)"]
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
@@ -755,7 +755,7 @@ flowchart TD
 **Purpose:** See and move candidates of one job  
 **Access:** Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16  
 **Entry / exits:** JOB-S12, REC-S01 / REC-S04, REC-S05, REC-S13  
-**Route:** /o/{orgHandle}/jobs/{jobId} (views Board and List) · **Features:** REC-F02, REC-F03 · **Actions:** REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67  
+**Route:** /o/{orgHandle}/jobs/{jobId} (views Board and List) · **Features:** REC-F02, REC-F03 · **Actions:** REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67, REC-P07  
 **Input fields:** 8 · **Validation:** Bulk at most 100; a preview is always shown  
 **States:** Empty: 'No applications yet. The job has been open for 2 days.' Conflict: 'Asha moved this candidate to Interview at 10:42. Your move was not made.' Bulk: '58 of 60 will be rejected. 2 were never opened.'
 
@@ -769,7 +769,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["REC-S03 — Pipeline"]
- H --> I["User interaction: REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67"]
+ H --> I["User interaction: REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67, REC-P07"]
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
@@ -1379,7 +1379,7 @@ flowchart TD
 **Purpose:** Check and send a hire once  
 **Access:** recruitment.handover.send  
 **Entry / exits:** REC-S11 / onboarding in ORG  
-**Route:** /o/{orgHandle}/candidates/{candidateId}/handover · **Features:** REC-F14 · **Actions:** REC-P64, REC-P65, REC-P66  
+**Route:** /o/{orgHandle}/candidates/{candidateId}/handover · **Features:** REC-F14 · **Actions:** REC-P64, REC-P65, REC-P66, REC-P32 (mark conditions)  
 **Input fields:** 7 · **Validation:** Field constraints in source screen spec.  
 **States:** Unknown: 'We are checking whether it arrived. Do not send it again.' Confirmed: 'The HR system has the hire. Employee number 10432.'
 
@@ -1393,7 +1393,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["REC-S21 — Hire handover"]
- H --> I["User interaction: REC-P64, REC-P65, REC-P66"]
+ H --> I["User interaction: REC-P64, REC-P65, REC-P66, REC-P32 (mark conditions)"]
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H

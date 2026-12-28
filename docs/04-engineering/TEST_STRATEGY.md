@@ -114,6 +114,18 @@ A judged query set for each language, zero-result rate, freshness after a change
 
 Automated rules catch only part of the problems. Each feature is used once by keyboard only, once at 400% zoom, and once with each screen reader in the [test matrix](../03-experience/ACCESSIBILITY.md). A blocking problem for one group blocks the release.
 
+### Production-readiness behaviour
+
+| Behaviour | Conditions | Passes when |
+| --- | --- | --- |
+| Cache | A source changes; the cache is emptied; many callers miss one key at once | No stale restricted data, no personal answer from a shared cache, the source is not overloaded |
+| Optimistic change (PAT-29) | The server refuses or times out | The earlier state returns, with a message and a way to try again |
+| Undo (PAT-09) | Undo succeeds, fails and comes too late | The shown state matches the stored state in each case |
+| Error boundary | A part of a page throws while drawing | The rest of the page works, the part offers retry, the error is reported without personal data |
+| Trust rules (GEN-B55 to GEN-B58) | Before each release with a changed public text | Each name, logo, claim and commitment shown has its recorded permission or proof |
+| Honest choice (UX specification §10) | Sign-up, purchase, cancellation, consent | No false urgency, nothing pre-selected, refusing is as easy as accepting |
+| Marketing consent | Consent never given, given, withdrawn; unsubscribe from an old message | No marketing message without current consent; CF-30 decides old links |
+
 ### Migration
 
 Each data change is tested in the order used in production: expand, deploy, backfill, switch, contract. At each step the previous version of the application must still work, and stopping must be safe.

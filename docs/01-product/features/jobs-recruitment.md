@@ -50,6 +50,7 @@ Job posting:
 ```mermaid
 stateDiagram-v2
   [*] --> draft
+  draft --> closed: discarded by employer
   draft --> in_review: publish asked, hold finding or new employer
   draft --> open: publish asked, checks pass
   draft --> scheduled: publish date in the future, checks pass
@@ -434,7 +435,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | Permissions | `jobs.application.submit` on own records |
 | Validation | Withdrawal is allowed while the application is `submitted`; one reminder per application in 14 days |
 | Errors | Status service delayed: last known status with its time |
-| Edge cases | Withdrawal and offer at the same moment: the first recorded change wins and the other party is told.<br>Job removed for fraud: the candidate is told what was shared, and gets safety advice.<br>Employer account closed: the application ends with that reason and the copy stays with the candidate |
+| Edge cases | Withdrawal and offer at the same moment: the first recorded change wins and the other party is told.<br>Job removed for fraud: the candidate is told what was shared, and gets safety advice.<br>Employer account closed: the application concludes as `no_decision` with status `closed`, and the copy stays with the candidate and the copy stays with the candidate |
 | Depends on | JOB-F05, MSG-F03 |
 | Integrations | INT-20, INT-40; consumes REC-V01, REC-V03, REC-V04, REC-V05, REC-V06; publishes JOB-V04 |
 | Screens / Data / API | JOB-S05, JOB-S06 / JOB-E05, JOB-E06 / JOB-P23, JOB-P24, JOB-P28, JOB-P52, JOB-P53 |
@@ -1117,7 +1118,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | ID | The system must |
 | --- | --- |
 | REC-F07.R1 | refuse approval by the person who prepared or last changed the offer |
-| REC-F07.R2 | return an approved offer to `draft` when a term changes, and never change a sent version |
+| REC-F07.R2 | return an approved offer to `draft` when a term changes, and never change the terms of a sent version; after sending only a later answer date, condition states and the answer to a change request are added |
 | REC-F07.R3 | accept only from the candidate's own session with step-up, and only the version that is open |
 | REC-F07.R4 | let exactly one of accept, decline, withdraw, expire or replace succeed for a version |
 | REC-F07.R5 | list the differences between versions, and between offer and post, in words |

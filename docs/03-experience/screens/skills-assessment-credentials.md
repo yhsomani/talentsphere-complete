@@ -282,7 +282,7 @@ flowchart LR
 | ASM-S02.language | Language | Select | Yes | Person's | Listed | — | |
 | ASM-S02.prompt | Question | Rich text | Yes | — | 10 to 10,000 | "Enter a question of at least 10 characters" | |
 | ASM-S02.media | Files in the question | File | No | — | 10 of 20 MB | "Describe this image for people who can't see it" | Text alternative |
-| ASM-S02.options | Options | Row list | By type | 4 rows | 2 to 12, different | "Two options are the same" | Choice, ordering, matching |
+| ASM-S02.options | Options | Row list | By type | 4 rows | Single choice 2 to 10; multiple choice 2 to 12; ordering 3 to 12; matching up to 12 pairs; all different | "Two options are the same" | Choice, ordering, matching |
 | ASM-S02.answer_key | Correct answer | By type | Automatic types | — | At least one | "Mark the correct answer" | |
 | ASM-S02.tolerance | Allowed difference | Number and unit | Numeric | 0 | 0 or more | "Enter 0 or more" | Absolute or percent |
 | ASM-S02.rubric | Rubric | Row list | Open types | — | 1 to 10 criteria, points above 0 | "Add at least one criterion" | Texts per level |

@@ -386,7 +386,7 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | Objective | Correct wrong decisions, by a person who did not take them |
 | Users | Person or organization affected; reporter of an S0 or S1 matter closed as "no violation"; appeal reviewers |
 | User story | TRS-F03.U1 As a person whose post was removed, I explain why it was right and get a second look.<br>TRS-F03.U2 As a reviewer, I judge the case fresh and see the first reasoning only after I have formed a view.<br>TRS-F03.U3 As a reporter of a serious matter, I ask for a second look when nothing was done. |
-| Preconditions | An action, or a closed S0 or S1 report, not older than 30 days |
+| Preconditions | An action, a closed S0 or S1 report, or a rejected or revoked organization verification, not older than 30 days |
 | Trigger | "Appeal" in the notice or in "My reports and decisions" |
 | Main flow | 1. The person reads the decision and the facts used.<br>2. They write up to 3,000 characters and add up to 10 files.<br>3. The appeal goes to a reviewer who has no part in the case and reads the language or gets a labelled translation.<br>4. The reviewer sees the evidence and the appeal, records a provisional view, then sees the first decision.<br>5. They uphold, change or reverse, with reasons.<br>6. A reversal restores content, access and counts, and removes the mark. |
 | Alternative flows | a. **Suspended person:** sign-in opens a restricted area where appeal, export and support work.<br>b. **Banned person:** a signed link in the email opens the appeal without sign-in for 30 days.<br>c. **New facts after the window:** a trust analyst can reopen the case.<br>d. **Outcome cannot be restored** (an event has passed): the notice says what was lost, and support offers what policy allows. |
@@ -1118,6 +1118,15 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `payment_failed` | Call, PAY-F02, PAY-F04 | Buyer, billing manager | App, email | No | transaction |
 | `renewal_notice` | Call, PAY-F04, 7 days before (config) | Subscriber | App, email | No | transaction |
 | `entitlement_limit` | PAY-V03, and call at 80% | Account or organization admin | App, email | The 80% notice only | transaction |
+| `delivery_reminder` | Call, FRL-F04 | Client | App, email | No | transaction |
+| `proposal_result` | Call, FRL-F03 | Freelancer | App, email | No | transaction |
+| `verification_expiring` | Call, ORG-F05 | Organization admins | App, email | No | transaction |
+| `trial_ending` | Call, PAY-F04 | Subscriber | App, email | No | transaction |
+| `invoice_overdue` | Call, PAY-F05 | Organization billing admins | App, email | No | transaction |
+| `training_reminder` | Call, ORG-F08 | Assigned person | App, email | No | transaction |
+| `internal_opportunity_message` | Call, ORG-F10 | Employee | App, email | No | transaction |
+| `payout_failed` | Call, PAY-F06 | Seller | App, email | No | transaction |
+| `information_request` | Call, TRS-F02 | Person asked | App, email | No | transaction |
 | `payout_settled` | PAY-V04 | Seller | App, email | No | transaction |
 | `held_fund_released` | PAY-V06 | Freelancer, client | App, email | No | transaction |
 | `report_received` | Call, TRS-F01 | Reporter | App, email if no account | No | transaction |
