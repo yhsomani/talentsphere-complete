@@ -752,7 +752,7 @@ PLT carries data and does not decide what it means. A domain asks PLT to notify,
 | PLT-B10 | A home view shows at most 6 blocks and one primary action, in the class order P1 a deadline or a person is waiting, P2 work in progress, P3 a suggestion with its reason, P4 overview | The next useful step comes first |
 | PLT-B11 | P1 items are ordered by due time, then by whether another person waits. Payment never changes a home position | Honest priority |
 | PLT-B12 | Search applies the reader's access inside the query. Counts and suggestions use the same filter. The owning domain checks again when a result is opened | A hidden record must not leak through a number |
-| PLT-B13 | A removal or narrower visibility leaves search within 10 seconds for 95 of 100 changes, and always within 60 seconds (NFR-PERF-08). Other changes appear within 60 seconds for 95 of 100 | Safety first, then freshness |
+| PLT-B13 | A removal or narrower visibility leaves search within 10 seconds (CF-83). Other changes appear within 60 seconds for 95 of 100 | Safety first, then freshness |
 | PLT-B14 | Order in search comes from text match, stated filters and recency, and the page says so. A promoted item stands in its own labelled place and never changes the order of others | Trust in results |
 | PLT-B15 | Never indexed: drafts, messages, notes, scores, applications, pay expectations, contact details, reports and anything about a person under 18 | Privacy by design |
 | PLT-B16 | Recommendations may use stated goals and preferences, skills with their evidence, language, place chosen for work, items the person saved, dismissed or finished, and the public facts of the item | Useful and explainable |
