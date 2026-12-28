@@ -947,7 +947,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `platform.ai_policy.manage` | Y | Y | – | – | – | – | – |
 
 - L for `org_admin`: not for a person who holds `org_owner`, and never to give `org_owner`.
-- L for the data export: candidate and student records are included only when the person also holds the matching export permission (`recruitment.candidate.export`, `organizations.student.export`), and the file names what was left out. The export stays open while the organization is restricted, unpaid or closing (ORG-F01).
+- L for the data export: candidate and student records are included only when the person also holds the matching export permission (`recruitment.candidate.export`, `organizations.student.export`), and the file names what was left out. Candidate and application records are never included while the organization is restricted or after a permanent ban (JOB-F06.R9). The export stays open while the organization is restricted, unpaid or closing (ORG-F01).
 - `identity.delegation.create` is also held by RC, HM, PO, CM and EO.
 
 **Jobs and recruitment**

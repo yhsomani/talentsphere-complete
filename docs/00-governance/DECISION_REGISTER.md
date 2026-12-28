@@ -50,7 +50,7 @@ The owner delegated the choices below and has not reviewed them one by one. "To 
 | CF-82 | A job post held before publication waits for a named person, as does the block on sessions with minors (GAP-411) | Child-safety lead with counsel, for the block |
 | CF-83 | A removed, hidden or restricted item leaves search within 10 seconds, always | Architecture lead |
 
-Proposals that need a further confirmation: GAP-401 (counsel, finance), 405 to 407 (counsel), 410 and 412 (finance), 411 (child-safety lead, counsel), 414, 416 (finance), 424 (counsel), 426, 427 (finance), 428 (tax adviser, OD-14).
+Proposals that need a further confirmation: GAP-401 (counsel, finance), 405 to 407 (counsel), 410 (finance, counsel), 411 (child-safety lead, counsel), 412, 414, 416 (finance), 421, 422, 424, 425 (counsel), 426 (finance, counsel), 427 (finance), 428 (tax adviser, OD-14).
 
 Still open from this round: CF-84 to CF-86 in [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md).
 

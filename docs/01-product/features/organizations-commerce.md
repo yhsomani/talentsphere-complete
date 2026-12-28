@@ -228,7 +228,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.R5 | List every item of ORG-B25 that blocks closing, by type and count, and start the closing period only when there is none, except as in ORG-F01.R9 |
 | ORG-F01.R6 | During `closing`, block new posts, orders and invitations, show the closing date to all members and let any owner cancel |
 | ORG-F01.R7 | At closing, end all memberships, publish ORG-V02 with level `closed`, and keep finance and hiring records by their retention class |
-| ORG-F01.R8 | Let an owner who holds `organizations.data.export` get a file of the organization's records with a list of its contents within 72 hours (config), also while the organization is restricted, unpaid or closing; include candidate records only with `recruitment.candidate.export` and student records only with `organizations.student.export`, and name in the list what was left out and why |
+| ORG-F01.R8 | Let an owner who holds `organizations.data.export` get a file of the organization's records with a list of its contents within 72 hours (config), also while the organization is restricted, unpaid or closing; include candidate records only with `recruitment.candidate.export`, and never while the organization is restricted or after a permanent ban (JOB-F06.R9), and student records only with `organizations.student.export`, and name in the list what was left out and why (pending counsel confirmation) |
 | ORG-F01.R9 | Let two staff members close an insolvent organization with evidence despite the blockers, cancel no claim, end undecided applications as in JOB-F06.R10 and keep accepted offers (pending counsel and finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -1125,7 +1125,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F05.R5 | Show spend by cost centre, unit and product for any period up to 24 months |
 | PAY-F05.R6 | Send reminders on days 1, 7, 14 and 30 after the due date, block new purchases on day 30, and apply free limits on day 60, without stopping work in progress |
 | PAY-F05.R7 | Match incoming transfers by reference and amount, and place the others on a work list within 1 working day |
-| PAY-F05.R8 | Let finance write off an overdue invoice only with a reason, evidence and a second person, and keep the invoice and the written-off amount visible |
+| PAY-F05.R8 | Let finance write off an overdue invoice only with a reason, evidence and a second person, and keep the invoice and the written-off amount visible (pending finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1171,9 +1171,9 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F06.R8 | Require a second person for commission rules and for release of a payout above the limit |
 | PAY-F06.R9 | Store no full bank account number; show the last 4 characters returned by the partner |
 | PAY-F06.R10 | Let a seller download statements for at least 24 months |
-| PAY-F06.R11 | Give each payout hold set by finance a reason and a review date at most 30 days ahead, allow one renewal, and let a seller who was told contest it through TRS-F05 |
+| PAY-F06.R11 | Give each payout hold set by finance a reason and a review date at most 30 days ahead, allow one renewal, and let a seller who was told contest it through TRS-F05 (pending finance and counsel confirmation) |
 | PAY-F06.R12 | On day 60 of a hold without a named legal order, partner block or open dispute, create a release task and an alert for finance in the daily job |
-| PAY-F06.R13 | Let finance write off a seller balance that has been negative for 90 days (config) only with a reason, evidence and a second person, and keep the debt visible on the seller record |
+| PAY-F06.R13 | Let finance write off a seller balance that has been negative for 90 days (config) only with a reason, evidence and a second person, and keep the debt visible on the seller record (pending finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1218,7 +1218,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F07.R4 | Mirror each hold in the ledger as held money and never as revenue or own cash |
 | PAY-F07.R5 | Compare the mirror with the partner's balance per fund every day |
 | PAY-F07.R6 | Carry out a dispute decision within 1 working day and require a second person |
-| PAY-F07.R7 | End a bank-dispute freeze by the bank result (lost: `returned`; won: `secured`, or `frozen` while a work dispute is open), tell FRL, and tell both parties when the freeze starts and when it ends |
+| PAY-F07.R7 | End a bank-dispute freeze by the bank result (lost: `returned`; won: `secured`, or `frozen` while a work dispute is open), tell FRL, and tell both parties when the freeze starts and when it ends (pending finance and counsel confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1306,7 +1306,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F09.R5 | Keep per seller and financial year: gross sales, commission, tax, collected and deducted amounts |
 | PAY-F09.R6 | Require approval by a second person and a note of the adviser's confirmation for each tax rule version |
 | PAY-F09.R7 | Produce documents as tagged, readable PDF and as structured data |
-| PAY-F09.R8 | Let the buyer ask within 30 days (config) of issue for a corrected document, and then issue a full credit note and a new linked document without moving money or changing a ledger balance |
+| PAY-F09.R8 | Let the buyer ask within 30 days (config) of issue for a corrected document, and then issue a full credit note and a new linked document without moving money or changing a ledger balance (pending tax adviser confirmation, OD-14) |
 | PAY-F09.R9 | Store each tax certificate against its invoice, and refuse one that names no invoice or an amount above what is unpaid |
 
 | ID | Given / When / Then | Test ID | Test level |
