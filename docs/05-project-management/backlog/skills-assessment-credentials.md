@@ -36,7 +36,7 @@ Work packages for SKL, ASM and CRD. Releases follow the [catalogue](../../01-pro
 | SKL-W19 | SKL-K03 | SKL-F04.U1, SKL-F04.U2 | Endorsement screen (SKL-S05) with preview and notices | SKL-W18 | SKL-F04.A1 | E2E test | M |
 | SKL-W20 | SKL-K03 | SKL-F05.U1 | Freshness job, renewal notices and labels; expiry notices | SKL-W12, PLT-F01 | SKL-F05.A1, SKL-F05.A2, SKL-F05.A3 | Tests with a controlled clock | M |
 | SKL-W21 | SKL-K04 | SKL-F07.U1 | Monthly snapshot job with duplicate removal, floor and confidence | SKL-W15, PLT-F09 | SKL-F07.A2, SKL-F07.A3 | Compare with a hand count of one month | M |
-| SKL-W22 | SKL-K04 | SKL-F07.U1 | Demand screen, table, CSV and method text (SKL-S07, SKL-P24) | SKL-W21 | SKL-F07.A1 | Test that totals do not reveal hidden cells | M |
+| SKL-W22 | SKL-K04 | SKL-F07.U1 | Demand screen, table, CSV and method text (SKL-S07, SKL-P24) | SKL-W21 | SKL-F07.A1, SKL-F07.A4 | Test that totals do not reveal hidden cells | M |
 
 ## ASM — Epics
 

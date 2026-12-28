@@ -283,9 +283,10 @@ A learner's work and its grade.
 | `links` | text(2048)[] | Up to 10 |
 | `reflection`? | text(3000) | Required for projects |
 | `declaration` | json | `own_work` bool, `sources` text(2000)?, `ai_use` text(1000)? |
-| `team` | json[] | `account_id`, `part` text(300), `confirmed_at`? |
+| `team` | json[] | `account_id`, `part` text(300), `confirmed_at`?; without it the part shows "not confirmed" |
 | `due_at`?, `extended_until`? | timestamptz | `extension` holds giver and private reason |
 | `submitted_at`? | timestamptz | Server time |
+| `grade_due_at`? | timestamptz | For a named grader: 10 days after submission (config, LRN-B25) |
 | `late_deduction_pct` | int | 0 to 50 |
 | `similarity`? | json | `score_pct`, `matches`, `answer` text(3000)?, `answered_at`?, `decision` enum(none,cleared,breach)?, `decided_by`?, `reason`? |
 | `criterion_scores`? | json[] | `key`, `points`, `comment` |
@@ -300,7 +301,7 @@ A learner's work and its grade.
 | Unique | (`enrolment_id`, `assignment_id`, `attempt_no`) |
 | Relationships | Peer reviews; files |
 | Indexes | (`assignment_id`, `status`, `submitted_at`), (`graded_by`) |
-| Life cycle | draft → submitted → in_peer_review or in_grading; in_peer_review → graded or in_grading; in_grading ↔ held; in_grading → graded or accepted_ungraded; graded → returned → submitted; graded → in_grading |
+| Life cycle | draft → submitted → in_peer_review or in_grading; in_peer_review → graded or in_grading; in_grading ↔ held; in_grading → graded or accepted_ungraded (never a capstone, LRN-B29); graded → returned → submitted; graded → in_grading |
 | Privacy class | P3; similarity and extension reason P3, never shown to reviewers |
 | Retention | RT-ACC; institution courses RT-EDU; similarity detail 12 months after the decision |
 | On erasure | DEL-ERASE; in an institution programme DEL-OWNER |
@@ -383,17 +384,18 @@ A dated run of one course version.
 | `product_id`? | ref(PAY-E01) | |
 | `space_id`? | ref(COM-E01) | Private community of the cohort |
 | `decision`? | json | Answer to a missed minimum: `kind`, `by`, `at` |
+| `cancellation`? | json | `reason`, `cause` enum(provider,platform,other), `by`, `at`; kept for a cancel or a stop |
 
 | Aspect | Value |
 | --- | --- |
 | Unique | (`course_version_id`, `name`) |
 | Relationships | Enrolments, live sessions |
 | Indexes | (`status`, `starts_on`), staff `account_id` |
-| Life cycle | planned → open → running → ended; planned or open → cancelled; running → cancelled in the first 7 days (LRN-P35) |
+| Life cycle | planned → open → running → ended; planned or open → cancelled; running → cancelled by a stop with a reason at any time (LRN-P35) |
 | Privacy class | P0 dates and size; P2 staff and members |
 | Retention | 24 months after the end; institutions RT-EDU |
 | On erasure | Staff names DEL-ANON |
-| Audit | Date change, cancel, member move |
+| Audit | Date change, cancel or stop, member move |
 
 ### LRN-E12 LiveSession
 

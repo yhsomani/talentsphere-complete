@@ -313,7 +313,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `skills.endorsement.create` | Confirm a skill of a known person in a stated context | P | 2 | — |
 | `skills.evidence.read` | Read evidence that a person shared with the organization, or that a case needs | O S | 2 | — |
 | `skills.role_profile.manage` | Edit role requirement maps of the organization or platform | O S | 2 | — |
-| `skills.demand.read` | See skill demand figures | O S | 1 | — |
+| `skills.demand.read` | Download skill demand figures as a file | O S | 1 | — |
 | `skills.taxonomy.manage` | Draft changes to skills, synonyms and relations | S | 2 | — |
 | `skills.taxonomy.publish` | Release a taxonomy version | S | 3 | RS, 2P |
 | `skills.evidence.revoke` | Mark evidence as false or withdrawn | S | 4 | RS, 2P |
@@ -395,7 +395,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `learning.aid.decide` | Decide an aid application | O S | 3 | RS |
 | `learning.interop.manage` | Set up external learning tools and packages | O | 3 | SU |
 | `learning.quality_review.decide` | Decide the platform's quality review | S | 3 | RS |
-| `learning.course.unpublish` | Take a course down | S | 4 | RS |
+| `learning.course.unpublish` | Take a course down, or stop a cohort | S | 4 | RS |
 
 ### 8.9 Network (SOC) and messaging (MSG)
 

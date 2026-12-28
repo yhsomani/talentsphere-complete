@@ -56,10 +56,10 @@ One described piece of work of any kind.
 | Unique | (origin_type, origin_id, owner_account_id) |
 | Relationships | Parent of PRJ-E02, PRJ-E03, PRJ-E04, PRJ-E06, PRJ-E07, PRJ-E08 |
 | Indexes | (owner_account_id, status, updated_at) |
-| Life cycle | draft → published; published ↔ archived; published ↔ restricted; any except restricted → deleted; deleted → archived within 30 days |
+| Life cycle | draft → published; published ↔ archived; published ↔ restricted; any except restricted → deleted; deleted → archived within 30 days, by the owner or a member who takes it over |
 | Privacy class | P0 when published publicly, else P2; hidden organization fields P3 |
 | Retention | RT-ACC; deleted projects 30 days |
-| On erasure | DEL-ERASE; with accepted members, ownership is offered first for 30 days |
+| On erasure | DEL-ERASE; with accepted members, ownership is offered first for 30 days, on deletion by the owner too. Confirmed contribution records of others stay (PRJ-F05) |
 | Audit | Publish, restrict, delete, ownership change |
 
 ### PRJ-E02 Contribution
@@ -75,6 +75,7 @@ What one person did in a project, and who stands behind it. Also the team member
 | start_month?, end_month? | date | Inside the project's months |
 | skills | ref(SKL-E01)[] | Up to 5 |
 | access | enum(view,edit,manage) | Default `view`; the owner has all rights |
+| project_removed_at? | timestamptz | A confirmed record stays with statement, role, dates, skills and confirmer, shown as "Project no longer available" with nothing else of the project |
 | status | enum(proposed,accepted,refused,requested,change_suggested,confirmed,declined,disputed,withdrawn) | |
 | confirmer_account_id? | ref(IDN-E01) | Not the person |
 | confirmer_invite_email? | text(254) | P2, removed on answer or after 30 days |

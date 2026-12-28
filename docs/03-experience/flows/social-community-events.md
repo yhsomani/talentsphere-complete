@@ -1076,7 +1076,7 @@ flowchart TD
 
 **Source:** [COM-S09 specification](../screens/social-community-events.md#com-s09-community-settings)  
 **Purpose:** Keep rules, spaces, roles, plan and life cycle  
-**Access:** community.community.manage; plan community.plan.manage; transfer and archive: owner  
+**Access:** community.community.manage; plan community.plan.manage; figures community.analytics.read; transfer and archive: owner  
 **Entry / exits:** COM-S03 / COM-S10, PAY seller account  
 **Route:** /communities/{communitySlug}/settings · **Features:** COM-F01, COM-F02, COM-F06, COM-F07 · **Actions:** COM-P04, COM-P05, COM-P06, COM-P11, COM-P13, COM-P14, COM-P34, COM-P38  
 **Inputs:** 11 field(s) · **Validation:** A change from private to public states 'Older threads stay visible to members only'  

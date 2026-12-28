@@ -164,7 +164,7 @@ flowchart LR
 | Layout | LT-DASH |
 | Sections | Filters, trend chart (CMP-54), table, "How we count" |
 | Data | SKL-E08 |
-| Actions | SKL-P24; download CSV |
+| Actions | SKL-P24; download CSV (shown only with `skills.demand.read`) |
 | Validation | Period 1 to 36 months, one country |
 | States | Empty: "Not enough data for this place. Try a wider area." |
 | Small screen | Table before chart |

@@ -721,9 +721,9 @@ Default refund rules (config, shown at checkout and copied to the order line):
 
 | Product kind | Buyer's own request | Seller or platform fault |
 | --- | --- | --- |
-| Course | Full, within 14 days and with at most 30% of required items opened; a course with an issued certificate counts as fully used | Full |
+| Course | Full, within 14 days and with at most 30% of required items opened; a course with an issued certificate counts as fully used | Full, also for a cohort stopped for a reason of the provider or platform, and for a learner who can no longer finish a course withdrawn under LRN-B45 (pending finance confirmation) |
 | Mentoring session | Full until 24 hours before; 50% until 2 hours before; then none | Full if the mentor cancels or does not come |
-| Event ticket | By the option the organizer chose before the first sale (EVT-B08); full until 48 hours before if none was chosen | Full on cancellation; choice of refund or new date on a move |
+| Event ticket | By the option the organizer chose before the first sale (EVT-B08); full until 48 hours before if none was chosen. After a postponement, full while there is no new date and until 7 days after it is announced, or until the new start if earlier (EVT-B04) | Full on cancellation, also when no date is set within 90 days of a postponement; choice of refund or new date on a move (pending finance confirmation) |
 | Plan, monthly | Not refunded; access to the period end | The part not delivered |
 | Plan, yearly | Full within 14 days of the first purchase or a renewal; then not refunded | The part not delivered |
 | Job promotion | The part not yet delivered | Full for the affected days |

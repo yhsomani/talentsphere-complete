@@ -83,9 +83,9 @@ Epics and tasks for SOC, MSG, COM and EVT. Sizes: S up to 2 days, M up to 5, L u
 | Task ID | Epic | Feature(s) and stories | Task and expected outcome | Depends on | Acceptance (IDs) | Verification | Size |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | COM-W01 | COM-K01 | COM-F01.U1 | COM-E01, COM-E02 with types, roles as scoped permission bundles, last-owner rule and listing conditions | IDN-F06 | COM-F01.A1, COM-F01.A3 | Unit, API | L |
-| COM-W02 | COM-K01 | COM-F01.U2, COM-F01.U3 | Join, request, invitation, leave, rejoin limits; COM-V01, COM-V03; age rule | COM-W01 | COM-F01.A2, COM-F01.A4, COM-F01.A7 | API, security | M |
-| COM-W03 | COM-K01 | COM-F01.U1 | Institution and course membership sync, private-to-public boundary, orphan and archive jobs, erasure | COM-W02, ORG-F07 | COM-F01.A5, COM-F01.A6 | Integration | M |
-| COM-W04 | COM-K01 | COM-F01.U1, COM-F01.U2, COM-F01.U3 | COM-S01, COM-S02, COM-S03, COM-S09, COM-S10 for general communities | COM-W02 | COM-F01.A2 | E2E, accessibility | L |
+| COM-W02 | COM-K01 | COM-F01.U2, COM-F01.U3 | Join, request, invitation, leave, rejoin limits; COM-V01, COM-V03; age rule | COM-W01 | COM-F01.A2, COM-F01.A4, COM-F01.A7, COM-F01.A11 | API, security | M |
+| COM-W03 | COM-K01 | COM-F01.U1 | Institution and course membership sync, private-to-public boundary, orphan and archive jobs, erasure | COM-W02, ORG-F07 | COM-F01.A5, COM-F01.A6, COM-F01.A8, COM-F01.A9 | Integration | M |
+| COM-W04 | COM-K01 | COM-F01.U1, COM-F01.U2, COM-F01.U3 | COM-S01, COM-S02, COM-S03, COM-S09, COM-S10 for general communities | COM-W02 | COM-F01.A2, COM-F01.A10 | E2E, accessibility | L |
 | COM-W05 | COM-K01 | COM-F02.U1, COM-F02.U2 | COM-E03, COM-E04, COM-E05 with write rules, move, lock and placeholders; their operations | COM-W01, PLT-F06 | COM-F02.A2 | API, security | L |
 | COM-W06 | COM-K01 | COM-F02.U2 | COM-S04, COM-S05, COM-S06 with similar threads and kept drafts | COM-W05, PLT-F03 | COM-F02.A1, COM-F02.A3 | E2E, accessibility | L |
 | COM-W07 | COM-K01 | COM-F02.U3 | Notification levels and daily digest | COM-W05, PLT-F01 | COM-F02.A4 | Integration | S |
@@ -114,18 +114,18 @@ Epics and tasks for SOC, MSG, COM and EVT. Sizes: S up to 2 days, M up to 5, L u
 | Task ID | Epic | Feature(s) and stories | Task and expected outcome | Depends on | Acceptance (IDs) | Verification | Size |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVT-W01 | EVT-K01 | EVT-F01.U1 | EVT-E01, EVT-E02 with states, local time and zone, new computation on zone data, staff roles with acceptance | ORG-F02 | EVT-F01.A1 | Unit with clock changes | L |
-| EVT-W02 | EVT-K01 | EVT-F01.U1 | Create, publish check, reschedule and cancel operations; EVT-V01, EVT-V05, EVT-V06; change notices | EVT-W01, PLT-F01 | EVT-F01.A2, EVT-F01.A3, EVT-F01.A4, EVT-F01.A5 | API, integration, security | M |
+| EVT-W02 | EVT-K01 | EVT-F01.U1 | Create, publish check, reschedule and cancel operations; EVT-V01, EVT-V05, EVT-V06; change notices | EVT-W01, PLT-F01 | EVT-F01.A2, EVT-F01.A3, EVT-F01.A4, EVT-F01.A5, EVT-F01.A6, EVT-F01.A7 | API, integration, security | M |
 | EVT-W03 | EVT-K01 | EVT-F01.U1, EVT-F01.U2 | EVT-S01, EVT-S02 and the general part of EVT-S05; search entry | EVT-W02, PLT-F03 | EVT-F01.A1, EVT-F01.A2 | E2E, accessibility | L |
 | EVT-W04 | EVT-K01 | EVT-F02.U1 | EVT-E03, EVT-E04; seat counting under one lock; holds, extension and release job | EVT-W01 | EVT-F02.A1, EVT-F02.A2 | Concurrency and load test | L |
 | EVT-W05 | EVT-K01 | EVT-F02.U2 | Waiting list with numbered order, offers, end times and stop before the start | EVT-W04 | EVT-F02.A2, EVT-F02.A8 | Integration with moved clock | M |
 | EVT-W06 | EVT-K01 | EVT-F02.U1 | Orders with PAY, late payment, refund rules, EVT-V02, calendar entry | EVT-W04, PAY-F02, PAY-F08, PLT-F11 | EVT-F02.A3, EVT-F02.A4, EVT-F02.A5 | Integration with PAY test mode | L |
-| EVT-W07 | EVT-K01 | EVT-F02.U1, EVT-F02.U2, EVT-F02.U3 | EVT-S03, EVT-S04, EVT-S06; approval, export, removal of answers | EVT-W05, EVT-W06 | EVT-F02.A5, EVT-F02.A6, EVT-F02.A7 | E2E, security, accessibility | L |
+| EVT-W07 | EVT-K01 | EVT-F02.U1, EVT-F02.U2, EVT-F02.U3 | EVT-S03, EVT-S04, EVT-S06; approval, export, removal of answers | EVT-W05, EVT-W06 | EVT-F02.A5, EVT-F02.A6, EVT-F02.A7, EVT-F02.A9 | E2E, security, accessibility | L |
 | EVT-W08 | EVT-K02 | EVT-F03.U1 | Signed ticket codes, encrypted list, sync that keeps the earliest scan, duplicates and review state | EVT-W04 | EVT-F03.A2, EVT-F03.A4 | Integration, security | L |
 | EVT-W09 | EVT-K02 | EVT-F03.U1 | EVT-S07 working without network, with camera and number entry | EVT-W08, PLT-F08 | EVT-F03.A1 | E2E offline, on low-cost phones | M |
 | EVT-W10 | EVT-K02 | EVT-F03.U2, EVT-F03.U3 | Online presence, closing, disputes, EVT-V03 with the 70% rule | EVT-W08, SKL-F03 | EVT-F03.A3 | Integration with SKL | M |
 | EVT-W11 | EVT-K02 | EVT-F04.U1, EVT-F04.U2 | Room entry, recording notice, questions, presence joined across devices | EVT-W02, PLT-F11 | EVT-F04.A2, EVT-F04.A3 | API, security | M |
 | EVT-W12 | EVT-K02 | EVT-F04.U1, EVT-F04.U2 | EVT-S08 with captions, sound-only mode and host controls | EVT-W11 | EVT-F04.A1, EVT-F04.A4 | E2E, accessibility, weak network | L |
-| EVT-W13 | EVT-K03 | EVT-F05.U1 | EVT-E06, EVT-E07 with server deadline, versions, 5-minute upload grace; team thread; EVT-S09 | EVT-W04, MSG-W06, PRJ-F05 | EVT-F05.A1 | API, E2E | L |
+| EVT-W13 | EVT-K03 | EVT-F05.U1 | EVT-E06, EVT-E07 with server deadline, versions, 5-minute upload grace; team thread; EVT-S09 | EVT-W04, MSG-W06, PRJ-F05 | EVT-F05.A1, EVT-F05.A6 | API, E2E | L |
 | EVT-W14 | EVT-K03 | EVT-F05.U2 | EVT-E08: assignment, conflict proposals, blind view, independent locking, extra judge; EVT-S10 | EVT-W13 | EVT-F05.A2, EVT-F05.A3, EVT-F05.A4 | Security, unit, accessibility | L |
 | EVT-W15 | EVT-K03 | EVT-F05.U3 | Results: compute, blockers, provisional and final stages, appeals, second approval, EVT-V04; EVT-S11 | EVT-W14 | EVT-F05.A5 | Integration, API | L |
 | EVT-W16 | EVT-K03 | EVT-F06.U1 | Contest start through ASM, consumers of ASM-V01, ASM-V02, ASM-V03, standings with freeze; EVT-S12 | EVT-W04, ASM-F06 | EVT-F06.A1, EVT-F06.A4 | Integration, load test | L |

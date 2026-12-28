@@ -203,7 +203,7 @@ flowchart LR
 | Sections and components | Task; rubric CMP-43 read-only; dates and late rule with an example deduction; editor; CMP-14 files; CMP-41 timeline: submitted, reviews, grade, with latest dates; result by criterion; similarity panel with passages and "This is an indicator, not a finding"; request buttons |
 | Data | LRN-E07, LRN-E08, LRN-E09 |
 | Actions | Load LRN-P15; autosave LRN-P16; submit LRN-P17 (PAT-10); requests LRN-P18; rate a review LRN-P20 |
-| States | Receipt: "Submitted on 10 February at 18:20. 10 points are deducted because it was late." Closed: "Closed on 12 March. You can ask for an extension." Ungraded: "Nobody graded this in time. It counts as done, without points, and your other work decides the score." |
+| States | Receipt: "Submitted on 10 February at 18:20. 10 points are deducted because it was late." Closed: "Closed on 12 March. You can ask for an extension." Waiting for a grader: the date by which the grade is due; a capstone past it shows "Another grader now has your work." Ungraded: "Nobody graded this in time. It counts as done, without points, and your other work decides the score." |
 | Small screen | Rubric opens as a sheet |
 | Accessibility extras | Rubric as a table with headers; deadline in words and time zone |
 | Analytics events | `assignment_submitted`, `extension_requested` |
@@ -214,7 +214,7 @@ flowchart LR
 | LRN-S08.content | Your work | Rich text | If text is the only accepted form | Empty | Up to 50,000 characters | "Shorten your text to 50,000 characters" | Autosave |
 | LRN-S08.file_ids | Files | File | If files are the only accepted form | None | Up to 10 of 100 MB, listed types | "This file type is not accepted. Use PDF, DOCX, PNG or ZIP" (from the task) | Names hidden from reviewers |
 | LRN-S08.links | Links | URL list | If links are the only accepted form | None | Up to 10 | "Enter an address that starts with https://" | |
-| LRN-S08.team | Who worked on this? | Person picker with part | If the task allows teams | Self | Up to 8, enrolled in the course; part 10 to 300 characters | "Describe each person's part" | Each member confirms |
+| LRN-S08.team | Who worked on this? | Person picker with part | If the task allows teams | Self | Up to 8, enrolled in the course; part 10 to 300 characters | "Describe each person's part" | Each member confirms; an unconfirmed part shows "not confirmed" and does not block submitting |
 | LRN-S08.sources | Sources you used | Text area | No | Empty | Up to 2,000 | "Use at most 2,000 characters" | Part of `declaration` |
 | LRN-S08.ai_use | How you used AI | Text area | If AI was used and the task allows it | Empty | Up to 1,000 | "Say how you used AI" | With "I did not use AI" as a choice |
 | LRN-S08.own_work | This is my own work, apart from the sources named | Checkbox | Yes | Off | Must be on | "Confirm that this is your own work" | Asked at submit |
@@ -301,7 +301,7 @@ flowchart LR
 | Data | LRN-E11, LRN-E12, LRN-E05 |
 | Actions | LRN-P36; own choice LRN-P37 |
 | Validation | One choice |
-| States | Cancelled: "This cohort will not start: too few people joined. Choose by 9 May: the group of 1 June, your own pace, or a refund. Your access stays until then." |
+| States | Cancelled: "This cohort will not start: too few people joined. Choose by 9 May: the group of 1 June, your own pace, or a refund. Your access stays until then." Stopped: "This cohort was stopped: {reason}. Choose by {date}." |
 | Small screen | This week first |
 | Accessibility extras | Schedule as a list, not only a calendar grid |
 | Analytics events | `cohort_choice_made` |
@@ -628,7 +628,7 @@ flowchart LR
 | LRN-S21.required | Required for completion | Switch | Yes | On | — | — | |
 | LRN-S21.is_sample | Free sample | Switch | No | Off | Not for graded types | "Graded items cannot be samples" | |
 | LRN-S21.body | Text | Rich text | Reading | Empty | Up to 50,000; pictures need a description | "Describe picture 2" | |
-| LRN-S21.file_id | Media or file | File | Video, audio, download, interactive | None | Video 10 GB, 4 hours; audio 2 GB; file 500 MB | "This file is larger than 10 GB" | (config) |
+| LRN-S21.file_id | Media or file | File | Video, audio, download, interactive | None | Video 5 GB, 3 hours; audio 2 GB; file 500 MB | "This file is larger than {limit}" | (config) |
 | LRN-S21.caption_tracks | Captions | Caption editor or VTT, SRT file | Video, audio | Draft made by the system | Spoken language; confirmed | "Check and confirm the captions" | Names who confirmed |
 | LRN-S21.transcript | Transcript | Rich text | Video, audio | From captions | At least 1 character for each minute of speech | "Add a transcript" | |
 | LRN-S21.embed_url | Address of the page | URL | Embedded | Empty | Allowed host | "This site cannot be embedded. Use a link in a reading lesson" | |
@@ -740,10 +740,10 @@ flowchart LR
 | Persona and access | `learning.cohort.manage` |
 | Reached from / leads to | LRN-S19 / LRN-S16, LRN-S32 |
 | Layout | LT-LIST, then LT-DETAIL |
-| Sections and components | Cohort list; schedule editor with "Move all later dates"; members and groups; decision card for a missed minimum |
+| Sections and components | Cohort list; schedule editor with "Move all later dates"; members and groups; decision card for a missed minimum; "Stop this cohort" with a required reason |
 | Data | LRN-E11, LRN-E05 |
 | Actions | LRN-P33, LRN-P34, LRN-P35, LRN-P37 |
-| States | Minimum missed: "6 of 10 places are taken. Decide by tomorrow, 10:00: start anyway, move, or cancel." Empty: "Plan a first group with fixed dates." |
+| States | Minimum missed: "6 of 10 places are taken. Decide by tomorrow, 10:00: start anyway, move, or cancel." Stop: "Future sessions are cancelled and each member chooses a new date, their own pace or a refund." Empty: "Plan a first group with fixed dates." |
 | Small screen | Decisions and member list |
 | Accessibility extras | Schedule as an editable list |
 | Analytics events | `cohort_opened`, `cohort_cancelled` |

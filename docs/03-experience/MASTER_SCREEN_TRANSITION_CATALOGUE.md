@@ -152,7 +152,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0056 | COM-S05 | COM-S07 | COM | R3 | COM-F02, COM-F03, COM-F05 | As the community | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0057 | COM-S06 | COM-S05 | COM | R3 | COM-F02, COM-F03 | Members, by the space's rule | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0058 | COM-S08 | COM-S05 | COM | R3 | COM-F05 | community.content.moderate | EDGE-IDENTIFIED; contract OPEN |
-| NAV-GF-0059 | COM-S09 | COM-S10 | COM | R3, R4, R5 | COM-F01, COM-F02, COM-F06, COM-F07 | community.community.manage; plan community.plan.manage; transfer and archive: owner | EDGE-IDENTIFIED; contract OPEN |
+| NAV-GF-0059 | COM-S09 | COM-S10 | COM | R3, R4, R5 | COM-F01, COM-F02, COM-F06, COM-F07 | community.community.manage; plan community.plan.manage; figures community.analytics.read; transfer and archive: owner | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0060 | COM-S10 | MSG-S04 | COM | R3, R4 | COM-F01, COM-F06 | Members; requests and roles with community.member.manage | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0061 | COM-S11 | COM-S03 | COM | R5 | COM-F07 | Adults | EDGE-IDENTIFIED; contract OPEN |
 | NAV-GF-0062 | CRD-S01 | CRD-S02 | CRD | R1 | CRD-F01, CRD-F04 | Owner | EDGE-IDENTIFIED; contract OPEN |

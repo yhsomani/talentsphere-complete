@@ -648,9 +648,9 @@ flowchart LR
 | Layout | LT-DETAIL; before joining: purpose, rules, owner, activity; after: new threads and open questions |
 | Sections and components | Join panel with rules, space list, pinned threads, owner's check list for a draft |
 | Data | COM-E01, COM-E02, COM-E03, COM-E04 |
-| Actions | Join, ask, accept or decline an invitation, leave, notification level: COM-P03, COM-P07, COM-P10, COM-P12, COM-P36 |
+| Actions | Join, ask, accept or decline an invitation, leave, notification level, take over an ownerless community: COM-P03, COM-P05, COM-P06, COM-P07, COM-P10, COM-P12, COM-P36 |
 | Validation | Rules accepted |
-| Loading, empty, error, success | Requested: "Your request was sent. You'll hear when a moderator answers." Barred: "You can join again on {date}." Archived: "This community is closed. You can still read it" |
+| Loading, empty, error, success | Requested: "Your request was sent. You'll hear when a moderator answers." Barred: "You can join again on {date}." Suspended: the end date and "Leave"; leaving does not shorten it. Archived: "This community is closed. You can still read it"; without an owner, a former moderator or member sees "Ask to take it over". Offer: "This community has no owner. Will you take it over?" |
 | Small screen | Join button fixed |
 | Accessibility extras | None beyond the default |
 | Analytics events | `community_joined`, `community_left` |
@@ -797,12 +797,12 @@ flowchart LR
 | --- | --- |
 | Route | `/communities/{communitySlug}/settings` |
 | Purpose | Keep rules, spaces, roles, plan and life cycle |
-| Persona and access | `community.community.manage`; plan `community.plan.manage`; transfer and archive: owner |
+| Persona and access | `community.community.manage`; plan `community.plan.manage`; figures `community.analytics.read`; transfer and archive: owner |
 | Reached from / leads to | COM-S03 / COM-S10, PAY seller account |
-| Layout | LT-SETTINGS: About, Rules, Spaces, Invitations, Paid membership, Alumni, Transfer and close |
-| Sections and components | Fields of COM-S02 to edit; space list with move buttons; invitation links; batches to invite |
+| Layout | LT-SETTINGS: About, Figures, Rules, Spaces, Invitations, Paid membership, Alumni, Transfer and close |
+| Sections and components | Fields of COM-S02 to edit; space list with move buttons; invitation links; batches to invite; "Figures" with groups under 10 shown as "Fewer than 10" |
 | Data | COM-E01, COM-E03 |
-| Actions | COM-P04, COM-P05, COM-P06, COM-P11, COM-P13, COM-P14, COM-P34, COM-P38 |
+| Actions | COM-P04 (also reads figures), COM-P05, COM-P06, COM-P11, COM-P13, COM-P14, COM-P34, COM-P38 |
 | Validation | A change from private to public states "Older threads stay visible to members only" |
 | Loading, empty, error, success | Listing refused: the missing items as a list. Transfer: "Waiting for {name} to accept" |
 | Small screen | Section list as its own page |
@@ -942,7 +942,7 @@ flowchart LR
 | Data | EVT-E03, EVT-E04 |
 | Actions | EVT-P12, EVT-P15, EVT-P61 |
 | Validation | As the fields |
-| Loading, empty, error, success | Full: "All places are taken. Join the waiting list? We offer free places in order." Hold ended: "Your seat was held until {time}. Choose again." Success: "You're registered" with calendar and ticket |
+| Loading, empty, error, success | Full: "All places are taken. Join the waiting list? We offer free places in order." Hold ended: "Your seat was held until {time}. Choose again." Approval needed: "The organizer answers by {date}. Without an answer the request is closed." Success: "You're registered" with calendar and ticket |
 | Small screen | One step at a time |
 | Accessibility extras | Time left is announced at 5 and 1 minutes; it can be held again once |
 | Analytics events | `registration_completed`, `waitlist_joined` |
@@ -969,7 +969,7 @@ flowchart LR
 | Data | EVT-E04, EVT-E05 |
 | Actions | EVT-P13, EVT-P14, EVT-P15, EVT-P21, EVT-P58 |
 | Validation | Dispute text 20 to 500 |
-| Loading, empty, error, success | Empty: "Events you register for appear here with your ticket. Find an event." Cancel dialog shows the exact refund |
+| Loading, empty, error, success | Empty: "Events you register for appear here with your ticket. Find an event." Cancel dialog shows the exact refund. Postponed: "No new date yet. You can cancel for a full refund." |
 | Small screen | Ticket fills the screen and works offline |
 | Accessibility extras | The code has a text number that staff can type |
 | Analytics events | `registration_cancelled`, `offer_accepted` |
@@ -988,7 +988,7 @@ flowchart LR
 | Data | EVT-E01, EVT-E02, EVT-E03, EVT-E09 |
 | Actions | EVT-P02, EVT-P04, EVT-P05, EVT-P08, EVT-P09, EVT-P10, EVT-P11, EVT-P52, EVT-P55 |
 | Validation | Full check on publish |
-| Loading, empty, error, success | Autosave for drafts. After publishing, a change of time says "{n} people will be told" before saving |
+| Loading, empty, error, success | Autosave for drafts. After publishing, a change of time says "{n} people will be told" before saving. Postponing without a date says "Paid attendees can cancel for a full refund. Without a new date in 90 days the event is cancelled and refunded" |
 | Small screen | One section at a time |
 | Accessibility extras | None beyond the default |
 | Analytics events | `event_published` with kind and format |

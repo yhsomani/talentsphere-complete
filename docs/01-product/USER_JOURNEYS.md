@@ -619,7 +619,7 @@ flowchart LR
 | 8 | Charges for a small premium group | Shows what stays free; handles payment and cancellation | COM-F07, PAY-F04 | Members do not feel sold |
 
 **Main alternative.** A private community for one institution, with membership from its records (ORG-F07, COM-F06).
-**Failure and recovery.** Imran must stop. He passes ownership to a named person who accepts. If no owner answers for 60 days (config), members are asked, and the community becomes read-only rather than being deleted.
+**Failure and recovery.** Imran must stop. He passes ownership to a named person who accepts. If no owner answers for 60 days (config), moderators are offered ownership and then members are asked; if nobody takes over, the community becomes read-only rather than being deleted (COM-B04).
 **End state.** Active members, reusable answers, fair rules.
 **Evidence of success.** Share of questions with an accepted answer; time to first answer; returning members; removed posts upheld on appeal.
 **Releases.** R3: steps 1 to 7. R5: step 8.

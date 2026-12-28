@@ -14,7 +14,7 @@ The operations of PRJ-F01 and PRJ-F04 belong to R1.
 | PRJ-P04 | `PATCH /v1/projects/{projectId}` | Change content or visibility | USR + OWN, or PTY with `edit` for content | Changed fields | 200 project | 403 on visibility by a member; 409 when restricted | V |
 | PRJ-P05 | `POST /v1/projects/{projectId}/publish` | Publish | USR + OWN `projects.project.publish` | `visibility`, `rights_confirmed` true, `rights_text_version` | 200 project | 422 missing items, listed by field | IK, audit `project.published` |
 | PRJ-P06 | `POST /v1/projects/{projectId}/archive` | Take down | USR + OWN | — | 200 project | 409 not published | — |
-| PRJ-P07 | `DELETE /v1/projects/{projectId}` | Delete | USR + OWN | — | 204 | 409 when restricted by an open case | V, audit `project.deleted` |
+| PRJ-P07 | `DELETE /v1/projects/{projectId}` | Delete | USR + OWN | — | 204; with members, ownership is offered to those with `manage` for 30 days (PRJ-F05) | 409 when restricted by an open case | V, audit `project.deleted` |
 | PRJ-P08 | `POST /v1/projects/{projectId}/assets` | Attach an uploaded file | OWN or `edit` | `file_id`, `kind`, `caption?`, `alt_text?`, `is_decorative` | 201 asset | 409 scan not clean; 422 limit | — |
 | PRJ-P09 | `PATCH /v1/projects/{projectId}/assets/{assetId}` | Text or order | OWN or `edit` | `caption`, `alt_text`, `is_decorative`, `position` | 200 asset | — | V |
 | PRJ-P10 | `DELETE /v1/projects/{projectId}/assets/{assetId}` | Remove a file | OWN or `edit` | — | 204 | — | V |
@@ -62,7 +62,7 @@ The operations of PRJ-F01 and PRJ-F04 belong to R1.
 | PRJ-P52 | `POST /v1/contributions/{contributionId}/settle` | End a dispute by agreement | PTY: both must agree | `agreed_text?`, `outcome=renew,unconfirmed,withdraw` | 200; status changes when both sent the same outcome | 409 a case is open | IK, audit `contribution.settled` |
 | PRJ-P53 | `PUT /v1/me/portfolios/{portfolioId}/domain` | Own domain, R5; empty value removes it | USR + OWN | `domain` | 202 with DNS record | 402; 409 domain in use | RL-HEAVY, audit `portfolio.domain_changed` |
 | PRJ-P54 | `POST /v1/projects/{projectId}/team` | Turn teamwork on, end it, leave, or hand over | OWN; leave and accept: member; remove and cancel: `manage` | `action=start,end,leave,remove_member,cancel_invite,offer_ownership,accept_ownership`, `member_id?`, `create_conversation?` | 200 project | 409 | IK, audit on ownership |
-| PRJ-P55 | `POST /v1/projects/{projectId}/restore` | Restore a deleted project | USR + OWN | — | 200 `archived` | 409 after 30 days | — |
+| PRJ-P55 | `POST /v1/projects/{projectId}/restore` | Restore a deleted project | USR + OWN | — | 200 `archived` | 409 after 30 days, or a member took it over | — |
 
 Example, PRJ-P05:
 
@@ -106,7 +106,7 @@ POST /v1/me/portfolios/0193a1c0-3333-7000-8000-000000000001/links
 | PRJ-V01 | `projects.project.published` | PRJ-P05, or a published project's skills, assets or links change | `project_id, owner_account_id, visibility, skill_ids, has_asset, has_link, has_checked_source, version` | SKL: E1 for the skills when `has_asset` or `has_link`. PLT: index by visibility. SOC: offers sharing, posts nothing by itself. CAR (added consumer): completes linked plan items | Consumers read the visibility again before showing |
 | PRJ-V02 | `projects.contribution.confirmed` | Status `confirmed` | `contribution_id, project_id, person_account_id, confirmer_account_id, relation, skill_ids, is_mutual, confirmed_at` | SKL: E2. PRO: shows the line | SKL keys on contribution and `confirmed_at` |
 | PRJ-V03 | `projects.contribution.withdrawn` (added) | A confirmed contribution is edited, disputed, withdrawn or restricted, or its confirmer is erased | `contribution_id, person_account_id, reason=edited,disputed,withdrawn,restricted,confirmer_erased` | SKL: stops the E2 evidence and publishes SKL-V02. PRO: removes the line | Wins over an earlier PRJ-V02 by `occurred_at` |
-| PRJ-V04 | `projects.project.unpublished` (added) | Archived, deleted, restricted, or visibility narrowed | `project_id, owner_account_id, status, visibility` | PLT: removes from the index within 5 minutes. SKL: ends E1 from the project. SOC: shows "no longer available" | Priority queue |
+| PRJ-V04 | `projects.project.unpublished` (added) | Archived, deleted, restricted, or visibility narrowed | `project_id, owner_account_id, status, visibility` | PLT: removes from the index within 5 minutes. SKL: ends E1 from the project; E2 of confirmed contributors stays (PRJ-F05). SOC: shows "no longer available" | Priority queue |
 
 ## CAR — Career development
 

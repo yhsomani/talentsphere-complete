@@ -46,7 +46,7 @@ stateDiagram-v2
   draft --> deleted
   archived --> deleted
   published --> deleted
-  deleted --> archived: restored within 30 days
+  deleted --> archived: restored within 30 days, or taken over by a member
   deleted --> [*]: removed after 30 days
 ```
 
@@ -180,7 +180,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F01.R6 | Offer visibility `only_me`, `link`, `signed_in` and `public`, with `only_me` as the default, and apply the narrower of this value and the profile rule. |
 | PRJ-F01.R7 | Create at most one draft for each source record (guided project, contract, competition entry), even when the source event arrives twice. |
 | PRJ-F01.R8 | Remove an archived, deleted or restricted project from search and public pages within 5 minutes (config) and publish PRJ-V04. |
-| PRJ-F01.R9 | Keep a deleted project recoverable by its owner for 30 days, then remove its text and files. |
+| PRJ-F01.R9 | Keep a deleted project recoverable by its owner for 30 days, then remove its text and files, subject to the offer and the kept statements of PRJ-F05. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F01.A3 | Given AI use `assisted` with an empty note, when the owner publishes, then publishing is refused with an error on the note field. | PRJ-F01.T3 | API |
 | PRJ-F01.A4 | Given the same LRN-V04 event is delivered twice, when both are processed, then one draft exists. | PRJ-F01.T4 | integration |
 | PRJ-F01.A5 | Given a signed-in person who is not the owner, when they change a project they can read, then the answer is 403, or 404 when it is `only_me`. | PRJ-F01.T5 | security |
-| PRJ-F01.A6 | Given a published project, when the owner deletes it, then the page answers "not found", evidence built from it is withdrawn, and the owner can restore it for 30 days. | PRJ-F01.T6 | E2E |
+| PRJ-F01.A6 | Given a published project, when the owner deletes it, then the page answers "not found", the owner's evidence and all E1 evidence from it are withdrawn while other members' confirmed E2 stays, and the owner can restore it for 30 days unless a member has taken it over. | PRJ-F01.T6 | E2E |
 | PRJ-F01.A7 | Given a keyboard and screen reader, when a person completes and publishes the form, then every step, upload and error is reachable and announced. | PRJ-F01.T7 | accessibility |
 
 ### PRJ-F02 Portfolio site
@@ -345,7 +345,7 @@ This is a light shared plan, not a project-management product. It exists so that
 | Permissions | `manage`: members, milestones, settings. `edit`: content and milestones. `view`: read. Only the owner publishes, deletes or hands over. |
 | Validation | 2 to 15 members with the owner (config). At most 50 milestones. Milestone title 3 to 120 characters, one responsible person, due date within 2 years. |
 | Errors | Invitee cannot be contacted: "This person can't be invited." Full team: the limit is stated. |
-| Edge cases | The owner's account closes: ownership is offered to members with `manage` access for 30 days; if none accepts, each member keeps their own accepted contribution text and the project is removed. Two members move the same milestone: the later one sees the conflict and chooses. |
+| Edge cases | The owner's account closes: ownership is offered to members with `manage` access for 30 days; if none accepts, each member keeps their own accepted contribution text and the project is removed. The same offer is made when the owner deletes the project. Two members move the same milestone: the later one sees the conflict and chooses. |
 | Depends on | PRJ-F01, MSG-F04. |
 | Integrations (INT and event IDs) | INT-40; consumes EVT-V04 for team results; INT-14 |
 | Screens / Data / API | PRJ-S08 / PRJ-E02, PRJ-E06 / PRJ-P27, PRJ-P28, PRJ-P35, PRJ-P36, PRJ-P37, PRJ-P50, PRJ-P54 |
@@ -357,6 +357,7 @@ This is a light shared plan, not a project-management product. It exists so that
 | PRJ-F05.R3 | Remind the responsible person 2 days before the due date (config) and once after it, and never notify the whole team about one person's late date. |
 | PRJ-F05.R4 | Draft a contribution statement for each member from their finished milestones, for that member to edit; never publish it without their acceptance. |
 | PRJ-F05.R5 | Move ownership only after the new owner accepts. |
+| PRJ-F05.R6 | Offer a deleted or closing owner's project with members to those with `manage` access for 30 days (config); if nobody accepts, remove its content but keep each member's confirmed statement and its E2 evidence, marked "Project no longer available" |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -364,6 +365,7 @@ This is a light shared plan, not a project-management product. It exists so that
 | PRJ-F05.A2 | Given a member with `view` access, when they move a milestone, then the answer is 403 and nothing changes. | PRJ-F05.T2 | security |
 | PRJ-F05.A3 | Given a team with one place left, when two invitations are accepted at once, then one is accepted and the other is told the team is full. | PRJ-F05.T3 | API |
 | PRJ-F05.A4 | Given a phone or a keyboard only, when a member moves a milestone through the menu, then the move works and is announced. | PRJ-F05.T4 | accessibility |
+| PRJ-F05.A5 | Given a project with a confirmed contributor, when the owner deletes it and nobody takes it over, then the contributor's E2 evidence remains and the statement is marked "Project no longer available" | PRJ-F05.T5 | integration |
 
 ### PRJ-F06 Project review and feedback
 

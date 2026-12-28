@@ -382,7 +382,7 @@ The ledger is what makes the platform different, so it accepts facts only from t
 | Rules | SKL-B18 |
 | Input | Filters |
 | Output | Trend, table, CSV download, method text |
-| Permissions | Public summary; filters for signed-in people; CSV needs an entitlement (PAY-F04) |
+| Permissions | Public summary; filters for signed-in people; the CSV file needs `skills.demand.read` (organization or staff) and, for an organization, an entitlement (PAY-F04) |
 | Validation | Period of 1 to 36 months; one country at a time |
 | Errors | "Not enough data for this place. Try a wider area" |
 | Edge cases | One employer posts most of the roles: the label drops to "Low confidence" when one employer holds more than 40% (config). Figures cover posts on TalentSphere only, and the page says so |
@@ -396,12 +396,14 @@ The ledger is what makes the platform different, so it accepts facts only from t
 | SKL-F07.R2 | Suppress every cell below the floor in SKL-B18, including in downloads and in totals that would reveal it |
 | SKL-F07.R3 | Count a post once per month even if it is reposted, distributed or promoted |
 | SKL-F07.R4 | State on the page that figures describe posts on the platform, not the whole labour market |
+| SKL-F07.R5 | Give the figures file only to a holder of `skills.demand.read` in an organization or staff context, with the plan entitlement for an organization |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | SKL-F07.A1 | Given a skill with 29 posts, when the page or CSV is opened, then the figure is suppressed in both | SKL-F07.T1 | API |
 | SKL-F07.A2 | Given one job distributed to three channels, when the snapshot runs, then it counts once | SKL-F07.T2 | integration |
 | SKL-F07.A3 | Given one employer holds 60% of the posts, when the figure is shown, then confidence is "Low" with the reason | SKL-F07.T3 | unit |
+| SKL-F07.A4 | Given an organization member without `skills.demand.read`, when they ask for the file, then the answer is 403 | SKL-F07.T4 | security |
 
 ## ASM — Assessment and practice
 

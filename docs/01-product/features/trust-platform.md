@@ -1089,6 +1089,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `course_review_decision` | Call, LRN-F12 | Instructor | App, email | No | transaction |
 | `course_published` | LRN-V01 | Followers of the instructor | App, D | Off | learning |
 | `training_assigned` | ORG-V04 | Employee | App, email | No | transaction |
+| `cohort_cancelled` | LRN-V06 | Members and staff of the cohort | App, email | No | transaction |
+| `course_withdrawn` | LRN-V07 | Learners with access | App, email | No | transaction |
 | `goal_next_step` | CAR-V01, CAR-V02 | Person | App | Off | learning |
 | `outcome_check_in` | CAR-V03, and call at 30, 90 and 180 days | Person with a goal | App, email | Off | learning |
 | `connection_request` | Call, SOC-F01 | Person asked | App, D | Off | social |
@@ -1099,15 +1101,19 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `message_received` | MSG-V01 | Participant | App, push; email after 30 minutes unread | Off | social |
 | `message_request` | Call, MSG-F02 | Person asked | App, D | Off | social |
 | `community_joined` | COM-V01 | New member, moderators if approval is needed | App | Off | community |
+| `community_ownership_offer` | Call, COM-F01 | Moderators, then members | App, email | Off | community |
 | `answer_accepted` | COM-V02 | Answer author | App | Off | community |
 | `thread_activity` | Call, COM-F02 | Follower of the thread | App, D | Off | community |
 | `event_published` | EVT-V01 | Followers and community members | App, D | Off | community |
 | `event_registration` | EVT-V02 | Attendee | App, email with calendar file | No | transaction |
 | `event_reminder` | Call, EVT-F02, 24 hours and 15 minutes before | Attendee | App, email, push | Off | community |
 | `event_cancelled` | EVT-V05 | Attendee | App, email, push | No | transaction |
+| `event_changed` | EVT-V06 | Registered people | App, email, push | No | transaction |
+| `registration_decided` | Call, EVT-F02, also when no answer came in time | Person who asked | App, email | No | transaction |
 | `event_result` | EVT-V04 | Participant | App, email | Off | community |
 | `project_confirmation_request` | Call, PRJ-F04 | Named collaborator | App, email | Off | social |
 | `project_published` | PRJ-V01 | Co-contributors | App | Off | social |
+| `project_handover_offer` | Call, PRJ-F05 | Members with `manage` access | App, email | No | transaction |
 | `booking_confirmed` | MNT-V01 | Mentee, mentor | App, email with calendar file | No | transaction |
 | `session_reminder` | Call, MNT-F03, 24 hours and 15 minutes before | Mentee, mentor | App, push; email at 24 hours | Off | learning |
 | `session_follow_up` | MNT-V02 | Mentee, mentor | App, email | Off | learning |

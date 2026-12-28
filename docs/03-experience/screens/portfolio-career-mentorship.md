@@ -32,7 +32,7 @@ flowchart LR
 | Sections and components | Drafts from finished work (CMP-23); tabs Projects, Portfolios, Requests to me (CMP-20); rows with title, status, visibility, evidence, confirmation state (CMP-25, CMP-32, CMP-36) |
 | Data | PRJ-E01, PRJ-E02, PRJ-E05 |
 | Actions | Add (PRJ-P02), archive (PRJ-P06), delete (PRJ-P07), restore (PRJ-P55), list (PRJ-P01, PRJ-P12, PRJ-P34), new portfolio (PRJ-P13) |
-| Validation | Delete asks for confirmation and names lost evidence (PAT-08) |
+| Validation | Delete asks for confirmation and names lost evidence; with members it says that those with `manage` access are offered the project and that confirmed statements stay (PAT-08) |
 | States | Empty: "Show something you made, fixed, organized or cared for. It does not need a file." Action: "Add project" |
 | Small screen | Cards; actions in a menu |
 | Accessibility extras | Status is text, not only colour |
