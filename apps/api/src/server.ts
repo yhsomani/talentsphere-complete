@@ -2498,6 +2498,7 @@ export async function buildApp(
     mayProfileCandidate,
     assertMayProfileCandidate,
     activityEventsFor: (userId) => activityEventsByUserId.get(userId),
+    candidateInStealth,
     candidateSegmentationsById,
     usersById,
     profilesByUserId,
@@ -2508,7 +2509,6 @@ export async function buildApp(
     applicationsById,
     assessmentSessionsByCandidateId,
     skillFreshnessByCandidateId,
-    userSettingsByUserId,
   });
 
   // =========================================================================
