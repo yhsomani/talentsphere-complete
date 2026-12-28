@@ -39,7 +39,7 @@ Every signed-in person holds a base set of permissions without a role (section 9
 | Visitor | Not signed in | Read P0 Public pages, verify a credential, register, report illegal content | Rate limits by IP address |
 | Adult | 18 or older | The full base set, and any capability | Declared date of birth at registration; a stronger check where a capability or payment needs it |
 | Supervised minor | 13 to 17, from R3, with active guardian consent | The reduced base set | Declared date of birth, verified guardian link (`IDN-E12`), consent record |
-| Restricted account | A person under a sanction | Read own data, export, appeal, contact support, pay what is owed, withdraw applications. Every other write is refused | `TRS-E03` action in force |
+| Restricted account | A person under a sanction | Read own data, export, appeal, contact support, pay what is owed, withdraw applications, and answer an open offer or interview. Submitted applications are kept and the employer is never told of the restriction. Every other write is refused | `TRS-E03` action in force |
 | Account in deletion | A person who asked for deletion | Cancel the request within the cooling-off time, download the export | `IDN-E11` state |
 
 No adult acts or gives consent for another adult: a helper, relative or staff member cannot answer a consent, apply or share in a person's name. The guardian of a supervised minor (section 3.3) is not this case. Whether a helper may be named, for which actions and how the record shows who acted, is not decided, so no such role or delegation exists.
@@ -67,6 +67,7 @@ Rules for all capabilities:
 
 - Gaining, suspending and losing a capability writes an audit entry. The person is told the reason and how to appeal.
 - An automatic suspension lasts at most 72 hours (config) without a human decision (GEN-B26).
+- A suspended `candidate` capability, or a restricted account, keeps submitted applications and can still answer an open offer or interview (with step-up to accept). On permanent closure the neutral withdrawal above applies.
 - Suspension stops new activity first. It does not cut off people who have paid or are in the middle of something, unless safety requires it.
 - A capability is never a statement of quality. Evidence levels and credentials do that.
 
@@ -90,7 +91,7 @@ A guardian sees which features are on, who can contact the minor, enrolled cours
 | --- | --- | --- |
 | Unverified | Set up, invite up to 10 members (config), prepare drafts | Publish jobs, contact candidates, issue credentials, receive money (GEN-B30) |
 | Verified | Everything that their roles and the plan allow | — |
-| Restricted | Read, answer existing candidates, refund, export | Publish, search candidates, start outreach, issue, receive payouts |
+| Restricted | Read own records other than candidate applications, refund, export without candidate data | Publish, search candidates, start outreach, issue, receive payouts, open, answer or decide running applications (they are paused, JOB-F06.R9) |
 | Closed | An owner downloads the export for 30 days (config) | Everything else |
 
 Every organization has at least one `org_owner` (GEN-B34). The last owner cannot leave, be removed or be downgraded before passing ownership on. An organization with more than 10 members (config) is asked to name a second owner.
@@ -126,7 +127,7 @@ flowchart TD
 | Step | Input | Rule |
 | --- | --- | --- |
 | 1 Identity | Session, token or client credential | Expired, revoked or wrong-audience credentials fail |
-| 2 Age and restriction | Age band, region, guardian consent, sanctions | Read from current data, not from the session |
+| 2 Age and restriction | Age band, region, guardian consent, sanctions | Read from current data, not from the session. Answering an open offer or interview is the exception of section 3.1 |
 | 3 Active context | `X-Acting-Context` | The membership must be active. A context that the person does not hold fails. The server never falls back to another context |
 | 4 Permission | Grants of that context only | A deny in an organization policy wins over an allow in a role |
 | 5 Scope and unit | `org_id`, `unit_id`, job, course, client | `org_id` in the path, the context and the record must be equal |

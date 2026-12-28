@@ -24,7 +24,7 @@ A project is a piece of work described well enough that another person can judge
 | PRJ-B10 | A change to the statement, role, dates or skills of a confirmed contribution cancels the confirmation, which must be asked for again. | A confirmation covers exact words |
 | PRJ-B11 | A disputed contribution stops counting as evidence at once. The parties have 14 days (config) to agree. After that either may ask staff for review. If staff cannot establish the facts, the contribution stays unconfirmed. | Staff cannot always know who did what |
 | PRJ-B12 | Repository and deployment signals are indicators. They are shown as facts with a check date and the sentence "These signals do not prove authorship". They never raise an evidence level above E1. | Commit names can be set by anyone, and a repository can be copied |
-| PRJ-B13 | A private portfolio link expires after 30 days by default, 180 days at most (config), and can be withdrawn at any time. | A shared link leaks over time |
+| PRJ-B13 | A private portfolio link expires after 30 days by default, 180 days at most (config), and can be withdrawn at any time. The page says before sharing that withdrawal stops later access but cannot undo what was already read. | A shared link leaks over time |
 | PRJ-B14 | View counts leave out the owner, known robots and repeat views from one viewer within 24 hours. The owner sees counts and days, never who viewed. | Useful signal without tracking people |
 | PRJ-B15 | A person can have 3 portfolios and 100 projects (config). A project can hold 20 assets of up to 50 MB each and one video of up to 500 MB (config). | Starting assumptions on storage cost |
 | PRJ-B16 | Project feedback has three parts: what works, what I question, one next step. It has no score and is never evidence. | Feedback helps a person improve; scores would turn it into rating |
@@ -225,6 +225,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F02.R6 | Show the owner daily counts for 90 days by portfolio, project and link, without viewer names, addresses or organizations. |
 | PRJ-F02.R7 | From R5, serve a portfolio on a domain only after a DNS check succeeds, repeat the check weekly, and stop serving there after 14 days of failed checks with two notices before. |
 | PRJ-F02.R8 | Lock a passcode-protected link for 15 minutes after 10 wrong passcodes (config). |
+| PRJ-F02.R9 | say before a portfolio or private link is shared that withdrawing it stops later access but cannot undo what was already read |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -234,6 +235,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F02.A4 | Given the owner saves two portfolios with the same page name from two devices at once, when both arrive, then one succeeds and the other receives 409 `duplicate`. | PRJ-F02.T4 | API |
 | PRJ-F02.A5 | Given the owner opens the page 5 times and one visitor opens it twice within an hour, when counts are read, then the count is 1. | PRJ-F02.T5 | unit |
 | PRJ-F02.A6 | Given each theme with the darkest and lightest accepted accent, when the page is checked, then no contrast, heading or focus fault is found. | PRJ-F02.T6 | accessibility |
+| PRJ-F02.A7 | Given a new private link / When the person is about to share it / Then the warning of PRJ-F02.R9 is shown | PRJ-F02.T7 | UI |
 
 ### PRJ-F03 Source and deployment links
 

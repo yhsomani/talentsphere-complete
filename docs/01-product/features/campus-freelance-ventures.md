@@ -41,7 +41,7 @@ CAM takes a student from study to work and shows an institution what really happ
 | CAM-B27 | The strongest penalty for missed rounds is exclusion from the next 1 to 3 drives (config). An appeal suspends the penalty until it is decided | One bad week must not end a career start |
 | CAM-B28 | People aged 13 to 17 see no employers, posts, applications, adverts or adult strangers in the explorer, and nobody can search for them | Shared rule for minors |
 | CAM-B29 | Explorer reflections are visible only to the student. A guardian and a school see completion, not text | Honest thinking needs privacy |
-| CAM-B30 | An appeal is decided by a person who did not take the original decision, within 5 working days (config), with written reasons | Fair process |
+| CAM-B30 | An appeal is decided by a person who did not take the original decision, within 5 working days (config), with written reasons. Where the institution has nobody else who can decide, platform staff check the process and the reasons and never make the choice about a candidate | Fair process |
 | CAM-B31 | A trainee always has one programme owner and one named supervisor for the current rotation | Rotations otherwise leave people without support |
 | CAM-B32 | Slots are given by a method shown to students: registration order, random, or by programme group. No method uses marks or fit | No hidden ranking |
 | CAM-B33 | An officer may grant an eligibility exception or decide a "cannot be checked" case by hand, with a written reason. The drive page shows how many exceptions were granted | Records are sometimes wrong or late; the count keeps exceptions honest |
@@ -455,7 +455,7 @@ With a verified employer, a drive wraps the employer's own posting and pipeline,
 | Permissions | Set-up: `campus.drive.manage`; opening: `campus.drive.publish`; exceptions: `campus.eligibility.override`; rounds, slots, attendance and removal: `campus.participation.manage`; policy: `campus.policy.manage`; appeals: `campus.appeal.decide`, not the first decider. Employer: `campus.drive.participate` and REC permissions on its posting. Student: `campus.drive.join` |
 | Validation | At least one role, programme and batch; deadline at least 48 hours after publishing (config); marks with their scale; rounds in time order; policy rules without contradiction |
 | Errors | "You can't register: this drive needs 60% and your record shows 58.4%. Ask for a record check" |
-| Edge cases | A record changes before the deadline: the new value applies. It changes later: the registration stays and the officer decides. Offer withdrawn by the employer: the student is free again, limits caused by it end, and closed registrations reopen where the drive still accepts. Two offers at once: both stay open until the student decides; of two acceptances within a moment the first by time stands and the second is refused with the policy as reason. Posting closed by TRS: registration stops |
+| Edge cases | A record changes before the deadline: the new value applies. It changes later: the registration stays and the officer decides. Offer withdrawn by the employer: the student is free again, limits caused by it end, and closed registrations reopen where the drive still accepts, with their linked applications (CAM-F05.R12). Two offers at once: both stay open until the student decides; of two acceptances within a moment the first by time stands and the second is refused with the policy as reason. Posting closed by TRS: registration stops |
 | Depends on | ORG-F07, REC-F02, JOB-F05 |
 | Integrations | INT-24, INT-25; consumes JOB-V02, JOB-V03, JOB-V04, REC-V01, REC-V03, REC-V04, REC-V05, ORG-V05; produces CAM-V03, CAM-V04 |
 | Screens / Data / API | CAM-S11, CAM-S12, CAM-S13, CAM-S14, CAM-S16, CAM-S17, CAM-S18, CAM-S27 / CAM-E06, CAM-E07, CAM-E08, CAM-E10, CAM-E12, CAM-E13 / CAM-P24, CAM-P25, CAM-P26, CAM-P27, CAM-P28, CAM-P29, CAM-P34, CAM-P35, CAM-P37, CAM-P38, CAM-P39, CAM-P40, CAM-P41, CAM-P42, CAM-P43, CAM-P48, CAM-P49, CAM-P74 |
@@ -487,6 +487,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.R9 | accept an appeal within 7 days (config) of a decision and block the first decider from deciding it |
 | CAM-F05.R10 | show round results of a registered employer from REC only, after the employer releases them; officers cannot change them |
 | CAM-F05.R11 | when an employer withdraws an accepted offer before the start, free the student and reopen each registration that this acceptance closed, while the drive still accepts; list the others with the reason |
+| CAM-F05.R12 | when a participation is restored after a withdrawn offer or an upheld appeal, reopen its linked application with the same content and tell the employer that the platform or the institution reopened it; a student with another active application for the post is not given a second one |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -498,6 +499,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.A6 | Given an unregistered employer, when the officer exports the list, then a student who did not agree is missing from it and the export is audited | CAM-F05.T6 | security |
 | CAM-F05.A7 | Given an officer applied a penalty, when the same officer sends a decision on the appeal, then 403 is returned | CAM-F05.T7 | security |
 | CAM-F05.A8 | Given two registrations ended by an acceptance, when the employer ends that offer and one drive is still open, then that registration is active again and the other is listed as closed | CAM-F05.T8 | integration |
+| CAM-F05.A9 | Given a student whose participation is restored in an employer pipeline / When the employer opens the drive / Then the student is listed once, with who reopened the application | CAM-F05.T9 | integration |
 
 ### CAM-F06 Student placement workspace
 

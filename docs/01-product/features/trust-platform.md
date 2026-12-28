@@ -39,7 +39,7 @@ TRS decides policy outcomes. The domain that owns the subject carries them out. 
 | TRS-B23 | Data requests are answered within 30 days (config). Requests from a new device or after a changed contact detail wait for an identity check first | Assumption for counsel; prevents theft of data by request |
 | TRS-B24 | A legal hold names the records, the reason and the reviewer, and is reviewed every 180 days (config). The person is told unless the law forbids it | Holds must not become endless storage |
 | TRS-B25 | A transparency report is published every 6 months (config). Counts under 10 are shown as "fewer than 10" | Public accountability with a privacy floor |
-| TRS-B26 | When an organization is restricted, candidates keep their applications, learners keep paid access and credential holders keep verification. The organization alone loses the ability to act | Innocent people must not pay |
+| TRS-B26 | When an organization is restricted, candidates keep their applications, learners keep paid access and credential holders keep verification. The organization alone loses the ability to act, and its running applications are paused (JOB-F06.R9). A permanent ban whose appeal time has ended, or the closing of an insolvent organization, ends undecided applications (JOB-F06.R10) | Innocent people must not pay |
 | TRS-B27 | A block takes effect at once in both directions across profile, messages, invitations, bookings and suggestions, and is never disclosed. Contact needed for a running application, contract or booking continues only in its context thread, and the person is offered another contact | Safety first, without breaking obligations |
 | TRS-B28 | Reporting in bad faith is itself a violation, but only after three reports closed as knowingly false in 90 days (config), decided by a person | Protects honest mistakes |
 | TRS-B29 | Data is given to an authority only for a written, lawful and specific demand checked by privacy staff and approved by a second person. The narrowest set is given and counted in the transparency report | Protection against overreach |
@@ -87,9 +87,9 @@ Clocks run all day, every day. They start when the report is received. "First ac
 | `suspend_feature` | One capability is off, for example posting, messaging new people, publishing jobs, selling | 1 to 90 days | `suspend_feature` | `trust.case.decide` |
 | `hold_payout` | Payouts wait; the reason and review date are shown | At most 30 days, renewable once | `suspend_feature` for payouts, carried out by PAY | `payments.payout.hold` |
 | `revoke_verification` | A verified label or credential status is withdrawn | Until verified again | A call to the owner, ORG or CRD | `organizations.verification.decide` or `credentials.credential.revoke` |
-| `suspend_account` | Read-only account; data export, running paid obligations and appeal stay open | 1 to 90 days | `restrict_account` with an end | `identity.account.restrict` |
-| `restrict_organization` | The organization cannot publish, contact or issue | 1 to 90 days | `restrict_organization` with an end | `organizations.organization.restrict`, two people |
-| `ban` | The account or organization is closed permanently and may not return | Permanent | `restrict_account` or `restrict_organization` without an end | As above, two people (TRS-B08) |
+| `suspend_account` | Read-only account; data export, running paid obligations, answering an open offer or interview (access control §3.1) and appeal stay open | 1 to 90 days | `restrict_account` with an end | `identity.account.restrict` |
+| `restrict_organization` | The organization cannot publish, contact, issue or open candidate applications (JOB-F06.R9) | 1 to 90 days | `restrict_organization` with an end | `organizations.organization.restrict`, two people |
+| `ban` | The account or organization is closed permanently and may not return. For an organization, undecided applications end after the appeal time (JOB-F06.R10) | Permanent | `restrict_account` or `restrict_organization` without an end | As above, two people (TRS-B08) |
 
 ### TRS actions that need two people
 
@@ -97,7 +97,7 @@ The second person holds the same permission, is not the requester and sees the e
 
 | Action | Permission | Extra condition |
 | --- | --- | --- |
-| Permanent ban of a person or an organization; any restriction of an organization | `identity.account.restrict`, `organizations.organization.restrict` | A case decision exists |
+| Permanent ban of a person or an organization; any restriction of an organization; closing an insolvent organization with evidence | `identity.account.restrict`, `organizations.organization.restrict` | A case decision exists |
 | Publication of a changed setting | `trust.config.publish` | Specialist consulted for a critical setting (TRS-B20) |
 | Switching on or widening a feature flag | `trust.flag.manage` | None |
 | Publication of a policy document | `trust.policy.publish` | Counsel's reference recorded |
@@ -1129,6 +1129,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `organization_verified` | ORG-V01 | Owners, admins | App, email | No | transaction |
 | `organization_restricted` | ORG-V02 | Owners, admins | App, email | No | security |
 | `membership_changed` | ORG-V03 | Member | App, email | No | transaction |
+| `application_closed_without_decision` | JOB-F06.R10 | Candidate | App, email | No | transaction |
+| `candidates_reassigned` | ORG-V03, REC-F08.R6 | New owner of the candidates | App, email | No | transaction |
 | `order_receipt` | PAY-V01 | Buyer | App, email | No | transaction |
 | `refund_completed` | PAY-V02 | Buyer | App, email | No | transaction |
 | `payment_failed` | Call, PAY-F02, PAY-F04 | Buyer, billing manager | App, email | No | transaction |
@@ -1390,6 +1392,7 @@ Storage limits (config): person 2 GB, instructor 100 GB, organization by plan, s
 | PLT-F06.R7 | Block publication of a video without the captions that PLT-B23 asks for, and say which video |
 | PLT-F06.R8 | Erase original, renditions, extracted text and caches within 24 hours of deletion, and files without a reference after 30 days |
 | PLT-F06.R9 | Show used and available storage and warn at 80% and 100% |
+| PLT-F06.R10 | after an upheld privacy report, replace the file in every application snapshot that holds it by "Removed for privacy", refuse to open it, and leave the application's stage unchanged (pending counsel confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1400,6 +1403,7 @@ Storage limits (config): person 2 GB, instructor 100 GB, organization by plan, s
 | PLT-F06.A5 | Given a person without access to an application, when they ask for a link to its résumé, then the answer is "not found" | PLT-F06.T5 | security |
 | PLT-F06.A6 | Given a paid course with one video without checked captions, when it is submitted, then the course page names the video and stops | PLT-F06.T6 | E2E |
 | PLT-F06.A7 | Given a deleted file, when 24 hours have passed, then neither original nor rendition can be fetched | PLT-F06.T7 | integration |
+| PLT-F06.A8 | Given a file in a snapshot that shows another person's data / When a privacy report is upheld / Then the hiring team sees "Removed for privacy", the file cannot be opened and the stage is the same | PLT-F06.T8 | security |
 
 ### PLT-F07 AI service
 

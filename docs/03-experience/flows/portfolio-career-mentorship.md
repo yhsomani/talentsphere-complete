@@ -227,7 +227,7 @@ flowchart TD
 **Entry / exits:** PRJ-S01 / PRJ-S05  
 **Route:** /profile/portfolios/{portfolioId}/edit · **Features:** PRJ-F02 · **Actions:** Save (PRJ-P14), publish (PRJ-P15), unpublish (PRJ-P16), delete (PRJ-P49), links (PRJ-P18, PRJ-P19, PRJ-P20), views (PRJ-P22), domain from R5 (PRJ-P53)  
 **Inputs:** 11 field(s) · **Validation:** Field constraints in source.  
-**States:** Empty views: 'No views yet. Your own visits are not counted.' New link: shown once with 'Copy'
+**States:** Empty views: 'No views yet. Your own visits are not counted.' New link: shown once with 'Copy' Before publishing or creating a link: 'Withdrawing it stops later access. It cannot undo what was already read.'
 
 ```mermaid
 flowchart TD

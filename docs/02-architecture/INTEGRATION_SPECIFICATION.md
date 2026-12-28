@@ -643,7 +643,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Data contract | Posting call: `drive_id`, `institution_id`, `eligible_batch_ids` uuid[], `opens_at`, `closes_at`. From REC events CAM uses `application_id`, `candidate_status`, `offer_id`. CAM-V04: `drive_id` uuid · `participation_id` uuid · `account_id` uuid · `institution_id` uuid · `outcome` enum(placed, not_placed, opted_out, offer_declined) · `offer_id`? uuid · `recorded_at` |
 | Permissions | The placement office sees status and rounds of its own students in its own drives. It does not see scorecards, notes, or applications made outside drives |
 | Consent | A student agrees when they register for a drive. The notice names what the institution and the employer see |
-| Expected behaviour | 1. REC maps drive rounds to pipeline stages.<br>2. CAM shows round results when the employer releases them to the whole round.<br>3. An accepted offer applies the institution's one-offer policy: CAM asks JOB to withdraw the student from other drives of that institution, after the student has seen the consequence and confirmed the acceptance.<br>4. The policy never touches applications made outside drives |
+| Expected behaviour | 1. REC maps drive rounds to pipeline stages.<br>2. CAM shows round results when the employer releases them to the whole round.<br>3. An accepted offer applies the institution's one-offer policy: CAM asks JOB to withdraw the student from other drives of that institution, after the student has seen the consequence and confirmed the acceptance.<br>4. The policy never touches applications made outside drives.<br>5. When a participation is restored after a withdrawn offer or an upheld appeal, CAM asks JOB to reopen the linked application with the same content; JOB-V03 carries `reopened_by`, REC reactivates the same record and tells the employer that the platform or the institution reopened it (CAM-F05.R12) |
 | Timing | TM-2; round release by the employer |
 | Failure scenarios | Two offers are accepted at nearly the same time; an employer releases a round with missing results |
 | Recovery | The first accepted offer by time stands. For the second, REC refuses with the policy as the reason while the drive policy is active. Missing results block the release and are listed |
@@ -1772,7 +1772,7 @@ sequenceDiagram
   ORG->>ORG: State "restricted"
   ORG->>TRS: Action applied
   ORG-)JOB: ORG-V02 pauses all postings
-  ORG-)REC: ORG-V02 stops outreach and new offers
+  ORG-)REC: ORG-V02 stops outreach and offers, pauses running applications
   ORG-)CRD: ORG-V02 stops issuing, marks issuer
   ORG-)LRN: ORG-V02 stops new enrolments
   ORG-)PAY: ORG-V02 holds payouts
@@ -1783,15 +1783,17 @@ sequenceDiagram
   ORG->>JOB: Offer to resume postings
 ```
 
+A ban whose appeal time has ended, and the closing of an insolvent organization by two staff members, publish ORG-V02 with `level` closed. JOB and REC then end undecided applications (JOB-F06.R10): open interviews, tests and unanswered offers are cancelled, accepted offers are kept, and each candidate is told within 24 hours. No money claim is cancelled (insolvency pending counsel and finance confirmation).
+
 The payload of ORG-V02 is in [INT-59](#int-59-standing-of-an-organization). When a restriction ends, ORG publishes ORG-V02 again with `level` none.
 
 | Affected people | Protection |
 | --- | --- |
-| Applicants | Applications are paused, not rejected. They see "This employer is under review", can withdraw, and are warned not to pay or send documents |
+| Applicants | Applications are paused, not rejected: the employer cannot open or act on them, booked interviews are cancelled, offers cannot be accepted, and reply, test and offer dates move by the paused days. They see "This employer is under review", can withdraw, and are warned not to pay or send documents |
 | People with an accepted offer | Told at once with a support contact. The platform does not cancel the offer, because it is between them and the employer |
 | Learners with paid access | Keep access. If the course must close, they get a refund by INT-28 |
 | Holders of credentials | Credentials stay valid with the note "Issuer under review". Only a finding of false credentials revokes them |
-| Members of the organization | Read-only access and export of their own data |
+| Members of the organization | Read-only access and export of their own data, without candidate data |
 | Owners of the organization | Export of the organization's records stays available (ORG-F01) |
 
 | Reversal after appeal | What is restored |
@@ -1799,6 +1801,7 @@ The payload of ORG-V02 is in [INT-59](#int-59-standing-of-an-organization). When
 | Postings | Offered for resuming in one step; their end dates are extended by the time of the pause |
 | Payouts | Released in the next run |
 | Outreach, issuing, enrolment | Possible again at once |
+| Running applications | Opened to the hiring team again; reply, test and offer dates move by the paused days |
 | Public notes | Removed from all pages; the correction is sent to the same people who got the first notice |
 
 ### 8.7 Contract milestone

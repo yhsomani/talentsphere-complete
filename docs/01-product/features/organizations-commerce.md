@@ -50,7 +50,7 @@ The type selects which modules are offered and which verification evidence is as
 | ORG-B22 | A succession list is visible only to its named editors and viewers, needs a job-related reason per entry, never uses protected characteristics, and never changes how the system treats the person elsewhere. The person receives their own entry in a data export unless the law allows it to be withheld | Accountable planning |
 | ORG-B23 | Group statistics need at least 10 people in every shown cell (config, never below 10). Smaller cells, and any cell that would let one be worked out by subtraction, are suppressed | Shared privacy floor |
 | ORG-B24 | Removing a member ends their access in every session within 60 seconds. Personal learning, credentials and history stay with the person | Security, and personal ownership |
-| ORG-B25 | Closing an organization takes effect after 30 days (config) and can be cancelled in that time. It is refused while there are unpaid invoices, held funds, active placements or open offers | Obligations to others come first |
+| ORG-B25 | Closing an organization takes effect after 30 days (config) and can be cancelled in that time. It is refused while there are unpaid invoices, held funds, active placements, open offers, undecided applications, accepted offers not yet started, paid learners, booked sessions, open refunds or a seller balance. Two staff members can close an insolvent organization with evidence despite these; no claim is cancelled (pending counsel and finance confirmation) | Obligations to others come first |
 | ORG-B26 | Staff memberships need an adult account. Student records may refer to people aged 13 to 17 only when IDN-F09 is live and a guardian link is confirmed | Shared age decision |
 | ORG-B27 | An organization can see its own membership, student and workforce records. It cannot see that a member also belongs to another organization | Private affiliation |
 
@@ -76,7 +76,9 @@ stateDiagram-v2
   active --> closing: owner closes
   closing --> active: cancelled within 30 days
   closing --> closed: waiting period ends
-  restricted --> closed: staff decision
+  restricted --> closed: staff decision, or ban final after the appeal time
+  active --> closed: insolvent, two staff with evidence
+  restricted --> closed: insolvent, two staff with evidence
   closed --> [*]
 ```
 
@@ -204,7 +206,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | Preconditions | Verified email; second factor set up (IDN-F03) |
 | Trigger | "Create an organization" in the context switcher or on the employer or institution page |
 | Main flow | 1. Person enters name, type, country, website and their own position<br>2. System looks for verified organizations with the same website domain or a similar name in the country<br>3. No match is found, or the person says "This is a different organization"<br>4. System creates the organization, its root unit, the owner membership and default policies in one transaction<br>5. The person's context switches to the new organization and shows a setup list |
-| Alternative flows | **Match found:** the person can ask that organization's admins for access; the request reveals no member names. **Close:** owner confirms with step-up, sees what blocks closing, and starts the 30-day period; if there is another owner, that owner must agree first. **Export:** the owner asks for a copy of the organization's records in the settings, confirms with step-up and downloads it with its list of contents (ORG-F01.R8). **Cancel closing:** any owner, any time before the date |
+| Alternative flows | **Match found:** the person can ask that organization's admins for access; the request reveals no member names. **Close:** owner confirms with step-up, sees what blocks closing, and starts the 30-day period; if there is another owner, that owner must agree first. **Export:** the owner asks for a copy of the organization's records in the settings, confirms with step-up and downloads it with its list of contents (ORG-F01.R8). **Insolvent:** two staff members close it with evidence (ORG-F01.R9). **Cancel closing:** any owner, any time before the date |
 | Result | Organization `active`, verification `unverified`, one owner |
 | Rules | ORG-B01, ORG-B02, ORG-B03, ORG-B10, ORG-B25 |
 | Input | Name, type, country, website, size band, own position |
@@ -223,10 +225,11 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.R2 | Refuse a fourth unverified organization owned by one account with rule ID ORG-B01 |
 | ORG-F01.R3 | Compare the website's registrable domain and a normalized name with verified organizations in the same country and show up to 3 possible matches before creating |
 | ORG-F01.R4 | Generate a unique lower-case handle of 3 to 30 characters, and refuse reserved words |
-| ORG-F01.R5 | List every item that blocks closing, by type and count, and start the closing period only when there is none |
+| ORG-F01.R5 | List every item of ORG-B25 that blocks closing, by type and count, and start the closing period only when there is none, except as in ORG-F01.R9 |
 | ORG-F01.R6 | During `closing`, block new posts, orders and invitations, show the closing date to all members and let any owner cancel |
 | ORG-F01.R7 | At closing, end all memberships, publish ORG-V02 with level `closed`, and keep finance and hiring records by their retention class |
 | ORG-F01.R8 | Let an owner who holds `organizations.data.export` get a file of the organization's records with a list of its contents within 72 hours (config), also while the organization is restricted, unpaid or closing; include candidate records only with `recruitment.candidate.export` and student records only with `organizations.student.export`, and name in the list what was left out and why |
+| ORG-F01.R9 | let two staff members close an insolvent organization with evidence despite the blockers, cancel no claim, end undecided applications as in JOB-F06.R10 and keep accepted offers (pending counsel and finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -237,6 +240,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.A5 | Given an open offer, when an owner closes the organization, then closing is refused and the offer is listed | ORG-F01.T5 | integration |
 | ORG-F01.A6 | Given an `org_admin` who is not an owner, when they call close, then the answer is 403 | ORG-F01.T6 | security |
 | ORG-F01.A7 | Given an owner without `organizations.student.export`, when the export is ready, then it holds no student record and names the omission | ORG-F01.T7 | integration |
+| ORG-F01.A8 | Given an insolvent organization with unpaid invoices and undecided applications / When a second staff member approves the closing with evidence / Then it is closed, the applications are `closed`, and every invoice and claim is still recorded | ORG-F01.T8 | integration |
 
 ### ORG-F02 Members, invitations and roles
 

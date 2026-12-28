@@ -221,7 +221,7 @@ flowchart TD
 **Entry / exits:** JOB-S02, JOB-S11, REC-S20 / JOB-S06  
 **Route:** /jobs/{jobId}/{slug}/apply · **Features:** JOB-F05 · **Actions:** JOB-P22, JOB-P25, JOB-P26, JOB-P27, JOB-P29  
 **Input fields:** 10 · **Validation:** On each step and before the preview  
-**States:** No evidence: 'You have no evidence for these skills yet. You can apply without it.' Post changed: 'The employer changed this job on 12 January: city, start date.' Sent: 'Your application was sent. Example Foods plans to answer by 26 January.'
+**States:** No evidence: 'You have no evidence for these skills yet. You can apply without it.' Post changed: 'The employer changed this job on 12 January: city, start date.' Sent: 'Your application was sent. Example Foods plans to answer by 26 January.' Preview, before 'Submit': what a later withdrawal can and cannot undo, and what stays in the employer's record. File: remove other people's personal data first.
 
 ```mermaid
 flowchart TD
@@ -288,7 +288,7 @@ flowchart TD
 **Entry / exits:** JOB-S05, notifications / REC-S08, REC-S12, test in ASM, messages  
 **Route:** /applications/{applicationId} · **Features:** JOB-F06, REC-F05, REC-F12 · **Actions:** JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application)  
 **Input fields:** 7 · **Validation:** Reminder only 3 days after the reply date  
-**States:** Late: 'The employer planned to answer by 26 January. That date has passed.' Withdrawn: 'You withdrew. The employer can no longer open your résumé.'
+**States:** Late: 'The employer planned to answer by 26 January. That date has passed.' Withdrawn: 'You withdrew. The employer can no longer open your résumé.' Organization restricted: 'This employer is under review. Do not pay or send documents.' Ended by the platform: 'This application closed without a decision.'
 
 ```mermaid
 flowchart TD
@@ -757,7 +757,7 @@ flowchart TD
 **Entry / exits:** JOB-S12, REC-S01 / REC-S04, REC-S05, REC-S13  
 **Route:** /o/{orgHandle}/jobs/{jobId} (views Board and List) · **Features:** REC-F02, REC-F03 · **Actions:** REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67, REC-P07  
 **Input fields:** 8 · **Validation:** Bulk at most 100; a preview is always shown  
-**States:** Empty: 'No applications yet. The job has been open for 2 days.' Conflict: 'Asha moved this candidate to Interview at 10:42. Your move was not made.' Bulk: '58 of 60 will be rejected. 2 were never opened.'
+**States:** Empty: 'No applications yet. The job has been open for 2 days.' Conflict: 'Asha moved this candidate to Interview at 10:42. Your move was not made.' Bulk: '58 of 60 will be rejected. 2 were never opened.' Organization restricted: applications are paused. Paused by the candidate: moves, decisions and messages are off.
 
 ```mermaid
 flowchart TD
@@ -1002,7 +1002,7 @@ flowchart TD
 **Entry / exits:** REC-S04, REC-S05, REC-S09 / REC-S11, REC-S13  
 **Route:** /o/{orgHandle}/candidates/{candidateId}/decision · **Features:** REC-F06 · **Actions:** REC-P26, REC-P28, REC-P29, REC-P30  
 **Input fields:** 9 · **Validation:** REC-B04, REC-B15  
-**States:** After: 'You rejected this application. It is sent at 11:10. Undo.'
+**States:** After: 'You rejected this application. It is sent at 11:10. Undo.' One active member: a contest goes to platform staff.
 
 ```mermaid
 flowchart TD

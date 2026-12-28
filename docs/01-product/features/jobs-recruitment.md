@@ -28,7 +28,7 @@ The marketplace gives a job seeker work that is real, complete and current, and 
 | JOB-B10 | After the first submitted application these may change, and every active applicant is told what changed: higher pay, city, work mode, working hours, required skills, experience range, selection steps, earlier closing date | People may want to withdraw |
 | JOB-B11 | A post closes on its closing date: 30 days after publishing by default, 90 at most, and 180 in total with extensions (config) | Old posts waste applicants' time |
 | JOB-B12 | An employer confirms every 30 days (config) that the job is still open. Seven days without an answer pauses the post | Prevents posts for jobs that no longer exist |
-| JOB-B13 | A person has at most one draft or active application for a post | Prevents duplicates |
+| JOB-B13 | A person has at most one draft or active application for a post. A draft set aside because an earlier application was reopened does not count while that application is active (REC-F02.R10) | Prevents duplicates |
 | JOB-B14 | A person may apply again after withdrawal or a negative decision. Only a waiting period stated on the post prevents it; default none, 180 days at most (config) | Shared decision |
 | JOB-B15 | Profile completeness never prevents an application | Shared decision |
 | JOB-B16 | An application is submitted only by the candidate, after a preview of exactly what the employer will receive | Informed consent; GEN-B51 |
@@ -87,6 +87,7 @@ stateDiagram-v2
   submitted --> withdrawn: candidate
   submitted --> concluded: hired, not selected, offer closed or no decision
   concluded --> submitted: employer reopens, candidate told
+  withdrawn --> submitted: campus participation restored, employer told who reopened it
   withdrawn --> [*]
   concluded --> [*]
 ```
@@ -410,6 +411,8 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F05.R7 | let a person without a résumé file apply with profile sections only, unless the post says that a file is needed |
 | JOB-F05.R8 | mark evidence in the snapshot as revoked within 5 minutes of SKL-V02, and keep the original entry visible with that mark |
 | JOB-F05.R9 | ask no question about protected characteristics or current pay in the application form |
+| JOB-F05.R10 | say in the submission preview, before "Submit", that a later withdrawal stops the employer's access but cannot undo what was already read, and which parts stay in the employer's record after withdrawal: that the person applied, the dates, and the team's notes, scorecards and decisions until REC-B27 ends them (wording pending counsel confirmation) |
+| JOB-F05.R11 | remind the person, where a file is added as proof, to remove personal data of other people before sending it |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -420,6 +423,8 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F05.A5 | Given an account aged 17 / When it calls submit / Then the answer is 403 and nothing is stored | JOB-F05.T5 | security |
 | JOB-F05.A6 | Given a recruiter of another organization / When they request the snapshot / Then the answer is 404 | JOB-F05.T6 | security |
 | JOB-F05.A7 | Given 400% zoom and keyboard only / When a person completes the form / Then every step, error and preview can be used | JOB-F05.T7 | accessibility |
+| JOB-F05.A8 | Given the submission preview / When it opens / Then both sentences of JOB-F05.R10 are shown before "Submit" | JOB-F05.T8 | UI |
+| JOB-F05.A9 | Given an application form / When the person adds a file as proof / Then the reminder about other people's data is shown before it is sent | JOB-F05.T9 | UI |
 
 ### JOB-F06 Application tracking
 
@@ -439,7 +444,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | Permissions | `jobs.application.submit` on own records |
 | Validation | Withdrawal is allowed while the application is `submitted`; one reminder per application in 14 days |
 | Errors | Status service delayed: last known status with its time |
-| Edge cases | Withdrawal and offer at the same moment: the first recorded change wins and the other party is told.<br>Job removed for fraud: the candidate is told what was shared, and gets safety advice.<br>Employer account closed: the application concludes as `no_decision` with status `closed`, and the copy stays with the candidate |
+| Edge cases | Withdrawal and offer at the same moment: the first recorded change wins and the other party is told.<br>Job removed for fraud: the candidate is told what was shared, and gets safety advice.<br>Employer permanently banned after the appeal time, closed as insolvent, or its post removed for 30 days (config): JOB-F06.R10, with status `closed`, and the copy stays with the candidate.<br>Organization restricted: the application is paused (JOB-F06.R9).<br>Candidate account restricted: JOB-F06.R11. After permanent closure the neutral withdrawal of access control §3.2 applies |
 | Depends on | JOB-F05, MSG-F03 |
 | Integrations | INT-20, INT-36, INT-40; consumes IDN-V03, REC-V01, REC-V03, REC-V04, REC-V05, REC-V06; publishes JOB-V04 |
 | Screens / Data / API | JOB-S05, JOB-S06 / JOB-E05, JOB-E06 / JOB-P23, JOB-P24, JOB-P28, JOB-P52, JOB-P53 |
@@ -454,6 +459,10 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F06.R6 | keep the candidate's copy available after the employer's copy is deleted, until the candidate deletes it |
 | JOB-F06.R7 | carry a deletion request for one finished application to the employer's records and confirm the result to the person within 30 days |
 | JOB-F06.R8 | mark open applications "Paused by the candidate" when the person asks for account deletion; when the person cancels, remove the mark so that applications are as before (IDN-V03) |
+| JOB-F06.R9 | pause every running application of a restricted organization: its members cannot open it or its résumé, contact the candidate, move, book, test, offer, decide or export; the candidate sees "This employer is under review", keeps status, sent content and messages, can withdraw or decline an offer, and cannot accept one until the restriction ends; booked interviews are cancelled, no new test starts (a running attempt may be finished), and reply, test and offer dates move by the paused days (REC-B06) |
+| JOB-F06.R10 | conclude undecided applications as `no_decision` with status `closed` when the organization is permanently banned and the appeal time has ended, when it is closed as insolvent, or when its post has stayed removed for 30 days (config); cancel open interviews, tests and unanswered offers, keep accepted offers and the candidate's copy, and tell the candidate in neutral words within 24 hours |
+| JOB-F06.R11 | let a candidate whose account is restricted answer an open offer or interview (access control §3.1), keep submitted applications, and show nothing about the restriction to the employer |
+| JOB-F06.R12 | while an account deletion waits, stop reply, test and offer timers, refuse decisions and messages on the application, and move the open dates by the paused days when the person cancels |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -463,6 +472,10 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F06.A4 | Given a booked interview / When the candidate withdraws / Then the interview is cancelled, attendees are told and the pipeline shows "Withdrawn" | JOB-F06.T4 | E2E |
 | JOB-F06.A5 | Given a deletion request for a finished application / When it is completed / Then the employer's copy has no personal data and the person has a confirmation | JOB-F06.T5 | integration |
 | JOB-F06.A6 | Given an open application / When deletion is asked for and cancelled after 6 days / Then the mark is gone and stage and status are as before | JOB-F06.T6 | integration |
+| JOB-F06.A7 | Given a restricted employer with a submitted application and an open offer / When a recruiter opens the application and the candidate accepts / Then both are refused, withdrawal still works, and after 6 days and a lifted restriction the answer date is 6 days later | JOB-F06.T7 | E2E |
+| JOB-F06.A8 | Given a banned employer with a submitted application and a booked interview / When the ban becomes final / Then the interview is cancelled, the status is `closed`, the candidate keeps the copy and is told within 24 hours | JOB-F06.T8 | integration |
+| JOB-F06.A9 | Given a suspended candidate with an open offer / When they accept with step-up / Then the acceptance is stored and nothing sent to the employer names the suspension | JOB-F06.T9 | security |
+| JOB-F06.A10 | Given an application with a reply date / When account deletion is asked for and cancelled after 6 days / Then decisions and messages were refused meanwhile and the reply date is 6 days later | JOB-F06.T10 | integration |
 
 ### JOB-F07 Job recommendations
 
@@ -703,7 +716,7 @@ Recruitment gives an employer one record per opening and one record per candidat
 | REC-B03 | No rule, test result, answer or model output rejects a person or sorts people into an order of merit | Shared decision; GEN-B20 |
 | REC-B04 | A rejection needs a named person, a reason from the list and, when "Other" is chosen, a text. Computed advice can never be the only reason | GEN-B20, GEN-B21 |
 | REC-B05 | The candidate's status follows the stage type (INT-20). A decision can be undone for 10 minutes (config) and a rejection message can be delayed by 3 days at most (config). Until then the candidate sees "Decision being made" | True and calm information |
-| REC-B06 | Every candidate gets an answer. Reminders go to the recruiter 3 days before the reply date, on it, and weekly after it; to the hiring manager 7 days after it; and after 14 days without any change (config) | Silence is the main complaint this product answers |
+| REC-B06 | Every candidate gets an answer. Reminders go to the recruiter 3 days before the reply date, on it, and weekly after it; to the hiring manager 7 days after it; and after 14 days without any change (config). A staff change or a hold never moves the reply date. While an application is paused, because the candidate asked for account deletion or the organization is restricted, reminders and reply, test and offer dates stop, and move by the paused days when the pause ends | Silence is the main complaint this product answers |
 | REC-B07 | A bulk action covers at most 100 candidates of one job (config) and shows the list and the effect first. Offers and hires are never made in bulk. A bulk rejection needs one common reason, only candidates opened by a team member, and `recruiter` or `agency_recruiter`; it runs after a 10-minute undo period | Speed without careless harm |
 | REC-B08 | A knock-out answer marks the candidate "Check needed". A person reads the answer and confirms or overrides it. The candidate is told on the form which answers matter | People misread questions; consequential decisions stay human |
 | REC-B09 | All candidates for a post get the same screening questions. Questions on protected characteristics, current pay, health, family plans or criminal record beyond a stated legal need are refused | Equal treatment |
@@ -718,7 +731,7 @@ Recruitment gives an employer one record per opening and one record per candidat
 | REC-B18 | A sent offer is fixed. A change creates a new version that replaces the earlier one. A candidate has at most one open offer for one application | The candidate must know what is valid |
 | REC-B19 | An offer stays open at least 3 days; default 7 (config). Its date can be extended, never shortened | No pressure |
 | REC-B20 | Only the candidate accepts, with step-up. The first recorded act among accept, decline and withdraw counts | Nobody can be bound by another |
-| REC-B21 | An open offer can be withdrawn with step-up and a reason that the candidate sees. After acceptance it can be ended only with a reason from a list and a second person, and the candidate is told of legal help. Both count in the employer's record when at least 10 offers exist | Withdrawn offers do serious harm |
+| REC-B21 | An open offer can be withdrawn with step-up and a reason that the candidate sees. After acceptance it can be ended only with a reason from a list and a second person, and the candidate is told of legal help. In an organization with only one active member the end is recorded as "No second person" after step-up and takes effect 24 hours later (config). Both count in the employer's record when at least 10 offers exist | Withdrawn offers do serious harm |
 | REC-B22 | Search finds only adults with the consent `recruiter_discovery` and an active setting. The current employer and blocked organizations never see the person. Contact details stay hidden until the person agrees | Shared decision; opt-in |
 | REC-B23 | Contact limits: one first message and one follow-up after 5 working days per person and organization in 90 days; 30 first messages per recruiter and day; 10 per person and week from all employers (all config). A refusal ends contact by that organization for 12 months | Respect; keeps the channel useful |
 | REC-B24 | A talent pool holds only people who agreed to that organization's pool. Consent lasts 12 months (config) and can be ended in one action | Purpose limits |
@@ -931,6 +944,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F02.R7 | hide résumé and contact details within 60 seconds after withdrawal |
 | REC-F02.R8 | log every opening of a candidate page and every export with person and reason |
 | REC-F02.R9 | refuse to reopen a record when the person has a newer submitted application for the same post, and link to that record for people who may see it |
+| REC-F02.R10 | reopen a rejected record the same way whether or not the candidate has an unsent draft for the post: the reopened application is the one kept, the draft cannot be submitted while it is active and stays readable to the candidate until its normal end (JOB-F05.R1), the candidate is told, and nothing sent to the employer mentions a draft |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -941,6 +955,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F02.A5 | Given an organization owner outside the team / When they open the candidate / Then the answer is 404 | REC-F02.T5 | security |
 | REC-F02.A6 | Given a keyboard user on the board / When they use the card menu / Then they can move a candidate without dragging and the result is announced | REC-F02.T6 | accessibility |
 | REC-F02.A7 | Given a rejected candidate who applied again / When a recruiter reopens the old record / Then the answer is 409 with the newer record and nothing changes | REC-F02.T7 | API |
+| REC-F02.A8 | Given a rejected candidate with a new draft / When the record is reopened / Then the candidate is told the draft is set aside and nothing sent to the employer mentions a draft | REC-F02.T8 | security |
 
 ### REC-F03 Screening
 
@@ -1069,7 +1084,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | Preconditions | Interview held, or a decision without one is explained |
 | Trigger | End of an interview; "Decide" |
 | Main flow | 1. The interviewer rates each topic on a 4-step scale with described steps, or "Not assessed", and writes what they observed.<br>2. They submit; others' cards open.<br>3. The hiring manager sees topics side by side, with gaps and disagreement.<br>4. They choose "Prepare offer" or "Reject", with reason and the topics that support it.<br>5. For a rejection they choose the message and whether to share feedback.<br>6. After the undo period the decision is sent |
-| Alternative flows | Missing card: reminder after 1 and 2 working days (config), or waived with a reason.<br>Correction: an amendment; the first text stays visible.<br>Later correction of a decision: a new decision replaces it, and the candidate sees "Corrected".<br>Candidate contests: the request goes to a different person in the organization within 5 working days (config) |
+| Alternative flows | Missing card: reminder after 1 and 2 working days (config), or waived with a reason.<br>Correction: an amendment; the first text stays visible.<br>Later correction of a decision: a new decision replaces it, and the candidate sees "Corrected".<br>Candidate contests: the request goes to a different person in the organization within 5 working days (config), or to platform staff as in REC-F06.R8 when there is only one active member |
 | Result | A decision with name, reason, time and supporting topics |
 | Rules | REC-B03, REC-B04, REC-B05, REC-B14, REC-B15, REC-B16 |
 | Input | Forms REC-S09 and REC-S10 |
@@ -1091,6 +1106,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F06.R5 | wait for the undo period before REC-V05 and any candidate message |
 | REC-F06.R6 | warn about protected topics in notes and store that the warning was shown |
 | REC-F06.R7 | send the candidate the reason text, shared feedback if chosen, and how to ask for a review |
+| REC-F06.R8 | send a contest to platform staff when the organization has only one active member: a staff task with the normal due date, holding the decision, reasons, supporting topics and history; staff check process and reasons, never the choice of candidate, and cannot change the decision |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1099,6 +1115,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F06.A3 | Given a rejection undone after 5 minutes / When the period ends / Then no message and no REC-V05 exist | REC-F06.T3 | integration |
 | REC-F06.A4 | Given an API client credential / When it records a decision / Then the answer is 403 | REC-F06.T4 | security |
 | REC-F06.A5 | Given a sent rejection with feedback / When the candidate opens the application / Then they see reason, feedback and the way to contest it | REC-F06.T5 | E2E |
+| REC-F06.A6 | Given an organization with one member / When a candidate contests a rejection / Then a staff task exists with the normal due date and the first decider cannot answer it | REC-F06.T6 | integration |
 
 ### REC-F07 Offers and acceptance
 
@@ -1133,8 +1150,9 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F07.R4 | let exactly one of accept, decline, withdraw, expire or replace succeed for a version |
 | REC-F07.R5 | list the differences between versions, and between offer and post, in words |
 | REC-F07.R6 | keep pay out of events, logs, notification text and lists for people without `recruitment.candidate.read_pay` |
-| REC-F07.R7 | require a reason and a second person to end an accepted offer, and tell the candidate at once |
+| REC-F07.R7 | require a reason and a second person to end an accepted offer (except as in REC-F07.R9), and tell the candidate at once |
 | REC-F07.R8 | expire an offer at the end of the stated day in the candidate's time zone |
+| REC-F07.R9 | where the organization has only one active member, end an accepted offer after step-up with the record "No second person", 24 hours after the request (config), during which the person can cancel it, and tell the candidate at once when it takes effect |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1144,6 +1162,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F07.A4 | Given version 2 was sent / When the candidate accepts version 1 / Then the answer is 409 and version 2 is shown | REC-F07.T4 | API |
 | REC-F07.A5 | Given a recruiter session / When it calls the accept operation / Then the answer is 404 | REC-F07.T5 | security |
 | REC-F07.A6 | Given an offer with 4 days left / When the employer sets an earlier date / Then the answer is 422 with REC-B19 | REC-F07.T6 | unit |
+| REC-F07.A7 | Given an organization with one member and an accepted offer / When the owner ends it with step-up / Then nothing changes for 24 hours, then the offer ends, the record says "No second person" and the candidate is told | REC-F07.T7 | integration |
 
 ### REC-F08 Candidate communication
 
@@ -1175,6 +1194,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F08.R3 | send a rejection only together with a recorded decision |
 | REC-F08.R4 | stop a scheduled message when the candidate's state changes in a way that makes it wrong, and tell the author |
 | REC-F08.R5 | show the reply record of the organization to its own team before the public sees it on job pages |
+| REC-F08.R6 | when a member of a hiring team is suspended, leaves or is removed, also by directory sync, pass their open candidates, scheduled messages and reminders to one other person: another recruiter of the team, else the hiring manager, else an organization owner; give that person one notice and leave reply dates unchanged |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1182,6 +1202,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F08.A2 | Given a message planned for tomorrow and a withdrawal today / When the time comes / Then nothing is sent | REC-F08.T2 | integration |
 | REC-F08.A3 | Given 40 recipients / When the message is sent / Then no recipient can see another | REC-F08.T3 | security |
 | REC-F08.A4 | Given a rejection template / When it is sent without a decision / Then the answer is 409 | REC-F08.T4 | API |
+| REC-F08.A5 | Given a recruiter removed by directory sync with 12 waiting candidates / When the event is processed / Then one other named person owns all 12, the reply dates are unchanged and that person has one notice | REC-F08.T5 | integration |
 
 ### REC-F09 Candidate search
 

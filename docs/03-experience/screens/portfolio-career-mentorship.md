@@ -112,7 +112,7 @@ flowchart LR
 | Sections and components | Tabs Content, Look, Address and links, Views (CMP-20); section list; preview at two widths; link list with expiry; day chart with table (CMP-54) |
 | Data | PRJ-E05, PRJ-E09, PRJ-E01 |
 | Actions | Save (PRJ-P14), publish (PRJ-P15), unpublish (PRJ-P16), delete (PRJ-P49), links (PRJ-P18, PRJ-P19, PRJ-P20), views (PRJ-P22), domain from R5 (PRJ-P53) |
-| States | Empty views: "No views yet. Your own visits are not counted." New link: shown once with "Copy" |
+| States | Empty views: "No views yet. Your own visits are not counted." New link: shown once with "Copy". Before publishing or creating a link: "Withdrawing it stops later access. It cannot undo what was already read." |
 | Small screen | Preview is a separate tab |
 | Accessibility extras | Sections move with buttons; contrast result is announced |
 | Analytics events | `portfolio_published`, `portfolio_link_created` |

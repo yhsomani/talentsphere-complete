@@ -71,7 +71,7 @@ flowchart TD
 | Components | CMP-46, "Export records" link to the Data settings of ORG-S07, shown also in a restricted, unpaid or closing state, CMP-23, checklist CMP-25: verify, invite, page, first post or programme. Closing: CMP-17 with blocker list and typed name; for the other owner, "Agree to close" and "Refuse" |
 | Data | ORG-E01, ORG-E03 |
 | Actions | ORG-P02, ORG-P03, ORG-P05, ORG-P06 |
-| States | Unverified: "Verify {name} to publish jobs and issue certificates". Closing: "{name} closes on {date}. Cancel closing". Blocked: "You can't close yet: 2 unpaid invoices, 1 open offer", each with a link |
+| States | Unverified: "Verify {name} to publish jobs and issue certificates". Closing: "{name} closes on {date}. Cancel closing". Blocked: "You can't close yet: 2 unpaid invoices, 1 open offer, 3 undecided applications", each with a link |
 | Accessibility extras | The state banner is a region with its own heading |
 | Features | ORG-F01 |
 

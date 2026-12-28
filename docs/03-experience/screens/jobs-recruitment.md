@@ -100,7 +100,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Data | JOB-E05, JOB-E06, PRO-E05, PRO-E06, SKL-E05 |
 | Actions | JOB-P22, JOB-P25, JOB-P26, JOB-P27, JOB-P29 |
 | Validation | On each step and before the preview |
-| Loading, empty, error, success | No evidence: "You have no evidence for these skills yet. You can apply without it." Post changed: "The employer changed this job on 12 January: city, start date." Sent: "Your application was sent. Example Foods plans to answer by 26 January." |
+| Loading, empty, error, success | No evidence: "You have no evidence for these skills yet. You can apply without it." Post changed: "The employer changed this job on 12 January: city, start date." Sent: "Your application was sent. Example Foods plans to answer by 26 January." Preview, before "Submit": "If you withdraw later, the employer's access stops, but what was already read cannot be undone." and "The employer keeps a record that you applied, the dates, and its notes, scorecards and decisions for the retention time." Where a file is added: "Remove personal data of other people before you send it." |
 | Small screen | One step at a time; the preview is a page of its own |
 | Accessibility extras | Step and total in the title; the preview uses headings; no time limit |
 | Analytics events | `application_step_completed`, `application_submitted`, `application_left` (step only) |
@@ -148,7 +148,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Data | JOB-E05, JOB-E06, REC data through JOB |
 | Actions | JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application) |
 | Validation | Reminder only 3 days after the reply date |
-| Loading, empty, error, success | Late: "The employer planned to answer by 26 January. That date has passed." Withdrawn: "You withdrew. The employer can no longer open your résumé." |
+| Loading, empty, error, success | Late: "The employer planned to answer by 26 January. That date has passed." Withdrawn: "You withdrew. The employer can no longer open your résumé." Organization restricted: "This employer is under review. Do not pay or send documents." Ended by the platform: "This application closed without a decision." |
 | Accessibility extras | Timeline is a list with dates; status changes announced |
 | Analytics events | `application_withdrawn`, `application_reminder_sent`, `adjustment_requested` |
 | Features | JOB-F06, REC-F05, REC-F12 |
@@ -537,7 +537,7 @@ flowchart LR
 | Data | REC-E01, REC-E04, REC-E05, REC-E14 |
 | Actions | REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67, REC-P07 |
 | Validation | Bulk at most 100; a preview is always shown |
-| Loading, empty, error, success | Empty: "No applications yet. The job has been open for 2 days." Conflict: "Asha moved this candidate to Interview at 10:42. Your move was not made." Bulk: "58 of 60 will be rejected. 2 were never opened." |
+| Loading, empty, error, success | Empty: "No applications yet. The job has been open for 2 days." Conflict: "Asha moved this candidate to Interview at 10:42. Your move was not made." Bulk: "58 of 60 will be rejected. 2 were never opened." Organization restricted: "Applications are paused while your organization is under review." Paused by the candidate: moves, decisions and messages are off |
 | Small screen | One stage at a time with a switcher |
 | Accessibility extras | Each card has a "Move to" menu; moves are announced; counts in headings |
 | Analytics events | `candidate_moved`, `bulk_action_run`, `pipeline_view_changed` |
@@ -723,7 +723,7 @@ flowchart LR
 | Data | REC-E07, REC-E08, REC-E04 |
 | Actions | REC-P26, REC-P28, REC-P29, REC-P30 |
 | Validation | REC-B04, REC-B15 |
-| Loading, empty, error, success | After: "You rejected this application. It is sent at 11:10. Undo." |
+| Loading, empty, error, success | After: "You rejected this application. It is sent at 11:10. Undo." One active member: a contest goes to platform staff |
 | Accessibility extras | Topic table has row and column headers |
 | Analytics events | `decision_recorded`, `decision_undone` |
 | Features | REC-F06 |
