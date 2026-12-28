@@ -40,7 +40,7 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
   audit_logs: { state: 'not-written' },
   behavioral_talent_profiles: { state: 'not-written' },
   billing_events: { state: 'erased' },
-  candidate_segmentations: { state: 'not-written' },
+  candidate_segmentations: { state: 'erased' },
   career_goals: { state: 'erased' },
   career_milestone_evaluations: { state: 'not-written' },
   career_transitions: { state: 'not-written' },

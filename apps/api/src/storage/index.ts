@@ -39,6 +39,11 @@ import {
   type SkillFreshnessStore,
 } from './skill-freshness-store.js';
 import {
+  MemorySegmentationStore,
+  PgSegmentationStore,
+  type SegmentationStore,
+} from './segmentation-store.js';
+import {
   MemorySkillRelationshipStore,
   PgSkillRelationshipStore,
   type SkillRelationshipStore,
@@ -146,6 +151,8 @@ export interface Storage {
   readonly resumes: ResumeStore;
   /** Listed skills and their freshness (F-123, migration 00025; GAP-040, ADR-040). */
   readonly skillFreshness: SkillFreshnessStore;
+  /** Talent classifications and declared stealth (F-160, migration 00040). */
+  readonly segmentations: SegmentationStore;
   /** The curated skill graph (F-84, migration 00002; GAP-040, ADR-040). */
   readonly skillRelationships: SkillRelationshipStore;
   /** Courses, enrolments, lesson progress and certificates (F-07, 00005/00021/00062; plan TS-03). */
@@ -202,6 +209,7 @@ class PgStorage implements Storage {
   readonly portfolio: PortfolioStore;
   readonly resumes: ResumeStore;
   readonly skillFreshness: SkillFreshnessStore;
+  readonly segmentations: SegmentationStore;
   readonly skillRelationships: SkillRelationshipStore;
   readonly lms: LmsStore;
   readonly challenges: ChallengeStore;
@@ -261,6 +269,7 @@ class PgStorage implements Storage {
     this.portfolio = new PgPortfolioStore(this.pool);
     this.resumes = new PgResumeStore(this.pool);
     this.skillFreshness = new PgSkillFreshnessStore(this.pool);
+    this.segmentations = new PgSegmentationStore(this.pool);
     this.skillRelationships = new PgSkillRelationshipStore(this.pool);
     this.lms = new PgLmsStore(this.pool);
     this.challenges = new PgChallengeStore(this.pool);
@@ -395,6 +404,7 @@ class MemoryStorage implements Storage {
   readonly portfolio: PortfolioStore = new MemoryPortfolioStore();
   readonly resumes: ResumeStore = new MemoryResumeStore();
   readonly skillFreshness: SkillFreshnessStore = new MemorySkillFreshnessStore();
+  readonly segmentations: SegmentationStore = new MemorySegmentationStore();
   readonly skillRelationships: SkillRelationshipStore = new MemorySkillRelationshipStore();
   readonly lms: LmsStore = new MemoryLmsStore();
   readonly challenges: ChallengeStore = new MemoryChallengeStore();
