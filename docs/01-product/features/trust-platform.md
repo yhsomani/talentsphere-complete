@@ -14,7 +14,7 @@ TRS decides policy outcomes. The domain that owns the subject carries them out. 
 
 | ID | Rule | Reason or source of the value |
 | --- | --- | --- |
-| TRS-B01 | A person makes every lasting decision. Automation may only hold, hide or slow something for at most 72 hours (config), and always opens a case. Exception: a job post held before publication stays unpublished until a named person decides (JOB-B07, CF-82) | Errors by software must not become sanctions |
+| TRS-B01 | A person makes every lasting decision. Automation may only hold, hide or slow something for at most 72 hours (config), and always opens a case. Two named exceptions: a job post held before publication stays unpublished until a named person decides (JOB-B07), and the block on sessions with people under 18 after a safeguarding report about a mentor has no automatic end and stays until a named person with `mentorship.safeguarding.handle` decides (MNT-B20) | Errors by software must not become sanctions |
 | TRS-B02 | The reported person never learns who reported them. A notice says "a report" even when only one person could have made it | Protects reporters from retaliation |
 | TRS-B03 | The reason code sets the first severity and the response clock. Anyone on the case may raise severity. Lowering it needs a written reason. The clock never restarts | Prevents quiet delay |
 | TRS-B04 | Reports about the same subject join its open case. The number of reports raises priority and never decides the outcome | Mass reporting must not work as a weapon |
@@ -103,7 +103,7 @@ The second person holds the same permission, is not the requester and sees the e
 | Publication of a policy document | `trust.policy.publish` | Counsel's reference recorded |
 | Merge of two accounts | `identity.account.merge` | Proof of control of both |
 | Grant of any staff role | `identity.staff_role.manage` | Nobody approves a role for themselves |
-| Refund outside the automatic rule above INR 50,000 (config); any ledger correction | `payments.refund.approve`, `payments.ledger.adjust` | None |
+| Refund outside the automatic rule above INR 5,000 (config, PAY-F08.R6); any ledger correction | `payments.refund.approve`, `payments.ledger.adjust` | None |
 | Emergency access without the person's consent | `trust.break_glass.use` | Security incident or danger to a person; review by `staff_privacy` within 2 working days |
 | Access grant for a person who cannot sign in to consent | `trust.access_grant.request`, then `trust.access_grant.approve` | Basic account state only; the person is told |
 | Export of more than 1,000 personal records | The export permission of the domain | Approved by `staff_privacy` |
@@ -460,7 +460,7 @@ Detection finds patterns; people decide. A signal is written so that a reviewer 
 | --- | --- |
 | TRS-F04.R1 | Store source, rule version, explanation, confidence (low, medium, high) and expiry of at most 180 days (config) with each signal |
 | TRS-F04.R2 | Check a new job post before publication within 60 seconds and either release it or hold it with a stated review time |
-| TRS-F04.R3 | Lift every automatic hold after its time limit unless a person has confirmed it. Exception: a job post held before publication stays unpublished until a named person decides (JOB-B07, CF-82) |
+| TRS-F04.R3 | Lift every automatic hold after its time limit unless a person has confirmed it. Exception: a job post held before publication stays unpublished until a named person decides (JOB-B07, CF-82). The block on sessions with minors of MNT-B20 is the other exception |
 | TRS-F04.R4 | Refuse a rule that reads an attribute listed in TRS-B13 |
 | TRS-F04.R5 | Measure confirmed, dismissed and expired shares for each rule, and switch a rule to "observe only" when over 40% of its holds in 30 days are dismissed (config) |
 | TRS-F04.R6 | Compare hold rates between new and established, small and large organizations each month and show differences over 20% (config) to the lead |
@@ -1121,7 +1121,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `booking_confirmed` | MNT-V01 | Mentee, mentor | App, email with calendar file | No | transaction |
 | `session_reminder` | Call, MNT-F03, 24 hours and 15 minutes before | Mentee, mentor | App, push; email at 24 hours | Off | learning |
 | `session_follow_up` | MNT-V02 | Mentee, mentor | App, email | Off | learning |
-| `booking_cancelled` | MNT-V03 | Other party | App, email, push | No | transaction |
+| `booking_cancelled` | MNT-V03 | Other party; both parties when the platform cancels; the named supervisor when a minor takes part and the cause is `safety` | App, email, push | No | transaction |
+| `booking_problem_decided` | Call, MNT-F04 | Mentee, mentor | App, email | No | transaction |
 | `contract_activated` | FRL-V01 | Client, freelancer | App, email | No | transaction |
 | `milestone_accepted` | FRL-V02 | Freelancer | App, email | No | transaction |
 | `work_dispute_step` | FRL-V04, and calls from FRL-F06 | Client, freelancer | App, email | No | transaction |
@@ -1147,6 +1148,7 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `information_request` | Call, TRS-F02 | Person asked | App, email | No | transaction |
 | `payout_settled` | PAY-V04 | Seller | App, email | No | transaction |
 | `held_fund_released` | PAY-V06 | Freelancer, client | App, email | No | transaction |
+| `held_fund_bank_dispute` | Call, PAY-F07, when a bank dispute opens or ends | Freelancer, client | App, email | No | transaction |
 | `report_received` | Call, TRS-F01 | Reporter | App, email if no account | No | transaction |
 | `report_decided` | Call, TRS-F02 | Reporter | App | No | transaction |
 | `moderation_decision` | TRS-V01, and call for `warn` and `educate` | Person or organization affected | App, email | No | security |

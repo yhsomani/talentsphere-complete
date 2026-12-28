@@ -57,7 +57,7 @@ A capability is gained once and used in the personal context. A person can also 
 | `learner` | Automatic at registration | Nobody | Account restricted | Account closed | Progress is kept until erasure |
 | `candidate` | Automatic for adults | Declared age of 18 or more | Account restricted, or application abuse confirmed | Account closed | Open applications are withdrawn with a neutral notice |
 | `instructor` | Application: profile, sample lesson, instructor terms. Selling also needs the CRD-F05 identity check and an approved seller account | `staff_content_reviewer` for content, `staff_verification` for identity | Upheld quality or conduct case; new terms not accepted within 30 days (config); expired seller check (selling only) | Given up, or permanent sanction | No new enrolments. Current learners keep the access they bought |
-| `mentor` | Application: expertise with evidence at E2 or higher, conduct terms, identity check. A further safeguarding check before mentoring minors | `staff_verification` | Safeguarding report under review: new bookings pause at once and a person decides within 72 hours; expired identity check; two missed sessions in 30 days (config) | Given up, or permanent sanction | Future sessions are cancelled and refunded |
+| `mentor` | Application: expertise with evidence at E2 or higher, conduct terms, identity check. A further safeguarding check before mentoring minors | `staff_verification` | Safeguarding report under review: new bookings and sessions with minors stop at once; a person decides within 72 hours, after which the stop for adults ends and the block on minors stays until decided (MNT-B20); expired identity check; two missed sessions in 30 days (config) | Given up, or permanent sanction | Future sessions are cancelled and refunded in full, also on a safety suspension |
 | `freelancer` | From R5: identity check, seller account, freelance terms | `staff_verification` | Unresolved payment or identity problem; upheld fraud case | Given up after open contracts end, or permanent sanction | No new contracts. Open contracts follow the dispute rules |
 | `creator` | Self-activated by adults with a public profile who accept the creator terms | Automatic check: no sanction in the last 90 days (config) | Repeated content sanctions | Given up, or permanent sanction | Scheduled posts stop. Published items stay unless a case removes them |
 | `founder` | From R5: self-activated by adults | Nobody. Claims about investors or revenue are labelled "not verified" | Upheld misrepresentation case | Given up | The venture passes to another member or closes |
@@ -66,7 +66,7 @@ A capability is gained once and used in the personal context. A person can also 
 Rules for all capabilities:
 
 - Gaining, suspending and losing a capability writes an audit entry. The person is told the reason and how to appeal.
-- An automatic suspension lasts at most 72 hours (config) without a human decision (GEN-B26).
+- An automatic suspension lasts at most 72 hours (config) without a human decision (GEN-B26). One exception: the block on sessions with people under 18 after a safeguarding report about a mentor has no automatic end and stays until a named person with `mentorship.safeguarding.handle` decides (MNT-B20).
 - A suspended `candidate` capability, or a restricted account, keeps submitted applications and can still answer an open offer or interview (with step-up to accept). On permanent closure the neutral withdrawal above applies.
 - Suspension stops new activity first. It does not cut off people who have paid or are in the middle of something, unless safety requires it.
 - A capability is never a statement of quality. Evidence levels and credentials do that.
@@ -601,7 +601,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `mentorship.programme.manage` | Run an organization's mentoring programme | O | 2 | — |
 | `mentorship.match.decide` | Confirm programme matches | O | 2 | — |
 | `mentorship.report.read` | See group figures of a programme | O | 2 | — |
-| `mentorship.mentor.review` | Decide mentor applications and quality reviews | S | 3 | RS |
+| `mentorship.mentor.review` | Decide mentor applications, quality reviews and booking problems | S | 3 | RS |
 | `mentorship.safeguarding.handle` | Handle safeguarding reports | S | 4 | RS, LG |
 
 ### 8.16 Organizations (ORG)
@@ -665,7 +665,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `payments.dispute.manage` | Answer card and bank disputes | S | 3 | — |
 | `payments.seller_account.review` | Decide seller checks that the provider sends back | S | 4 | RS, LG |
 | `payments.ledger.read` | Read the ledger | S | 3 | LG |
-| `payments.ledger.adjust` | Post a reversing or correcting entry | S | 4 | RS, 2P |
+| `payments.ledger.adjust` | Post a reversing, correcting or write-off entry | S | 4 | RS, 2P |
 | `payments.ledger.export` | Export finance data | S | 4 | RS, LG |
 | `payments.reconciliation.run` | Run and resolve reconciliation | S | 3 | — |
 | `payments.period.close` | Close an accounting period | S | 4 | RS, 2P |

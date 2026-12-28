@@ -578,7 +578,7 @@ A named line of résumé versions for one purpose.
 | Aspect | Value |
 | --- | --- |
 | Unique | `(account_id, lower(name))` while active |
-| Relationships | ResumeVersion; at most 20 active |
+| Relationships | ResumeVersion; at most 3 active on the free plan and 20 with Plus (PRO-B20) |
 | Indexes | `(account_id, state, updated_at)` |
 | Life cycle | `active` ↔ `archived`; removed when no version is used by an application |
 | Privacy class | P2 |

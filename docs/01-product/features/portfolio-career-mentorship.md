@@ -951,13 +951,13 @@ MNT lets a person get time with someone who has done the thing they want to do, 
 | MNT-B11 | Cancelling by the mentee: full refund until 24 hours before; 50% until 2 hours before; then none. Within 1 hour after booking and more than 2 hours before the start: full. The mentor may always give more. | Default rule of PAY-B25, plus a short time to correct a mistake (config) |
 | MNT-B12 | Cancelling or not coming by the mentor: full refund at any time, and the mentee is offered the next free times. | Fault of the mentor |
 | MNT-B13 | No-show: a person who has not joined 15 minutes after the start (config) while the other is present. Mentee absent: no refund, the mentor is paid. Both absent, or a room failure of more than 10 minutes: full refund or a free new time, by the mentee's choice. | Clear facts from room records |
-| MNT-B14 | Two sessions missed or cancelled under 24 hours by the mentor in 30 days (config) stop new bookings until a named person decides, within 72 hours. Existing bookings stay. | Same limit as the `mentor` capability |
+| MNT-B14 | Two sessions missed or cancelled under 24 hours by the mentor in 30 days (config) stop new bookings until a named person decides, within 72 hours. Existing bookings stay, because this quality stop is not a safety stop (MNT-B20). | Same limit as the `mentor` capability |
 | MNT-B15 | A mentee who misses 3 free sessions in 90 days can hold one open free booking at a time for 30 days (config). They are told why and until when. | Protects volunteers without shutting anyone out |
-| MNT-B16 | Money is released by PAY 3 days after the session. A problem reported within 72 hours after the end pauses the release until it is settled. | PAY-B18 |
+| MNT-B16 | Money is released by PAY 3 days after the session. A problem reported within 72 hours after the end pauses the release until it is settled. If the parties do not settle, a named staff member decides a refund of 0 to 100% within 5 working days (config), gives both sides the reason, and either side can appeal. | PAY-B18 |
 | MNT-B17 | Shared notes and actions belong to both parties. Private notes are seen by their writer only. Recording follows PLT-B40. | Trust in the conversation |
 | MNT-B18 | Programme matching proposes with reasons, a person approves, and both people can refuse once each without a reason. Anyone can leave a programme or its matching at any time. | Matching people is a human decision |
 | MNT-B19 | Mentoring for ages 13 to 17 takes place only inside a programme run by a verified institution, with guardian consent, a mentor who passed the further safeguarding check, a named supervisor who can join any session unannounced, platform rooms only, no exchange of contact details, and no private notes about the minor. No open discovery, payment or public review. | Shared age decision and safeguarding |
-| MNT-B20 | A safeguarding report about a mentor stops all their sessions with minors and all new bookings at once. A named person decides within 72 hours. | Temporary protection, GEN-B26 |
+| MNT-B20 | A safeguarding report about a mentor stops all their sessions with minors and all new bookings at once. A named person with `mentorship.safeguarding.handle` decides within 72 hours. Without a decision the limit on bookings with adults ends after 72 hours; the block on sessions with minors stays until that person decides, and the safeguarding lead is alerted at 24 and 48 hours (config). This is the named exception to GEN-B26 and TRS-B01. A safety stop decided by a person, or a restriction of the mentor's account, cancels every future booking with a full refund. | Temporary protection, GEN-B26 |
 | MNT-B21 | Only a mentee whose session took place can review it, within 14 days. The mentor can answer once. An average appears from 10 reviews; before that the texts are shown with "Too few reviews for an average". | Real experience only; privacy floor |
 | MNT-B22 | Quality signals (missed and late sessions, response time, problems upheld, reviews) open a human review. They never remove a mentor or change list order in secret. | GEN-B25 |
 | MNT-B23 | A group session needs its stated minimum of people 24 hours before. If it is not reached, the mentor chooses to hold it anyway or cancel with full refunds; without a choice it is cancelled. | Attendees learn it in time |
@@ -1210,7 +1210,7 @@ stateDiagram-v2
 | Preconditions | Confirmed booking. |
 | Trigger | Reminder, or "Join". |
 | Main flow | 1. Both see question, shared plan and last actions.<br>2. The room opens 10 minutes before.<br>3. They talk and write shared notes together.<br>4. They agree up to 5 actions, each with a person and date.<br>5. The session ends; the mentee may add actions to the plan.<br>6. The mentee is asked for a review. |
-| Alternative flows | A. External link, phone or place: both confirm that it took place; no answer in 48 hours counts as held.<br>B. One side absent: MNT-B13.<br>C. Room failure: refund or new time.<br>D. Recording, only if all agree.<br>E. "Report a problem" within 72 hours: the parties try to settle for 3 days, then a named person decides.<br>F. Book again. |
+| Alternative flows | A. External link, phone or place: both confirm that it took place; no answer in 48 hours counts as held.<br>B. One side absent: MNT-B13.<br>C. Room failure: refund or new time.<br>D. Recording, only if all agree.<br>E. "Report a problem" within 72 hours: the parties try to settle for 3 days, then a named person decides a refund of 0 to 100% within 5 working days (config) and gives both sides the reason; either side can appeal through support (TRS-F05).<br>F. Book again. |
 | Result | Session `ended`; booking `completed`; MNT-V02 published. |
 | Rules | MNT-B13, MNT-B16, MNT-B17, MNT-B19 |
 | Input | Notes, actions, attendance answers, problem text. |
@@ -1232,6 +1232,7 @@ stateDiagram-v2
 | MNT-F04.R5 | Add an action to a plan only when the plan's owner chooses it. |
 | MNT-F04.R6 | Show who changed a shared note and when, and restore earlier text for 30 days. |
 | MNT-F04.R7 | Tell PAY to pause the release within 5 minutes after a problem is reported. |
+| MNT-F04.R8 | Let a named staff member with `mentorship.mentor.review`, who is not a party, decide a booking problem with a refund of 0 to 100% and a reason shown to both sides, within 5 working days (config) of the request, with an alert to the lead when the time passes. Either side may appeal once through TRS-F05 to a different person; an appeal can raise the refund and never takes back money already refunded. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1241,6 +1242,7 @@ stateDiagram-v2
 | MNT-F04.A4 | Given a problem reported 70 hours after the end, then the release is paused; at 73 hours the form is closed and support is offered. | MNT-F04.T4 | API |
 | MNT-F04.A5 | Given two actions, when the mentee adds one to the plan, then one plan item exists with a link to the session. | MNT-F04.T5 | E2E |
 | MNT-F04.A6 | Given nobody joined for 15 minutes, then the booking is `cancelled` with `both_absent` and the mentee chooses a full refund or a new time | MNT-F04.T6 | integration |
+| MNT-F04.A7 | Given a problem with staff, when a named person decides a refund of 50%, then the problem is `settled`, MNT-V03 carries 50 once and both sides read the reason. | MNT-F04.T7 | integration |
 
 ### MNT-F05 Mentorship programmes
 
@@ -1326,7 +1328,7 @@ stateDiagram-v2
 | Preconditions | A booking for a review; none for a conduct report. |
 | Trigger | End of a session, "Report", or a quality signal. |
 | Main flow | 1. The mentee rates prepared, useful and respectful from 1 to 5 and may write a text.<br>2. The text is checked and published without the mentee's full name.<br>3. The mentor may answer once.<br>4. Quality signals are computed daily.<br>5. When a limit is passed, a reviewer looks at the facts and decides: no action, advice, pause, suspension. |
-| Alternative flows | A. Conduct report: TRS opens a case; the reporter can block the person and get a refund.<br>B. Report about a minor: MNT-B20 and the institution's supervisor is told.<br>C. Mentor reports a mentee: same process.<br>D. Appeal by TRS-F03. |
+| Alternative flows | A. Conduct report: TRS opens a case; the reporter can block the person and get a refund.<br>B. Report about a minor: MNT-B20 and the institution's supervisor is told; sessions with minors stay blocked until a named person decides.<br>C. Mentor reports a mentee: same process.<br>D. Appeal by TRS-F03. |
 | Result | Published review, or a case with a decision and notice. |
 | Rules | MNT-B14, MNT-B19, MNT-B20, MNT-B21, MNT-B22 |
 | Input | Ratings, text, report reason and details. |
@@ -1344,10 +1346,11 @@ stateDiagram-v2
 | MNT-F07.R1 | Accept one review for each completed booking, from its mentee, within 14 days. |
 | MNT-F07.R2 | Show an average only from 10 reviews and always show the number. |
 | MNT-F07.R3 | Never tell the reported person who reported. |
-| MNT-F07.R4 | Stop new bookings and sessions with minors within 1 minute of a report in a safeguarding category, and open a case with the highest priority. |
-| MNT-F07.R5 | End an automatic limit after 72 hours unless a named person has decided. |
+| MNT-F07.R4 | Stop new bookings and sessions with minors within 1 minute of a report in a safeguarding category, and open a case with the highest priority. While sessions with minors are blocked, nobody can join one; when one is due it is cancelled as `safety` and the named supervisor is told. |
+| MNT-F07.R5 | End an automatic limit after 72 hours unless a named person has decided. The 72-hour end applies only to bookings with adults: the block on sessions with minors stays until a named person with `mentorship.safeguarding.handle` decides, and the safeguarding lead is alerted at 24 and 48 hours (config). |
 | MNT-F07.R6 | Show mentors their own quality signals and the limits, before any review starts. |
 | MNT-F07.R7 | Keep reviews by and about people under 18 out of public view. |
+| MNT-F07.R8 | Cancel every future booking of a mentor with a full refund when a person decides a safety stop, or the mentor's account is restricted; the reviewer cannot switch this off. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1355,4 +1358,5 @@ stateDiagram-v2
 | MNT-F07.A2 | Given 9 reviews, then no average is in the page or the API; with the tenth it appears. | MNT-F07.T2 | unit |
 | MNT-F07.A3 | Given a safeguarding report, when it is sent, then within 1 minute no session with a minor can start and a case exists. | MNT-F07.T3 | integration |
 | MNT-F07.A4 | Given a reported mentor, when they read every notice and API answer, then the reporter is not identified. | MNT-F07.T4 | security |
-| MNT-F07.A5 | Given an automatic limit and no decision for 72 hours, then it ends and the case owner's lead is alerted. | MNT-F07.T5 | integration |
+| MNT-F07.A5 | Given a safeguarding report and no decision for 73 hours, when a session with a minor is due, then nobody can join it and the supervisor is told; the lead was alerted at 24 and 48 hours, and the limit on bookings with adults has ended. | MNT-F07.T5 | integration |
+| MNT-F07.A6 | Given a mentor with three future bookings, when a safeguarding analyst suspends them on safety grounds, then all three are cancelled with `safety` and a 100% refund, and a request with `cancel_bookings` false is refused. | MNT-F07.T6 | integration |

@@ -678,7 +678,7 @@ PRO gives a person one place for professional facts and lets them decide, sectio
 | PRO-B17 | The source file and read text are deleted 24 hours after the import is finished, or 30 days after upload if it is not finished (config) | Class RT-EPH |
 | PRO-B18 | A résumé is built from chosen profile facts plus text written for that résumé. Verified marks appear only on facts that are verified at the moment the version is made | One source of facts |
 | PRO-B19 | A finished résumé version never changes. A version sent with an application is kept as long as the application needs it | Both sides must see the same document |
-| PRO-B20 | A person can keep 20 résumés and 50 versions of each (config) | Protects storage; far above normal use |
+| PRO-B20 | A person can keep 3 résumés on the free plan and 20 with Plus (from R2), and 50 versions of each (config). Nothing is deleted when a plan ends (PAY-B13) | Protects storage; far above normal use |
 | PRO-B21 | AI help is off until the AI service exists (R2) and the person agrees to `ai_assistance`. It may reword, shorten and point out gaps. It must not add a fact, number, date or skill that is not in the person's own data. Every draft is labelled and needs acceptance | Shared AI decision |
 | PRO-B22 | A handle has 3 to 30 lower-case letters, digits or hyphens, starts and ends with a letter or digit, and is unique. It can change twice in 12 months. The old one redirects for 12 months and is given to nobody else in that time (config) | Address rules |
 | PRO-B23 | Publishing the page and allowing search engines are two separate choices, both off at first | Different consequences |
@@ -897,7 +897,7 @@ The first session must give something useful before it asks for much. The person
 | Output | PDF (tagged for screen readers), DOCX, plain text |
 | Permissions | `profile.resume.manage` on own résumés |
 | Validation | Résumé name 1 to 80 characters. At most 10 pages. At least one contact method or the platform link |
-| Errors (user-visible outcome) | Limit reached: "You have 20 résumés. Archive one first."<br>File could not be made: the version stays, "Try again" |
+| Errors (user-visible outcome) | Limit reached: "You have {limit} résumés. Archive one first."<br>File could not be made: the version stays, "Try again" |
 | Edge cases | Deleting a résumé that was sent: it is archived; the employer keeps the version sent. An experience entry is removed from the profile: finished versions keep it. A credential is revoked: finished versions keep their text, the online check shows the revocation, and the person is told which versions name it. Names in Hindi and English on one page use fonts that hold both |
 | Depends on | PRO-F02 |
 | Integrations (INT and event IDs) | INT-42; the version is frozen by JOB in INT-19; consumes SKL-V02, CRD-V02 |
@@ -922,6 +922,7 @@ The first session must give something useful before it asks for much. The person
 | PRO-F04.A4 | Given an AI draft with an invented percentage, when it is checked, then it is not shown and the person sees "No good suggestion this time" | PRO-F04.T4 | integration |
 | PRO-F04.A5 | Given a made PDF, when an accessibility checker and a screen reader read it, then headings, lists and order are right | PRO-F04.T5 | accessibility |
 | PRO-F04.A6 | Given another member's résumé ID, when it is requested, then the answer is 404 | PRO-F04.T6 | security |
+| PRO-F04.A7 | Given a free account with 3 résumés, when a fourth is created, then the answer is 422 PRO-B20; with Plus the 20th is accepted and the 21st refused. | PRO-F04.T7 | API |
 
 ### PRO-F05 Visibility and audience controls
 

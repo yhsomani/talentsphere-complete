@@ -229,7 +229,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.R6 | During `closing`, block new posts, orders and invitations, show the closing date to all members and let any owner cancel |
 | ORG-F01.R7 | At closing, end all memberships, publish ORG-V02 with level `closed`, and keep finance and hiring records by their retention class |
 | ORG-F01.R8 | Let an owner who holds `organizations.data.export` get a file of the organization's records with a list of its contents within 72 hours (config), also while the organization is restricted, unpaid or closing; include candidate records only with `recruitment.candidate.export` and student records only with `organizations.student.export`, and name in the list what was left out and why |
-| ORG-F01.R9 | let two staff members close an insolvent organization with evidence despite the blockers, cancel no claim, end undecided applications as in JOB-F06.R10 and keep accepted offers (pending counsel and finance confirmation) |
+| ORG-F01.R9 | Let two staff members close an insolvent organization with evidence despite the blockers, cancel no claim, end undecided applications as in JOB-F06.R10 and keep accepted offers (pending counsel and finance confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -707,13 +707,13 @@ PAY decides what is sold, at which price, who may use what they bought, who is o
 | PAY-B18 | Earnings become payable after a hold: 15 days after a course or membership sale, 3 days after a mentoring session or event has ended (config). The hold is never shorter than the refund window | Money must be there for refunds |
 | PAY-B19 | Payouts run weekly when the payable balance is at least INR 500 (config). Below that, the balance is carried over and paid out in full on closing the account | Transfer cost |
 | PAY-B20 | A returned or failed payout goes back to the seller's balance. A temporary fault is retried once the next working day; a wrong account needs correction by the seller with step-up | No lost money |
-| PAY-B21 | A seller's negative balance is settled from future earnings only. No debit from the seller's bank without agreement. After 90 days (config) finance reviews it: wait, agree on repayment, or write off with a second approval | Fairness and control |
+| PAY-B21 | A seller's negative balance is settled from future earnings only. No debit from the seller's bank without agreement. After 90 days (config) finance reviews it: wait, agree on repayment, or write off with a second approval. Finance may also write off an overdue invoice. A write-off needs a reason, evidence and a second person, and the debt stays visible | Fairness and control |
 | PAY-B22 | Money for freelance work is held only by the licensed partner. TalentSphere cannot spend, pool or earn interest on it. It leaves the hold only by the client's acceptance, the contract's automatic acceptance, agreement of both parties, or a decided dispute | Reported payment-aggregator rules; trust |
 | PAY-B23 | A refund goes back to the original payment method. If that is closed, finance may approve a transfer to an account in the buyer's own name | Stops laundering and fraud |
-| PAY-B24 | The sum of refunds, lost disputes and credit notes never exceeds the amount paid. A line can have only one open refund request | Correctness |
+| PAY-B24 | The sum of refunds, lost disputes and credit notes never exceeds the amount paid; a credit note whose document is replaced by a corrected one does not count. A line can have only one open refund request | Correctness |
 | PAY-B25 | Default refund rules by product kind are in the table below. A rule in the law or a failure by the platform or seller always wins over them | Clear expectations |
 | PAY-B26 | A refund reverses seller earning, commission and taxes in the same proportion and ends the access that this purchase gave. Access from another source stays. It never revokes a credential by itself | Consistent books; learning is a fact |
-| PAY-B27 | A card or bank dispute freezes the seller's share at once. No refund can be sent for the same payment while it is open | No double return |
+| PAY-B27 | A card or bank dispute freezes the seller's share at once. No refund can be sent for the same payment while it is open. For money held for a contract it also freezes the held fund and stops automatic acceptance; the bank result ends this: lost, the fund is `returned`; won, it is `secured` again, or stays `frozen` while a work dispute is open. Both parties are told each time | No double return |
 | PAY-B28 | Fiscal documents have unbroken numbers per legal entity, document type and financial year. An issued document is never changed or deleted; a credit note corrects it | Reported tax practice |
 | PAY-B29 | Tax and withholding rates come from dated rules approved by finance. Reported Indian rates (GST on services, 0.5% collection at source and 0.1% deduction at source for operators) are only starting assumptions and need a tax adviser's approval before use | Tax law decides, not code |
 | PAY-B30 | Every ledger entry has at least two postings whose debits and credits are equal in each currency. Entries are only added. A mistake is corrected by a reversing entry and a new one | Books that can be audited |
@@ -886,12 +886,12 @@ stateDiagram-v2
   [*] --> requested
   requested --> secured: partner confirms
   requested --> cancelled
-  secured --> frozen: dispute opened
-  frozen --> secured: dispute withdrawn
+  secured --> frozen: work or bank dispute opened
+  frozen --> secured: work dispute withdrawn or bank dispute won
   secured --> released
   secured --> returned
   frozen --> released
-  frozen --> returned
+  frozen --> returned: also a lost bank dispute
   frozen --> split
 ```
 
@@ -906,6 +906,8 @@ stateDiagram-v2
   part_paid --> overdue
   overdue --> paid
   issued --> credited
+  part_paid --> credited: corrected document
+  paid --> credited: corrected document
   overdue --> credited
   overdue --> written_off
 ```
@@ -1123,6 +1125,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F05.R5 | Show spend by cost centre, unit and product for any period up to 24 months |
 | PAY-F05.R6 | Send reminders on days 1, 7, 14 and 30 after the due date, block new purchases on day 30, and apply free limits on day 60, without stopping work in progress |
 | PAY-F05.R7 | Match incoming transfers by reference and amount, and place the others on a work list within 1 working day |
+| PAY-F05.R8 | Let finance write off an overdue invoice only with a reason, evidence and a second person, and keep the invoice and the written-off amount visible |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1131,6 +1134,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F05.A3 | Given an invoice 60 days overdue, when an interview is running, then it goes on, and a new job post is limited by the free plan | PAY-F05.T3 | integration |
 | PAY-F05.A4 | Given a `recruiter`, when they open invoices, then the answer is 403 | PAY-F05.T4 | security |
 | PAY-F05.A5 | Given an application for credit, when the same staff member prepares and approves it above the limit, then it is refused | PAY-F05.T5 | security |
+| PAY-F05.A6 | Given an overdue invoice, when one person writes it off alone, then it stays `overdue`. | PAY-F05.T6 | security |
 
 ### PAY-F06 Seller accounts, commissions and payouts
 
@@ -1142,7 +1146,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | Preconditions | Adult or verified organization; country supported by the partner |
 | Trigger | "Start selling"; a sale; the weekly payout run |
 | Main flow | 1. Seller accepts seller terms and sees the commission rule that applies<br>2. Seller completes the partner's checks on the partner's page and enters tax details<br>3. Account becomes `active` and paid offers can be published<br>4. Each sale adds an earning with price, discount, commission, tax and withholding, and its release date<br>5. Released earnings are paid in the weekly run<br>6. Seller gets a statement per payout |
-| Alternative flows | **Checks need more:** list of what is missing. **Payout failed:** reason and "Correct bank details". **Hold:** finance holds with a reason and tells the seller, unless that would harm an investigation. **Revenue share:** if a plan ever includes other sellers' content, its pool is divided by a published formula and appears as an earning line each month. No plan does so at the start. **Close:** remaining balance is paid out below the minimum, after the last hold ends |
+| Alternative flows | **Checks need more:** list of what is missing. **Payout failed:** reason and "Correct bank details". **Hold:** finance holds with a reason and a review date at most 30 days ahead, renews once, and tells the seller, unless that would harm an investigation; the seller can contest it through support (TRS-F05). After 60 days it is released unless a legal order, partner block or open dispute is named. **Revenue share:** if a plan ever includes other sellers' content, its pool is divided by a published formula and appears as an earning line each month. No plan does so at the start. **Close:** remaining balance is paid out below the minimum, after the last hold ends |
 | Result | Earnings, payouts and statements that add up to the ledger |
 | Rules | PAY-B03, PAY-B07, PAY-B17, PAY-B18, PAY-B19, PAY-B20, PAY-B21, PAY-B29, PAY-B34 |
 | Input | Terms, legal name, tax details, bank account on the partner's page |
@@ -1167,6 +1171,9 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F06.R8 | Require a second person for commission rules and for release of a payout above the limit |
 | PAY-F06.R9 | Store no full bank account number; show the last 4 characters returned by the partner |
 | PAY-F06.R10 | Let a seller download statements for at least 24 months |
+| PAY-F06.R11 | Give each payout hold set by finance a reason and a review date at most 30 days ahead, allow one renewal, and let a seller who was told contest it through TRS-F05 |
+| PAY-F06.R12 | On day 60 of a hold without a named legal order, partner block or open dispute, create a release task and an alert for finance in the daily job |
+| PAY-F06.R13 | Let finance write off a seller balance that has been negative for 90 days (config) only with a reason, evidence and a second person, and keep the debt visible on the seller record |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1176,6 +1183,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F06.A4 | Given the payout run starts twice, when both finish, then each seller has one payout | PAY-F06.T4 | integration |
 | PAY-F06.A5 | Given bank details changed 10 hours ago, when the run starts, then this seller is skipped and told | PAY-F06.T5 | security |
 | PAY-F06.A6 | Given an account not yet `active`, when a paid course is published, then publishing is refused with the missing steps | PAY-F06.T6 | integration |
+| PAY-F06.A7 | Given a hold on day 60 without a named ground, when the daily job runs, then finance gets a release task and an alert. | PAY-F06.T7 | integration |
 
 ### PAY-F07 Held funds and milestone release
 
@@ -1189,7 +1197,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | Preconditions | Active contract (FRL-V01); freelancer's seller account active; partner offers holding in both parties' countries |
 | Trigger | FRL-V01; client chooses "Secure milestone"; FRL-V02; dispute decision |
 | Main flow | 1. Contract becomes active; PAY prepares a held fund per milestone<br>2. Client sees the milestone amount, TalentSphere's fee on top and tax, and pays the total into the partner's hold<br>3. Partner confirms; PAY publishes PAY-V05; the freelancer sees "Secured"<br>4. Client accepts, or the contract's review time passes; FRL-V02<br>5. PAY tells the partner to release; partner confirms; PAY-V06; the earning becomes payable without a further hold |
-| Alternative flows | **Dispute:** hold is frozen on FRL-V04; the decision gives amounts for each side that add up to the held amount. **Contract ends before work:** money returns to the client. **Partner's maximum holding time is near:** both parties and finance are told 14 days before; they release, return or secure again |
+| Alternative flows | **Dispute:** hold is frozen on FRL-V04; the decision gives amounts for each side that add up to the held amount. **Bank dispute:** the fund is frozen and nothing leaves it while the bank decides; lost returns it, won makes it `secured` again, and both parties are told each time. **Contract ends before work:** money returns to the client. **Partner's maximum holding time is near:** both parties and finance are told 14 days before; they release, return or secure again |
 | Result | Money released, returned or split; both sides see the same state |
 | Rules | PAY-B03, PAY-B22, PAY-B24, PAY-B34 |
 | Input | Milestone amount, payment, release or return instruction |
@@ -1206,10 +1214,11 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | --- | --- |
 | PAY-F07.R1 | Show "Secured" only after the partner's signed confirmation for the full amount |
 | PAY-F07.R2 | Send each release, return or split with one stable key, so that a repeat moves no money twice |
-| PAY-F07.R3 | Refuse a release while the fund is `frozen`, except by a recorded dispute decision |
+| PAY-F07.R3 | Refuse a release while the fund is `frozen`, except by a recorded dispute decision; while a bank dispute is open nothing leaves it |
 | PAY-F07.R4 | Mirror each hold in the ledger as held money and never as revenue or own cash |
 | PAY-F07.R5 | Compare the mirror with the partner's balance per fund every day |
 | PAY-F07.R6 | Carry out a dispute decision within 1 working day and require a second person |
+| PAY-F07.R7 | End a bank-dispute freeze by the bank result (lost: `returned`; won: `secured`, or `frozen` while a work dispute is open), tell FRL, and tell both parties when the freeze starts and when it ends |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1218,6 +1227,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F07.A3 | Given a frozen fund, when the client tries to get the money back, then it is refused with the dispute as reason | PAY-F07.T3 | API |
 | PAY-F07.A4 | Given a split of 60 and 40 percent of 999.99, when carried out, then the parts add up to 999.99 | PAY-F07.T4 | unit |
 | PAY-F07.A5 | Given a partner balance that differs from the mirror, when the daily check runs, then an exception is open and further releases of that fund wait | PAY-F07.T5 | integration |
+| PAY-F07.A6 | Given a fund frozen only by a bank dispute, when the bank dispute is won, then the fund is `secured` and both parties are told. | PAY-F07.T6 | integration |
 
 ### PAY-F08 Refunds, disputes and chargebacks
 
@@ -1246,7 +1256,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | --- | --- |
 | PAY-F08.R1 | Show rule, result and amount before the buyer sends the request |
 | PAY-F08.R2 | Approve without a person when the rule is met, and send the refund to the partner within 1 hour |
-| PAY-F08.R3 | Keep refunded plus disputed plus credited amounts at or below the paid amount, under concurrent requests |
+| PAY-F08.R3 | Keep refunded plus disputed plus credited amounts at or below the paid amount (a credit note replaced by a corrected document does not count), under concurrent requests |
 | PAY-F08.R4 | Reverse earning, commission, tax and withholding in proportion, with rounding differences on the platform's share |
 | PAY-F08.R5 | Publish PAY-V02 when the partner accepts the refund, so that access ends at that time and not on request |
 | PAY-F08.R6 | Require a second person for refunds outside the rule above INR 5,000 (config) |
@@ -1274,7 +1284,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | Preconditions | Tax rules approved for the country; legal entity set up |
 | Trigger | Order paid or placed on account; refund; end of tax period |
 | Main flow | 1. System finds supplier, buyer, place of supply, category and rule valid on that date<br>2. Computes tax per line<br>3. Issues the document with the next number<br>4. Sends or offers it for download as PDF and as data<br>5. At period end prepares registers of tax charged, collected and withheld |
-| Alternative flows | **Marketplace sale:** the seller is the supplier of the course; TalentSphere issues the document in the seller's name if the seller agreed, and a separate invoice to the seller for commission. **Buyer's details wrong:** credit note and new invoice within 30 days. **Registered electronic invoice:** where the law asks, sent to the authority's service and reference printed. **Withholding:** computed at sale, certificate offered to the seller when finance uploads it |
+| Alternative flows | **Marketplace sale:** the seller is the supplier of the course; TalentSphere issues the document in the seller's name if the seller agreed, and a separate invoice to the seller for commission. **Buyer's details wrong:** the buyer asks within 30 days (config); a full credit note and a new linked document are issued and no money moves. **Customer's tax certificate:** stored against its invoice. **Registered electronic invoice:** where the law asks, sent to the authority's service and reference printed. **Withholding:** computed at sale, certificate offered to the seller when finance uploads it |
 | Result | Document `issued`, registers complete |
 | Rules | PAY-B28, PAY-B29, PAY-B31 |
 | Input | Tax profile, order, tax rules |
@@ -1296,6 +1306,8 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F09.R5 | Keep per seller and financial year: gross sales, commission, tax, collected and deducted amounts |
 | PAY-F09.R6 | Require approval by a second person and a note of the adviser's confirmation for each tax rule version |
 | PAY-F09.R7 | Produce documents as tagged, readable PDF and as structured data |
+| PAY-F09.R8 | Let the buyer ask within 30 days (config) of issue for a corrected document, and then issue a full credit note and a new linked document without moving money or changing a ledger balance |
+| PAY-F09.R9 | Store each tax certificate against its invoice, and refuse one that names no invoice or an amount above what is unpaid |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1304,6 +1316,8 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F09.A3 | Given an issued invoice, when any role tries to edit it, then it is refused | PAY-F09.T3 | security |
 | PAY-F09.A4 | Given buyer and supplier in the same state and in different states, when tax is computed, then the split of components follows the rule for each case | PAY-F09.T4 | unit |
 | PAY-F09.A5 | Given a seller, when they open another seller's document, then the answer is 404 | PAY-F09.T5 | security |
+| PAY-F09.A6 | Given a wrong tax number, when a correction is accepted, then the original is `credited`, the new document is linked and the ledger change is zero. | PAY-F09.T6 | integration |
+| PAY-F09.A7 | Given a tax certificate that names no invoice, when it is uploaded, then it is refused. | PAY-F09.T7 | API |
 
 ### PAY-F10 Ledger, reconciliation and reporting
 

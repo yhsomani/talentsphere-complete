@@ -678,9 +678,9 @@ flowchart TD
 | Access | The buyer |
 | From / to | [person menu] orders, [email] receipts / PAY-S05, the bought item |
 | Layout | LT-LIST; order as LT-DETAIL |
-| Components | CMP-25, CMP-32, CMP-41, document links, "Get help with this order" |
+| Components | CMP-25, CMP-32, CMP-41, document links, "Get help with this order", "Ask for a corrected document" (within 30 days) |
 | Data | PAY-E04, PAY-E13, PAY-E15 |
-| Actions | PAY-P11, PAY-P09, PAY-P60, PAY-P61, PAY-P12 |
+| Actions | PAY-P11, PAY-P09, PAY-P60, PAY-P61, PAY-P12, PAY-P62 |
 | States | Empty: "You have not bought anything." |
 | Features | PAY-F02, PAY-F08, PAY-F09 |
 
@@ -782,7 +782,7 @@ flowchart TD
 | Components | CMP-04, contact list, purchase order list, cost centre list |
 | Data | PAY-E18, PAY-E19 |
 | Actions | PAY-P30, PAY-P62 |
-| States | Saved: "Used on documents from now on. Issued documents do not change." |
+| States | Saved: "Used on documents from now on. Issued documents do not change." Correction: "A credit note and a new document are issued. No money moves." An organization adds a tax certificate to one invoice (PAY-P30). |
 | Features | PAY-F05, PAY-F09 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
@@ -796,6 +796,8 @@ flowchart TD
 | PAY-S09.purchase_orders | Purchase orders (optional) | Number, limit, end | No | Empty | Number 1–40 | Enter the number | Organizations |
 | PAY-S09.cost_centres | Cost centres (optional) | Code and name list | No | Empty | Up to 200 | Each code once | Organizations |
 | PAY-S09.needs_approval_above | A second person approves above (optional) | Money | No | Empty | 0 or more | Enter an amount | Organizations |
+| PAY-S09.correct_invoice_id | Document to correct (optional) | Select | No | None | Issued in the last 30 days (config) | This document can no longer be corrected | — |
+| PAY-S09.tax_certificate | Tax certificate (optional) | File, invoice and amount | No | Empty | One invoice; up to the unpaid amount | Choose the invoice | Organizations |
 
 ### PAY-S10 Start selling
 
@@ -833,7 +835,7 @@ Bank details are entered on the partner's page only.
 | Components | CMP-26, line detail (price, code and who paid for it, fee, tax, withheld, yours), CMP-41 per payout |
 | Data | PAY-E09, PAY-E05, PAY-E12 |
 | Actions | PAY-P40, PAY-P41, PAY-P42, PAY-P39, PAY-P43 |
-| States | Empty: "Your first sale appears here with the day on which it is paid out." Failed: "Your bank returned the payout because the account number is not valid. Your money is safe in your balance. Correct the account to be paid in the next run." Negative: "You owe INR 938.00 from a refund. It is taken from your next sales, never from your bank." |
+| States | Empty: "Your first sale appears here with the day on which it is paid out." Failed: "Your bank returned the payout because the account number is not valid. Your money is safe in your balance. Correct the account to be paid in the next run." Negative: "You owe INR 938.00 from a refund. It is taken from your next sales, never from your bank." Held, if the seller was told: the reason, the review date and "Contest". |
 | Features | PAY-F06 |
 
 ### PAY-S12 Codes
@@ -876,7 +878,7 @@ Bank details are entered on the partner's page only.
 | Components | One row per milestone with CMP-41: Not secured, Secured, Release on its way, Released, Returned, Frozen; CMP-49 for the client: milestone, fee on top, tax |
 | Data | PAY-E16 |
 | Actions | PAY-P50, PAY-P51, PAY-P10 |
-| States | Freelancer before payment: "Not secured yet. We advise you to wait before you start." Secured: "INR 50,000.00 is held by {partner} for this milestone." Frozen: "Held until the dispute is decided." |
+| States | Freelancer before payment: "Not secured yet. We advise you to wait before you start." Secured: "INR 50,000.00 is held by {partner} for this milestone." Frozen: "Held until the dispute is decided." Bank dispute won: "Held again for this milestone." Lost: "The bank returned this money to the client." |
 | Accessibility extras | State in words, never by the lock picture alone |
 | Features | PAY-F07 |
 
@@ -961,19 +963,22 @@ Bank details are entered on the partner's page only.
 | --- | --- |
 | Route | staff `/finance/payouts`, `/finance/payouts?tab=sellers`, `/finance/payouts?tab=commission` |
 | Purpose | Run payouts, review sellers, set commission |
-| Access | `payments.payout.read`, `payments.payout.hold`, `payments.payout.release`, `payments.seller_account.review`, `payments.commission.manage` |
+| Access | `payments.payout.read`, `payments.payout.hold`, `payments.payout.release`, `payments.seller_account.review`, `payments.commission.manage`; write off `payments.ledger.adjust` |
 | From / to | TRS-S21 in its finance view / [stay] the seller record tab of this screen; PAY-S11 shows the seller their payouts |
 | Layout | LT-LIST with tabs Runs, Sellers, Commission |
-| Components | CMP-26, failure groups, negative balances by age, CMP-57 for rates |
+| Components | CMP-26, failure groups, negative balances by age, overdue invoices, written-off debts, "Write off" with reason, evidence and second person, CMP-57 for rates |
 | Data | PAY-E09, PAY-E10, PAY-E12 |
-| Actions | PAY-P44, PAY-P45, PAY-P46, PAY-P47, PAY-P48, PAY-P49 |
-| States | Hold without telling: "The seller will not be told. State why in the reason." |
+| Actions | PAY-P44, PAY-P45, PAY-P46, PAY-P47, PAY-P48, PAY-P49, PAY-P66 |
+| States | Hold without telling: "The seller will not be told. State why in the reason." Each hold shows its age, review date and ground; day 60 without a ground shows the release task. |
 | Features | PAY-F06 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PAY-S17.reason | Reason | Text area | Hold, release, rate | Empty | 10–500 | Explain why | — |
+| PAY-S17.reason | Reason | Text area | Hold, release, rate, write off | Empty | 10–500 | Explain why | — |
 | PAY-S17.tell_seller | Tell the seller | Checkbox | — | Ticked | — | — | — |
+| PAY-S17.review_on | Review date | Date | Hold | In 30 days | At most 30 days ahead; one renewal | Choose a date within 30 days | — |
+| PAY-S17.release_ground | Ground to hold beyond 60 days | Select: legal order, partner block, open dispute | No | None | Listed | Name the ground or release | — |
+| PAY-S17.evidence | Evidence | Files | Write off | Empty | 1–10 files | Add the evidence | A second person confirms |
 | PAY-S17.sale_kind | Kind of sale | Select | Rate | None | Listed | Choose a kind | One rate per kind |
 | PAY-S17.rate | Rate | Percent | Rate | Current | 0–50, two decimals | Enter 0 to 50 | — |
 | PAY-S17.charged_to | Paid by | Radio: seller, buyer on top | Rate | By kind | Milestone: buyer | Choose who pays | — |
@@ -1013,7 +1018,7 @@ Bank details are entered on the partner's page only.
 | Access | `payments.tax_rule.manage`; registers `payments.ledger.export`; credit `payments.credit.decide` |
 | From / to | TRS-S21 in its finance view / PAY-S18 |
 | Layout | LT-LIST with tabs Documents, Rules, Registers, Credit requests |
-| Components | Rule time line, test calculation "Price 1,000, seller in {state}, buyer in {state}", number gap check, credit decision box with payment history |
+| Components | Rule time line, test calculation "Price 1,000, seller in {state}, buyer in {state}", number gap check, certificates beside their invoices, credit decision box with payment history |
 | Data | PAY-E15, PAY-E18, PAY-E19 |
 | Actions | PAY-P35, PAY-P63, PAY-P64 |
 | States | Rule without a note: "Add who confirmed this rate and when." Gap check: "Series 2026-27 is complete: 1 to 1,204" |

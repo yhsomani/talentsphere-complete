@@ -417,7 +417,7 @@ sequenceDiagram
 | Step | Actor | What happens | Control |
 | --- | --- | --- | --- |
 | 1 | Anyone | Reports from the item itself | Reporter is protected and can block at once |
-| 2 | System | Sets priority by type of harm and legal time limit | Temporary limits at most 72 hours without a person; a held job post waits for a person (GEN-B26) |
+| 2 | System | Sets priority by type of harm and legal time limit | Temporary limits at most 72 hours without a person; except a held job post and the block on sessions with minors, which wait for a named person (GEN-B26) |
 | 3 | `staff_moderator` | Reads evidence and context, applies the written policy | Least access; upsetting material is blurred |
 | 4 | Second person | Agrees to severe actions | Needed for permanent removal of an account |
 | 5 | System | Informs both sides with the rule and the reason | Reporter's identity is not revealed |

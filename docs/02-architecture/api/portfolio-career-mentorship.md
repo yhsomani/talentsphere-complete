@@ -217,7 +217,7 @@ POST /v1/me/offer-comparisons
 | MNT-P02 | `PUT /v1/me/mentor-profile` | Create or change | USR `mentorship.offering.manage` | MNT-E01 editable fields | 200; new topics or scope of an approved mentor go to review while the old ones stay | 422 topic without proof; 422 MNT-B04 with position | V when it exists |
 | MNT-P03 | `POST /v1/me/mentor-profile/submit` | Submit | USR | `terms_version` | 200 `submitted` | 422 missing parts; 409 within 30 days of refusal | IK |
 | MNT-P04 | `POST /v1/me/mentor-profile/state` | Pause, resume or stop | USR | `action=pause,resume,close`, `until?`, `confirm_cancel_count?` | 200 | 409 count of future bookings changed | IK, audit `mentor.state_changed` |
-| MNT-P05 | `GET /v1/staff/mentor-reviews` | Queue of applications and quality reviews | STF:`mentorship.mentor.review` | `type=application,renewal,quality,safety`, `status`; sort `submitted_at`, `priority` | 200 | — | audit read |
+| MNT-P05 | `GET /v1/staff/mentor-reviews` | Queue of applications and quality reviews | STF:`mentorship.mentor.review` | `type=application,renewal,quality,safety,problem`, `status`; sort `submitted_at`, `priority` | 200 | — | audit read |
 | MNT-P06 | `POST /v1/staff/mentor-applications/{mentorId}/decide` | Decide | STF:`mentorship.mentor.review` | `decision=approve,changes,reject`, `reason` (20 to 1,000), `parts[]` | 200 | 403 own application; 409 | IK, audit `mentor.decided` |
 | MNT-P07 | `GET /v1/me/mentor-offerings` | Own offerings | USR | `status` | 200 with net amount | — | — |
 | MNT-P08 | `POST /v1/me/mentor-offerings` | Create | USR `mentorship.offering.manage` | MNT-E02 fields | 201 `draft` | 422 MNT-B06 | IK |
@@ -241,7 +241,7 @@ POST /v1/me/offer-comparisons
 | MNT-P26 | `POST /v1/mentoring-sessions/{sessionId}/notes` | Add | PTY; mentor needs `mentorship.session.host` | `kind`, `body`, action fields | 201 | 422 MNT-B19 private note about a minor; 422 limit of 5 actions | IK |
 | MNT-P27 | `PATCH /v1/session-notes/{noteId}` | Change or tick | PTY; private: author | `body`, `action_done`, `restore_version?` | 200 | — | V |
 | MNT-P28 | `DELETE /v1/session-notes/{noteId}` | Delete private note or own action | Author | — | 204 | 409 shared note | V |
-| MNT-P29 | `POST /v1/bookings/{bookingId}/problem` | Report a problem, answer, settle | PTY | `action=open,answer,settle,ask_staff`, `text`, `refund_percent?` | 200 | 409 after 72 hours, or before the 3 days for `ask_staff` | IK, audit `booking.problem` |
+| MNT-P29 | `POST /v1/bookings/{bookingId}/problem` | Report a problem, answer, settle, decide | PTY; `decide`: STF:`mentorship.mentor.review` | `action=open,answer,settle,ask_staff,decide`, `text` (the reason on `decide`), `refund_percent?` (0 to 100) | 200 | 409 after 72 hours, or before the 3 days for `ask_staff`, or `decide` when not `with_staff` and no appeal is open; 403 decider is a party or decided the appealed decision | IK, audit `booking.problem` |
 | MNT-P30 | `GET /v1/orgs/{orgId}/mentorship-programmes` | Programmes | ORG:`mentorship.programme.manage` | `status`, `unit_id` | 200 | — | — |
 | MNT-P31 | `POST /v1/orgs/{orgId}/mentorship-programmes` | Create | same | MNT-E06 fields | 201 | 402; 403 minors without a verified institution | IK, audit `programme.created` |
 | MNT-P32 | `PATCH /v1/orgs/{orgId}/mentorship-programmes/{programmeId}` | Change | same | Fields | 200 | 409 minors setting after opening | V, audit `programme.changed` |
@@ -264,7 +264,7 @@ POST /v1/me/offer-comparisons
 | MNT-P49 | `POST /v1/mentor-reviews/{reviewId}/reply` | Answer once; `withdraw` by the author | Mentor, or author for `withdraw` | `reply` (1,000) or `withdraw` | 200 | 409 answered | IK |
 | MNT-P50 | `GET /v1/me/mentor-dashboard` | Sessions, actions, quality signals, limits | USR, mentor | `period` | 200 | — | — |
 | MNT-P51 | `POST /v1/bookings/{bookingId}/conduct-report` | Report conduct | PTY, supervisor or guardian | `category`, `details` (2,000), `block` | 201 `report_id` | — | IK, audit `booking.conduct_reported`; creates TRS-E01 in the same request |
-| MNT-P52 | `POST /v1/staff/mentors/{mentorId}/state` | Pause, suspend or restore | STF:`mentorship.mentor.review`; safety cases STF:`mentorship.safeguarding.handle` | `action`, `reason`, `case_id?`, `cancel_bookings` | 200 | 403 own profile | IK, audit `mentor.restricted` |
+| MNT-P52 | `POST /v1/staff/mentors/{mentorId}/state` | Pause, suspend or restore | STF:`mentorship.mentor.review`; safety cases STF:`mentorship.safeguarding.handle` | `action`, `reason`, `case_id?`, `cancel_bookings` | 200 | 403 own profile; 422 `cancel_bookings` false on a safety suspension. Only the safeguarding permission clears the block on sessions with minors | IK, audit `mentor.restricted` |
 | MNT-P53 | `GET /v1/orgs/{orgId}/mentorship-programmes/{programmeId}/sessions` | Session dates for supervisors | ORG: named supervisor | `from`, `to` | 200 times and pairs, no questions | — | audit read |
 | MNT-P54 | `GET /v1/mentoring-sessions/{sessionId}/export` | Own copy of shared notes | PTY | `format=pdf,html` | 200 file | — | RL-HEAVY |
 

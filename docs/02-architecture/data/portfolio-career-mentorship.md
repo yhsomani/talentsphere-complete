@@ -660,7 +660,8 @@ A person's approved role as mentor.
 | submitted_at?, decided_by?, decided_at?, decision_reason? | timestamptz, ref(IDN-E01), timestamptz, text(1000) | |
 | review_due_on? | date | 12 months (config) |
 | quality | json | Missed, late, response time, upheld problems, review count; seen by the mentor and staff |
-| limit_reason?, limit_ends_at? | text(200), timestamptz | Protective limit of 72 hours |
+| limit_reason?, limit_ends_at? | text(200), timestamptz | Protective limit of 72 hours; does not end the block on sessions with minors |
+| minor_block_since? | timestamptz | Set by a safeguarding report; cleared only by a named person with `mentorship.safeguarding.handle` (MNT-B20) |
 | status | enum(draft,submitted,changes_requested,approved,rejected,paused,suspended,closed) | |
 
 | Aspect | Value |
@@ -729,6 +730,8 @@ One mentee's seat in one session.
 | refund_percent? | int | 0 to 100 |
 | problem_state | enum(none,open,with_staff,settled) | Default `none` |
 | problem_text?, problem_at? | text(2000), timestamptz | P3 |
+| problem_due_at? | timestamptz | 5 working days (config) after `with_staff` |
+| problem_decided_by?, problem_decided_at?, problem_reason? | ref(IDN-E01), timestamptz, text(1000) | Staff decision; the reason is shown to both sides |
 | waitlist_position?, seat_offer_ends_at? | int, timestamptz | Groups |
 | status | enum(waitlisted,held,requested,awaiting_payment,confirmed,completed,cancelled,mentee_no_show,mentor_no_show,declined,expired) | `waitlisted` only for groups |
 

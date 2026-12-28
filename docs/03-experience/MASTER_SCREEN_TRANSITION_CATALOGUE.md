@@ -2267,7 +2267,7 @@ Shared facts: every profile write needs an `active` account and acts only on the
 | Validation and rules | PRO-B18–B21; name 1 to 80 characters; at most 10 pages; one contact method or the platform link |
 | System behaviour | Building a résumé never changes the profile (PRO-F04.R1); drafts save 2 seconds after typing stops (PRO-F04.R8) |
 | Success | PRO-S07 with the draft |
-| Failure and recovery | Limit reached: "You have 20 résumés. Archive one first." AI draft with an invented fact: not shown, and "No good suggestion this time." (PRO-F04.R7, A4) |
+| Failure and recovery | Limit reached: "You have {limit} résumés. Archive one first." AI draft with an invented fact: not shown, and "No good suggestion this time." (PRO-F04.R7, A4) |
 | Back, deep link, session | Another member's résumé ID answers 404 (PRO-F04.A6) |
 | Requirements and tests | PRO-F04.R1, R2, R7, R8; PRO-F04.A1/T1, A4/T4, A6/T6 |
 

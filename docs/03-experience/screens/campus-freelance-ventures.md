@@ -805,7 +805,7 @@ flowchart TD
 | Path | From FRL-S17, FRL-S19, notices → FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16, MSG-S02, PAY-S13 |
 | Sections | "Next step" with the person and date; milestones with status, money state and due date; thread; files; terms and versions; changes; people. Freelancer before funding: "Wait before you start. The money for this milestone is not secured yet" |
 | Data · actions | FRL-E04, FRL-E05, FRL-E07 · FRL-P23, FRL-P24, FRL-P30, FRL-P31, FRL-P34, FRL-P38 |
-| States | Bank review: "The client's bank is checking this payment. The money stays held". Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thread: warning with what is lost and "Report" |
+| States | Bank review: "The client's bank is checking this payment. The money stays held"; then "Money secured again" or "The bank returned the money to the client". Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thread: warning with what is lost and "Report" |
 | Extras | Small: next step fixed at the top. Analytics: `contract_step_done` with the step code |
 | Features | FRL-F04, FRL-F05 |
 
@@ -841,7 +841,7 @@ flowchart TD
 | Path | From FRL-S10 → FRL-S10, FRL-S14 |
 | Sections | Kind; fields for that kind; old and new side by side; effect on money and dates; time to answer |
 | Data · actions | FRL-E07 · FRL-P29, FRL-P30, FRL-P38 |
-| States | "No answer by 2027-03-09 means no change". Ending: "Without agreement by 2027-03-16 a dispute opens" |
+| States | "No answer by 2027-03-09 means no change". Ending with money held: "Without agreement by 2027-03-16 a dispute opens". Ending with no money held and no delivery waiting: "Without an answer by 2027-03-16 you can end the contract alone", then "End contract" |
 | Features | FRL-F04, FRL-F05 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |

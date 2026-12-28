@@ -37,7 +37,7 @@ This file owns the rules that bind every domain. Rules for one domain (`LRN-B01`
 | GEN-B23 | A person affected by a decision gets the outcome, the reason in plain words, and the way to contest it | Fair process |
 | GEN-B24 | The person who made a decision does not decide the appeal against it | Fair process |
 | GEN-B25 | An integrity or fraud signal opens a review. It is never a finding | Anomaly is not guilt |
-| GEN-B26 | Temporary protective limits may be automatic. They last at most 72 hours (config) without a human decision. Exception: a job post held before publication stays unpublished until a named person decides (JOB-B07, CF-82) | Safety without automatic punishment |
+| GEN-B26 | Temporary protective limits may be automatic. They last at most 72 hours (config) without a human decision. Two named exceptions: a job post held before publication stays unpublished until a named person decides (JOB-B07), and the block on sessions with people under 18 after a safeguarding report about a mentor has no automatic end and stays until a named person with `mentorship.safeguarding.handle` decides (MNT-B20) | Safety without automatic punishment |
 
 ## 4. Organizations and access
 

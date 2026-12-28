@@ -1491,7 +1491,7 @@ flowchart TD
 **Entry / navigation contract:** From FRL-S10 → FRL-S10, FRL-S14  
 **Route:** {contract}/changes/new, {contract}/changes/{changeId} · **Features:** FRL-F04, FRL-F05 · **Actions:** FRL-E07 · FRL-P29, FRL-P30, FRL-P38  
 **Inputs / validation:** 6 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
-**Source-defined states:** 'No answer by 2027-03-09 means no change'. Ending: 'Without agreement by 2027-03-16 a dispute opens'
+**Source-defined states:** 'No answer by 2027-03-09 means no change'. Ending with money held: 'Without agreement by 2027-03-16 a dispute opens'. Ending with no money held and no delivery waiting: 'Without an answer by 2027-03-16 you can end the contract alone'
 
 ```mermaid
 flowchart TD
@@ -1508,7 +1508,7 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: 'No answer by 2027-03-09 means no change'. Ending: 'Without agreement by 2027-03-16 a dispute opens'"]
+  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: 'No answer by 2027-03-09 means no change'. Ending with money held: 'Without agreement by 2027-03-16 a dispute opens'. Ending with no money held and no delivery waiting: 'Without an answer by 2027-03-16 you can end the contract alone'"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
   SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S10, FRL-S14"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S10"]

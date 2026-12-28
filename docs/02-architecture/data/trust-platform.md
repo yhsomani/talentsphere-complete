@@ -96,7 +96,7 @@ One decision or protective step and its effect.
 | `case_id` | fk(ModerationCase) | |
 | `decision_code` | enum(no_violation, educate, warn, label, hide_until_changed, remove, limit_reach, suspend_feature, hold_payout, revoke_verification, suspend_account, restrict_organization, ban) | |
 | `order`? | enum(label, limit_reach, hide, remove, suspend_feature, restrict_account, restrict_organization) | Sent in TRS-V01; empty when no domain must act |
-| `automatic` | bool | True only for a protective step; `ends_at` then at most 72 hours |
+| `automatic` | bool | True only for a protective step; `ends_at` then at most 72 hours. The block on sessions with minors of MNT-B20 is held on the mentor profile (MNT-E01) and has no automatic end |
 | `target_type`, `target_id` | text(40), uuid | Content, account or organization |
 | `feature_key`? | text(60) | For `suspend_feature` |
 | `policy_document_id`, `clause`? | fk(PolicyDocument), text(40) | Required unless `automatic` or `no_violation` |

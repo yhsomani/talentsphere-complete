@@ -790,7 +790,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | FRL-V01; call from FRL, "secure milestone"; PAY-V05; FRL-V02; PAY-V06; FRL-V04 |
 | Business objective | The freelancer knows the money is there, and the client knows it moves only for accepted work |
 | Data owner | FRL owns the contract, milestone and acceptance; PAY owns the held fund |
-| Data contract | FRL-V01: `contract_id` uuid · `client_account_id` uuid · `client_org_id`? uuid · `freelancer_account_id` uuid · `currency` char(3) · `milestone_ids` uuid[]. Secure call: `contract_id`, `milestone_id`, `amount` money. PAY-V05: `held_fund_id` uuid · `contract_id` · `milestone_id` · `secured_at`. FRL-V02: `contract_id`, `milestone_id`, `accepted_by` enum(client, automatic, dispute_decision), `accepted_at`. PAY-V06: `held_fund_id`, `contract_id`, `milestone_id`, `outcome` enum(released, returned, split), `at` timestamptz. FRL reads amounts from PAY by a call. FRL-V04: `dispute_id` uuid, `contract_id`, `milestone_id`, `opened_by` uuid, `opened_at` |
+| Data contract | FRL-V01: `contract_id` uuid · `client_account_id` uuid · `client_org_id`? uuid · `freelancer_account_id` uuid · `currency` char(3) · `milestone_ids` uuid[]. Secure call: `contract_id`, `milestone_id`, `amount` money. PAY-V05: `held_fund_id` uuid · `contract_id` · `milestone_id` · `secured_at`. FRL-V02: `contract_id`, `milestone_id`, `accepted_by` enum(client, automatic, dispute_decision), `accepted_at`. PAY-V06: `held_fund_id`, `contract_id`, `milestone_id`, `outcome` enum(released, returned, split), `at` timestamptz. FRL reads amounts from PAY by a call. PAY calls FRL when a bank dispute opens on a held fund and when it is won; a lost one arrives as PAY-V06 `returned`. FRL-V04: `dispute_id` uuid, `contract_id`, `milestone_id`, `opened_by` uuid, `opened_at` |
 | Permissions | Only the client can secure and accept. A split needs the signed agreement of both parties or a dispute decision (FRL-B15) |
 | Consent | Both parties sign the terms, including the automatic acceptance period |
 | Expected behaviour | See [section 8.7](#87-contract-milestone). In short: 1. Work on a milestone shows "Money secured" only after PAY-V05.<br>2. Acceptance releases; no answer within 14 days after delivery (config) counts as acceptance after two reminders.<br>3. A dispute blocks release until it is decided.<br>4. The licensed partner holds the money; TalentSphere holds a record only |
@@ -811,10 +811,10 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | FRL-V03 |
 | Business objective | Paid work builds the freelancer's record without exposing the client |
 | Data owner | FRL owns contract and reviews |
-| Data contract | `contract_id` uuid · `freelancer_account_id` uuid · `client_org_id`? uuid · `client_account_id` uuid · `completed_at` timestamptz · `outcome` enum(completed, ended_by_agreement) · `skill_claims` [{`skill_id`, `level` enum(E2)}] · `client_disclosure` enum(named, anonymous, none) |
+| Data contract | `contract_id` uuid · `freelancer_account_id` uuid · `client_org_id`? uuid · `client_account_id` uuid · `completed_at` timestamptz · `outcome` enum(completed, ended_by_agreement, ended_unanswered) · `skill_claims` [{`skill_id`, `level` enum(E2)}] · `client_disclosure` enum(named, anonymous, none) |
 | Permissions | Default |
 | Consent | The client chooses the disclosure in the completion form. `none` means that no project draft and no record is made |
-| Expected behaviour | 1. SKL records E2 evidence for the skills that the client confirmed.<br>2. PRJ makes a private draft with the agreed title and the allowed files.<br>3. CRD issues a work record only when the client is a verified organization and chose `named`.<br>4. With `anonymous`, the text is "Client in" and the industry (FRL-B25).<br>5. A contract that ended by agreement gives evidence only for accepted milestones |
+| Expected behaviour | 1. SKL records E2 evidence for the skills that the client confirmed.<br>2. PRJ makes a private draft with the agreed title and the allowed files.<br>3. CRD issues a work record only when the client is a verified organization and chose `named`.<br>4. With `anonymous`, the text is "Client in" and the industry (FRL-B25).<br>5. A contract that ended early, by agreement or unanswered, gives evidence only for accepted milestones |
 | Timing | TM-3 |
 | Failure scenarios | The client withdraws the disclosure later |
 | Recovery | Future views become anonymous; evidence strength stays |
@@ -1846,8 +1846,10 @@ sequenceDiagram
 | Securing fails | Milestone stays "Not secured"; no work is expected | Client | Freelancer: "Wait before you start" |
 | Contract ended before any delivery | Held money goes back in full; the fee is not charged | PAY | Both: end statement |
 | Contract ended during a milestone | Parties agree on an amount; without agreement in 14 days (config) a dispute opens | Both | Proposal and answer |
+| Contract ended with no money held and no delivery waiting | Either party ends it alone after 14 days (config) without an answer; no dispute | Either party | Both: end statement |
 | Release fails because the payout account is blocked | Money stays held; the milestone stays accepted | Freelancer | Exact step to repair the account |
 | Accepted by mistake | No return through the platform after release; a refund by the freelancer is possible | Freelancer | Client was asked to confirm the amount before acceptance |
+| Chargeback while money is held | Fund frozen and automatic acceptance stopped; lost: returned to the client; won: secured again | PAY, FRL | Both are told when it starts and when it ends |
 | Chargeback after release | Case with contract, deliverable and acceptance as evidence; the loss is booked by the finance rule | Finance | Freelancer: informed, with the possible effect |
 
 ## 9. Other reactions to events

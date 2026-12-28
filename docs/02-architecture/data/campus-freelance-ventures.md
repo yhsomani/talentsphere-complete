@@ -632,7 +632,7 @@ erDiagram
 | `reminders` | child: `kind` enum(delivery, half, h48, h24), `delivered` bool, `at` | — |
 | `rounds_used` | int | — |
 | `accepted_by`?, `accepted_at`? | enum(client, automatic, dispute_decision), timestamptz | — |
-| `settlement`? | json | `to_freelancer_minor`, `to_client_minor`, `source` enum(agreement, decision); parts sum to the price |
+| `settlement`? | json | `to_freelancer_minor`, `to_client_minor`, `source` enum(agreement, decision, bank); parts sum to the price |
 
 | Aspect | Value |
 | --- | --- |
@@ -678,7 +678,7 @@ erDiagram
 | `changes` | json | Old and new value per field; for partial_release and end_early the two amounts |
 | `reason` | text(1000) | — |
 | `status` | enum(proposed, accepted, declined, withdrawn, expired) | — |
-| `answer_by` | timestamptz | 7 days (config); 14 days for end_early |
+| `answer_by` | timestamptz | 7 days (config); 14 days for end_early. With no money held and no delivery waiting, `expired` then lets the requester end the contract alone (FRL-B16) |
 
 | Aspect | Value |
 | --- | --- |
