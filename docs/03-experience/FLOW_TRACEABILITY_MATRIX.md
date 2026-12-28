@@ -43,9 +43,9 @@ The screen IDs below are explicitly linked from each screen specification's `Fea
 | PRO-F07 | Open-to-work and work preferences | R1 | PRO-S12 | [identity-profile](flows/identity-profile.md) |
 | PRO-F08 | Recommendations and references | R3 | PRO-S13, PRO-S14 | [identity-profile](flows/identity-profile.md) |
 | PRO-F09 | Profile analytics | R3 | PRO-S15 | [identity-profile](flows/identity-profile.md) |
-| PRO-F10 | Multilingual profile | R5 | PRO-S16 | [identity-profile](flows/identity-profile.md) |
+| PRO-F10 | Multilingual profile | R5 | PRO-S10, PRO-S16 | [identity-profile](flows/identity-profile.md) |
 | SKL-F01 | Skill taxonomy | R1 | SKL-S01, SKL-S03, SKL-S08, SKL-S09 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
-| SKL-F02 | Personal skill record | R1 | SKL-S01 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
+| SKL-F02 | Personal skill record | R1 | SKL-S01, SKL-S02 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
 | SKL-F03 | Evidence ledger | R1 | SKL-S02 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
 | SKL-F04 | Skill endorsement by qualified peers | R3 | SKL-S02, SKL-S05 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
 | SKL-F05 | Skill freshness | R3 | SKL-S01, SKL-S02 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
@@ -65,7 +65,7 @@ The screen IDs below are explicitly linked from each screen specification's `Fea
 | ASM-F12 | Live technical interview room | R4 | ASM-S19 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
 | ASM-F13 | Assessment history and analytics | R2 | ASM-S01, ASM-S20, ASM-S21 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
 | CRD-F01 | Credential wallet | R1 | CRD-S01, CRD-S02, CRD-S03 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
-| CRD-F02 | Credential issuing | R2 | CRD-S02, CRD-S04, CRD-S05 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
+| CRD-F02 | Credential issuing | R2 | CRD-S02, CRD-S04, CRD-S05, CRD-S06 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
 | CRD-F03 | Public verification page | R2 | CRD-S07 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
 | CRD-F04 | Employment and education verification | R1 | CRD-S01, CRD-S08, CRD-S09, CRD-S10, CRD-S14 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |
 | CRD-F05 | Identity verification | R2 | CRD-S11, CRD-S14 | [skills-assessment-credentials](flows/skills-assessment-credentials.md) |

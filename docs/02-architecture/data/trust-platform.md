@@ -168,7 +168,7 @@ A hint from a rule or model for a person to check.
 | `confidence` | enum(low, medium, high) | |
 | `linked_ids`? | uuid[] | Related accounts, at most 200 |
 | `effect` | enum(none, hold, limit) | |
-| `effect_until`? | timestamptz | At most 72 hours; job hold 24 hours |
+| `effect_until`? | timestamptz | At most 72 hours. A job post held before publication waits for a person, with an alert after 24 hours |
 | `expires_at` | timestamptz | At most 180 days |
 | `case_id`? | fk(ModerationCase) | |
 | `status` | enum(open, confirmed, dismissed, expired) | |

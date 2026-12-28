@@ -43,7 +43,7 @@ Base: PAT-03, PAT-04, PAT-05, GEN-B64.
 | ID | Behaviour | Input → output | Exceptions |
 | --- | --- | --- | --- |
 | FR-04 | Content that others will see starts as a private draft. A draft may break rules; publishing may not. "Publish" runs all checks and lists every problem at once, each with a link to its field | Draft → published version, or list of problems | Messages and comments are not drafts on the server; unsent text stays on the device for 7 days |
-| FR-05 | A draft that nobody changed for 180 days (config) is deleted. The owner is told 14 days before | Age of the draft → notice, deletion | An application draft ends when the job closes. An order draft follows PAY |
+| FR-05 | A draft that nobody changed for 180 days (config) is deleted. The owner is told 14 days before | Age of the draft → notice, deletion | An application draft is deleted 30 days after its last change and stays usable for a similar job after the post closes (JOB-F05). An order draft follows PAY |
 | FR-06 | Jobs, courses, events, assessments, services and drives can be copied. The copy is a draft titled "Copy of" and the name. It has no dates, people, reviews, figures, approvals or publication state | Record → draft | Material that the person may not reuse is left out and named |
 
 | Criterion | Given / When / Then | Test | Level |

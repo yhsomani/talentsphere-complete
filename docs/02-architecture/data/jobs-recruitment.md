@@ -181,6 +181,7 @@ A person's application to one posting, and the status shown to that person.
 | `withdraw_reason`? | enum(other_job, pay, place, process_too_long, changed_mind, not_said) | — |
 | `reminder_sent_at`? | timestamptz | Candidate's reminder |
 | `deletion_requested_at`? | timestamptz | JOB-F06.R7 |
+| `paused_by_candidate_at`? | timestamptz | Set while an account deletion waits; the status itself does not change (JOB-F06.R8) |
 
 | Aspect | Value |
 | --- | --- |
@@ -487,6 +488,7 @@ One candidate in one requisition, as the employer works on them.
 | `notes` | child list | `author_id`, `text` text(5000), `created_at`, `edited_at`?; class P3 |
 | `scheduled_messages` | child list | `message_id`, `text` text(5000), `template_key`?, `send_at`, `author_id`, `state` enum(scheduled, sent, cancelled, stopped); class P3 |
 | `earlier_record_ids` | uuid[] | Earlier applications in this organization |
+| `paused_by_candidate_at`? | timestamptz | Copied from the application. The team sees "Paused by the candidate" |
 | `submission_id`? | fk(CandidateSubmission) | — |
 
 | Aspect | Value |

@@ -6,6 +6,8 @@ Entities are in the [data part](../../02-architecture/data/jobs-recruitment.md),
 
 **Access that applies to both domains.** A permission counts only in the active organization. Seeing a candidate also needs a place in the hiring team of that requisition (REC-E02); an interviewer sees only the people assigned to them. Owners and administrators do not see candidates unless they also hold a hiring role and join the team, and joining is recorded and visible to the team.
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## JOB: Job marketplace
 
 The marketplace gives a job seeker work that is real, complete and current, and lets them apply with proof they choose. It gives an employer a post that is checked before the public sees it. JOB decides what is published, what search may show and whether an application was submitted. It does not decide pipeline stages (REC), internship terms (CAM), whether an organization is real (ORG), or sanctions (TRS).
@@ -59,6 +61,8 @@ stateDiagram-v2
   in_review --> open: staff approve
   in_review --> scheduled: staff approve, date in the future
   in_review --> removed: staff refuse
+  in_review --> closed: withdrawn by employer
+  needs_changes --> closed: withdrawn by employer
   scheduled --> open: publish time reached
   scheduled --> draft: cancelled by employer
   open --> paused: employer, no confirmation or organization restricted
@@ -353,7 +357,7 @@ Fit answers "what do I meet, what do I not meet, and what does nobody know yet?"
 | Edge cases | One post matching several alerts is sent once.<br>A filter value removed from the taxonomy is remapped, and the person is told.<br>Promoted posts appear in a digest only if they match, and keep their label |
 | Depends on | JOB-F02, PLT-F01 |
 | Integrations | INT-17, INT-37, INT-40; consumes CAR-V01, JOB-V01, JOB-V02 |
-| Screens / Data / API | JOB-S03 / JOB-E03, JOB-E04 / JOB-P15, JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21 |
+| Screens / Data / API | JOB-S01, JOB-S03 / JOB-E03, JOB-E04 / JOB-P15, JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21 |
 
 | ID | The system must |
 | --- | --- |
@@ -435,9 +439,9 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | Permissions | `jobs.application.submit` on own records |
 | Validation | Withdrawal is allowed while the application is `submitted`; one reminder per application in 14 days |
 | Errors | Status service delayed: last known status with its time |
-| Edge cases | Withdrawal and offer at the same moment: the first recorded change wins and the other party is told.<br>Job removed for fraud: the candidate is told what was shared, and gets safety advice.<br>Employer account closed: the application concludes as `no_decision` with status `closed`, and the copy stays with the candidate and the copy stays with the candidate |
+| Edge cases | Withdrawal and offer at the same moment: the first recorded change wins and the other party is told.<br>Job removed for fraud: the candidate is told what was shared, and gets safety advice.<br>Employer account closed: the application concludes as `no_decision` with status `closed`, and the copy stays with the candidate |
 | Depends on | JOB-F05, MSG-F03 |
-| Integrations | INT-20, INT-40; consumes REC-V01, REC-V03, REC-V04, REC-V05, REC-V06; publishes JOB-V04 |
+| Integrations | INT-20, INT-36, INT-40; consumes IDN-V03, REC-V01, REC-V03, REC-V04, REC-V05, REC-V06; publishes JOB-V04 |
 | Screens / Data / API | JOB-S05, JOB-S06 / JOB-E05, JOB-E06 / JOB-P23, JOB-P24, JOB-P28, JOB-P52, JOB-P53 |
 
 | ID | The system must |
@@ -449,6 +453,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F06.R5 | ignore an event that is older than the stored status |
 | JOB-F06.R6 | keep the candidate's copy available after the employer's copy is deleted, until the candidate deletes it |
 | JOB-F06.R7 | carry a deletion request for one finished application to the employer's records and confirm the result to the person within 30 days |
+| JOB-F06.R8 | mark open applications "Paused by the candidate" when the person asks for account deletion; when the person cancels, remove the mark so that applications are as before (IDN-V03) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -457,6 +462,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F06.A3 | Given two status events arriving in the wrong order / When both are processed / Then the newer fact is shown | JOB-F06.T3 | integration |
 | JOB-F06.A4 | Given a booked interview / When the candidate withdraws / Then the interview is cancelled, attendees are told and the pipeline shows "Withdrawn" | JOB-F06.T4 | E2E |
 | JOB-F06.A5 | Given a deletion request for a finished application / When it is completed / Then the employer's copy has no personal data and the person has a confirmation | JOB-F06.T5 | integration |
+| JOB-F06.A6 | Given an open application / When deletion is asked for and cancelled after 6 days / Then the mark is gone and stage and status are as before | JOB-F06.T6 | integration |
 
 ### JOB-F07 Job recommendations
 
@@ -592,8 +598,8 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | Errors | Payment failed: the campaign waits 24 hours and is then cancelled |
 | Edge cases | More campaigns than places: places rotate evenly by the hour, and price never decides order.<br>A person who hid the employer never sees its promotion |
 | Depends on | JOB-F01, PAY-F02 |
-| Integrations | INT-39; consumes PAY-V01, PAY-V02, JOB-V02 |
-| Screens / Data / API | JOB-S15 / JOB-E10 / JOB-P40, JOB-P41, JOB-P42 |
+| Integrations | INT-39; consumes PAY-V01, PAY-V02, JOB-V02; INT-56 |
+| Screens / Data / API | JOB-S01, JOB-S15 / JOB-E10 / JOB-P40, JOB-P41, JOB-P42 |
 
 | ID | The system must |
 | --- | --- |
@@ -631,7 +637,7 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | Edge cases | Two employees refer the same person for one job: the candidate picks one.<br>Report of a paid referral: the referral is suspended and TRS reviews it.<br>Referrer is also the hiring manager or an interviewer: the conflict is shown to the recruiter and on that person's scorecard |
 | Depends on | SOC-F01, JOB-F05, ORG-F02 |
 | Integrations | INT-19, INT-35, INT-40; consumes ORG-V03, SOC-V03 |
-| Screens / Data / API | JOB-S11 / JOB-E09 / JOB-P43, JOB-P44, JOB-P45, JOB-P49 |
+| Screens / Data / API | JOB-S02, JOB-S11 / JOB-E09 / JOB-P43, JOB-P44, JOB-P45, JOB-P49 |
 
 | ID | The system must |
 | --- | --- |
@@ -668,7 +674,7 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | Edge cases | Same job from two feeds: matched by external reference, then by organization, role, place and text that is at least 90% alike (config); doubtful matches wait for a person.<br>Application by external link: the page says that the application leaves TalentSphere and is not tracked |
 | Depends on | JOB-F01, PLT-F10 |
 | Integrations | INT-53; consumes JOB-V01, JOB-V02, JOB-V05 |
-| Screens / Data / API | JOB-S16 / JOB-E11 / JOB-P46, JOB-P47, JOB-P48, JOB-P50 |
+| Screens / Data / API | JOB-S14, JOB-S16 / JOB-E11 / JOB-P46, JOB-P47, JOB-P48, JOB-P50 |
 
 | ID | The system must |
 | --- | --- |
@@ -737,6 +743,7 @@ stateDiagram-v2
   approved --> on_hold: paused
   on_hold --> approved: resumed
   approved --> filled: openings filled
+  filled --> approved: accepted offer ended before start
   approved --> cancelled: need ended
   on_hold --> cancelled: need ended
 ```
@@ -758,7 +765,6 @@ stateDiagram-v2
   rejected --> active: person reopens, candidate told
   active --> withdrawn: candidate
   on_hold --> withdrawn: candidate
-  offer_closed --> withdrawn: candidate
   active --> lapsed: 30 days after post closed
   on_hold --> lapsed: 30 days after post closed
 ```
@@ -882,12 +888,14 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F01.R2 | refuse a decision by the requester and record name, time and reason for every other decision |
 | REC-F01.R3 | ask for a new approval when openings or the pay band rise after approval |
 | REC-F01.R4 | mark the requisition filled when accepted offers equal openings, and offer to close the post and answer the remaining candidates |
+| REC-F01.R5 | reduce the filled count and return the requisition to `approved` when an accepted offer ends before the start, without a new approval if openings and pay band are unchanged |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | REC-F01.A1 | Given a chain of two approvers / When both approve / Then the state is `approved` and a post can be published | REC-F01.T1 | integration |
 | REC-F01.A2 | Given the requester is also an approver / When they approve / Then the answer is 422 and nothing changes | REC-F01.T2 | security |
 | REC-F01.A3 | Given an approved band up to INR 1,200,000 / When it is raised / Then the state returns to `pending_approval` and the open post keeps its old range | REC-F01.T3 | integration |
+| REC-F01.A4 | Given one opening that is filled / When the candidate ends the offer before the start / Then the requisition is `approved` with none filled and a new offer can be prepared | REC-F01.T4 | integration |
 
 ### REC-F02 Hiring pipeline
 
@@ -910,7 +918,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | Edge cases | Candidate withdraws during a move: the withdrawal wins and the résumé closes.<br>Two applications of one person to different jobs of the team: a link is shown, records stay separate.<br>Member leaves the team: access ends with the next request.<br>Bulk job half done when a colleague moves one person: that person is skipped and listed |
 | Depends on | JOB-F05 |
 | Integrations | INT-19, INT-20, INT-24, INT-37; consumes JOB-V02, JOB-V03, JOB-V04, SKL-V02; publishes REC-V01 |
-| Screens / Data / API | REC-S01, REC-S03, REC-S04 / REC-E01, REC-E02, REC-E03, REC-E04, REC-E05, REC-E14 / REC-P08, REC-P09, REC-P10, REC-P11, REC-P12, REC-P13, REC-P61, REC-P67 |
+| Screens / Data / API | REC-S01, REC-S03, REC-S04, REC-S20 / REC-E01, REC-E02, REC-E03, REC-E04, REC-E05, REC-E14 / REC-P08, REC-P09, REC-P10, REC-P11, REC-P12, REC-P13, REC-P61, REC-P67 |
 
 | ID | The system must |
 | --- | --- |
@@ -922,6 +930,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F02.R6 | allow undo of a move for 10 minutes and send no candidate message before that |
 | REC-F02.R7 | hide résumé and contact details within 60 seconds after withdrawal |
 | REC-F02.R8 | log every opening of a candidate page and every export with person and reason |
+| REC-F02.R9 | refuse to reopen a record when the person has a newer submitted application for the same post, and link to that record for people who may see it |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -931,6 +940,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F02.A4 | Given a hiring manager / When they call bulk rejection / Then the answer is 403 | REC-F02.T4 | security |
 | REC-F02.A5 | Given an organization owner outside the team / When they open the candidate / Then the answer is 404 | REC-F02.T5 | security |
 | REC-F02.A6 | Given a keyboard user on the board / When they use the card menu / Then they can move a candidate without dragging and the result is announced | REC-F02.T6 | accessibility |
+| REC-F02.A7 | Given a rejected candidate who applied again / When a recruiter reopens the old record / Then the answer is 409 with the newer record and nothing changes | REC-F02.T7 | API |
 
 ### REC-F03 Screening
 
@@ -953,7 +963,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | Edge cases | Optional question left open: shown as "Not answered", no flag.<br>Candidate corrects an answer by message: both are kept and the flag stays for the person to resolve |
 | Depends on | REC-F02 |
 | Integrations | INT-19, INT-42 |
-| Screens / Data / API | REC-S05, JOB-S13 / JOB-E02, JOB-E06, REC-E04 / REC-P08, REC-P14 |
+| Screens / Data / API | JOB-S13, REC-S03, REC-S04, REC-S05 / JOB-E02, JOB-E06, REC-E04 / REC-P08, REC-P14 |
 
 | ID | The system must |
 | --- | --- |
@@ -1029,7 +1039,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | Edge cases | Clock change between booking and interview: local times stay right.<br>Candidate changes time zone: the entry follows, and the page names the zone.<br>Interviewer leaves the organization: the recruiter is asked to replace them.<br>Room fails: fallback phone or a new room in one step |
 | Depends on | REC-F02, PLT-F11 |
 | Integrations | INT-21, INT-50; publishes REC-V02; consumes PLT-V03, JOB-V04 |
-| Screens / Data / API | REC-S07, REC-S08, REC-S09 / REC-E06, REC-E15 / REC-P17, REC-P18, REC-P19, REC-P20, REC-P21, REC-P22, REC-P23, REC-P24, REC-P25 |
+| Screens / Data / API | JOB-S06, REC-S07, REC-S08, REC-S09 / REC-E06, REC-E15 / REC-P17, REC-P18, REC-P19, REC-P20, REC-P21, REC-P22, REC-P23, REC-P24, REC-P25 |
 
 | ID | The system must |
 | --- | --- |
@@ -1156,7 +1166,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | Edge cases | Withdrawn candidate in a selection: skipped.<br>Candidate blocked the recruiter: only system messages about the application are sent.<br>Quiet hours: non-urgent messages wait; an interview change within 24 hours does not |
 | Depends on | MSG-F03 |
 | Integrations | INT-21, INT-40; MSG-F03 thread; publishes nothing of its own |
-| Screens / Data / API | REC-S13, REC-S04 / REC-E03, REC-E04, MSG-E03 / REC-P39, REC-P40, REC-P41, REC-P42 |
+| Screens / Data / API | REC-S01, REC-S04, REC-S13, REC-S17 / REC-E03, REC-E04, MSG-E03 / REC-P39, REC-P40, REC-P41, REC-P42 |
 
 | ID | The system must |
 | --- | --- |
@@ -1194,7 +1204,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | Edge cases | Search by name finds nobody.<br>Filters that act as stand-ins for protected facts (graduation year, name origin, home address below city) do not exist.<br>Person works for the searching organization: excluded.<br>Copying at speed: a risk signal to TRS |
 | Depends on | PRO-F07, PLT-F03, PAY-F04 |
 | Integrations | INT-03, INT-37, INT-39, INT-41, INT-43; consumes PRO-V01, PRO-V02, PRO-V04, SKL-V01, SKL-V02, SOC-V03 |
-| Screens / Data / API | REC-S14 / PLT-E04, PRO-E08 / REC-P43 |
+| Screens / Data / API | REC-S14, REC-S16 / PLT-E04, PRO-E08 / REC-P43 |
 
 | ID | The system must |
 | --- | --- |
@@ -1344,7 +1354,7 @@ A selection rate of a group below 80% of the highest group's rate (config) is ma
 | Errors | "Not available for submission" without a cause |
 | Edge cases | Two confirmations at once: the first recorded counts.<br>Engagement ends: running candidates stay with the client; the agency sees only status until ownership ends.<br>Candidate withdraws consent to the agency: no new submissions; existing applications continue unless withdrawn |
 | Depends on | REC-F02, IDN-F06 |
-| Integrations | INT-19, INT-38; consumes ORG-V02 |
+| Integrations | INT-19, INT-38; consumes ORG-V02; INT-58 |
 | Screens / Data / API | REC-S19, REC-S20 / REC-E13, REC-E14 / REC-P58, REC-P59, REC-P60, REC-P61, REC-P62, REC-P63 |
 
 | ID | The system must |

@@ -87,7 +87,7 @@ Target times: merge gate under 15 minutes, merge to staging under 45 minutes, re
 | Flag first | New behaviour is released switched off, then opened to staff, a test group, 5%, 25% and all |
 | Shadow | A replaced calculation runs beside the old one without effect, and differences are reported. Used for fit explanation, ledger rules, permissions and search |
 | Side by side | New search index, new database version, new region: filled, compared, switched |
-| Separate cadence | Sandbox images and controller, media environment, and mobile apps (R4). The API supports the current and the two previous mobile versions, and at least 6 months |
+| Separate cadence | Sandbox images and controller, media environment, and mobile apps (R4). The API supports the current and the two previous mobile versions, and at least 12 months |
 
 A release contains few changes. More than one release a day is normal.
 

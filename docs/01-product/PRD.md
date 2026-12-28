@@ -215,7 +215,7 @@ The PRD remains authoritative for product outcomes, target audiences, scope, fea
 - [Full-product user-flow index](../03-experience/flows/README.md)
 - [Platform overview](../03-experience/flows/platform-overview.md)
 - [Complete screen inventory](../03-experience/SCREEN_INVENTORY.md)
-- [Role and account inventory](../03-experience/ROLE_INVENTORY.md)
+- [Accounts, capabilities and roles](../02-architecture/ACCESS_CONTROL.md) · [people and organizations](USER_TYPE_AND_ROLE_CATALOG.md)
 - [Feature / journey / screen / flow traceability](../03-experience/FLOW_TRACEABILITY_MATRIX.md)
 - [Coverage and open UX-flow gaps](../03-experience/FLOW_COVERAGE_REGISTER.md) · [open items](../03-experience/FLOW_OPEN_ITEMS.md)
 

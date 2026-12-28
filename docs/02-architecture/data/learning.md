@@ -99,7 +99,7 @@ A complete, frozen edition of content and rules.
 | Unique | (`course_id`, `major`, `minor`, `patch`); one open draft for each course |
 | Relationships | Modules; quality reviews; enrolments; cohorts |
 | Indexes | (`course_id`, `status`), (`status`, `publish_at`) |
-| Life cycle | draft → in_review → changes_requested → in_review; in_review → approved or rejected; approved → published; draft → published for patch and minor; published → superseded → retired; published → retired |
+| Life cycle | draft → in_review → changes_requested → in_review; in_review → draft when the author takes it back; in_review → approved or rejected; approved → published; draft → published for patch and minor; published → superseded → retired; published → retired |
 | Privacy class | P0 when published, P1 before |
 | Retention | As long as one enrolment or credential refers to it |
 | On erasure | DEL-OWNER or as LRN-E01 |
@@ -316,7 +316,7 @@ One blind review of one submission.
 | `assignment_id` | fk(LRN-E07) | |
 | `reviewer_enrolment_id` | fk(LRN-E05) | |
 | `kind` | enum(calibration,review) | |
-| `status` | enum(assigned,in_progress,submitted,expired,discarded) | Default assigned |
+| `status` | enum(assigned,in_progress,submitted,expired,returned,discarded) | Default assigned |
 | `weight` | decimal(2,1) | 1.0 or 0.5 |
 | `criterion_scores` | json[] | `key`, `points`, `comment`? |
 | `overall_comment`? | text(3000) | At least 40 characters to submit |
@@ -330,7 +330,7 @@ One blind review of one submission.
 | Unique | (`submission_id`, `reviewer_enrolment_id`) |
 | Relationships | Submission, reviewer |
 | Indexes | (`reviewer_enrolment_id`, `status`), (`status`, `due_at`) |
-| Life cycle | assigned → in_progress → submitted; assigned or in_progress → expired; submitted → discarded |
+| Life cycle | assigned → in_progress → submitted; assigned or in_progress → expired or returned; submitted → discarded |
 | Privacy class | P3; reviewer identity only to course staff |
 | Retention | As the submission |
 | On erasure | Reviewer: DEL-ANON. Author: DEL-ERASE |
@@ -389,7 +389,7 @@ A dated run of one course version.
 | Unique | (`course_version_id`, `name`) |
 | Relationships | Enrolments, live sessions |
 | Indexes | (`status`, `starts_on`), staff `account_id` |
-| Life cycle | planned → open → running → ended; planned or open → cancelled |
+| Life cycle | planned → open → running → ended; planned or open → cancelled; running → cancelled in the first 7 days (LRN-P35) |
 | Privacy class | P0 dates and size; P2 staff and members |
 | Retention | 24 months after the end; institutions RT-EDU |
 | On erasure | Staff names DEL-ANON |
@@ -524,7 +524,7 @@ A check of one version by a named reviewer.
 | Unique | One open review for each version |
 | Relationships | Version |
 | Indexes | (`status`, `due_at`), (`reviewer_id`, `status`) |
-| Life cycle | queued ↔ claimed → decided; queued → cancelled |
+| Life cycle | queued ↔ claimed → decided; queued or claimed → cancelled |
 | Privacy class | P1; reviewer name P2, shown to the author as "Reviewer" |
 | Retention | 5 years after the version is retired |
 | On erasure | Reviewer DEL-KEEP under RT-AUD |

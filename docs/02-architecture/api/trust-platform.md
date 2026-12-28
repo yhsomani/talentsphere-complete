@@ -264,7 +264,7 @@ A block is stored by SOC through its own operation. The report dialog calls it a
 | PLT-P45 | `POST /v1/analytics/events` | Receive client events | PUB or USR with consent | `events[]` max 50 {id, name, schema_version, occurred_at, screen_id, properties} | 202 `accepted`, `dropped` | — | 60 batches a minute |
 | PLT-P46 | `GET /v1/staff/metrics` | Definitions | STF:`platform.analytics.read` | `?status=&owner=` | 200 | — | RL-READ |
 | PLT-P47 | `PUT /v1/staff/metrics/{key}` | Draft or approve a definition | STF:`platform.metric.manage` | Fields of PLT-E12, `approve`? | 200 new version | 422 when `min_group` is under 10 | RL-WRITE; version; `platform.metric.change` |
-| PLT-P48 | `GET /v1/staff/metrics/{key}/values`; `GET /v1/orgs/{orgId}/metrics/{key}/values` | Values | STF:`platform.analytics.read`; ORG: the permission of the metric's domain | `from`, `to`, `by`? dimension, filters | 200 points with `suppressed` marks, `updated_at` | 422 `rule_violated` PLT-B35 for revealing filters | RL-HEAVY |
+| PLT-P48 | `GET /v1/staff/metrics/{key}/values`; `GET /v1/orgs/{orgId}/metrics/{key}/values` | Values | STF:`platform.analytics.read`; ORG: the permission of the metric's domain, such as `career.outcome.read` or `community.analytics.read` | `from`, `to`, `by`? dimension, filters | 200 points with `suppressed` marks, `updated_at` | 422 `rule_violated` PLT-B35 for revealing filters | RL-HEAVY |
 | PLT-P49 | `GET /v1/me/connections`; `GET /v1/orgs/{orgId}/connections` | Connected services | USR OWN; ORG:`platform.connector.manage` | — | 200 provider, purpose, state, last contact; never tokens | — | RL-READ |
 | PLT-P50 | `POST /v1/me/connections`; `POST /v1/orgs/{orgId}/connections`; `POST /v1/connections/callback` | Start and finish | USR, `platform.connected_account.manage` +SU; ORG:`platform.connector.manage` +SU | `provider`, `purpose`, `return_to` | 201 `authorize_url`; 200 connection | 502 `provider_error` | RL-WRITE; `platform.connection.create` |
 | PLT-P51 | `DELETE /v1/me/connections/{connectionId}`; `DELETE /v1/orgs/{orgId}/connections/{connectionId}` | End | As PLT-P49 | — | 204 | — | `platform.connection.revoke` |
@@ -310,7 +310,7 @@ A block is stored by SOC through its own operation. The report dialog calls it a
 | PLT-P86 | `GET /v1/operations/{operationId}` | State of long work | OWN | — | 200 | — | RL-READ |
 | PLT-P87 | `POST /v1/operations/{operationId}/cancel` | Stop | OWN; STF:`platform.job.manage` | — | 200 | 409 when finished | RL-WRITE |
 | PLT-P88 | `GET /v1/staff/events/dead` | Failed events by consumer | STF:`platform.health.read` | `?type=&consumer=&occurred_after=` | 200 without payload text | — | RL-READ |
-| PLT-P89 | `POST /v1/staff/events/replays` | Replay | STF:`platform.event.replay` | `event_ids[]` max 1000, or type, consumer and period; `reason` | 202; over 1,000 events with `approval_id` | — | RL-HEAVY; IK; `platform.event.replay` |
+| PLT-P89 | `POST /v1/staff/events/replays` | Replay | STF:`platform.event.replay` | `event_ids[]` max 1000, or type, consumer and period; `reason` | 202; over 1,000 events with `approval_id` | 409 older than 25 days (PLT-F01.R10) | RL-HEAVY; IK; `platform.event.replay` |
 
 Domains reach PLT and TRS inside the application by registered interfaces, not by HTTP: `notify`, `index`, `home_item`, `request_ai`, `create_calendar_event`, `write_audit`, `publish_event`, `read_config`, `is_restricted`.
 

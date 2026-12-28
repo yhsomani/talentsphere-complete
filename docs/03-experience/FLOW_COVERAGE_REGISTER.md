@@ -1,159 +1,86 @@
 # TalentSphere — User-Flow Coverage Register
 
-**Status:** Documentation production baseline · updated 26 December 2026 on branch `docs/full-product-user-flow-architecture-2026-12-26`.  
-**No completion claim:** All generated flow diagrams remain DRAFT; Mermaid rendering and independent interaction/state audits have not passed.
+**Status:** WORKING REGISTER. It holds the current counts and check results of the flow documentation, not a history. Git holds earlier results.  
+**Limit:** counts show what is written down. They do not show that a flow is correct, tested or approved. No flow is `VALIDATED` or `APPROVED`. The statuses are defined in the [flow standards](FLOW_STANDARDS.md#8-review-statuses).
 
-## 1. Evidence-backed inventory and diagram counts
+## 1. Inventory
 
-| Measure | Identified | Documented / drafted | Validated | Render-checked | Approved |
-|---|---:|---:|---:|---:|---:|
-| Product domains | 22 | 22 in feature catalogue and module maps | 0 | 0 | 0 |
-| Catalogued features | 214 | 214 mapped to at least one screen in the generated inventory crosswalk | 0 end-to-end audits | 0 | 0 |
-| First-class screen specifications | 405 | 405 canonical specs | 0 | 0 | 0 |
-| Unique screen IDs | 405 | 405 | 405 unique at discovery | n/a | n/a |
-| Individual screen-flow diagrams | 405 expected | **405 DRAFT** | 0 | 0 | 0 |
-| Module-level diagrams | 22 domain maps expected | **22 DRAFT** | 0 | 0 | 0 |
-| Platform-level overview diagrams | 1 overview expected | **3 DRAFT maps** (platform flow, IA context map, personal navigation map) | 0 | 0 | 0 |
-| Narrative user journeys | 27 | 27 canonical narrative journeys | 0 | 0 | 0 |
-| Role/journey diagrams | 27 expected | **27 DRAFT** | 0 | 0 | 0 |
-| Journey steps diagrammed | 221 source table rows | 221 in journey diagrams | 0 | 0 | 0 |
-| BRD business processes | 13 | 13 canonical process descriptions | 0 | 0 | 0 |
-| Cross-role process diagrams | 13 expected | **13 DRAFT** (7 reused from BRD, 6 diagrammed from BRD step tables) | 0 | 0 | 0 |
-| Feature-specific state diagrams | 132 | 132 indexed at source | 0 transition audits | 0 | 0 |
-| Shared FRD state diagrams | 4 | 4 indexed at source | 0 transition audits | 0 | 0 |
-| Total state diagram blocks | 136 | 136 inventoried | 0 | 0 | 0 |
-| Workflow-bearing nested interfaces | Not yet counted | Embedded in parent screen specs; separate census pending | 0 | 0 | 0 |
-| Distinct operation-ID values (summed per source file) | 1,284 | 1,284 inventoried | 0 contracts audited | n/a | 0 |
-| Distinct field-ID values (summed per source file) | 1,769 | 1,769 inventoried | 0 field/control audits | n/a | 0 |
-| Independently audited interaction contracts | To be audited per screen/action | Source action IDs and field tables exist; generated flow metadata exists | 0 | 0 | 0 |
-| Path / From-to rows | 405 | 405 inventoried | 405 entry/exit completeness checks (27 Dec 2026) | n/a | 0 |
-| Path rows with an explicit screen ID | 405 expected | 405 contain screen IDs | 0 full route audits | n/a | 0 |
-| Path rows without an explicit screen ID or destination tag in either half | 0 target | **0** (was 47 rows with no ID at all, and 203 rows with a gap in one half) | Scripted re-extraction, 27 Dec 2026 | n/a | 0 |
-| Unknown screen IDs in source Path rows | 0 | **0 found** | Static reference check | n/a | n/a |
-| Overlay keyword hits | To classify | 93 search hits; not unique interface count | 0 overlay census | 0 | 0 |
+| Subject | Count | Drafted | Validated | Owner or source |
+| --- | --: | --: | --: | --- |
+| Product domains, with one module map each | 22 | 22 | 0 | [Feature catalogue](../01-product/FEATURE_CATALOG.md) |
+| Features, each with at least one screen | 214 | 214 | 0 | [Feature catalogue](../01-product/FEATURE_CATALOG.md) |
+| Screens, each with one flow diagram | 405 | 405 | 0 | [Screen inventory](SCREEN_INVENTORY.md) |
+| Platform overview diagrams | 3 | 3 | 0 | [Platform overview](flows/platform-overview.md) |
+| User journeys, with 221 steps | 27 | 27 | 0 | [User journeys](../01-product/USER_JOURNEYS.md); [diagrams](flows/role-based-journeys.md) |
+| Business processes | 13 | 13 | 0 | [BRD §13](../01-product/BRD.md#13-business-processes); [diagrams](flows/cross-role-business-processes.md) |
+| Process journeys (proposed) | 50 | 50 | 0 | [Journey architecture](../01-product/ECOSYSTEM_JOURNEY_ARCHITECTURE.md); [crosswalk](../01-product/JOURNEY_RECONCILIATION_CROSSWALK.md) |
+| Parent flow and its child flows | 1 + 15 | 16 | 0 | [Master ecosystem flow](MASTER_ECOSYSTEM_FLOW.md) |
+| Cross-role swimlanes | 12 | 12 | 0 | [Swimlane register](CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md) |
+| Screen-to-screen edges | 927 | 90 with a full contract | 0 | [Transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) |
+| State diagrams, 132 in feature specifications and 4 in the FRD | 136 | 136 | 0 | [State transition index](STATE_TRANSITION_INDEX.md) |
+| Object life cycles to audit across domains | 33 | 33 | 0 | [State and recovery register](STATE_AND_RECOVERY_AUDIT_REGISTER.md) |
+| Critical decision contracts, with 4 diagrams | 28 | 28 | 0 | [Decision point catalogue](DECISION_POINT_CATALOGUE.md) |
+| Proposed end-to-end scenarios | 15 | 15 | 0 executed | [Flow traceability crosswalk](FLOW_TRACEABILITY_CROSSWALK.md) |
+| Operation IDs named in screens | 1,282 | — | 0 contracts audited | Screen files; 1,284 when counted per file |
+| Field IDs in screens | 1,769 | — | 0 | Screen files |
+| Dialogs, drawers and wizards with their own ID | Not counted | — | 0 | UXF-003; 93 keyword hits are only a search result |
 
-**Generated flow-diagram arithmetic:** 405 screen + 22 module + 28 journey-file diagrams (27 journeys + 1 shared lane map) + 13 cross-role process + 3 platform = **471 Mermaid blocks**. The 136 state diagrams are pre-existing authoritative lifecycle diagrams indexed separately, not counted as newly authored flow diagrams.
+The actor counts are in the [actor catalogue](../01-product/USER_TYPE_AND_ROLE_CATALOG.md#10-relation-to-the-authorization-model). People, organization types, roles and capabilities are different kinds of record and are never added.
 
-## 2. Domain coverage
+## 2. Screens by domain group
 
-| Domain group | Screen specs / flows | Module maps | Flow file |
-|---|---:|---:|---|
-| CAM / FRL / VEN | 57 / 57 | 3 | [Flows](flows/campus-freelance-ventures.md) |
-| IDN / PRO | 40 / 40 | 2 | [Flows](flows/identity-profile.md) |
-| JOB / REC | 38 / 38 | 2 | [Flows](flows/jobs-recruitment.md) |
-| LRN | 39 / 39 | 1 | [Flows](flows/learning.md) |
-| ORG / PAY | 42 / 42 | 2 | [Flows](flows/organizations-commerce.md) |
-| PRJ / CAR / MNT | 41 / 41 | 3 | [Flows](flows/portfolio-career-mentorship.md) |
-| SKL / ASM / CRD | 46 / 46 | 3 | [Flows](flows/skills-assessment-credentials.md) |
-| SOC / MSG / COM / EVT | 48 / 48 | 4 | [Flows](flows/social-community-events.md) |
-| TRS / PLT | 54 / 54 | 2 | [Flows](flows/trust-platform.md) |
-| **Total** | **405 / 405** | **22** | **9 flow files** |
+| Domain group | Screens and flows | Module maps | Flow file |
+| --- | --: | --: | --- |
+| CAM / FRL / VEN | 57 | 3 | [Flows](flows/campus-freelance-ventures.md) |
+| IDN / PRO | 40 | 2 | [Flows](flows/identity-profile.md) |
+| JOB / REC | 38 | 2 | [Flows](flows/jobs-recruitment.md) |
+| LRN | 39 | 1 | [Flows](flows/learning.md) |
+| ORG / PAY | 42 | 2 | [Flows](flows/organizations-commerce.md) |
+| PRJ / CAR / MNT | 41 | 3 | [Flows](flows/portfolio-career-mentorship.md) |
+| SKL / ASM / CRD | 46 | 3 | [Flows](flows/skills-assessment-credentials.md) |
+| SOC / MSG / COM / EVT | 48 | 4 | [Flows](flows/social-community-events.md) |
+| TRS / PLT | 54 | 2 | [Flows](flows/trust-platform.md) |
+| **Total** | **405** | **22** | **9 files** |
 
-Feature allocation by release: R0 14 · R1 50 · R2 51 · R3 50 · R4 34 · R5 15.
+Features by release: R0 14 · R1 50 · R2 51 · R3 50 · R4 34 · R5 15.
 
-## 3. Role coverage
+## 3. What a diagram or link does not prove
 
-- 8 personal capabilities.
-- 17 organization roles.
-- 10 staff roles.
-- 5 account types and 7 organization types.
-- 27 narrative user journeys and 27 draft journey diagrams.
+- A link between a feature and a screen shows that one specification names the other. It does not prove that every action of the feature can be reached there.
+- An edge between two screens is a candidate until its contract states actor, permission, data, failure and recovery.
+- A module map shows a subset of the edges of its domain.
+- The full scope is R1 to R5 (OD-A01). The first public slice, the first customer, languages, legal bases, payment custody and access under 18 wait for their owner decisions; see [open items](FLOW_OPEN_ITEMS.md#formal-owner-decisions-that-remain-controlling).
 
-The role inventory is an index only. Permissions, scope, consent, relationship, delegation and staff access are governed by [Access Control](../02-architecture/ACCESS_CONTROL.md). Screen access labels are not independent grants.
+## 4. Evidence status
 
-## 4. Batch status and evidence
+Checked on 28 December 2026, on the working tree that introduced this register, based on commit `7ddefc0`. Only the link check can be repeated from this repository (`scripts/documentation_integrity.py`). The scripts for rendering, navigation and links between documents were temporary and are not kept here, so those rows are results of that day and not a standing check.
 
-| Batch | Output | State | Evidence / outstanding |
-|---|---|---|---|
-| Discovery and authority reconciliation | Source hierarchy and scope conflict analysis | **PASS — discovery baseline** | Full product R1–R5 remains approved under OD-A01; wedge set stays PROPOSED |
-| Role inventory | Account and role index | **DRAFTED** | [ROLE_INVENTORY.md](ROLE_INVENTORY.md); permissions remain canonical in Access Control |
-| Screen inventory | 405 unique screens and reverse feature-to-screen register | **DRAFTED** | [SCREEN_INVENTORY.md](SCREEN_INVENTORY.md) |
-| Platform overview | 3 context/navigation diagrams | **DRAFTED** | [Platform overview](flows/platform-overview.md) |
-| Module maps | 22 maps across 9 domain groups | **DRAFTED** | Nine flow companions |
-| Individual screen flows | 405 diagrams | **DRAFTED** | Nine flow companions; no action-level audit passed |
-| Role-based journeys | 27 diagrams / 221 steps | **DRAFTED** | [Role-based journeys](flows/role-based-journeys.md); feature-to-screen associations indexed |
-| Cross-role processes | 13 diagrams | **DRAFTED** | [Cross-role processes](flows/cross-role-business-processes.md); control failure branches often remain OPEN |
-| State architecture | 136 source diagrams indexed | **DISCOVERED** | [State transition index](STATE_TRANSITION_INDEX.md); transitions not audited |
-| Traceability | Feature→screen→flow and journey/process crosswalk | **DRAFTED** | [Flow traceability matrix](FLOW_TRACEABILITY_MATRIX.md) joins to existing requirements matrix |
-| Documentation navigation | Index links and proposed-wedge scope warning | **UPDATED** | [docs index](../INDEX.md), [flow index](flows/README.md), [legacy proposed set warning](user-flows/README.md), [documentation audit](DOCUMENTATION_AUDIT.md) |
-| Nested overlays and interaction contracts | Dialog/drawer/wizard/confirmation census | **OPEN** | Each parent screen must be decomposed; no count claimed |
-| Detailed state transition audit | Trigger, guard, actor, side effects, terminal/recovery state | **OPEN** | 136 life-cycle diagrams require rule/permission/actor audit |
-| Mermaid static envelope and rendered check | All 471 newly authored flow diagrams | **PARTIAL — static envelope PASS; render NOT RUN** | Blocks are non-empty, recognized diagram types and balanced code fences; no Mermaid renderer available in this environment |
-| Independent critical review | Six sequential review lenses | **PARTIAL / NOT RUN END-TO-END** | Specialist passes still required |
-| Documentation-only diff audit | Changed file paths | **PASS** | 29 changed files; 29/29 paths under docs/; no code/schema/config/test/build/deployment paths |
-| Navigation audit | 405 Path rows | **PARTIAL** | [Every row names its entries and exits by screen ID or tag](NAVIGATION_AUDIT.md); permissions, deep links and back behaviour not audited |
-| Interaction audit | 1,284 operation-ID values and 1,769 field-ID values | **OPEN** | Per-control initial state, triggers, preconditions, outcomes and recovery not audited; see [INTERACTION_AUDIT.md](INTERACTION_AUDIT.md) |
-| UX-flow open items | 24 items registered, 3 resolved, 2 partly done (UXF-012, UXF-017) | **OPEN** | [FLOW_OPEN_ITEMS.md](FLOW_OPEN_ITEMS.md); use formal Decision Register for owner decisions |
-| Final documentation audit | Evidence-based product/UX audit | **PARTIAL** | [DOCUMENTATION_AUDIT.md](DOCUMENTATION_AUDIT.md); no 100% completion claim |
+| Check | Result | Limit |
+| --- | --- | --- |
+| Navigation rows name an entry and an exit | PASS, 405 of 405; 0 unknown screens | Permissions, direct addresses and back behaviour not audited (UXF-007, UXF-011) |
+| Edge count against the catalogue | PASS, 927 | Counts only |
+| Links between feature, screen, API, data, event, permission and matrix | PASS after correction of the mismatches found | Agreement between documents, not correctness |
+| Mermaid diagrams drawn by a renderer | 723 of 723 rendered with Mermaid 11.17.2 in Chromium on 28 December 2026 | Readability and text alternatives NOT RUN (UXF-008) |
+| Internal links and anchors | PASS | — |
+| Contract of every control | OPEN | UXF-002 |
+| State transitions, one by one | OPEN | UXF-004, UXF-019 |
+| Cross-role hand-offs with the receiving side | OPEN | UXF-005, UXF-016 |
+| Notifications: recipient, channel, timing | OPEN | UXF-010 |
 
-## 5. Known gaps and unresolved decisions
+## 5. Evidence that no document can supply
 
-- The approved target scope is multi-release R1–R5 (OD-A01); exact public launch slice and ICP/languages are open under OD-A04/OD-A05/OD-A06.
-- Under-18 access in R3 remains gated by OD-A14 and legal/guardian/safeguarding review.
-- Legal basis, legal classification, payment custody, split settlement, payment compliance, vendor selection, recovery/session policy and launch coverage remain subject to their owner decisions.
-- The 405 count excludes workflow-bearing nested dialogs, drawers, tab-specific views, wizards, inline confirmations and contextual overlays until a separate census assigns UIX IDs.
-- The 132 feature-specific state diagrams and four FRD shared state diagrams have been inventoried, not transition-audited. Verify invalid transitions, triggers, actors, preconditions, postconditions, notifications, retries, terminal states and ownership.
-- A feature-to-screen edge indicates source specification association; it does not prove every feature action is reachable from that screen.
-- The proposed wedge user-flow set remains preserved as a pilot-slice artifact only; it does not define or narrow full product scope.
+None of the following has been done for this blueprint: interviews with users or buyers, a usability test, a test with assistive technology, hands-on testing of competitors, independent market sizing, a qualified legal opinion, an outside security assessment, and a full review of the flows by a human specialist. Until they exist, statements that depend on them stay assumptions.
 
-## 6. Quality gates
+## 6. When a flow is validated
 
-A screen flow is **VALIDATED** only when: entry and direct access are checked; role/scope/ownership/consent are checked against Access Control; each control has its interaction contract; all applicable loading/empty/error/offline/timeout/cancel/back/session paths are complete; all branch destinations resolve; governing business-rule and requirement IDs are cited; state transitions and side effects are verified; cross-role handoffs/notifications are explicit; and Mermaid syntax/render passes.
+A screen flow is `VALIDATED` only when all of these are true:
 
-A domain/module/role/process flow is validated only when all included screen flows and handoffs pass, with open policy decisions clearly marked. Presence of a diagram, number of created files, static link or generated matrix alone does not satisfy a quality gate.
+1. Entry and direct access were checked, with role, scope, ownership and consent from [Access Control](../02-architecture/ACCESS_CONTROL.md).
+2. Every control has its [interaction contract](FLOW_STANDARDS.md#3-interaction-contract).
+3. Loading, empty, error, offline, timeout, cancel, back and session paths that apply are complete.
+4. Every branch reaches a named destination.
+5. The rule, requirement and criterion are cited.
+6. State changes, side effects, hand-offs and notifications are explicit.
+7. The diagram is drawn without an error and a person has read it.
 
-
-## 7. Flow-first master architecture increment — 26 December 2026
-
-The new flow-first branch adds a parent graph and reconciles existing journey/screen inventories without treating draft artifacts as approved behavior.
-
-| Measure | Identified / mapped | Drafted | Validated | Rendered | Approved |
-|---|---:|---:|---:|---:|---:|
-| Master ecosystem parent flow | 1 | 1 | 0 | 0 | 0 |
-| Parent child-flow index | 15 | 15 | 0 | 0 | 0 |
-| Human user-type/persona lifecycle mappings | 42 | 42 | 0 action-level validation | n/a | 0 |
-| Organization-type lifecycle mappings | 12 | 12 | 0 | n/a | 0 |
-| Organization-role lifecycle mappings | 22 | 22 | 0 permission validation | n/a | 0 |
-| Platform staff-role lifecycle mappings | 15 | 15 | 0 permission validation | n/a | 0 |
-| System-principal lifecycle mappings | 14 | 14 | 0 security validation | n/a | 0 |
-| Canonical UJ journeys mapped to parent flows | 27 | 27 | 0 step-level validation | n/a | 0 |
-| Proposed JRN process journeys mapped to parent flows | 50 | 50 | 0 step-level validation | n/a | 0 |
-| BRD processes mapped to parent flows | 13 | 13 | 0 handoff validation | n/a | 0 |
-| Explicit screen-to-screen candidate edges | 927 | 927 IDs assigned (894 exit-declared, 33 through the PLT-S01 notification rule) | 0 | n/a | 0 |
-| Detailed transition contracts | 90 | 90 draft contracts, all with every field and exact requirement/test IDs where the sources have them (24 sign-in and payment, 23 assessment, hiring and support, 11 learning and organizations, 14 privacy requests, 18 profile; 27 Dec) | 0 | n/a | 0 |
-| Text-only destination mappings | 47 | 47 closed (UXF-001) | 0 | n/a | 0 |
-| Explicit cross-role swimlane scenarios | 12 | 12 | 0 | 0 | 0 |
-
-**Counting notes:** 927 is the number of unique screen-ID edges parsed from both halves of the 405 navigation rows in all three row forms (the first count, 428, parsed exit halves of two row forms only). It is not a count of fully specified transitions. 26 critical transitions are expanded as draft contracts; the remaining edges only have stable IDs and copied source access context. Former text-only destinations are resolved in the owning screen files and listed in NAVIGATION_AUDIT; non-screen exits use defined tags rather than guessed routes. User/persona, organization and role records are different taxonomy categories and must not be summed as unique human users.
-
-### New flow-first documents
-
-- [Master ecosystem flow](MASTER_ECOSYSTEM_FLOW.md) — one product-level graph and 15 child-flow IDs.
-- [Master screen transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) — 927 candidate edge IDs and 90 detailed draft contracts.
-- [Cross-role handoff and swimlane register](CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md) — 12 actor-separated workflows and BP crosswalk.
-- [User-type lifecycle crosswalk](../01-product/USER_TYPE_LIFECYCLE_CROSSWALK.md) — actor/role lifecycle route for each catalogue record.
-- [Journey reconciliation crosswalk](../01-product/JOURNEY_RECONCILIATION_CROSSWALK.md) — UJ/JRN/BP to parent-flow links.
-
-### Reconciliation and quality caveats
-
-- The old role inventory's 35 formal capabilities/roles and seven organization types do not reconcile one-to-one with the new catalogue's 22 organization roles, 15 staff roles and 12 organization types. This remains an explicit taxonomy conflict.
-- The universal 20-stage lifecycle contract is defined, but a per-actor Y/C/N/A/BLOCKED applicability matrix is not complete.
-- 1,284 operation-ID values, 1,769 field-ID values, 93 overlay keyword hits and 136 lifecycle diagrams remain open for detailed audit.
-- The UJ/JRN/BP maps connect records to parent flow domains. They do not prove every step/action/decision/permission/notification/test is traced.
-- Mermaid blocks in the newly added documents have not been rendered. No independent user, legal, accessibility, security or specialist validation is claimed.
-- No greenfield flow is marked validated or approved. Existing canonical documents and owner decisions remain authoritative.
-
-
-## 8. Decisions, state objects and end-to-end traceability — 26 December 2026
-
-| Artifact | Identified / drafted | Validated | Status |
-|---|---:|---:|---|
-| Critical decision contracts | 28 DEC-GF records | 0 | DRAFT; exact FR/BR/permission/test joins OPEN |
-| Decision-flow diagrams | 4 | 0 rendered | DRAFT |
-| Cross-domain object lifecycle audit items | 33 STATE-GF records | 0 transition audits | DRAFT; canonical domain state machines remain authoritative |
-| Parent-flow traceability rows | 15 | 0 end-to-end validated | MAPPED; detail links OPEN |
-| Proposed end-to-end test scenarios | 15 TC-GF records | 0 executed | Test-design candidates only |
-
-Links: [Decision Point Catalogue](DECISION_POINT_CATALOGUE.md) · [State and Recovery Audit Register](STATE_AND_RECOVERY_AUDIT_REGISTER.md) · [Flow Traceability Crosswalk](FLOW_TRACEABILITY_CROSSWALK.md).
-
-These artifacts do not add validated product requirements or mark owner decisions complete. The 28 decision contracts describe proposed conditions and branch outcomes; the 33 state audit records identify object lifecycles and their source owners; the 15 TC-GF items are scenario definitions, not executed tests. The existing 136 domain/FRD state diagrams remain the authoritative domain-level lifecycle source until each transition is audited.
+A domain, role or process flow is validated only when all its screen flows and hand-offs are, and its open policy decisions are marked.

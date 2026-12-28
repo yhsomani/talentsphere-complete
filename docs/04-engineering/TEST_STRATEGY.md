@@ -23,7 +23,7 @@ This file owns how requirements are verified: levels, environments, data, gates,
 | API | Access, validation, errors, idempotency, paging, limits of each operation | Running service | Every change |
 | UI component | Component states, keyboard, names and roles | Isolated renderer | Every change |
 | End to end | A journey across domains as a person experiences it | Full stack with provider sandboxes | Core journeys on every merge; all nightly |
-| Cross-domain | Each of INT-01 to INT-61, with failure and replay | Full stack with fault injection | Nightly |
+| Cross-domain | Each of INT-01 to INT-62, with failure and replay | Full stack with fault injection | Nightly |
 | Security | Controls in the security specification | Static, dependency, dynamic, manual | Every change; manual before R1 and each later release |
 | Performance | Targets in NFR | Production-like environment and data volume | Weekly and before a release |
 | Reliability | Behaviour when parts fail | Fault injection | Monthly and before a release |
@@ -130,7 +130,7 @@ Automated rules catch only part of the problems. Each feature is used once by ke
 
 Each data change is tested in the order used in production: expand, deploy, backfill, switch, contract. At each step the previous version of the application must still work, and stopping must be safe.
 
-Every SQL migration also needs meaningful static regression coverage in `tests/unit/**/*.test.ts`. The test must reference the exact migration filename and assert the migration's important safety and behavior properties (for example, table/view targets, RLS and grants, constraints, privilege boundaries, version guards, or non-destructive behavior, as applicable). The GAP-085 inventory test must scan all unit-test files recursively so a dedicated migration test in a separate file is counted; do not limit discovery to `database-migrations.test.ts` or satisfy the inventory with a filename-only assertion. For each migration change, run `pnpm test:unit` and validate execution against a disposable PostgreSQL database using the existing migration/test workflow. Static SQL assertions do not replace execution tests, and no validation may target production or hosted Supabase.
+Every SQL migration also needs meaningful static regression coverage in `tests/unit/**/*.test.ts`. The test must reference the exact migration filename and assert the migration's important safety and behavior properties (for example, table/view targets, RLS and grants, constraints, privilege boundaries, version guards, or non-destructive behavior, as applicable). The migration inventory test must scan all unit-test files recursively so a dedicated migration test in a separate file is counted; do not limit discovery to `database-migrations.test.ts` or satisfy the inventory with a filename-only assertion. For each migration change, run `pnpm test:unit` and validate execution against a disposable PostgreSQL database using the existing migration/test workflow. Static SQL assertions do not replace execution tests, and no validation may target production or hosted Supabase.
 
 ### Product-specific cross-domain scenarios
 

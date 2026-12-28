@@ -2,6 +2,8 @@
 
 This file specifies the Learning domain (LRN): finding a course, taking it, being assessed on it, teaching it, and running it for a cohort, an institution or an employer. Entities are in the [data part](../../02-architecture/data/learning.md), operations in the [API part](../../02-architecture/api/learning.md), screens in the [screen part](../../03-experience/screens/learning.md) and tasks in the [backlog part](../../05-project-management/backlog/learning.md).
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## LRN — Learning
 
 LRN exists so that a person can learn something and then show it. A course on its own is weak proof, so the domain separates three things that are often mixed: time spent, completion, and assessed work. LRN decides what a course contains, who is enrolled, how progress and completion are counted, and what an instructor may change while people are learning. It does not score tests (ASM), issue credentials (CRD), decide evidence levels (SKL), set prices or execute refunds (PAY), run meeting rooms (PLT) or keep student records (ORG).
@@ -90,6 +92,7 @@ stateDiagram-v2
   draft --> in_review: submitted
   draft --> published: patch or minor passes checks
   in_review --> changes_requested
+  in_review --> draft: author takes it back
   changes_requested --> in_review: resubmitted
   in_review --> approved
   in_review --> rejected
@@ -141,6 +144,8 @@ stateDiagram-v2
     in_progress --> submitted
     assigned --> expired
     in_progress --> expired
+    assigned --> handed_back: reviewer cannot judge
+    in_progress --> handed_back
     submitted --> discarded: abusive or empty
   }
   state "Cohort" as CO {
@@ -149,6 +154,7 @@ stateDiagram-v2
     open --> running: start date and minimum met
     open --> cancelled
     planned --> cancelled
+    running --> cancelled: in the first 7 days
     running --> ended
   }
   state "Live session" as LS {
@@ -163,10 +169,11 @@ stateDiagram-v2
     claimed --> queued: released
     claimed --> decided
     queued --> dropped: author takes it back
+    claimed --> dropped: author takes it back
   }
 ```
 
-Stored values for the last two diagrams are `scheduled`, `live`, `ended`, `cancelled` for a live session and `queued`, `claimed`, `decided`, `cancelled` for a quality review; the diagram uses other words only because state names must be unique in one drawing.
+Stored values for the last two diagrams are `scheduled`, `live`, `ended`, `cancelled` for a live session and `queued`, `claimed`, `decided`, `cancelled` for a quality review. A peer review that is handed back is stored as `returned`. The diagram uses other words only because state names must be unique in one drawing.
 
 Learning path, academic programme and aid:
 
@@ -224,7 +231,7 @@ The catalogue competes with sites where every course claims to be the best. Its 
 | Edge cases | New course without figures; a price in another currency is shown in the seller's currency and marked, never converted silently; a course in two languages is one result with a language choice |
 | Depends on | PLT-F03; SKL-F01 |
 | Integrations | INT-41, INT-16, INT-43; publishes LRN-V01 and LRN-V07 |
-| Screens / Data / API | LRN-S01, LRN-S02 / LRN-E01, LRN-E02, LRN-E10, LRN-E15 / LRN-P01, LRN-P02, LRN-P05 |
+| Screens / Data / API | LRN-S01, LRN-S02, LRN-S03 / LRN-E01, LRN-E02, LRN-E10, LRN-E15 / LRN-P01, LRN-P02, LRN-P05 |
 
 | ID | The system must |
 | --- | --- |
@@ -266,7 +273,7 @@ The catalogue competes with sites where every course claims to be the best. Its 
 | Errors | Payment pending: "Your payment is being confirmed. You will get access as soon as it is." Cohort full: the next dates and a self-paced option. Sales paused: "This course is not taking new learners now" |
 | Edge cases | Paid twice in two tabs: one grant, and the second order goes to PAY for refund. Refund while another grant is open: access stays. Leaving and returning: old progress returns. Leaving an employer: that grant closes; certificates and evidence stay. Aged 13 to 17: free, school or guardian enrolments only; a paid course says "Ask your guardian" |
 | Depends on | LRN-F01; PAY-F02 |
-| Integrations | INT-28, INT-27, INT-39; consumes PAY-V01, PAY-V02, PAY-V03, ORG-V04, ORG-V02, ORG-V03; publishes LRN-V02 |
+| Integrations | INT-28, INT-27, INT-39; consumes PAY-V01, PAY-V02, PAY-V03, ORG-V04, ORG-V02, ORG-V03; publishes LRN-V02; INT-36 |
 | Screens / Data / API | LRN-S03, LRN-S04, LRN-S05 / LRN-E01, LRN-E02, LRN-E05 / LRN-P02, LRN-P06, LRN-P07, LRN-P08, LRN-P09, LRN-P10 |
 
 | ID | The system must |
@@ -404,7 +411,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Edge cases | Few peers: fallback times apply. Author withdraws while under review: reviews already given still count for the reviewers. Reviewer recognizes the author: "I know whose work this is" returns it without penalty. Empty or copied reviews are discarded and replaced. Reviewer restricted: open reviews go to others |
 | Depends on | LRN-F03; ASM-F07 (rubric component); PLT-F06 |
 | Integrations | INT-05; PLT-V01 for file scans; similarity service behind an LRN adapter; TRS-F03 for appeals |
-| Screens / Data / API | LRN-S08, LRN-S09, LRN-S28 / LRN-E07, LRN-E08, LRN-E09 / LRN-P15, LRN-P16, LRN-P17, LRN-P18, LRN-P19, LRN-P20, LRN-P21, LRN-P22, LRN-P23, LRN-P24, LRN-P59 |
+| Screens / Data / API | LRN-S08, LRN-S09, LRN-S21, LRN-S28 / LRN-E07, LRN-E08, LRN-E09 / LRN-P15, LRN-P16, LRN-P17, LRN-P18, LRN-P19, LRN-P20, LRN-P21, LRN-P22, LRN-P23, LRN-P24, LRN-P59 |
 
 | ID | The system must |
 | --- | --- |
@@ -428,6 +435,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F05.A5 | Given a similarity indicator of 85%, when a grader applies a penalty before the learner answered and before 7 days, then the action is refused | LRN-F05.T5 | API |
 | LRN-F05.A6 | Given two graders with the same submission open, when both save, then the second sees the first grade and chooses | LRN-F05.T6 | integration |
 | LRN-F05.A7 | Given a person without the grading permission in this course, when they open the queue, then they get "not found" | LRN-F05.T7 | security |
+| LRN-F05.A8 | Given a reviewer who hands work back because they know the author, then the review is `returned`, another person gets the work and the reviewer is not marked as late | LRN-F05.T8 | integration |
 
 ### LRN-F06 Guided projects
 
@@ -450,7 +458,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Edge cases | A learner presents someone else's result: report through TRS, and evidence is withdrawn after a decision. Material changes in a new version: the learner keeps the old material |
 | Depends on | LRN-F03; PRJ-F01; ASM-F03 for code steps |
 | Integrations | INT-06, INT-05; publishes LRN-V04 |
-| Screens / Data / API | LRN-S10 / LRN-E04, LRN-E06, LRN-E08 / LRN-P11, LRN-P25, LRN-P26 |
+| Screens / Data / API | LRN-S10, LRN-S21 / LRN-E04, LRN-E06, LRN-E08 / LRN-P11, LRN-P25, LRN-P26 |
 
 | ID | The system must |
 | --- | --- |
@@ -490,7 +498,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Edge cases | A course finished on an older version counts. A step is added later: people already on the path keep their route and are offered the new one |
 | Depends on | LRN-F02; SKL-F03; CRD-F02 |
 | Integrations | INT-04, INT-05, INT-16; consumes SKL-V02; publishes LRN-V03 with `subject_kind` path |
-| Screens / Data / API | LRN-S11, LRN-S12 / LRN-E10, LRN-E21 / LRN-P05, LRN-P27, LRN-P28, LRN-P29, LRN-P30, LRN-P31, LRN-P32 |
+| Screens / Data / API | LRN-S01, LRN-S05, LRN-S11, LRN-S12 / LRN-E10, LRN-E21 / LRN-P05, LRN-P27, LRN-P28, LRN-P29, LRN-P30, LRN-P31, LRN-P32 |
 
 | ID | The system must |
 | --- | --- |
@@ -528,7 +536,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Errors | Full: "This cohort is full" and the next dates. Maximum set below current members: refused |
 | Edge cases | Several time zones: deadlines are stored in UTC and shown locally. A holiday shift moves all later dates together. A person aged 13 to 17 can join only a cohort of their own institution |
 | Depends on | LRN-F02; COM-F01; PLT-F11 |
-| Integrations | COM space through the COM interface; PLT calendar; publishes LRN-V02 and LRN-V06 |
+| Integrations | COM space through the COM interface; PLT calendar; publishes LRN-V02 and LRN-V06; INT-28, INT-40 |
 | Screens / Data / API | LRN-S13, LRN-S14 / LRN-E11, LRN-E05 / LRN-P33, LRN-P34, LRN-P35, LRN-P36, LRN-P37 |
 
 | ID | The system must |
@@ -566,7 +574,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Errors | Room full or provider down: a message with the host's fallback; the session is not counted against anyone's attendance |
 | Edge cases | Reconnects are added together. Two devices of one person count once. A person changes their recording choice during the session: camera and microphone go off and the host is told which minutes to cut. Recording was not announced: the control is disabled |
 | Depends on | LRN-F03; PLT-F11 |
-| Integrations | PLT room and calendar interfaces; consumes PLT-V03; publishes no own cross-domain event |
+| Integrations | PLT room and calendar interfaces; consumes PLT-V03; publishes no own cross-domain event; INT-40, INT-50 |
 | Screens / Data / API | LRN-S15, LRN-S16 / LRN-E12 / LRN-P38, LRN-P39, LRN-P40, LRN-P41, LRN-P42, LRN-P43 |
 
 | ID | The system must |
@@ -606,7 +614,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Errors | Posting too fast: next possible time. Content of a blocked person is hidden |
 | Edge cases | Erased account: questions stay as "Former member", notes are deleted. A lesson is replaced: questions keep the version label |
 | Depends on | LRN-F03; TRS-F01 |
-| Integrations | INT-35, INT-40. An accepted answer here is not evidence; only COM-V02 is |
+| Integrations | INT-35, INT-36, INT-40. An accepted answer here is not evidence; only COM-V02 is |
 | Screens / Data / API | LRN-S06, LRN-S17, LRN-S18 / LRN-E13, LRN-E14 / LRN-P44, LRN-P45, LRN-P46, LRN-P47, LRN-P48, LRN-P49, LRN-P50 |
 
 | ID | The system must |
@@ -688,8 +696,8 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Errors | Due time will be missed: the author is told before it passes, with a new time |
 | Edge cases | The submitted version is frozen; editing means taking it back. A claim expires after 2 working days (config) without work. After two refusals on the same point another reviewer takes the third round |
 | Depends on | LRN-F11; TRS-F02 |
-| Integrations | INT-35; publishes LRN-V01, LRN-V07; consumes TRS-V01 and TRS-V02 |
-| Screens / Data / API | LRN-S22, LRN-S24, LRN-S25 / LRN-E16, LRN-E02 / LRN-P61, LRN-P62, LRN-P65, LRN-P66, LRN-P67, LRN-P68 |
+| Integrations | INT-35; publishes LRN-V01, LRN-V07; consumes TRS-V01 and TRS-V02; INT-41 |
+| Screens / Data / API | LRN-S19, LRN-S22, LRN-S24, LRN-S25 / LRN-E16, LRN-E02 / LRN-P61, LRN-P62, LRN-P65, LRN-P66, LRN-P67, LRN-P68 |
 
 Review checklist. Items marked "auto" are checked by the system before a person looks. The key is stored with each result.
 
@@ -723,6 +731,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F12.A3 | Given an approved version and a publication date, when the time comes, then page, search and new enrolments show the new version within 60 seconds | LRN-F12.T3 | E2E |
 | LRN-F12.A4 | Given a harmful lesson confirmed by trust staff, when TRS-V01 arrives, then the lesson is hidden for all learners and completion does not require it | LRN-F12.T4 | integration |
 | LRN-F12.A5 | Given an instructor, when they call the decision operation, then it is refused | LRN-F12.T5 | security |
+| LRN-F12.A6 | Given a claimed review, when the author takes the version back, then the version is `draft`, the review is `cancelled` and the reviewer is told | LRN-F12.T6 | integration |
 
 ### LRN-F13 Instructor profile and dashboard
 
@@ -745,7 +754,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | Edge cases | A restricted instructor: the page is hidden, learners keep access, and a co-author or the organization takes over support. A verified claim is revoked: it leaves the page within 60 seconds |
 | Depends on | LRN-F11; PAY-F06; CRD-F04 |
 | Integrations | PAY interface for the earnings summary; consumes CRD-V02, CRD-V03, PAY-V04; INT-41 |
-| Screens / Data / API | LRN-S26, LRN-S27 / LRN-E24 / LRN-P04, LRN-P21, LRN-P44, LRN-P51, LRN-P69 |
+| Screens / Data / API | LRN-S26, LRN-S27, LRN-S32 / LRN-E24 / LRN-P04, LRN-P21, LRN-P44, LRN-P51, LRN-P69 |
 
 | ID | The system must |
 | --- | --- |
@@ -783,7 +792,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | Edge cases | Refunded learners keep a review if the threshold was met. A burst of similar reviews is held for TRS-F04. Erasure: text and name are removed; the score stays in the total |
 | Depends on | LRN-F03; TRS-F01 |
 | Integrations | INT-35, INT-41 |
-| Screens / Data / API | LRN-S03, LRN-S29 / LRN-E15 / LRN-P03, LRN-P70, LRN-P71, LRN-P72 |
+| Screens / Data / API | LRN-S03, LRN-S29, LRN-S32 / LRN-E15 / LRN-P03, LRN-P70, LRN-P71, LRN-P72 |
 
 | ID | The system must |
 | --- | --- |
@@ -861,7 +870,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | Edge cases | Groups under 10: "Too few learners to show". A filter that would isolate a smaller group is refused. Ages 13 to 17: no inactivity warnings |
 | Depends on | LRN-F03; PLT-F09 |
 | Integrations | INT-40, INT-27; publishes LRN-V05 |
-| Screens / Data / API | LRN-S27, LRN-S31, LRN-S32 / LRN-E05, LRN-E06 / LRN-P74, LRN-P75, LRN-P76, LRN-P77, LRN-P78 |
+| Screens / Data / API | LRN-S05, LRN-S27, LRN-S31, LRN-S32 / LRN-E05, LRN-E06 / LRN-P74, LRN-P75, LRN-P76, LRN-P77, LRN-P78 |
 
 | ID | The system must |
 | --- | --- |
@@ -1015,7 +1024,7 @@ An institution remains the only source of academic authority. LRN carries its st
 | Errors | Places used up during the application: the draft is kept and other programmes are shown |
 | Edge cases | Decision-maker knows the applicant: must hand over. Award not used: the place returns after 30 days. False statement found: a person decides; learning results stay. Applicants under 18 cannot apply, because the award is a contract |
 | Depends on | LRN-F02; PAY-F03 |
-| Integrations | PAY-F03 through its interface; consumes PAY-V03; INT-40 |
+| Integrations | PAY-F03 through its interface; consumes PAY-V03; INT-40, INT-39 |
 | Screens / Data / API | LRN-S38, LRN-S39 / LRN-E19, LRN-E22 / LRN-P92, LRN-P93, LRN-P94, LRN-P95, LRN-P96, LRN-P97, LRN-P98 |
 
 | ID | The system must |

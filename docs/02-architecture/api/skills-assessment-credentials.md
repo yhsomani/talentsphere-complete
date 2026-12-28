@@ -14,16 +14,16 @@ Operations and events of SKL, ASM and CRD. Style, headers, access codes, errors,
 | SKL-P04 | GET /public/role-profiles | Search roles | PUB | `q`, `lang`. Sort: relevance, `name` | 200 list | — | RL-SEARCH |
 | SKL-P05 | GET /public/role-profiles/{roleProfileId} | Requirement map | PUB | `country`; signed in: `compare=me` | 200 requirements, `observed` or its reason for absence, own `proof_level` per skill | — | RL-READ |
 | SKL-P06 | GET /me/skills | Own skills and suggestions | USR | `remap_state`, `proof_level`, `status`. Sort: `position`, `name`, `freshness_basis_on` | 200 list and `suggestions` | — | RL-READ |
-| SKL-P07 | POST /me/skills | Add a skill | USR | `skill_id`, `claimed_level`, `years_used`?, `last_used_year`?, `visibility`? | 201 person skill | 409 `duplicate`; 422 `rule_violated` SKL-B07 | RL-WRITE, IK |
-| SKL-P08 | PATCH /me/skills/{personSkillId} | Change level, order, visibility, notices | USR OWN | Any editable attribute; `position`; `renewal_notice` | 200 | 412 | RL-WRITE, V |
-| SKL-P09 | DELETE /me/skills/{personSkillId} | Remove from the record | USR OWN | — | 204 | — | RL-WRITE, V |
+| SKL-P07 | POST /me/skills | Add a skill | USR:`skills.person_skill.manage` | `skill_id`, `claimed_level`, `years_used`?, `last_used_year`?, `visibility`? | 201 person skill | 409 `duplicate`; 422 `rule_violated` SKL-B07 | RL-WRITE, IK |
+| SKL-P08 | PATCH /me/skills/{personSkillId} | Change level, order, visibility, notices | USR:`skills.person_skill.manage` OWN | Any editable attribute; `position`; `renewal_notice` | 200 | 412 | RL-WRITE, V |
+| SKL-P09 | DELETE /me/skills/{personSkillId} | Remove from the record | USR:`skills.person_skill.manage` OWN | — | 204 | — | RL-WRITE, V |
 | SKL-P10 | GET /me/evidence | Own ledger | USR | `skill_id`, `status`, `level`, `source_type`. Sort: `occurred_on`, `valid_until` | 200 list | — | RL-READ |
 | SKL-P11 | GET /me/evidence/{evidenceId} | One proof with conditions, history, dispute path, renewal options | USR OWN | — | 200 | — | RL-READ |
 | SKL-P12 | PATCH /me/evidence/{evidenceId} | Choose who sees details | USR OWN | `detail_visibility` | 200 | — | RL-WRITE, V |
 | SKL-P13 | POST /me/evidence/{evidenceId}/contest | Open the right dispute path | USR OWN | `reason` 30 to 3,000 | 201 `path` (dispute, regrade or report) and its ID | 409 already open | RL-WRITE, IK |
 | SKL-P14 | GET /people/{accountId}/skills | Skills and proof that the viewer may see | USR; `ORG:skills.evidence.read` for shared evidence | `application_id`? shows frozen and present state | 200 list | — | RL-READ |
-| SKL-P15 | POST /me/skills/{personSkillId}/remap | Choose after a split | USR OWN | `skill_ids` 0 to 10 of the targets; empty keeps the old skill | 200 resulting skills | 409 no choice waiting | RL-WRITE, IK |
-| SKL-P16 | POST /me/endorsements | Offer an endorsement | USR | `subject_account_id`, `skill_id`, `context_type`, `context_id`, `relationship`, `observed_level`?, `statement` 30 to 500, `request_id`? | 201 with `resulting_level` | 403 not connected or age rule; 422 SKL-B15 | RL-OUT, IK |
+| SKL-P15 | POST /me/skills/{personSkillId}/remap | Choose after a split | USR:`skills.person_skill.manage` OWN | `skill_ids` 0 to 10 of the targets; empty keeps the old skill | 200 resulting skills | 409 no choice waiting | RL-WRITE, IK |
+| SKL-P16 | POST /me/endorsements | Offer an endorsement | USR:`skills.endorsement.create` | `subject_account_id`, `skill_id`, `context_type`, `context_id`, `relationship`, `observed_level`?, `statement` 30 to 500, `request_id`? | 201 with `resulting_level` | 403 not connected or age rule; 422 SKL-B15 | RL-OUT, IK |
 | SKL-P17 | POST /me/endorsement-requests | Ask up to 5 people | USR | `skill_id`, context, `endorser_ids` 1 to 5, `message`? ≤ 300 | 201 list | 429 weekly limit | RL-OUT, IK |
 | SKL-P18 | POST /me/endorsements/{endorsementId}/respond; `GET /me/endorsements` lists requests received, endorsements to accept, asked and given | Accept or decline | USR PTY | `answer` enum(accept, decline) | 200 | 409 | RL-WRITE |
 | SKL-P19 | DELETE /me/endorsements/{endorsementId} | Endorser withdraws or subject removes | USR PTY | — | 204 | — | RL-WRITE |

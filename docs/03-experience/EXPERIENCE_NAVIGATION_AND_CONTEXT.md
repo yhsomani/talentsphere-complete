@@ -62,24 +62,7 @@ Every screen specification must define:
 
 ## 5. Interaction contract
 
-Every actionable control receives a unique ACTION-ID and records:
-
-| Field | Required definition |
-|---|---|
-| Actor | Person, role or system principal |
-| Context | Personal or organization, including tenant/unit/resource scope |
-| Preconditions | Permission, state, consent, entitlement and data freshness |
-| Trigger | Click, submit, keyboard action, gesture, webhook or timer |
-| Effect | Data command, navigation, API/integration, calculation or no side effect |
-| Validation | Client guidance plus authoritative server validation |
-| Success | Persisted result, next state, destination and notification |
-| Failure | Error code, safe message, preserved input and retry path |
-| Pending | What user sees when work is asynchronous |
-| Concurrency | Conflict handling, idempotency and stale-data response |
-| Audit | Actor, purpose, resource, time, decision and correlation reference |
-| Accessibility | Name, role, state, focus and announcement |
-| Analytics | Event name and privacy-limited properties |
-| Test | Positive, negative, boundary, abuse and recovery scenarios |
+Every actionable control follows the one contract in [Flow standards §3](FLOW_STANDARDS.md#3-interaction-contract). Existing operation IDs identify the behaviour; no second family of action IDs is used.
 
 ## 6. Global state families
 

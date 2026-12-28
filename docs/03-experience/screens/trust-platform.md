@@ -1077,7 +1077,7 @@ flowchart LR
 | Persona and access | Party to the booking |
 | Reached from / leads to | REC-S08, MNT-S05, EVT-S03, JOB-S06 / [stay] confirmation step; PLT-S19 |
 | Layout | CMP-50, PAT-12 |
-| Sections and components | Zone with change; days with free times; the other person's local time; hold timer 10 minutes; "None of these suits me" |
+| Sections and components | Zone with change; days with free times; the other person's local time; hold timer 15 minutes, or 10 for mentoring; "None of these suits me" |
 | Data | PLT-E18, PLT-E17 |
 | Actions | PLT-P68 |
 | Validation | One time |

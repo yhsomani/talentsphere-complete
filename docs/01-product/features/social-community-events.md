@@ -2,6 +2,8 @@
 
 This group covers how people meet, talk, share knowledge and take part in events: the professional network (SOC), private messaging (MSG), communities (COM), and events and competitions (EVT). It exists to help people reach work, knowledge and help. It is not built to hold attention for its own sake. Entities are in the [data part](../../02-architecture/data/social-community-events.md), operations in the [API part](../../02-architecture/api/social-community-events.md), and screens in the [screen part](../../03-experience/screens/social-community-events.md). Values marked "(config)" are starting assumptions.
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## SOC — Professional network
 
 SOC decides who is connected to whom, what people publish, and in which order a feed shows it. It gives a verified result a voice, and it gives an organization a public one. It does not decide whether a claim is true (SKL, CRD), and it does not remove content for policy reasons on its own authority: TRS decides and SOC carries it out. The page of an organization belongs to ORG (ORG-E07); SOC supplies only its posts and followers.
@@ -582,7 +584,7 @@ The first matching row decides. Age is that of the two people at the moment of w
 | MSG-B12 | On erasure, the person's direct and group messages lose their text. In application, contract and booking threads the text stays for the other party until that class ends, with the sender shown as "Former member" | Balances erasure with the other party's records |
 | MSG-B13 | A report contains only messages the reporter selects, 1 to 50, plus up to 5 before and 5 after if the reporter agrees. The copies are frozen when reported. Staff see those messages and nothing else of the conversation | Evidence without surveillance |
 | MSG-B14 | Automatic checks look for unsafe links, harmful files and known scam patterns. They may warn, hold a message for the sender to confirm, or disable a link. They never sanction. Their input is not used for ranking, advertising or profiling | Proportionate protection |
-| MSG-B15 | A file message shows only after the safety scan. Allowed: images, PDF, office documents, text and archives without executables, up to 25 MB each and 10 a message (config) | Files are a common attack |
+| MSG-B15 | A file message shows only after the safety scan. Allowed: images, PDF, office documents and text, with no archives or programs (PLT-F06), up to 25 MB each and 10 a message (config) | Files are a common attack |
 | MSG-B16 | A group has 3 to 50 members (config). Adding a person needs a direct relationship with the person who adds them; others receive an invitation. Anyone can leave | No forced groups |
 | MSG-B17 | A guardian sees the names of adults in the child's threads and the context of each, not the text. The child is told what the guardian sees | Protection with the least intrusion; an assumption for counsel to confirm |
 | MSG-B18 | Asking a person for a payment to get work, a password, a one-time code, or to move an application to another channel triggers a warning to the recipient | The scams that hurt job seekers most |
@@ -898,6 +900,14 @@ stateDiagram-v2
   active --> removed: moderator action or record ended
   active --> payment_ended: paid period over
   payment_ended --> active: paid again
+  payment_ended --> left
+  requested --> left: taken back
+  left --> active: joins again, public community
+  left --> requested: asks again, private community
+  declined --> requested: asks again
+  lapsed --> invited: invited again
+  removed --> active: joins again, public community, when COM-B17 allows
+  removed --> requested: asks again, private community, when COM-B17 allows
 ```
 
 A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answer state: `unanswered`, `answered` or `accepted`. A local action is `active`, `under_appeal`, `upheld`, `reversed` or `ended`.
@@ -943,6 +953,7 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 | COM-F01.A4 | Given an unlisted community, when an outsider opens its address, then the answer is 404 and search does not show it | COM-F01.T4 | security |
 | COM-F01.A5 | Given a private community becomes public, when a visitor reads it, then old threads are absent | COM-F01.T5 | security |
 | COM-F01.A6 | Given a member is erased, when others open their threads, then the author is "Former member" and no personal data of the author remains | COM-F01.T6 | integration |
+| COM-F01.A7 | Given a removed member of a public community whose time under COM-B17 is over, when they join, then the same membership record is active with role `member`; before that time the answer is 422 with the date | COM-F01.T7 | API |
 
 ### COM-F02 Discussion spaces
 
@@ -1133,6 +1144,7 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 | COM-F06.A1 | Given a recorded graduation, when the event arrives twice, then one invitation is sent | COM-F06.T1 | integration |
 | COM-F06.A2 | Given a member who switched on only "city", when another member opens the directory, then employer and contact are absent | COM-F06.T2 | security |
 | COM-F06.A3 | Given a graduate declined, when the institution sends a bulk invitation, then they are left out and counted as "declined" | COM-F06.T3 | API |
+| COM-F06.A4 | Given an alumni programme with 9 members, when the institution opens the figures, then that group is suppressed and cannot be worked out from the total | COM-F06.T4 | security |
 
 ### COM-F07 Paid memberships
 
@@ -1154,7 +1166,7 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 | Errors | "Finish your seller account first" |
 | Edge cases | The payment succeeds and the event is late: the member sees "Confirming payment" and gets access on arrival. TRS restricts a paid community: renewals stop and unused time is refunded. A removed member: refund follows the stated rule |
 | Depends on | COM-F01, PAY-F04, PAY-F06 |
-| Integrations | INT-39; consumes PAY-V01, PAY-V02, PAY-V03 |
+| Integrations | INT-39; consumes PAY-V01, PAY-V02, PAY-V03; INT-57 |
 | Screens / Data / API | COM-S09, COM-S11 / COM-E01, COM-E02 / COM-P38, COM-P40 |
 
 | ID | The system must |
@@ -1226,7 +1238,9 @@ stateDiagram-v2
   postponed --> cancelled
   live --> cancelled: stopped before the end
   published --> restricted: TRS action
-  restricted --> published: TRS reversal
+  postponed --> restricted: TRS action
+  live --> restricted: TRS action
+  restricted --> published: TRS reversal, back to the state before
   restricted --> cancelled: TRS decision
   completed --> [*]
   cancelled --> [*]
@@ -1246,10 +1260,13 @@ stateDiagram-v2
   offered --> confirmed: accepted
   offered --> held: accepted and payment due
   offered --> released: time over
-  awaiting_approval --> confirmed
+  awaiting_approval --> confirmed: approved, free ticket
+  awaiting_approval --> held: approved, payment due
   awaiting_approval --> declined
+  awaiting_approval --> cancelled: by the person
   confirmed --> cancelled: person or organizer
   waitlisted --> cancelled
+  waitlisted --> released: offers have ended
   cancelled --> [*]
   released --> [*]
   declined --> [*]
@@ -1271,6 +1288,7 @@ stateDiagram-v2
   provisional --> final: 48 hours without open appeal
   provisional --> scored: judged again
   disqualified --> scored: appeal upheld
+  final --> provisional: correction by two people
   final --> [*]
 ```
 
@@ -1357,6 +1375,8 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F02.A4 | Given PAY-V01 arrives twice, when both are handled, then one confirmed registration exists | EVT-F02.T4 | integration |
 | EVT-F02.A5 | Given a buyer inside the refund period, when they cancel, then the refund amount is shown before confirming and the seat is freed | EVT-F02.T5 | E2E |
 | EVT-F02.A6 | Given a member of another organization, when they read the registrations, then the answer is 404 | EVT-F02.T6 | security |
+| EVT-F02.A7 | Given a paid ticket that needs approval, when the organizer approves, then the registration is `held`, not `confirmed`, and becomes `confirmed` only from PAY-V01 (how long the seat is held then is open, GAP-417) | EVT-F02.T7 | integration |
+| EVT-F02.A8 | Given 5 people waiting when offers end before the start (EVT-B07), then each registration is `released` and each person is told once | EVT-F02.T8 | integration |
 
 ### EVT-F03 Attendance and participation record
 

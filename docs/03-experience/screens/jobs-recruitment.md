@@ -111,7 +111,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | JOB-S04.display_name | Name | Text | Yes | Profile name | 1 to 200 | "Enter your name" | Snapshot only |
 | JOB-S04.email | Email | Email | One contact | Account email | Verified | "Choose a verified email or phone" | `contact` |
 | JOB-S04.phone | Phone | Phone | One contact | Empty | E.164 | "Enter the number with its country code" | `contact` |
-| JOB-S04.resume_version_id | Résumé | Picker or file | If the post asks | Preferred version | PDF or DOCX, 5 MB | "Add a résumé. This employer asks for a file" | Upload through PAT-11 |
+| JOB-S04.resume_version_id | Résumé | Picker or file | If the post asks | Preferred version | PDF or DOCX, 10 MB | "Add a résumé. This employer asks for a file" | Upload through PAT-11 |
 | JOB-S04.profile_section_ids | Profile sections to send | Checkboxes | No | None selected | — | — | Each opens a preview |
 | JOB-S04.evidence_ids | Evidence to send | List with checkboxes | No | None selected | At most 10 | "Choose at most 10 items" | Suggestions are marked, not selected |
 | JOB-S04.cover_note | Note to the employer (optional) | Text area | No | Empty | 3,000 | "Shorten the note to 3,000 characters" | AI draft (CMP-45) from R2, labelled |

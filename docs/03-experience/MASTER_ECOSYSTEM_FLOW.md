@@ -17,7 +17,7 @@ The master flow owns the product-level connections. Child flows own the detailed
 
 The actor catalogue currently records 42 human user-type/persona entries, 12 organization types, 22 organization-role definitions, 15 platform-staff-role definitions and 14 machine/system principals. These categories are deliberately distinct: a persona is not a permission, an organization type is not a role, a role is not a permission, a subscription is not an access grant, and a machine principal is not a human user.
 
-There is a reconciliation item: the older `ROLE_INVENTORY.md` reports 35 formal capabilities/roles and seven organization types, while the newer greenfield actor catalogue has 22 organization roles + 15 staff roles and 12 organization types. These counts use different taxonomies and must not be silently added or treated as equivalent. Reconcile them in the actor/permission workstream before approving a final role count.
+[User type and role catalogue §10](../01-product/USER_TYPE_AND_ROLE_CATALOG.md#10-relation-to-the-authorization-model) joins these records to the 35 capabilities and roles and the 7 organization types of [Access Control](../02-architecture/ACCESS_CONTROL.md), which stays the authority. The two sets of counts use different taxonomies and are never added. The join is PROPOSED until the owner reviews it (UXF-013).
 
 ### 2.1 Core authorization context
 
@@ -275,7 +275,7 @@ sequenceDiagram
     S->>S: Check deadline, eligibility, duplicate state and consent
     S-->>C: Receipt and application status
     S-->>R: Add application to authorized candidate queue
-    R->>S: Review against stated criteria; record attributable outcome
+    R->>S: Review against stated criteria, record attributable outcome
     S-->>C: Notify advancement, request or rejection outcome
     R->>C: Invite assessment/interview with accommodation route
     C->>S: Accept, decline, request adjustment or reschedule
@@ -284,7 +284,7 @@ sequenceDiagram
     S->>S: Enforce visibility, deadline and separation of duties
     H->>S: Hiring manager records human decision and reasons
     S-->>R: Approval/offer preparation task
-    R->>S: Prepare offer; authorized approver signs/sends
+    R->>S: Prepare offer, authorized approver signs/sends
     S-->>C: Secure offer and expiry details
     C->>S: Accept, decline, negotiate or allow expiry
     S->>S: Close role, update other candidates and record outcome
@@ -457,15 +457,14 @@ This document establishes a **draft parent graph** and stable child-flow IDs. It
 
 The next required work is:
 
-1. Reconcile the 42-user-type catalogue with the older role/capability inventory and map each user type to one or more lifecycle flows and role contexts.
-2. Reconcile UJ-01…27 with JRN-001…050 as complementary person journeys and reusable service workflows; select one authoritative identifier for each actual user outcome.
-3. Complete the 927 source-to-destination screen edges in the companion transition catalogue with trigger, actor, required destination permission, preconditions, data, validation, success/failure and recovery.
-4. ~~Classify the 47 text-only navigation destinations.~~ Done 27 December 2026 (UXF-001): every navigation row names a screen ID or a defined destination tag; see the [Navigation Audit](NAVIGATION_AUDIT.md).
-5. Expand meaningful controls/overlays into action contracts; resolve UIX decomposition from the current discovery audit.
-6. Audit all 136 state-machine diagrams and cross-role handoffs; verify notification, expiry, timeout, rejection and appeal branches.
-7. Map every adopted flow branch to a canonical FR/BR/permission/data/integration/test and release gate.
-8. Run diagram rendering and role-based usability/accessibility review. Static source checks are not rendering or usability evidence.
-9. Resolve or explicitly block critical/high gaps; do not mark a policy or market question resolved by writing a proposal.
-10. Record owner decisions in the Decision Register and update SSOT only after explicit adoption.
+1. Owner review of the proposed join between the actor catalogue and Access Control (UXF-013), then the lifecycle stages of each actor (UXF-015).
+2. Reconcile UJ-01…27 with JRN-001…050 as complementary person journeys and reusable service workflows (UXF-014).
+3. Complete the contracts of the remaining screen edges in the transition catalogue (UXF-012).
+4. Decompose overlays into action contracts where they have an independent purpose (UXF-002, UXF-003).
+5. Audit the 136 state diagrams and the cross-role handoffs, with expiry, timeout, rejection and appeal (UXF-004, UXF-016, UXF-019).
+6. Join every adopted branch to requirement, rule, permission, data, integration, test and release (UXF-017, UXF-018, UXF-020).
+7. Review the diagrams for readability, and the flows with people of each role and with assistive technology. A clean render is not usability evidence.
+8. Resolve or explicitly block critical and high gaps; a written proposal does not resolve a policy or market question.
+9. Record owner decisions in the Decision Register and update SSOT only after explicit adoption.
 
 **Current status:** PARTIAL — the ecosystem is connected at parent-flow level and its major child flows are indexed; detailed transition contracts, crosswalks, state audits, external validation and approval remain open.

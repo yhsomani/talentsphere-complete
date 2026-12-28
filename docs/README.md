@@ -29,7 +29,7 @@ The current blueprint is mixed-maturity: OD-A01 through OD-A03 are recorded as a
 
 | Location | Canonical purpose |
 | --- | --- |
-| [00-governance/](00-governance/) | Formal decisions, document ownership/status, risk summary, values and blueprint decision process. |
+| [00-governance/](00-governance/) | Formal decisions, document ownership/status, risk summary, shared thresholds and blueprint decision process. |
 | [01-product/](01-product/) | Business case, product requirements, feature catalogue, cross-domain business rules, FRD/NFR, journeys and actor taxonomy. Nine files in [features/](01-product/features/) own detailed domain feature specifications. |
 | [02-architecture/](02-architecture/) | System/domain architecture, data ownership, API/event contracts, integrations, access control and security. Domain slices are in [api/](02-architecture/api/) and [data/](02-architecture/data/). |
 | [03-experience/](03-experience/) | Navigation, UX, design system, accessibility, screen inventory/specifications, flows, transitions and state/recovery records. |
@@ -44,19 +44,7 @@ The numbered folders are navigation categories, not an authority ranking. The fo
 
 ## Canonical ownership boundaries
 
-| Subject | Canonical owner | Supporting material must not override it |
-| --- | --- | --- |
-| Business case vs product behaviour | BRD owns business rationale and stakeholder/process needs; PRD owns product scope and release promises. | Competitive strategy and business model provide evidence/commercial inputs; feature specs provide detail. |
-| Feature identity vs behaviour | Feature Catalogue owns IDs, release, priority and dependencies; domain feature specs own detailed requirements, rules, acceptance and tests. | Flow and screen maps link features; they do not redefine them. |
-| Rules | Business Rules owns cross-domain GEN-B rules; domain rules stay with their feature owners. | Legacy Business Rule Registry is test data only. |
-| Actor taxonomy vs authorization | User Type and Role Catalogue owns proposed actor taxonomy; Access Control owns capabilities, roles, permissions, scopes and grants. | Lifecycle crosswalks do not create permissions. |
-| Journeys and screens | User Journeys owns narratives; Screen Inventory owns screen IDs; Screen Specifications and domain screen files own screen contracts. | Master flows, transition catalogues and flow crosswalks remain supporting drafts. |
-| API intent vs implementation snapshot | API Specification owns intended API/event contracts. | API_CONTRACTS is a quarantined implementation-derived test fixture. |
-| Data boundaries | Data Architecture owns storage/tenancy; Data Dictionary owns entity and field definitions. | Data Interoperability and Privacy Blueprint is proposed; legal/privacy interpretation requires qualified review. |
-| Traceability | Requirements Traceability owns feature-level requirement links. | Framework and flow matrices provide proposed method/mapping; they do not create or validate requirements. |
-| Formal decisions | Decision Register owns owner approvals. | Decision Point Catalogue models product/system branches, not owner approvals. |
-| Risk and gap tracking | Risks and Open Decisions owns detailed questions/conflicts; Risk Register is top-level summary; GAP_REGISTER owns product-spec gaps. | Audits/crosswalks provide evidence, not closure. |
-| Delivery scope | Implementation Roadmap owns R0–R5 delivery sequence. | Product Roadmap and Gates remains proposed and cannot silently change release commitments. |
+The [Document Registry](00-governance/DOCUMENT_REGISTRY.md#canonical-ownership-boundaries) states, for each subject, which document owns it and which supporting material must not override it. Read it before you change a subject that appears in more than one file.
 
 ## Consolidation rules
 
@@ -71,8 +59,8 @@ The numbered folders are navigation categories, not an authority ranking. The fo
 ## Known completeness boundaries
 
 The corpus is extensive but is not uniformly delivery-ready or independently validated:
-- Actor and organization taxonomy proposals still need reconciliation with the legacy role inventory before one final role set can be claimed.
-- The master screen transition catalogue distinguishes candidate edges from complete contracts; open destinations and unvalidated transitions remain open.
+- The actor catalogue is joined to the authorization model, but the join is a proposal and nine records have no equivalent. [Access Control](02-architecture/ACCESS_CONTROL.md) stays the only authority for roles.
+- The master screen transition catalogue distinguishes candidate edges from complete contracts; most transitions still lack a full contract.
 - Flow traceability maps relationships but does not prove every exact requirement/rule/data/API/test join.
 - Release workload, SLO, legal/privacy, payment custody, pricing, safeguarding and vendor decisions remain gated by their named owner or professional reviews.
 

@@ -2,6 +2,8 @@
 
 This file specifies the features of two domains. ORG covers organizations, institutions, their people and their workforce. PAY covers prices, orders, subscriptions, money owed to sellers, tax documents and the books. Who pays for what, and what is never sold, is in the [business model](../BUSINESS_MODEL.md). All values marked "(config)" are starting assumptions that staff change through TRS-F07 without a release.
 
+Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour-awaiting-owner-review).
+
 ## ORG — Organizations and institutions
 
 An organization is the tenant of the platform. It gives a company, agency, institution, training provider, nonprofit or community body one place to hold its people, structure, rules and public facts. ORG decides who belongs to an organization, how it is structured, whether it has been shown to be real, and what its institution and workforce records say. It does not evaluate permissions (IDN), run hiring (REC) or placement (CAM), hold courses (LRN), or take money (PAY). It never owns a person: a member, student or employee keeps the same account, profile, learning and credentials when they leave.
@@ -390,7 +392,7 @@ Policy keys. A key appears with the release of the feature that uses it:
 | Errors | "We could not find this number in the register. Check it, or upload the certificate." |
 | Edge cases | Two organizations claim one registration number: both go to one reviewer; branches of the same legal entity are allowed when the first owner confirms. Register interface down: manual path, no automatic failure. Evidence proves false later: revoke and publish ORG-V02. Overseas recruitment of people in India: a licence number is asked for (reported Indian emigration rules, assumption until counsel confirms) |
 | Depends on | ORG-F01, TRS-F02 |
-| Integrations | INT-35, INT-40, ORG-V01, ORG-V02 |
+| Integrations | INT-35, INT-40, ORG-V01, ORG-V02; INT-59 |
 | Screens / Data / API | ORG-S08, ORG-S09 / ORG-E06, ORG-E01 / ORG-P28, ORG-P29, ORG-P30, ORG-P31, ORG-P32 |
 
 | ID | The system must |
@@ -568,7 +570,7 @@ Employees learn on one account for life. The design question is what the employe
 | Edge cases | Fewer than 10 people in a coverage cell: suppressed. Skill revoked at source: removed on SKL-V02. Contract staff: kind `contractor`, same rules. Employee leaves: sharing ends that day, work facts are kept by the retention class |
 | Depends on | ORG-F03, SKL-F03 |
 | Integrations | INT-22, INT-37, INT-48; consumes SKL-V02 and REC-V04 |
-| Screens / Data / API | ORG-S19, ORG-S20 / ORG-E12 / ORG-P58, ORG-P59, ORG-P60 |
+| Screens / Data / API | ORG-S14, ORG-S19, ORG-S20 / ORG-E12, ORG-E14 / ORG-P58, ORG-P59, ORG-P60 |
 
 | ID | The system must |
 | --- | --- |
@@ -674,7 +676,7 @@ PAY decides what is sold, at which price, who may use what they bought, who is o
 | PAY-B01 | Prices, limits, commissions, taxes and periods are dated configuration. A published version is never edited; a change is a new version approved by a second person | Every past sale can be explained |
 | PAY-B02 | The buyer sees item price, discount, tax, total, renewal date and refund rule before paying. No paid extra is pre-selected, no fee appears at the last step, and no invented scarcity or countdown is shown | Fair dealing; reported Indian dark-pattern rules (assumption until counsel confirms) |
 | PAY-B03 | An order line copies price, discount, tax treatment, commission rule and refund rule at the moment of sale. Later changes never touch it | No later surprises |
-| PAY-B04 | Access is granted only on the partner's signed confirmation or on an approved credit invoice, never on the browser's return | A browser can lie or close |
+| PAY-B04 | Access is granted only on the partner's signed confirmation, checked by reading the payment from the partner (INT-49), or on an approved credit invoice, never on the browser's return | A browser can lie or close |
 | PAY-B05 | A price shown at checkout is held for 30 minutes (config). A seat or time slot that its domain holds for less time shortens this. After that the order expires and is priced again | Limits stale prices |
 | PAY-B06 | A line takes one coupon at most. A coupon may be used together with one grant; the coupon is applied first, then the grant. A price never goes below zero. Total discount paid by a seller is limited by the seller's own floor | Predictable stacking |
 | PAY-B07 | A discount states who pays for it: platform, seller or sponsor. Commission is computed on the price after seller-funded discount and before platform-funded or sponsor-funded discount | A seller is not charged for a gift by others |
@@ -1096,7 +1098,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | Edge cases | Last seat given to two people at once: one succeeds. Member leaves: seat is free at once and the learner keeps finished work. Purchase order limit reached: next invoice waits for a new number and the contact is told 14 days before. Overdue: messages on day 1, 7, 14 and 30, then PAY-B36. Organization closes: unused prepaid months are credited only if the contract says so |
 | Depends on | PAY-F04, ORG-F02 |
 | Integrations | INT-27, INT-39, INT-40, PAY-V03; consumes ORG-V03, ORG-V02 |
-| Screens / Data / API | PAY-S07, PAY-S08, PAY-S09 / PAY-E07, PAY-E08, PAY-E15, PAY-E19 / PAY-P29, PAY-P30, PAY-P31, PAY-P32, PAY-P33, PAY-P34, PAY-P35, PAY-P36 |
+| Screens / Data / API | PAY-S07, PAY-S08, PAY-S09, PAY-S19 / PAY-E07, PAY-E08, PAY-E15, PAY-E19 / PAY-P29, PAY-P30, PAY-P31, PAY-P32, PAY-P33, PAY-P34, PAY-P35, PAY-P36 |
 
 | ID | The system must |
 | --- | --- |
@@ -1136,7 +1138,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | Errors | "Your bank returned the payout because the account number is not valid. Your money is safe in your balance. Correct the account to be paid in the next run." |
 | Edge cases | Commission rule changes: only later sales. Refund after payout: balance may become negative. Two co-instructors: split is set in the course, adds up to 100% and is copied to each line. Seller's verification expires: sales stop, payouts of earned money continue unless the partner forbids it. Bank details changed in the last 72 hours: payout waits and the seller is told by all channels. Seller restricted for fraud: money is held, not taken |
 | Depends on | PAY-F02, CRD-F05 |
-| Integrations | INT-49, INT-28, INT-29, INT-30, PAY-V04; consumes CRD-V03, ORG-V02, MNT-V02, LRN-V01 |
+| Integrations | INT-49, INT-28, INT-29, INT-30, PAY-V04; consumes CRD-V03, ORG-V02, MNT-V02, LRN-V01; INT-55 |
 | Screens / Data / API | PAY-S10, PAY-S11, PAY-S17 / PAY-E09, PAY-E10, PAY-E11, PAY-E12, PAY-E18 / PAY-P37, PAY-P38, PAY-P39, PAY-P40, PAY-P41, PAY-P42, PAY-P43, PAY-P44, PAY-P45, PAY-P46, PAY-P47, PAY-P48, PAY-P49 |
 
 | ID | The system must |
@@ -1269,7 +1271,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | Edge cases | Seller without registration: document without tax, as the rules allow; sales can be limited by rule (config). Tax service down: order goes on with the local rule, document follows when it is back. Buyer deletes the account: documents are kept for the legal period with reduced personal data. Correction after month end: credit note in the open month. Foreign buyer: export rule |
 | Depends on | PAY-F02 |
 | Integrations | INT-49, INT-40 |
-| Screens / Data / API | PAY-S04, PAY-S09, PAY-S19 / PAY-E15, PAY-E18 / PAY-P60, PAY-P61, PAY-P62, PAY-P63, PAY-P64 |
+| Screens / Data / API | PAY-S04, PAY-S08, PAY-S09, PAY-S19 / PAY-E15, PAY-E18 / PAY-P60, PAY-P61, PAY-P62, PAY-P63, PAY-P64 |
 
 | ID | The system must |
 | --- | --- |

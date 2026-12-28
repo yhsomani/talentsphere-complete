@@ -7,7 +7,7 @@ This file owns the accessibility target, the rules for each kind of component an
 | Matter | Decision |
 | --- | --- |
 | Standard | WCAG 2.2, level A and AA, for every page and every complete process, on web and in emails and documents. Mobile apps (PLT-F14, R4) meet the same criteria as they apply to apps |
-| Beyond AA | 44 px touch targets; captions for all published video over 60 seconds (PLT-B23); text at 200% without loss in every component; help in the same place on every screen; no time limit outside tests, payment holds and security |
+| Beyond AA | 44 px touch targets; captions for all published course video and event recordings (PLT-B23); text at 200% without loss in every component; help in the same place on every screen; no time limit outside tests, payment holds and security |
 | Scope | Public pages, personal and organization contexts, staff console, help, emails, generated documents, embedded parts of suppliers |
 | Content by others | We require, help and check (section 7). A course or test that people must use has a stricter gate than a social post |
 | Suppliers | Payment page, meeting room, identity check and CAPTCHA are accepted only with a current conformance report and our own test. A failing part needs an equal way before release |
@@ -213,8 +213,8 @@ Each screen-reader test is done in English and in Hindi with a Hindi voice, incl
 | Class | Meaning | Rule |
 | --- | --- | --- |
 | 1 | A person cannot complete a core task, or may lose work, money or a test result | Release stops. In live use: treated as an incident, first answer the same day |
-| 2 | A task is possible only with great effort or help | Release stops. In live use: repaired within 10 working days |
-| 3 | A criterion fails but the task works | Repaired within 60 days, listed in the statement |
+| 2 | A task is possible only with great effort or help | Release stops. In live use: repaired within 7 days in a core journey, otherwise 30 days (NFR-ACC-07) |
+| 3 | A criterion fails but the task works | Repaired within 30 days (NFR-ACC-07), listed in the statement |
 | 4 | Improvement | Planned |
 
 Times are starting assumptions (config by policy). A blocking problem for one group of people blocks the release for everybody. An exception needs the product owner and the accessibility lead, a named equal way, an end date and an entry in the public statement; class 1 has no exceptions. Automatic tests find only part of the problems and are never reported as proof of conformance. Usage by people with assistive tools is not tracked, because it would reveal disability.

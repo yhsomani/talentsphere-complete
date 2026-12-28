@@ -184,3 +184,159 @@ A complete design must separately define states for: account, session, person ve
 - Identity verification level depends on risk and jurisdiction; collect the least data necessary.
 - Organization verification does not guarantee every job, buyer, issuer or member is trustworthy.
 - The final permission catalogue must be generated from approved domain operations, not invented as one giant static list.
+
+## 10. Relation to the authorization model
+
+[Access Control](../02-architecture/ACCESS_CONTROL.md) is the only authority for account types, capabilities, roles, scopes and permissions. It defines 5 account types, 8 personal capabilities, 17 organization roles, 10 staff roles (35 in all) and 7 organization types. The records in this catalogue describe who the people are and what they need. They grant nothing, and the two sets of counts are never added.
+
+The tables below join the two. They are **PROPOSED** and need owner review. "Persona of" means that the person uses the named role or account type and needs no role of their own. "Narrower than" means that the record is one part of the canonical entry. "Combination of" means that several separate grants are needed.
+
+### 10.1 People
+
+| ID | Name | In Access Control | Relation | Note |
+|---|---|---|---|---|
+| USER-001 | Anonymous visitor | Visitor | Same | Public P0 pages, credential verification, registration, illegal content report. |
+| USER-002 | Prospective learner | Visitor; then Adult + `learner` | Persona of | `learner` is automatic at registration. |
+| USER-003 | School-age learner | Supervised minor + `learner` | Persona of | Ages 13 to 17, from R3, guardian consent. |
+| USER-004 | Higher-education student | Adult + `learner`, `candidate` | Persona of | Student record belongs to the institution; not a role. |
+| USER-005 | Final-year student | Adult + `learner`, `candidate` | Persona of | Drive access through `campus.drive.join`. |
+| USER-006 | Graduate / early-career candidate | Adult + `candidate` | Persona of | `learner` also held in the base set. |
+| USER-007 | Career switcher / returner | `candidate`, `learner` | Persona of | No extra permission. |
+| USER-008 | Working professional | `candidate`, `learner`, `member` | Persona of | `member` applies only in an organization context. |
+| USER-009 | Independent practitioner | `freelancer`, `creator` | Combination of | Paid service work starts R5. |
+| USER-010 | Learner with accessibility needs | Adult or Supervised minor | Persona of | Accessibility need changes no permission. |
+| USER-011 | Low-bandwidth / mobile-first user | Visitor or Adult | Persona of | Device constraint changes no permission. |
+| USER-012 | Instructor / course author | `instructor` | Same | Organization-context authoring uses `content_author` or `faculty`. |
+| USER-013 | Mentor / coach | `mentor` | Same | Bookings and sessions; `self`-context capability. |
+| USER-014 | Assessor / reviewer | `faculty`, `interviewer` | Persona of | Assigned grading or scorecards only. |
+| USER-015 | Credential issuer | `learning_admin`, `institution_admin`, `people_admin` | Persona of | All three hold `credentials.credential.issue`. |
+| USER-016 | Credential verifier | Visitor; Partner clients | Persona of | Connected systems use scope `credentials.verify`. |
+| USER-017 | Creator / publisher | `creator` | Same | Adult self-activation. |
+| USER-018 | Freelancer / consultant | `freelancer` | Same | R5; identity check and seller account. |
+| USER-019 | Founder / startup operator | `founder`, `org_owner`, `recruiter` | Combination of | Venture is personal; hiring is organization context. |
+| USER-020 | Small-business owner | `org_owner`, `recruiter` | Combination of | `recruiter` is a separate, visible self-grant. |
+| USER-021 | Recruiter / talent acquisition specialist | `recruiter` | Same | Scope `job`, `unit` or `org`. |
+| USER-022 | Hiring manager | `hiring_manager` | Same | Scope `job` or `unit`. |
+| USER-023 | Interviewer / panel member | `interviewer` | Same | Assigned interviews only. |
+| USER-024 | Talent sourcer / agency recruiter | `agency_recruiter`; `recruiter` | Persona of | Agency: `client` scope. In-house sourcing: `recruiter`. |
+| USER-025 | Employee / internal candidate | `member`, `candidate`, `learner` | Combination of | Personal and work contexts never add up. |
+| USER-026 | People / HR administrator | `people_admin`, `org_admin` | Combination of | Policy and connectors need `org_admin`. |
+| USER-027 | L&D / workforce development leader | `learning_admin`, `analyst` | Combination of | Assignment plus group figures. |
+| USER-028 | Line manager | `member` | Persona of | `ORG-E12` relation gives direct reports' training and skills. |
+| USER-029 | Institution leader / dean | `institution_admin`, `analyst` | Combination of | Records and group reporting. |
+| USER-030 | Placement / career services officer | `placement_officer` | Same | Scope `batch`, `unit` or `org`. |
+| USER-031 | Faculty / academic coordinator | `faculty` | Same | Scope `course`, `cohort` or `batch`. |
+| USER-032 | Student success / programme advisor | none | No equivalent | Custom role covers reading; no advisor case queue. |
+| USER-033 | Training-provider administrator | Training provider + `org_admin`, `learning_admin` | Combination of | Billing additionally needs `billing_manager`. |
+| USER-034 | Community owner / moderator | `community_manager` | Same | Scope `record:community`; also held personally. |
+| USER-035 | Event organizer / facilitator | `event_organizer` | Same | Scope `record:event` or `org`; also personal. |
+| USER-036 | Guardian / authorized supporter | `guardian` | Same | R3 context; no messages, notes or test answers. |
+| USER-037 | Public-sector / workforce programme sponsor | none | No equivalent | `analyst` reads only its own organization. |
+| USER-038 | Non-profit / social impact partner | Public or non-profit body + `learning_admin`, `analyst` | Combination of | Covers own cohorts only, not another tenant's. |
+| USER-039 | Integration partner | Partner clients | Same | Scoped client, never more rights than authorizer. |
+| USER-040 | Developer / solution architect | `org_admin` | Narrower than | Only `platform.api_client.manage`, `platform.webhook.manage`, `platform.connector.manage`. |
+| USER-041 | Content / assessment supplier | none | No equivalent | No partner scope imports content or question banks. |
+| USER-042 | Identity / payment / cloud provider | none | No equivalent | External supplier, not an acting role. |
+
+### 10.2 Organization types
+
+| ID | Name | In Access Control | Relation | Note |
+|---|---|---|---|---|
+| ORG-001 | Employer / company | Company or startup | Narrower than | Canonical type also covers startups. |
+| ORG-002 | Startup / small business | Company or startup | Narrower than | Same verification and limits. |
+| ORG-003 | Recruitment agency | Recruitment agency | Same | Active client engagement required. |
+| ORG-004 | Educational institution | Educational institution | Same | Acts on students through own records. |
+| ORG-005 | Training / education provider | Training provider | Same | No unpartnered degree claims. |
+| ORG-006 | Professional body / issuer | Community or professional body | Persona of | Canonical row omits credential issuing and assessment. |
+| ORG-007 | Non-profit / public programme | Public or non-profit body | Same | Verification uses public registers. |
+| ORG-008 | Enterprise / multi-entity group | none | No equivalent | Units cover one tenant, not several legal entities. |
+| ORG-009 | Community / association | Community or professional body | Narrower than | Recruitment only after company verification. |
+| ORG-010 | Incubator / accelerator | Incubator | Same | No investment transactions. |
+| ORG-011 | Client / buyer of services | Company or startup | Persona of | "buy services"; individuals use `freelance.brief.manage`. |
+| ORG-012 | Government / public authority | Public or non-profit body | Persona of | Procurement and transparency add no permission. |
+
+### 10.3 Organization roles
+
+| ID | Name | In Access Control | Relation | Note |
+|---|---|---|---|---|
+| ROLE-ORG-001 | Organization owner | `org_owner` | Same | Scope `org`. |
+| ROLE-ORG-002 | Organization administrator | `org_admin` | Same | Cannot remove, demote or grant owner. |
+| ROLE-ORG-003 | Billing administrator | `billing_manager` | Same | Refunds are `payments.refund.request` only. |
+| ROLE-ORG-004 | Compliance / privacy administrator | none | No equivalent | No organization permission processes data requests. |
+| ROLE-ORG-005 | Recruiter | `recruiter` | Same | Assigned requisitions = `job` scope. |
+| ROLE-ORG-006 | Hiring manager | `hiring_manager` | Same | Approvals bounded by `max_pay_band`. |
+| ROLE-ORG-007 | Interviewer | `interviewer` | Same | No pay; others' scorecards after own. |
+| ROLE-ORG-008 | Agency recruiter | `agency_recruiter` | Same | Scope `client`. |
+| ROLE-ORG-009 | L&D administrator | `learning_admin` | Same | Scope `unit` or `org`. |
+| ROLE-ORG-010 | Line manager | `member` | Persona of | Access comes from `ORG-E12` relation, not role. |
+| ROLE-ORG-011 | Placement officer | `placement_officer` | Same | Scope `batch`, `unit` or `org`. |
+| ROLE-ORG-012 | Faculty / instructor | `faculty` | Same | Not the personal `instructor` capability. |
+| ROLE-ORG-013 | Programme administrator | `institution_admin` | Narrower than | One programme/cohort; training providers use `learning_admin`. |
+| ROLE-ORG-014 | Credential issuer | `learning_admin`, `institution_admin`, `people_admin` | Narrower than | Issue and revoke only, via custom role. |
+| ROLE-ORG-015 | Content author | `content_author` | Same | Cannot approve or publish own content. |
+| ROLE-ORG-016 | Content reviewer | `learning_admin` | Narrower than | `learning.course.approve`, `assessment.question.approve` only. |
+| ROLE-ORG-017 | Community manager | `community_manager` | Same | Scope `record:community`. |
+| ROLE-ORG-018 | Moderator | `community_manager` | Narrower than | `community.content.moderate`, `community.case.escalate` only. |
+| ROLE-ORG-019 | Finance operator | none | No equivalent | Reconciliation and payout release are staff-only. |
+| ROLE-ORG-020 | Analyst | `analyst` | Same | Groups of at least 10 people. |
+| ROLE-ORG-021 | Partner administrator | `org_admin` | Narrower than | API client, webhook and connector permissions only. |
+| ROLE-ORG-022 | Auditor | none | No equivalent | Custom role with `trust.org_audit.read` and end date. |
+
+### 10.4 Staff roles
+
+| ID | Name | In Access Control | Relation | Note |
+|---|---|---|---|---|
+| ROLE-STAFF-001 | Customer support agent | `staff_support` | Same | Private sections need approved access grant. |
+| ROLE-STAFF-002 | Trust and safety investigator | `staff_trust_analyst` | Same | Never decides on automatic signal alone. |
+| ROLE-STAFF-003 | Moderator | `staff_moderator` | Same | Never appeals own decision. |
+| ROLE-STAFF-004 | Appeal reviewer | `staff_moderator`, `staff_trust_analyst` | Narrower than | `trust.appeal.decide`, never as first decider. |
+| ROLE-STAFF-005 | Verification analyst | `staff_verification` | Same | Never verifies anyone tied to them. |
+| ROLE-STAFF-006 | Finance operations | `staff_finance` | Narrower than | Canonical also sets prices, commission and tax. |
+| ROLE-STAFF-007 | Privacy operations | `staff_privacy` | Narrower than | Canonical also handles holds, grievances, policy. |
+| ROLE-STAFF-008 | Legal / compliance counsel | `staff_privacy` | Narrower than | `trust.legal_hold.manage`, `trust.grievance.handle`. |
+| ROLE-STAFF-009 | Security responder | `staff_security` | Same | Break-glass limited and reviewed. |
+| ROLE-STAFF-010 | Platform administrator | `staff_platform_admin` | Same | Never reads private content. |
+| ROLE-STAFF-011 | Reliability / on-call operator | `staff_platform_admin` | Narrower than | `platform.health.read`, `platform.job.manage`, `trust.incident.manage`. |
+| ROLE-STAFF-012 | Content operations | `staff_content_reviewer`, `staff_moderator` | Combination of | Quality via reviewer; rights takedowns via moderator. |
+| ROLE-STAFF-013 | Data governance steward | `staff_content_reviewer`, `staff_platform_admin` | Combination of | Taxonomy and metrics; no data-quality policy permission. |
+| ROLE-STAFF-014 | Fraud analyst | `staff_trust_analyst` | Narrower than | `trust.signal.read`, `payments.payout.hold`. |
+| ROLE-STAFF-015 | Research / accessibility specialist | none | No equivalent | No study or test-environment permission. |
+
+### 10.5 System principals
+
+[Access Control §16](../02-architecture/ACCESS_CONTROL.md#16-service-and-partner-clients) defines classes of service, not named principals.
+
+| ID | Name | In Access Control | Relation | Note |
+|---|---|---|---|---|
+| SYS-001 | Authentication/session service | Internal services | Narrower than | Own identity, short-lived credentials. |
+| SYS-002 | Notification dispatcher | Internal services | Narrower than | Decision rechecked when job runs. |
+| SYS-003 | Search indexer | Internal services | Narrower than | Tenant carried and checked. |
+| SYS-004 | Evidence processor | Internal services | Narrower than | No general "all" right. |
+| SYS-005 | Recommendation service | Internal services | Narrower than | Fixed permission list not yet enumerated. |
+| SYS-006 | AI assistant / agent runtime | Internal services | Narrower than | Carries requesting account, context, purpose; sandbox has none. |
+| SYS-007 | Payment provider adapter | Internal services | Narrower than | Webhook verification is a security control. |
+| SYS-008 | Credential verifier | Internal services | Narrower than | External checks use scope `credentials.verify`. |
+| SYS-009 | Integration webhook consumer | Internal services | Narrower than | Inbound processing, not a partner client. |
+| SYS-010 | Data export/deletion worker | Internal services | Narrower than | Named system actor, fixed permissions. |
+| SYS-011 | Risk/fraud detector | Internal services | Narrower than | Humans decide cases. |
+| SYS-012 | Analytics pipeline | Internal services | Narrower than | Purpose carried with job. |
+| SYS-013 | Backup/restore controller | Internal services | Narrower than | Production access path is separate. |
+| SYS-014 | Incident automation | Internal services | Narrower than | No break-glass permission for machines. |
+
+### 10.6 Records with no equivalent
+
+A custom role is possible only where the plan includes it, and only from organization permissions that its author holds. It can never close a staff or cross-tenant gap.
+
+| Record | Proposed treatment | What nobody can do today |
+|---|---|---|
+| USER-032 Advisor | Custom role with `organizations.student.read`, `learning.learner.read`, `learning.analytics.read`, `learning.announcement.send` | Keep a case or intervention queue |
+| USER-037 Programme sponsor | Owner decision: a new cross-tenant sharing act for group figures | See the results of a funded cohort that another organization runs |
+| USER-041 Content supplier | No role. A supplier that writes in its own tenant is a training provider with `content_author` | Deliver licensed content into another tenant |
+| USER-042 Provider | No role. Governed by its [integration contract](../02-architecture/INTEGRATION_SPECIFICATION.md) | — |
+| ORG-008 Multi-entity group | Units inside one tenant. Separate tenants need an owner decision | Administer several legal entities at once |
+| ROLE-ORG-004 Compliance or privacy administrator | Custom role with `trust.org_audit.read` and `organizations.policy.manage`. The data-request duty needs an owner decision | Handle a data request about the organization's own records: `identity.data_request.manage` is a staff permission |
+| ROLE-ORG-019 Finance operator | No role. The organization side is `billing_manager` | Run reconciliation or release a payout, which stay with staff |
+| ROLE-ORG-022 Auditor | Custom role with `trust.org_audit.read` and an end date | Hold read-only audit access on a plan without custom roles |
+| ROLE-STAFF-015 Research or accessibility specialist | No role. No access to production data is intended | — |
+
+Six canonical roles have no record of their own above: `people_admin`, `institution_admin`, `event_organizer` and `member` in organizations, and `staff_auditor` and `staff_content_reviewer` among staff. The catalogue therefore cannot replace Access Control.

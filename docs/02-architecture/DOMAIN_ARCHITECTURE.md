@@ -311,6 +311,7 @@ Full contracts are in the [integration specification](INTEGRATION_SPECIFICATION.
 | INT-59 | ORG → JOB, REC, CRD, LRN and PAY | Verification opens an organization's rights, and a restriction limits them everywhere |
 | INT-60 | TRS → all (legal hold) | Records under a hold are not deleted |
 | INT-61 | TRS → all (account merge) | Two accounts of one person become one |
+| INT-62 | Consumer identity providers → IDN | A person signs in with an outside personal account (PROPOSED, no provider chosen) |
 
 ## 7. Evidence strength
 

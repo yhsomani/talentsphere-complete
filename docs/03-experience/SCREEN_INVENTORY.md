@@ -129,7 +129,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | CRD-S03 | Add a credential | CRD | R1, R4 | CRD-F01, CRD-F07 | Signed-in person | /credentials/new | CRD-S01 / CRD-S02; [external] a wallet or issuer the holder connects (INT-54) | [Spec](screens/skills-assessment-credentials.md#crd-s03-add-a-credential) |
 | CRD-S04 | Templates | CRD | R2 | CRD-F02 | credentials.template.read, credentials.template.manage | /o/{orgHandle}/credentials/templates, /{templateId} | [rail] Learning, Certificates / CRD-S05 | [Spec](screens/skills-assessment-credentials.md#crd-s04-templates) |
 | CRD-S05 | Issue | CRD | R2 | CRD-F02 | credentials.credential.issue with step-up | /o/{orgHandle}/credentials/issue | CRD-S04 / CRD-S06 | [Spec](screens/skills-assessment-credentials.md#crd-s05-issue) |
-| CRD-S06 | Issued register | CRD | R2 | CRD-F06 | credentials.credential.read; change credentials.credential.revoke | /o/{orgHandle}/credentials, /{credentialId} | [rail] Learning, Certificates / CRD-S13 | [Spec](screens/skills-assessment-credentials.md#crd-s06-issued-register) |
+| CRD-S06 | Issued register | CRD | R2 | CRD-F02, CRD-F06 | credentials.credential.read; change credentials.credential.revoke | /o/{orgHandle}/credentials, /{credentialId} | [rail] Learning, Certificates / CRD-S13 | [Spec](screens/skills-assessment-credentials.md#crd-s06-issued-register) |
 | CRD-S07 | Public check | CRD | R2 | CRD-F03 | Public, not indexed | /verify, /verify/{code} | [link] QR code or link, [footer] / CRD-S02 for the holder, ORG-S10 | [Spec](screens/skills-assessment-credentials.md#crd-s07-public-check) |
 | CRD-S08 | Ask for verification | CRD | R1 | CRD-F04 | Signed-in person | /credentials/verify, /credentials/verify/{requestId} | Claim on the profile, CRD-S01 / CRD-S01, CRD-S12 | [Spec](screens/skills-assessment-credentials.md#crd-s08-ask-for-verification) |
 | CRD-S09 | Verification inbox | CRD | R1 | CRD-F04 | credentials.verification.respond | /o/{orgHandle}/verifications | PLT-S01, PLT-S03 / [next] next request, or the empty inbox when none waits | [Spec](screens/skills-assessment-credentials.md#crd-s09-verification-inbox) |
@@ -368,7 +368,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | PRO-S07 | Résumé editor | PRO | R1 | PRO-F04 | Owner | /resumes/{resumeId} | PRO-S06, application / PRO-S06, application | [Spec](screens/identity-profile.md#pro-s07-résumé-editor) |
 | PRO-S08 | Visibility | PRO | R1 | PRO-F05 | Owner | /profile/visibility | PRO-S02, IDN-S14, PRO-S12 / PRO-S09, PRO-S11 | [Spec](screens/identity-profile.md#pro-s08-visibility) |
 | PRO-S09 | View as | PRO | R1 | PRO-F05 | Owner | /profile/preview?as= | PRO-S08, PRO-S11, PRO-S12 / [return] the screen that opened it | [Spec](screens/identity-profile.md#pro-s09-view-as) |
-| PRO-S10 | Person page | PRO | R1 | PRO-F06 | Anyone, with the fields their audience allows | /people/{handle} | [link] shared link, PLT-S04, SOC-S03 / PRJ-S03, CRD-S07, SOC-S01 to connect, MSG-S04 to message, PRO-S14, PRJ-S05 | [Spec](screens/identity-profile.md#pro-s10-person-page) |
+| PRO-S10 | Person page | PRO | R1 | PRO-F06, PRO-F10 | Anyone, with the fields their audience allows | /people/{handle} | [link] shared link, PLT-S04, SOC-S03 / PRJ-S03, CRD-S07, SOC-S01 to connect, MSG-S04 to message, PRO-S14, PRJ-S05 | [Spec](screens/identity-profile.md#pro-s10-person-page) |
 | PRO-S11 | Public page settings | PRO | R1 | PRO-F06 | Adult owner | /profile/public-page | PRO-S02, PRO-S08 / PRO-S10, PRO-S09 | [Spec](screens/identity-profile.md#pro-s11-public-page-settings) |
 | PRO-S12 | Work preferences | PRO | R1 | PRO-F07 | Adult owner | /settings/work-preferences | [person menu] settings, JOB-S01, PLT-S01 reminder / PRO-S09, IDN-S14, PRO-S08 | [Spec](screens/identity-profile.md#pro-s12-work-preferences) |
 | PRO-S13 | Recommendations | PRO | R3 | PRO-F08 | Adult | /profile/recommendations | PRO-S02, notice, application (JOB) / PRO-S14 | [Spec](screens/identity-profile.md#pro-s13-recommendations) |
@@ -397,7 +397,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | REC-S20 | Confirm submission | REC | R1, R4 | REC-F13, REC-F02 | The named person, 18 or over | /submissions/{submissionId} | Notification, email invitation, REC-S16 / JOB-S04 | [Spec](screens/jobs-recruitment.md#rec-s20-confirm-submission) |
 | REC-S21 | Hire handover | REC | R4 | REC-F14 | recruitment.handover.send | /o/{orgHandle}/candidates/{candidateId}/handover | REC-S11 / [stay] sent state on this screen; [external] the receiving HR system through INT-51; REC-S04 | [Spec](screens/jobs-recruitment.md#rec-s21-hire-handover) |
 | SKL-S01 | My skills | SKL | R1, R3 | SKL-F02, SKL-F05, SKL-F01 | Any signed-in person, own record | /profile/skills; add dialog /profile/skills?add=1 | PRO-S02, PRO-S01, SKL-S03 / SKL-S02, SKL-S05, ASM-S13 | [Spec](screens/skills-assessment-credentials.md#skl-s01-my-skills) |
-| SKL-S02 | Skill and its evidence | SKL | R1, R3 | SKL-F03, SKL-F05, SKL-F04 | Owner. Others see evidence in the profile part of PRO | /profile/skills/{skillSlug} | SKL-S01, notices / SKL-S05, CRD-S12, ASM-S10, ASM-S13 | [Spec](screens/skills-assessment-credentials.md#skl-s02-skill-and-its-evidence) |
+| SKL-S02 | Skill and its evidence | SKL | R1, R3 | SKL-F02, SKL-F03, SKL-F04, SKL-F05 | Owner. Others see evidence in the profile part of PRO | /profile/skills/{skillSlug} | SKL-S01, notices / SKL-S05, CRD-S12, ASM-S10, ASM-S13 | [Spec](screens/skills-assessment-credentials.md#skl-s02-skill-and-its-evidence) |
 | SKL-S03 | Skill page | SKL | R1 | SKL-F01 | Public | /skills/{skillSlug} | PLT-S04, [any] skill chips / SKL-S04, SKL-S01, ASM-S05, ASM-S13, COM-S01, SKL-S07, SOC-S11 | [Spec](screens/skills-assessment-credentials.md#skl-s03-skill-page) |
 | SKL-S04 | Role page | SKL | R1 | SKL-F06 | Public; comparison for the signed-in person only | /roles/{roleSlug} | Search, career goal, SKL-S03 / SKL-S01, job search | [Spec](screens/skills-assessment-credentials.md#skl-s04-role-page) |
 | SKL-S05 | Endorsements | SKL | R3 | SKL-F04 | Connected adults | /profile/skills/endorsements; one item ?item={endorsementId} | SKL-S02, notification / SKL-S02 | [Spec](screens/skills-assessment-credentials.md#skl-s05-endorsements) |
@@ -481,9 +481,9 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | PRO-F07 | Open-to-work and work preferences | R1 | PRO-S12 |
 | PRO-F08 | Recommendations and references | R3 | PRO-S13, PRO-S14 |
 | PRO-F09 | Profile analytics | R3 | PRO-S15 |
-| PRO-F10 | Multilingual profile | R5 | PRO-S16 |
+| PRO-F10 | Multilingual profile | R5 | PRO-S10, PRO-S16 |
 | SKL-F01 | Skill taxonomy | R1 | SKL-S01, SKL-S03, SKL-S08, SKL-S09 |
-| SKL-F02 | Personal skill record | R1 | SKL-S01 |
+| SKL-F02 | Personal skill record | R1 | SKL-S01, SKL-S02 |
 | SKL-F03 | Evidence ledger | R1 | SKL-S02 |
 | SKL-F04 | Skill endorsement by qualified peers | R3 | SKL-S02, SKL-S05 |
 | SKL-F05 | Skill freshness | R3 | SKL-S01, SKL-S02 |
@@ -503,7 +503,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | ASM-F12 | Live technical interview room | R4 | ASM-S19 |
 | ASM-F13 | Assessment history and analytics | R2 | ASM-S01, ASM-S20, ASM-S21 |
 | CRD-F01 | Credential wallet | R1 | CRD-S01, CRD-S02, CRD-S03 |
-| CRD-F02 | Credential issuing | R2 | CRD-S02, CRD-S04, CRD-S05 |
+| CRD-F02 | Credential issuing | R2 | CRD-S02, CRD-S04, CRD-S05, CRD-S06 |
 | CRD-F03 | Public verification page | R2 | CRD-S07 |
 | CRD-F04 | Employment and education verification | R1 | CRD-S01, CRD-S08, CRD-S09, CRD-S10, CRD-S14 |
 | CRD-F05 | Identity verification | R2 | CRD-S11, CRD-S14 |

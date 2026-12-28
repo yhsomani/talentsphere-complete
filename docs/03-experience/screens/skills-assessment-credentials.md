@@ -60,7 +60,7 @@ flowchart LR
 | Small screen | Side column first, as a summary |
 | Accessibility | Level explained in words beside every badge |
 | Analytics | `evidence_opened`, `evidence_visibility_changed`, `evidence_contested` |
-| Features | SKL-F03, SKL-F05, SKL-F04 |
+| Features | SKL-F02, SKL-F03, SKL-F04, SKL-F05 |
 
 ### SKL-S03 Skill page
 
@@ -855,7 +855,7 @@ flowchart LR
 | CRD-S04.conditions | Conditions | Text area | Tested, controlled | — | Up to 1,000 | "Describe supervision and identity check" | Public |
 | CRD-S04.skills | Skills | Skill picker with level | No | — | Up to 20 | — | |
 | CRD-S04.valid_months | Valid for | Number | No | No expiry | 1 to 120 | "Enter 1 to 120 months" | |
-| CRD-S04.logo | Logo | File | No | Organization logo | PNG, SVG 1 MB | "Use a PNG or SVG up to 1 MB" | |
+| CRD-S04.logo | Logo | File | No | Organization logo | JPEG, PNG or WebP, 1 MB | "Use a JPEG, PNG or WebP up to 1 MB" | |
 | CRD-S04.signatory | Signed by, title | Two text fields | No | — | 80 each | — | |
 
 ### CRD-S05 Issue
@@ -898,7 +898,7 @@ flowchart LR
 | Actions | CRD-P15, CRD-P16, CRD-P17, CRD-P18, CRD-P19 |
 | States | Empty: "Nothing issued yet." Over 50: "A second person must confirm this." |
 | Analytics | `credential_status_changed` |
-| Features | CRD-F06 |
+| Features | CRD-F02, CRD-F06 |
 
 | ID | Label | Type | Req. | Default | Limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|

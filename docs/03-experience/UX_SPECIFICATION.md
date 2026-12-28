@@ -12,7 +12,7 @@ This file owns how the product behaves and speaks: principles, interaction patte
 | UXP-04 | Tell bad news early and plainly | Rejection, failure, delay and cost are said directly, with what comes next |
 | UXP-05 | Never lose work | Typed text, uploads and test answers survive errors, sign-out and lost connections |
 | UXP-06 | Private until chosen | Before anything becomes visible, the person sees who will see it |
-| UXP-07 | Made for the weakest connection and the smallest phone | The core journeys work on a 360 px wide phone and a slow mobile network |
+| UXP-07 | Made for the weakest connection and the smallest phone | The core journeys work on a 320 px wide phone and a slow mobile network |
 | UXP-08 | Respect attention | No feature may be judged a success because it kept people longer |
 | UXP-09 | Same thing, same way | One pattern for one situation. A new pattern needs evidence that the old one fails |
 | UXP-10 | Equal access is part of done | A screen that fails the accessibility gate is unfinished |
