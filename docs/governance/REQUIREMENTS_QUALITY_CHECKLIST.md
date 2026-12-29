@@ -1,7 +1,7 @@
 # Requirements Quality Checklist: TalentSphere Platform
 
 **Purpose:** Review the completeness, clarity, testability, and consistency of the product blueprint.  
-**Specification:** [spec.md](../spec.md)  
+**Specification:** [platform specification](../../specs/001-talent-sphere-platform/spec.md)  
 **Reviewer:** Product owner and independent domain reviewers  
 **Status:** Draft — not owner-approved  
 **Meaning of checks:** A checked item means requirements quality was reviewed. It does not mean an implementation exists or has passed tests.
@@ -22,6 +22,9 @@
 - [ ] Requirements are atomic, unique, and linked to acceptance scenarios.
 - [ ] Preconditions, triggers, permissions, data, outputs, and side effects are defined.
 - [ ] State transitions, expiry, reversal, and terminal states are explicit.
+- [ ] Each state has a meaning, and its valid and invalid transitions, actor and permission are named.
+- [ ] Each transition names its required reason and evidence, two-person approval where it applies, and the events and notifications it sends.
+- [ ] Retry, reversal, appeal, retention, erasure, legal hold and audit behaviour are stated for each state machine.
 - [ ] Search, recommendations, notifications, and messaging have privacy and control rules.
 - [ ] Cross-domain dependencies and failure ownership are explicit.
 

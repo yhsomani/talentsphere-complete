@@ -39,8 +39,6 @@ The rows below are the current normative design defaults used to keep the bluepr
 | --- | --- |
 | [TalentSphere Constitution](.specify/memory/constitution.md) | Product principles and the Spec Kit workflow guardrails |
 | [Platform product specification](specs/001-talent-sphere-platform/spec.md) | Cross-domain user outcomes, requirements, acceptance, constraints, and traceability entry points |
-| [Platform plan](specs/001-talent-sphere-platform/plan.md) | Target solution approach and document architecture; not implementation authorization |
-| [Platform tasks](specs/001-talent-sphere-platform/tasks.md) | Current documentation-completeness tasks only |
 | [Spec Kit operating guide](.specify/README.md) | Setup, commands, templates, and how to create future bounded feature specifications |
 
 The Spec Kit platform specification is a cross-domain layer. The canonical documents below remain the detailed owners; Spec Kit artifacts must link to them rather than create competing copies.
