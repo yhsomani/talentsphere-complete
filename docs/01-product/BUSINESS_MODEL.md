@@ -147,7 +147,7 @@ These are test prices, not a price list. They exist so that AS-B06 can ask for a
 | --- | --- | --- | --- |
 | Employer, Small team | INR 1,499 a month, or 10 months' price for a year | Internshala premium internship post INR 2,999 and job post INR 4,999 | Will a founder pay monthly without a sales call? |
 | Employer, Growing team | INR 4,999 a month, or 10 months' price for a year | Ashby about USD 400 a month, HackerRank USD 79 to USD 419 a month, both third-party figures | Which limit makes a customer move up? |
-| Assessment credit | INR 99 for one completed test | CodeSignal extra credit reported at USD 20 | Is evidence bought when the candidate has none yet? |
+| Assessment credit | INR 99 for one completed test; taken when the test starts and returned if the attempt is voided | CodeSignal extra credit reported at USD 20 | Is evidence bought when the candidate has none yet? |
 | Job promotion | INR 499 for 7 days | Handshake from USD 34 a day | Do suitable applications rise, or only views? |
 | Individual Plus | INR 199 a month or INR 1,499 a year | Unstop Pro INR 999 | What do people use after the first month? |
 | Institution | By band, quoted in the pilot | No public price found at Superset | Is the season's saved work enough for a second year? |

@@ -112,7 +112,7 @@ Each context has one home that answers "what should I do next?" before "how am I
 4. New and relevant items, each with its reason.
 5. Progress.
 
-A block with nothing to say is not shown. The person can hide or reorder blocks from group 3 down. Metrics never appear without the action that they inform.
+A block with nothing to say is not shown. The person can hide or reorder blocks from group 3 down; groups 1 and 2 cannot be hidden. Metrics never appear without the action that they inform.
 
 ### 6.3 Personalization
 

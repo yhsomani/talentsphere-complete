@@ -443,7 +443,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | Path | From CAM-S19, CAM-S27 → CAM-S12 |
 | Sections | Status and contact; visits; agreements with end dates; drives and group outcomes; private notes "Only your organization sees this" |
 | Data · actions | CAM-E09 · CAM-P54, CAM-P55, CAM-P56 |
-| States | Employer left the platform or was restricted: banner and "Drives continue as agreed" |
+| States | Employer left the platform or was restricted: banner and "Drives continue as agreed; running applications are paused" (TRS-B26) |
 | Features | CAM-F07 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |

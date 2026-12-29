@@ -154,7 +154,7 @@ Context threads are opened, reopened and ended by an interface call in the same 
 | MSG-P19 | PATCH `/v1/conversations/{id}` | Rename a group, name administrators | Group administrator | `title`, `admin_ids` | 200 conversation | 422 no administrator left | RL-WRITE / v |
 | MSG-P20 | POST `/v1/conversations/{id}/participants` | Add or invite | Group administrator | `account_ids` | 200 `added`, `invited` | 422 over 50 | RL-OUT / IK |
 | MSG-P21 | DELETE `/v1/conversations/{id}/participants/{accountId}` | Remove from a group | Group administrator | — | 204 | — | RL-WRITE |
-| MSG-P22 | POST `/v1/conversations/{id}/reports` | Report messages | `trust.report.create` PTY | `message_ids` 1 to 50, `include_neighbours` bool, `reason`, `text`? 1,000 | 201 `report_ref`, copied messages | — | RL-WRITE / IK |
+| MSG-P22 | POST `/v1/conversations/{id}/reports` | Report messages | `trust.report.create` PTY | `message_ids` 1 to 20, `include_neighbours` bool, `reason`, `text`? 1,000 | 201 `report_ref`, copied messages | — | RL-WRITE / IK |
 | MSG-P23 | POST `/v1/messages/{id}/link-check` | Check a link before opening. `disputed` true records that the person says the warning on this message is wrong | USR PTY | `url`, `disputed`? | 200 `safety`, reason | — | RL-SEARCH |
 | MSG-P24 | WebSocket `/v1/conversations/socket` | Live messages, read state, presence | USR | Client: `subscribe`, `delivered`, `ping`. Server: `message`, `state`, `access_ended` | 101 | Close code 4401 without session, 4403 after access ends | 1 socket per device |
 | MSG-P25 | POST `/v1/me/message-requests/{id}/cancel` | Take back a request | USR PTY sender | — | 204 | 409 `state_conflict` | RL-WRITE |

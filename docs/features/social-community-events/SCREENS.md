@@ -557,7 +557,7 @@ flowchart LR
 | Sections and components | Message choice, preview "Staff will see only this", block offer |
 | Data | MSG-E03, TRS-E01 |
 | Actions | MSG-P22, SOC-P11 |
-| Validation | 1 to 50 messages |
+| Validation | 1 to 20 messages |
 | Loading, empty, error, success | Success: "Reported. Reference {ref}. They won't be told who reported them." |
 | Small screen | Full page |
 | Accessibility extras | Chosen messages are check boxes with text; the count is announced |
@@ -566,7 +566,7 @@ flowchart LR
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| MSG-S07.message_ids | Choose messages | Checkbox list | Yes | The one it started from | 1 to 50 | "Choose at least one message" | |
+| MSG-S07.message_ids | Choose messages | Checkbox list | Yes | The one it started from | 1 to 20 | "Choose at least one message" | |
 | MSG-S07.include_neighbours | Include up to 5 messages before and after | Checkbox | No | Off | — | — | Preview changes at once |
 | MSG-S07.reason | What is wrong? | Radio | Yes | — | TRS reason list | "Choose a reason" | |
 | MSG-S07.text | Anything else? (optional) | Text area | No | — | 1,000 | — | |

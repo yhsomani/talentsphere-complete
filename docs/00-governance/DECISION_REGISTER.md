@@ -81,6 +81,19 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-25 | Cached pages use script hashes, not a nonce | Security lead |
 | CF-127 | Hiring-test adjustments are decided by platform staff; integrity cases stay with the employer, who sees no adjustment | Security lead |
 | CF-131 | The outside-service path is `connected-accounts` | Architect |
+| CF-90 | A test credit is taken at start and returned if the attempt is voided | Product owner |
+| CF-95 | A booking request under 24 hours ahead is refused | Product owner |
+| CF-96 | Mentoring money is released after 4 days | Finance |
+| CF-104 | A blocked deletion still erases everything it can by day 30 | Counsel |
+| CF-108 | A live offer or booked interview stops an application lapsing | Product owner |
+| CF-109 | No search order by number of skills | Product owner |
+| CF-112 | A minor books mentoring only inside a verified programme, after the gates | Child-safety lead |
+| CF-113 | Disagreeing reviews go to the instructor | Product owner |
+| CF-116 | Home groups 1 and 2 cannot be hidden | Product owner |
+| CF-117 | Readiness "Unknown" wins over "Needs work" | Product owner |
+| CF-130 | A report carries at most 20 chosen messages | Product owner |
+| CF-156 | An unpaid checkout expires and releases what it held | Product owner |
+| CF-161 | The banner says running applications are paused | Product owner |
 
 ## How OD-A16 was applied
 

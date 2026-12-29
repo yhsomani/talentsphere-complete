@@ -16,7 +16,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Input | Selected messages, reason, optional text |
 | Output | Report reference, warning, link state |
 | Permissions | `trust.report.create`; staff read with `messaging.reported_message.read` |
-| Validation | 1 to 50 messages from one conversation |
+| Validation | 1 to 20 messages from one conversation |
 | Errors | "Choose at least one message" |
 | Edge cases | The sender deletes the message before the report: its text is still available for 30 days. The reporter deletes their account: the evidence stays with the case. Pattern checks are down: messages are delivered and links are checked when pressed |
 | Depends on | MSG-F01, TRS-F02 |
