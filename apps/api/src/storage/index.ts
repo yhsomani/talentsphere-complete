@@ -91,6 +91,12 @@ import {
   type ConnectionStore,
 } from './connection-store.js';
 
+import {
+  MemoryJobTemplateStore,
+  PgJobTemplateStore,
+  type JobTemplateStore,
+} from './job-template-store.js';
+
 export type { BillingStore, BillingEventRecord, BillingStateWrite } from './billing-store.js';
 
 // Phase 1 (production audit): the API's only persistence boundary. Two modes,
@@ -125,6 +131,8 @@ export interface Storage {
   readonly accountMetadata: AccountMetadataStore;
   readonly savedSearches: SavedSearchStore;
   readonly savedJobs: SavedJobStore;
+  /** Job templates (F-37, migration 00022). */
+  readonly jobTemplates: JobTemplateStore;
   /** Saved-search job alerts (F-32, migration 00018). */
   readonly jobAlerts: JobAlertStore;
   /** Career goals (plan TS-13, migration 00066). */
@@ -195,6 +203,8 @@ class PgStorage implements Storage {
   readonly accountMetadata: AccountMetadataStore;
   readonly savedSearches: SavedSearchStore;
   readonly savedJobs: SavedJobStore;
+  /** Job templates (F-37, migration 00022). */
+  readonly jobTemplates: JobTemplateStore;
   readonly jobAlerts: JobAlertStore;
   readonly careerGoals: CareerGoalStore;
   readonly connections: ConnectionStore;
@@ -259,6 +269,7 @@ class PgStorage implements Storage {
     this.careerGoals = new PgCareerGoalStore(this.pool);
     this.connections = new PgConnectionStore(this.pool);
     this.savedJobs = new PgSavedJobStore(this.pool);
+    this.jobTemplates = new PgJobTemplateStore(this.pool);
     this.adminAudit = new PgAdminAuditStore(this.pool);
     this.signInEvents = new PgSignInEventStore(this.pool);
     this.featureFlags = new PgFeatureFlagStore(this.pool);
@@ -391,6 +402,7 @@ class MemoryStorage implements Storage {
   readonly accountMetadata: AccountMetadataStore = new MemoryAccountMetadataStore();
   readonly savedSearches: SavedSearchStore = new MemorySavedSearchStore();
   readonly savedJobs: SavedJobStore = new MemorySavedJobStore();
+  readonly jobTemplates: JobTemplateStore = new MemoryJobTemplateStore();
   readonly jobAlerts: JobAlertStore = new MemoryJobAlertStore();
   readonly careerGoals: CareerGoalStore = new MemoryCareerGoalStore();
   readonly connections: ConnectionStore = new MemoryConnectionStore();

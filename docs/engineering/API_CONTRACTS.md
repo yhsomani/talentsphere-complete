@@ -273,7 +273,7 @@ all downstream state survives restart. Some `E` routes also write durable rows.
 Three Stripe paths have conditional disabled-mode registrations and enabled-mode
 implementations; they are listed once.
 
-Measured on 2026-12-24: 304 registrations and 301 different routes, of which 184 are `P`, 12 are `S` and 105 are `E`. 127 routes are parked since 2026-12-24 (`apps/api/src/parked.ts`: 23 `P`, 1 `S`, 103 `E`) and answer 404 when deployed unless their flag is on.
+Measured on 2026-12-24: 304 registrations and 301 different routes, of which 184 are `P`, 12 are `S` and 105 are `E` (job templates moved from `E` to `P` on 2026-12-29, issue #48: now 191 `P` and 98 `E`). 127 routes are parked since 2026-12-24 (`apps/api/src/parked.ts`: since 2026-12-29 30 `P`, 1 `S`, 96 `E`) and answer 404 when deployed unless their flag is on.
 
 ### Who may call a route
 
@@ -363,13 +363,13 @@ The Access column was read from every handler at `f53c57dc` on 2026-12-23. The h
 | `POST /api/v1/imports/:id/undo` | own | handler | P |
 | `DELETE /api/v1/imports/:id` | own | handler | P |
 | `PATCH /api/v1/jobs/:id/status` | company: `manage_jobs`, recruiter account | `UpdateJobStatusInputSchema` | P |
-| `POST /api/v1/job-templates` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `CreateJobTemplateInputSchema` | E |
-| `GET /api/v1/job-templates` | company: `view_jobs`; parked | handler | E |
-| `GET /api/v1/job-templates/:id` | company: `view_jobs`; parked | handler | E |
-| `PATCH /api/v1/job-templates/:id` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `UpdateJobTemplateInputSchema` | E |
-| `DELETE /api/v1/job-templates/:id` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | handler | E |
-| `POST /api/v1/job-templates/:id/instantiate` | company: `manage_jobs`, recruiter account; parked | `InstantiateJobFromTemplateInputSchema` | E |
-| `POST /api/v1/jobs/:id/save-as-template` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `SaveJobAsTemplateInputSchema` | E |
+| `POST /api/v1/job-templates` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `CreateJobTemplateInputSchema` | P |
+| `GET /api/v1/job-templates` | company: `view_jobs`; parked | handler | P |
+| `GET /api/v1/job-templates/:id` | company: `view_jobs`; parked | handler | P |
+| `PATCH /api/v1/job-templates/:id` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `UpdateJobTemplateInputSchema` | P |
+| `DELETE /api/v1/job-templates/:id` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | handler | P |
+| `POST /api/v1/job-templates/:id/instantiate` | company: `manage_jobs`, recruiter account; parked | `InstantiateJobFromTemplateInputSchema` | P |
+| `POST /api/v1/jobs/:id/save-as-template` | company: `manage_jobs`, and role: recruiter, hiring_manager; parked | `SaveJobAsTemplateInputSchema` | P |
 | `POST /api/v1/salaries/reports` | own; parked | `SubmitSalaryReportInputSchema` | P |
 | `GET /api/v1/salaries/reports/my` | own; parked | handler | P |
 | `DELETE /api/v1/salaries/reports/:id` | own; parked | handler | P |

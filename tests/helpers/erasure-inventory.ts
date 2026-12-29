@@ -100,7 +100,10 @@ export const ERASURE_LEDGER: Record<string, ErasureEntry> = {
     decided: true,
     note: "Kept as the employer's minimal pipeline record: open applications are withdrawn, the cover letter is blanked and attached evidence is cleared (server.ts, eraseAccount).",
   },
-  job_templates: { state: 'not-written' },
+  job_templates: {
+    state: 'retained',
+    note: "The organisation's template is kept; the creator id is anonymised with the account (tests/pg/job-templates.test.ts).",
+  },
   learning_outcomes: { state: 'not-written' },
   memberships: { state: 'not-written' },
   messages: { state: 'erased' },
