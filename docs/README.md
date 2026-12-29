@@ -64,4 +64,4 @@ The corpus is extensive but is not uniformly delivery-ready or independently val
 - Flow traceability maps relationships but does not prove every exact requirement/rule/data/API/test join.
 - Release workload, SLO, legal/privacy, payment custody, pricing, safeguarding and vendor decisions remain gated by their named owner or professional reviews.
 
-Use [GAP_REGISTER.md](01-product/GAP_REGISTER.md), [FLOW_OPEN_ITEMS.md](03-experience/FLOW_OPEN_ITEMS.md), [FLOW_COVERAGE_REGISTER.md](03-experience/FLOW_COVERAGE_REGISTER.md), [RISKS_AND_OPEN_DECISIONS.md](05-project-management/RISKS_AND_OPEN_DECISIONS.md) and the [Decision Register](00-governance/DECISION_REGISTER.md) for item-level status. Do not duplicate their changing counts here.
+Use [GAP_REGISTER.md](01-product/GAP_REGISTER.md), [flow open items](03-experience/FLOW_COVERAGE_REGISTER.md#7-flow-open-items), [FLOW_COVERAGE_REGISTER.md](03-experience/FLOW_COVERAGE_REGISTER.md), [RISKS_AND_OPEN_DECISIONS.md](05-project-management/RISKS_AND_OPEN_DECISIONS.md) and the [Decision Register](00-governance/DECISION_REGISTER.md) for item-level status. Do not duplicate their changing counts here.

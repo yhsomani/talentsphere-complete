@@ -114,6 +114,17 @@ Legal entries here are planning notes, not legal advice or compliance findings. 
 | DPN-20 | Lawful arrangement for held money | FRL-F05, PAY-F07 | R5 build | No protected payment, therefore no freelance contracts | Head of Finance |
 | DPN-21 | Local counsel, tax, payment and moderation for each country | INI-22 | Opening in that country | The country stays closed | Founder |
 
+### 2.9 Elevated risks from owner scope decisions
+
+Merged from `RISK_REGISTER.md` on 2026-12-29; the status lines below apply to this section only.
+
+Canonical summary of elevated governance risks. The complete current risk, dependency, decision, and conflict register is [Risks and Open Decisions](#2-risk-register). Formal owner decisions are recorded only in the [Decision Register](../00-governance/DECISION_REGISTER.md).
+
+#### 2.9.1 Elevated Risks from Owner Scope Decisions (`2026-12-25`)
+
+- **R-SCOPE-01 (`OD-A01`):** Keeping `R1`–`R5` as committed scope increases maintenance, staffing, and coordination risk across 22 domains and 214 features. *Mitigation:* Enforce domain/surface tiering in documentation and gate each release on verifiable evidence.
+- **R-WEDGE-01 (`OD-A02`):** Broad Indian final-year student + startup launch without a concierge evidence bundle increases cold-start and thin-liquidity churn risk. *Mitigation:* Track employer response rates and candidate conversion weekly; trigger pivot if `AS-B01` fails.
+
 ## 4. Open decisions
 
 Each decision has a working assumption, so that the blueprint is complete without it. If the answer differs, the files that use the assumption change in the same piece of work. "Before" names the latest safe moment.

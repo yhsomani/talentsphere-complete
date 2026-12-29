@@ -8,9 +8,9 @@
 - [Platform overview](platform-overview.md)
 - [Role-based journeys — 27 flows](role-based-journeys.md)
 - [Cross-role business processes — 13 flows](cross-role-business-processes.md)
-- [State transition architecture index — 136 source diagrams](../STATE_TRANSITION_INDEX.md)
+- [State transition architecture index — 136 source diagrams](../STATE_AND_RECOVERY_AUDIT_REGISTER.md#8-state-transition-index)
 - [Flow traceability matrix](../FLOW_TRACEABILITY_MATRIX.md)
-- [Open UX-flow items](../FLOW_OPEN_ITEMS.md)
+- [Open UX-flow items](../FLOW_COVERAGE_REGISTER.md#7-flow-open-items)
 - [Complete 405-screen inventory](../SCREEN_INVENTORY.md)
 - [Coverage register and audit gates](../FLOW_COVERAGE_REGISTER.md)
 - [Navigation row and destination tags](../SCREEN_SPECIFICATIONS.md#7-navigation-row-of-every-screen)
@@ -48,6 +48,6 @@
 - Platform overview: [platform-overview.md](platform-overview.md), derived from the canonical [Information Architecture](../INFORMATION_ARCHITECTURE.md).
 - Role journeys: [27 narrative journeys](../../01-product/USER_JOURNEYS.md) and [27 draft diagrams](role-based-journeys.md); traceability maps journey feature IDs to screen IDs.
 - Cross-role business processes: [BRD §13](../../01-product/BRD.md#13-business-processes) and [13 draft diagrams](cross-role-business-processes.md). Control failures and unspecified handoffs remain OPEN.
-- State architecture: [136 existing state diagrams indexed](../STATE_TRANSITION_INDEX.md) in the nine feature specs and shared FRD; source diagrams remain authoritative.
+- State architecture: [136 existing state diagrams indexed](../STATE_AND_RECOVERY_AUDIT_REGISTER.md#8-state-transition-index) in the nine feature specs and shared FRD; source diagrams remain authoritative.
 - Flow links: [feature→screen→flow and journey/process crosswalk](../FLOW_TRACEABILITY_MATRIX.md).
 - State and interaction contracts: relevant domain screen/feature spec, [UX spec](../UX_SPECIFICATION.md), [screen standards](../SCREEN_SPECIFICATIONS.md), [Access Control](../../02-architecture/ACCESS_CONTROL.md).

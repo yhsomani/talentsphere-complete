@@ -54,7 +54,7 @@ Use R0 to R4 in [AGENTS.md](../../AGENTS.md). The class follows the effect of th
 
 ## 4. Traceability
 
-A change to a feature updates its row in the [traceability matrix](../05-project-management/REQUIREMENTS_TRACEABILITY.md) in the same change. Never invent an identifier to fill a blank. The normative relationship contract and row-level minimum are in the [Traceability and Coverage Framework](../05-project-management/TRACEABILITY_AND_COVERAGE_FRAMEWORK.md).
+A change to a feature updates its row in the [traceability matrix](../05-project-management/REQUIREMENTS_TRACEABILITY.md) in the same change. Never invent an identifier to fill a blank. The normative relationship contract and row-level minimum are in the [Traceability and Coverage Framework](../05-project-management/REQUIREMENTS_TRACEABILITY.md#9-traceability-and-coverage-framework-proposed).
 
 For a behavior change, identify the affected business objectives, stakeholder requirements, feature/functional requirements, user types and roles, journeys, screens/actions, business rules and permissions, acceptance criteria, tests and release gates. Include system/automated actors, data, integrations, security and NFR references where relevant. If any link is not known, record the gap; do not infer or fabricate a link.
 
