@@ -910,7 +910,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | PRO-S12.available_from | Earliest start | Date | No | Empty | Today or later | Choose today or later | — |
 | PRO-S12.work_permission | Countries where you may work | Country rows | No | Empty | 10 | Choose up to 10 | Recruiters see it only for the country of their job |
 | PRO-S12.open_state | I'm open to work | Switch | — | Off | — | — | 90 days |
-| PRO-S12.open_audience | Who may know? | Radio | If on | Recruiters | Recruiters of verified organizations; signed-in people | Choose who may know | Consent for the first |
+| PRO-S12.open_audience | Who may know? | Text | If on | Recruiters | Recruiters of verified organizations (the only audience) | — | Consent for the first |
 | PRO-S12.hidden_orgs | Hide from these organizations | Checkboxes and picker | Answer for each current employer | Current employers ticked | 100 | Decide for Example Ltd | Unticking asks once |
 
 ### PRO-S13 Recommendations

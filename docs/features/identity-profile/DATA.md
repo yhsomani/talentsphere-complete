@@ -651,7 +651,7 @@ What work the person wants and who may know it.
 | `notice_days`?, `available_from`? | int, date | 0 to 365 |
 | `work_permission` | json | Country → enum(allowed, needs_sponsorship); P3 |
 | `open_state` | enum(off, on, expired) | Default `off` |
-| `open_audience`? | enum(recruiters, signed_in) | Required when `on` |
+| `open_audience`? | enum(recruiters) | Required when `on` |
 | `open_until`? | date | 90 days from start or renewal |
 | `hidden_orgs` | json | Child table: `org_id`, `origin` enum(current_employer, person), `answer` enum(pending, hidden, allowed); `pending` counts as hidden |
 

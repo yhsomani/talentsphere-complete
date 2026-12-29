@@ -21,8 +21,9 @@ This is the sole canonical record of formal project-owner decisions. It records 
 | OD-A16 | Proposals and contradictions of 28 December 2026 | Apply GAP-401 to GAP-440 to the specifications. Settle CF-62 to CF-83 with the agent's recommendation, taking the stricter side where a value protects people. Items that need counsel, a tax adviser or finance are written but stay unconfirmed. | 2026-12-28 | Project owner |
 | OD-A17 | Major and minor review findings of 29 December 2026 | Apply all of GAP-447 to GAP-530, including rows that touch law, children, money and security. No legal, tax or finance advice has been taken; those values stay unconfirmed. GAP-441 to GAP-446 are not part of this decision. | 2026-12-29 | Project owner |
 | OD-A18 | Open documentation findings of 29 December 2026 | Delegated: "I give this to you take a decision improve documents and give them priority". The agent settled recovery points, password length, session lifetimes, proposal numbering and risk-class naming, taking the stricter value where one protects people, and set the priority below. No code change is approved by this. | 2026-12-29 | Project owner (delegated) |
+| OD-A19 | Security, privacy and child-safety conflicts | Delegated: "i allow you to analyse and take a decision what ever is best for this project", about the risks and open decisions file. The agent chose for the conflicts listed below, taking the stricter side. No code change is approved by this. | 2026-12-29 | Project owner (delegated) |
 
-These, the generated-index part of OD-A11, OD-A16, OD-A17 and OD-A18 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
+These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18 and OD-A19 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
 
 ## How OD-A18 was applied
 
@@ -46,6 +47,29 @@ The specifications are the target; the code differs. Each item needs its own ris
 | P1 | The session token is signed and lasts 24 hours by default; the target is an opaque cookie with the limits above |
 | P2 | Passwords are hashed with PBKDF2-SHA512; the target is Argon2id (`CTL-66`) |
 | P3 | No drill yet shows that a restore reports missing files |
+
+## How OD-A19 was applied
+
+The owner delegated these choices and has not reviewed them one by one. Each is written in the owning document.
+
+| Was | Choice | To confirm |
+|---|---|---|
+| CF-05 | Second factor for the longer CTL-02 list | Security lead |
+| CF-06 | The account sign-in limit counts failed passwords and codes, never blocks a valid passkey | Security lead |
+| CF-07, CF-132, CF-133 | Private links 5 minutes, with four named longer lives; export files at most 7 days | Security lead |
+| CF-10 | An infected file is removed at once | Security lead |
+| CF-32 | A first second factor needs a fresh sign-in and an email code | Security lead |
+| CF-97 | Child-safety and intimate-image hiding never lapses on its own | Child-safety lead |
+| CF-99 | Only a rollback may be approved afterwards | Product owner |
+| CF-100 | Immediate recovery needs one proof that is not a contact | Security lead |
+| CF-102 | "Open to work" is shown to verified recruiters only | Counsel |
+| CF-110 | Recording stops before a minor is admitted | Child-safety lead |
+| CF-135 | Public profiles are not cached at the edge | Architect |
+| CF-136 | Already settled by the signed marker in IDN-B03 | None |
+| CF-145 | Emergency access follows CF-66 | Security lead |
+| CF-163 | Staff roles end after at most 6 months | Security lead |
+| CF-164 | Approving above the pay band needs permission to see pay | Security lead |
+| CF-165 | The mentor search needs sign-in | Child-safety lead |
 
 ## How OD-A16 was applied
 

@@ -742,7 +742,7 @@ flowchart LR
 | --- | --- |
 | Route | `/mentors` |
 | Purpose | Find a few suitable mentors |
-| Persona and access | Everyone of 18 or older |
+| Persona and access | Signed-in people of 18 or older |
 | Reached from / leads to | Network, CAR-S03, CAR-S04 / MNT-S04, MNT-S15 |
 | Layout | LT-LIST |
 | Sections and components | "What do you need help with?" filled from the goal; filters; person cards (CMP-56) with kind, topics and proof, languages, total price, next free time, reasons (PAT-18), "New" label; sort name |

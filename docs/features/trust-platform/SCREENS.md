@@ -608,7 +608,7 @@ flowchart LR
 | Sections and components | Person, roles, end date, last use, next review; "Change" form; review row with "Keep" and "Remove" |
 | Data | IDN-E08 by its interface, TRS-E14 |
 | Actions | TRS-P65, TRS-P66 |
-| Validation | `role` one of the staff roles, `ends_at` at most 12 months ahead, `reason` 20 to 1,000; auditor cannot hold another role |
+| Validation | `role` one of the staff roles, `ends_at` at most 6 months ahead, `reason` 20 to 1,000; auditor cannot hold another role |
 | States | Reviews empty: "All reviews are complete until {date}." |
 | Small screen | Reviews only |
 | Accessibility extras | None beyond the default |
