@@ -65,7 +65,7 @@ Every update to a gap must include: root cause; affected requirement IDs; affect
 
 GAP-401 to GAP-440 were approved by the owner on 28 December 2026 ([OD-A16](../00-governance/DECISION_REGISTER.md)) and are now written into the owning specifications. Their original wording is in Git history. Items that need counsel, a tax adviser or finance are written but stay unconfirmed. None is implemented in software by that approval.
 
-The entries below are **PROPOSED**. None is owner-approved, written into a requirement, legally reviewed or implemented. Every number in them is a suggested setting. They come from a documents-only review on 29 December 2026.
+GAP-441 to GAP-446 below are **PROPOSED**: none is owner-approved, written into a requirement, legally reviewed or implemented, and every number in them is a suggested setting. GAP-447 to GAP-530 were approved under OD-A17 (section 5.1). All come from a documents-only review on 29 December 2026.
 
 | GAP-ID | Severity | Gap / impact | Proposed behaviour | Owning specification | Needed to close |
 |---|---|---|---|---|---|
@@ -80,7 +80,7 @@ Acceptance checks to write on approval: one refused and one allowed case for eac
 
 ### 5.1 Major and minor review findings
 
-**PROPOSED, and not verified one by one.** These record the other findings of the [29 December review](../../egm-review/missing-features/report.md). A sample was checked against the documents. Check each finding before approving it. Nothing here changes a requirement, and every number is a suggested setting. Each row needs owner approval; rows touching law, minors, money or security also need the relevant professional.
+The owner approved every row below on 29 December 2026 ([OD-A17](../00-governance/DECISION_REGISTER.md)). The changes are written into the owning specifications, marked with the GAP ID where they are requirements. Nobody has given legal, tax or finance advice on them, and none is implemented in software by that approval. Operations, data fields and screens that the new requirements need are still to be specified. The "proposed behaviour" column keeps the original wording; the specifications govern.
 
 | GAP-ID | Severity | Feature | Gap / impact | Proposed behaviour |
 |---|---|---|---|---|

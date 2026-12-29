@@ -324,7 +324,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | PLT-S04 | Search | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | /search?q=&type=; field in the header | [header] search field, `/`, `Ctrl+K`, PLT-S05, PLT-S07 / JOB-S02, LRN-S03, PRO-S10, ORG-S10, SKL-S03, COM-S03, EVT-S02, MNT-S04, SOC-S05; PLT-S05, CAM-S01, COM-S01, EVT-S01, FRL-S01, JOB-S01, LRN-S01, PRJ-S03, SOC-S08, SOC-S11 | [Spec](screens/trust-platform.md#plt-s04-search) |
 | PLT-S05 | Saved searches | PLT | R1 | PLT-F03 | Signed-in person | /search/saved | PLT-S04 / PLT-S04 | [Spec](screens/trust-platform.md#plt-s05-saved-searches) |
 | PLT-S06 | Why this suggestion | PLT | R2 | PLT-F04 | Adults; for others the settings page explains why there are none | Panel on any suggestion; settings at /settings/privacy#suggestions | [any] item menu of a suggestion / IDN-S14 | [Spec](screens/trust-platform.md#plt-s06-why-this-suggestion) |
-| PLT-S07 | Command menu | PLT | R1 | PLT-F05 | Signed-in person; permitted actions only | Overlay on Ctrl+K, Cmd+K or > | [any] `Ctrl+K`, `Cmd+K` or `>` on any page / [any] the screen of the chosen action; PLT-S04 when Enter finds no action | [Spec](screens/trust-platform.md#plt-s07-command-menu) |
+| PLT-S07 | Command menu | PLT | R2 | PLT-F05 | Signed-in person; permitted actions only | Overlay on Ctrl+K, Cmd+K or > | [any] `Ctrl+K`, `Cmd+K` or `>` on any page / [any] the screen of the chosen action; PLT-S04 when Enter finds no action | [Spec](screens/trust-platform.md#plt-s07-command-menu) |
 | PLT-S08 | Upload and my files | PLT | R0 | PLT-F06 | Signed-in person | Component in forms; list at /settings/data/files | [any] any form, IDN-S15 / PLT-S09 | [Spec](screens/trust-platform.md#plt-s08-upload-and-my-files) |
 | PLT-S09 | Media and captions | PLT | R0 | PLT-F06 | Reader with the owner's right; editor: file owner | Player in pages; editor at /files/{fileId}/captions | LRN-S06, SOC-S05, PLT-S08 / [return] the page before | [Spec](screens/trust-platform.md#plt-s09-media-and-captions) |
 | PLT-S10 | AI draft | PLT | R2 | PLT-F07 | platform.ai.use; use case active | Panel beside the form that asks | [any] a button that names the task on the form / [return] the form; PLT-S11 | [Spec](screens/trust-platform.md#plt-s10-ai-draft) |
@@ -537,7 +537,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | SOC-F06 | Articles | R3 | SOC-S07, SOC-S08 |
 | SOC-F07 | Newsletters | R4 | SOC-S08, SOC-S09, SOC-S10 |
 | SOC-F08 | Topics, mentions and hashtags | R3 | SOC-S02, SOC-S04, SOC-S05, SOC-S11 |
-| SOC-F09 | Organization pages and updates | R3 | SOC-S04, SOC-S12, SOC-S13 |
+| SOC-F09 | Organization updates and followers | R3 | SOC-S04, SOC-S12, SOC-S13 |
 | SOC-F10 | Creator tools | R4 | SOC-S04, SOC-S07, SOC-S14 |
 | SOC-F11 | Warm introductions | R4 | SOC-S01, SOC-S02, SOC-S15 |
 | MSG-F01 | Direct conversations | R1 | MSG-S01, MSG-S02, MSG-S04 |
@@ -666,7 +666,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | PLT-F02 | Role-aware home | R1 | PLT-S03 |
 | PLT-F03 | Search | R1 | PLT-S04, PLT-S05, PLT-S28 |
 | PLT-F04 | Recommendations | R2 | PLT-S03, PLT-S06 |
-| PLT-F05 | Command menu and quick actions | R1 | PLT-S07 |
+| PLT-F05 | Command menu and quick actions | R2 | PLT-S07 |
 | PLT-F06 | Files and media | R0 | PLT-S08, PLT-S09 |
 | PLT-F07 | AI service | R2 | PLT-S10, PLT-S11, PLT-S12 |
 | PLT-F08 | Offline and low-bandwidth use | R2 | PLT-S13, PLT-S22 |

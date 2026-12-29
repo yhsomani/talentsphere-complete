@@ -469,7 +469,7 @@ CAR turns "what should I do next?" into a small number of honest answers. It kee
 | CAR-B13 | Readiness has six dimensions with a state and reasons each. No total, average, order between people or employer view exists. | Shared decision |
 | CAR-B14 | Offer comparisons are visible to their owner only. They are never used by hiring, pay insight, recommendations or analytics. | Pay and private reasons are sensitive |
 | CAR-B15 | An offer total separates certain money, conditional money and things without a money value. Equity is never valued by the system. | A single large figure misleads |
-| CAR-B16 | An interview experience names no person, quotes no assessment item and shows the quarter, not the date. It appears only when 3 experiences for that organization have passed review (config). | Protects the author, the interviewers and tests |
+| CAR-B16 | An interview experience is written and published only as a JOB-F08 interview review. It names no person, quotes no assessment item and shows the quarter, not the date. Preparation shows the reviews of an organization only when 3 are published (config). | One publishing path; protects the author, the interviewers and tests |
 | CAR-B17 | The assistant drafts and explains. It cannot apply, send, publish, book, buy, change a goal or estimate the chance of being hired. | AI policy |
 | CAR-B18 | Check-ins are optional, hold at most 3 questions, and end after two without an answer. Answers enter group figures only with consent and at 10 people or more. | Useful learning without pressure |
 | CAR-B19 | People aged 13 to 17 get goals of the kind `explore` and path pages without pay figures or job links. The assistant, offers, experiences and outcome check-ins are for 18 and older. | Shared age decision |
@@ -569,8 +569,6 @@ stateDiagram-v2
 
 ### CAR-F01 Career goals
 
-> **Proposed, not approved:** GAP-520 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let a person state a direction, or state that they have none yet, and get useful help either way. |
@@ -596,10 +594,11 @@ stateDiagram-v2
 | --- | --- |
 | CAR-F01.R1 | Offer role, one job and exploring as equal choices in the first step, with no choice preselected. |
 | CAR-F01.R2 | Keep at most one goal `active` for each person, also under simultaneous requests. |
-| CAR-F01.R3 | Show exploring goals three trials that take at most 3 hours each (a short project, a practice set, a talk or a conversation), and replace any of them on request. |
+| CAR-F01.R3 | From the release that offers trials (R2 or later), show exploring goals three trials that take at most 3 hours each (a short project, a practice set, a talk or a conversation), and replace any of them on request. |
 | CAR-F01.R4 | Never ask an exploring person to choose a role as a condition for another feature. |
 | CAR-F01.R5 | Publish CAR-V01 when a goal becomes active, waits, closes or changes its role, without reason, limits or free text. |
 | CAR-F01.R6 | Keep a goal's plan, history and items when it waits, closes or is reopened. |
+| CAR-F01.R7 | At R1 store the goal and its role or interests only, and show no trial, gap view or plan until the feature that provides it is released (GAP-520) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -608,6 +607,7 @@ stateDiagram-v2
 | CAR-F01.A3 | Given 5 open goals, when a sixth is created, then it is refused with 422 and CAR-B01. | CAR-F01.T3 | API |
 | CAR-F01.A4 | Given a goal on a job that closes, when the person opens it, then the requirements are still shown with the closing date. | CAR-F01.T4 | integration |
 | CAR-F01.A5 | Given another signed-in person, when they request the goal by its ID, then the answer is 404. | CAR-F01.T5 | security |
+| CAR-F01.A6 | Given an R1 account with an exploring goal, when the goal is saved, then it is stored and no trial is offered | CAR-F01.T6 | integration |
 
 ### CAR-F02 Skill gap view
 
@@ -699,8 +699,6 @@ stateDiagram-v2
 
 ### CAR-F04 Career path explorer
 
-> **Proposed, not approved:** GAP-495 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Show routes other people took, or that editors describe, without claiming to predict. |
@@ -729,6 +727,7 @@ stateDiagram-v2
 | CAR-F04.R3 | Suppress any step with fewer than 10 people or with more than half of them from one organization. |
 | CAR-F04.R4 | Avoid the words "chance", "probability" and "you will" and state "This describes other people, not you." |
 | CAR-F04.R5 | Provide the same information as a list for screen readers and small screens. |
+| CAR-F04.R6 | Let an editor write career paths, require a second reviewer before publishing, show a review date and allow retirement (GAP-495) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -736,6 +735,7 @@ stateDiagram-v2
 | CAR-F04.A2 | Given a step with 45 people from 2023 to 2026, when shown, then source, 45, the period, the range and "medium" appear. | CAR-F04.T2 | UI |
 | CAR-F04.A3 | Given a person withdraws consent, when the next monthly computation runs, then their history is not in any count. | CAR-F04.T3 | integration |
 | CAR-F04.A4 | Given a person aged 15, when they open a path, then no pay figure or job link is present. | CAR-F04.T4 | security |
+| CAR-F04.A5 | Given a drafted path, when the author tries to publish it, then publishing is refused until another person approves | CAR-F04.T5 | security |
 
 ### CAR-F05 Readiness view
 
@@ -777,8 +777,6 @@ stateDiagram-v2
 
 ### CAR-F06 Interview preparation
 
-> **Proposed, not approved:** GAP-522 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Prepare for one real interview: know the format, collect examples, practise and plan the day. |
@@ -787,7 +785,7 @@ stateDiagram-v2
 | Preconditions | 18 or older. An interview, an application or a goal helps but is not needed. |
 | Trigger | Interview scheduled, "Prepare", or "Share your experience" after an interview. |
 | Main flow | 1. The person picks the interview, job or role and the date.<br>2. The system builds a list for the time left: format as the employer gave it, likely topics from the job's requirements, practice sets, own examples, questions to ask, practical checks.<br>3. The person writes examples (situation, what I did, result) and links them to projects.<br>4. They book a mock interview or practise alone.<br>5. After the date they may note what to do next time. |
-| Alternative flows | A. Under 24 hours left: only the four most useful items are shown.<br>B. Share an experience: role, quarter, rounds, topics, time to answer, tips. It goes to review.<br>C. The author withdraws it at any time.<br>D. An employer reports an experience that reveals a test item: it goes to trust review. |
+| Alternative flows | A. Under 24 hours left: only the four most useful items are shown.<br>B. Share an experience: the person is taken to the interview review of JOB-F08, which publishes it.<br>C. Experiences are shown, withdrawn and reported under JOB-F08. |
 | Result | A private preparation record. Experiences appear by CAR-B16. |
 | Rules | CAR-B16, CAR-B19 |
 | Input | Date, role, examples, checklist state, experience fields. |
@@ -804,17 +802,19 @@ stateDiagram-v2
 | --- | --- |
 | CAR-F06.R1 | Build the list from the job's own requirements and the interview details given by the employer, and state the source of each item. |
 | CAR-F06.R2 | Fit the list to the hours left before the interview. |
-| CAR-F06.R3 | Hold back experiences until 3 for the organization have passed review, and show quarter and role family only. |
+| CAR-F06.R3 | Show the interview reviews of an organization only when 3 are published, with quarter and role family only. |
 | CAR-F06.R4 | Refuse texts that contain a person's name, contact details or a protected assessment item, before human review. |
 | CAR-F06.R5 | Collect no rating of the employer here; ratings belong to JOB-F08. |
+| CAR-F06.R6 | Publish interview experiences only through JOB-F08; show its published interview reviews here and hold no second publishing path. This replaces the publishing parts of this feature and of CAR-B16 (GAP-522) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | CAR-F06.A1 | Given an interview in 20 hours, when preparation opens, then at most 4 items are shown and practical checks are among them. | CAR-F06.T1 | unit |
-| CAR-F06.A2 | Given 2 reviewed experiences, when a third passes, then all three appear at the next request. | CAR-F06.T2 | integration |
-| CAR-F06.A3 | Given a published experience, when the API is read, then no author, exact date or application reference is present. | CAR-F06.T3 | security |
+| CAR-F06.A2 | Given 2 published interview reviews, when a third is published, then all three appear in preparation at the next request. | CAR-F06.T2 | integration |
+| CAR-F06.A3 | Given a published interview review, when preparation is read, then no author, exact date or application reference is present. | CAR-F06.T3 | security |
 | CAR-F06.A4 | Given an application still in progress, when the candidate tries to share, then it is refused with the date from which it is possible. | CAR-F06.T4 | API |
-| CAR-F06.A5 | Given an experience in review, when the author withdraws it, then it leaves the staff queue and is never published | CAR-F06.T5 | API |
+| CAR-F06.A5 | Given a review that JOB-F08 removes or its author withdraws, when preparation is read, then it is not shown | CAR-F06.T5 | API |
+| CAR-F06.A6 | Given a person who wants to share an experience, when they choose "Share your experience", then the JOB-F08 interview review opens | CAR-F06.T6 | integration |
 
 ### CAR-F07 Offer comparison
 
@@ -1080,8 +1080,6 @@ stateDiagram-v2
 
 ### MNT-F01 Mentor profile and onboarding
 
-> **Proposed, not approved:** GAP-501 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let a suitable person become bookable with clear limits, and keep others out with a reason. |
@@ -1112,6 +1110,7 @@ stateDiagram-v2
 | MNT-F01.R5 | Keep a paid offering in `draft` until the seller account is active. |
 | MNT-F01.R6 | Ask for a renewed declaration every 12 months, with notices 30 and 7 days before, and pause new bookings if it is missing. |
 | MNT-F01.R7 | Remove a mentor who is not `approved` from search within 10 seconds and publish MNT-V04. |
+| MNT-F01.R8 | When a mentor retires an offering, keep confirmed bookings, decline pending requests with a notice and take the offering out of search (GAP-501) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1120,6 +1119,7 @@ stateDiagram-v2
 | MNT-F01.A3 | Given a reviewer who is the applicant, when they decide, then the answer is 403. | MNT-F01.T3 | security |
 | MNT-F01.A4 | Given a paid offering and no active seller account, when it is activated, then it stays a draft with the missing step named. | MNT-F01.T4 | integration |
 | MNT-F01.A5 | Given an approved mentor with 3 future bookings, when they stop mentoring, then the 3 are cancelled with full refund cases and each mentee is told. | MNT-F01.T5 | integration |
+| MNT-F01.A6 | Given an offering with a confirmed and a pending booking, when it is retired, then the confirmed one stays and the pending one is declined | MNT-F01.T6 | integration |
 
 ### MNT-F02 Mentor discovery
 
@@ -1162,8 +1162,6 @@ stateDiagram-v2
 
 ### MNT-F03 Availability and booking
 
-> **Proposed, not approved:** GAP-506, GAP-513 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Agree on a time, purpose and price, and treat both sides fairly when plans change. |
@@ -1196,6 +1194,8 @@ stateDiagram-v2
 | MNT-F03.R7 | Store the instant and both zones, and show both local times wherever a session time appears. |
 | MNT-F03.R8 | Refuse a conflicted booking with the neutral text of MNT-B05, the same text as for other refusals by the mentor. |
 | MNT-F03.R9 | Apply the limit of MNT-B15 and tell the mentee the reason and the end date |
+| MNT-F03.R10 | Let a mentee share chosen items, such as a résumé or a mock result, with the mentor of one booking, revocable and ending 7 days (config) after the session (GAP-506) |
+| MNT-F03.R11 | When a mentor cancels, offer the next free times and up to 3 other mentors with the same topic (GAP-513) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1209,6 +1209,8 @@ stateDiagram-v2
 | MNT-F03.A8 | Given a mentee under the limit of MNT-B15 who has one open free booking, when they book another free session, then it is refused with the end date and a paid booking still works | MNT-F03.T8 | API |
 | MNT-F03.A9 | Given a booking moved twice, or 23 hours before the start, when the mentee moves it, then the answer is 422 MNT-B10 | MNT-F03.T9 | API |
 | MNT-F03.A10 | Given a mentee in Delhi and a mentor in Berlin, when either opens the booking, the reminder or the calendar entry, then both local times are shown | MNT-F03.T10 | E2E |
+| MNT-F03.A11 | Given a shared résumé, when the mentee revokes it, then the mentor's next read fails | MNT-F03.T11 | security |
+| MNT-F03.A12 | Given a mentor cancellation, when the mentee opens the notice, then free times and up to 3 mentors are shown | MNT-F03.T12 | E2E |
 
 ### MNT-F04 Sessions and notes
 

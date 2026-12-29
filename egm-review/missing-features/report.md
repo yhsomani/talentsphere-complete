@@ -19,7 +19,7 @@ Method: one round of six independent reviewers (EGM review loop, Sonnet). One ro
 | 5   | A restricted account inside a live paid contract, booking or event has no defined rights                  | ACCESS_CONTROL.md:42; features/campus-freelance-ventures.md |
 | 6   | A possibly taken-over organization stays verified while its re-check fails or goes unanswered             | features/organizations-commerce.md:40,396                   |
 
-The blockers are drafted as proposals GAP-441 to GAP-446 in `docs/01-product/GAP_REGISTER.md`. None is approved. The other findings are drafted as proposals GAP-447 to GAP-530 in the same register, also unapproved.
+The blockers are drafted as proposals GAP-441 to GAP-446 in `docs/01-product/GAP_REGISTER.md`. None is approved. The other findings, GAP-447 to GAP-530, were approved by the owner (OD-A17) and are written into the specifications.
 
 ## What was verified
 

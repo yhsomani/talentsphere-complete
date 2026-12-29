@@ -437,8 +437,6 @@ An apprenticeship is a training contract under law, not a long internship. The g
 
 ### CAM-F05 Campus placement drives
 
-> **Proposed, not approved:** GAP-492, GAP-497, GAP-509 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 With a verified employer, a drive wraps the employer's own posting and pipeline, so employer and institution never keep two lists. With an employer that is not on the platform, the institution runs the same drive itself and records results.
 
 | Aspect | Specification |
@@ -490,6 +488,9 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.R10 | show round results of a registered employer from REC only, after the employer releases them; officers cannot change them |
 | CAM-F05.R11 | when an employer withdraws an accepted offer before the start, free the student and reopen each registration that this acceptance closed, while the drive still accepts; list the others with the reason |
 | CAM-F05.R12 | when a participation is restored after a withdrawn offer or an upheld appeal, reopen its linked application with the same content and tell the employer that the platform or the institution reopened it; a student with another active application for the post is not given a second one |
+| CAM-F05.R13 | On drive cancellation set every participation to cancelled, release slots and rooms, restore eligibility and limits that the drive used, and send one notice (GAP-492) |
+| CAM-F05.R14 | Give a student 48 hours (config) after a no-show to explain with files, and apply a penalty only after a named officer decides (GAP-497) |
+| CAM-F05.R15 | Let an employer invited by the officer answer the invitation and give a contact in CAM-F05 at R3, without the R4 employer workspace (GAP-509) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -502,10 +503,11 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.A7 | Given an officer applied a penalty, when the same officer sends a decision on the appeal, then 403 is returned | CAM-F05.T7 | security |
 | CAM-F05.A8 | Given two registrations ended by an acceptance, when the employer ends that offer and one drive is still open, then that registration is active again and the other is listed as closed | CAM-F05.T8 | integration |
 | CAM-F05.A9 | Given a student whose participation is restored in an employer pipeline / When the employer opens the drive / Then the student is listed once, with who reopened the application | CAM-F05.T9 | integration |
+| CAM-F05.A10 | Given a drive with allocated slots, when it is cancelled, then slots are free, limits are restored and each student has one notice | CAM-F05.T10 | integration |
+| CAM-F05.A11 | Given a recorded no-show, when the student explains within 48 hours, then no penalty applies before the officer decides | CAM-F05.T11 | E2E |
+| CAM-F05.A12 | Given a registered employer invited in R3, when it accepts, then the drive can use its posting and contact | CAM-F05.T12 | E2E |
 
 ### CAM-F06 Student placement workspace
-
-> **Proposed, not approved:** GAP-496 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -537,6 +539,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F06.R5 | show the policy effect of accepting an offer before the student accepts it |
 | CAM-F06.R6 | never show the institution that a student applied to a job outside a drive, unless the student adds that result |
 | CAM-F06.R7 | remind the student 24 hours and 2 hours (config) before a deadline or slot, within their notification settings |
+| CAM-F06.R8 | Let a student withdraw from a drive after seeing the consequence and the penalty rule, and register again until the deadline (GAP-496) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -545,6 +548,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F06.A3 | Given an outside application, when the officer views the student, then nothing refers to it | CAM-F06.T3 | security |
 | CAM-F06.A4 | Given a missing mark, when the student asks for a record check and the record is corrected before the deadline, then the drive shows eligible without a new request | CAM-F06.T4 | integration |
 | CAM-F06.A5 | Given an offer, when the student opens it, then the answer date and the registrations that would end are shown before the accept action | CAM-F06.T5 | UI |
+| CAM-F06.A6 | Given an open drive with a registration, when the student withdraws before the deadline, then they can register again | CAM-F06.T6 | E2E |
 
 ### CAM-F07 Employer and campus relations
 
@@ -678,8 +682,6 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 
 ### CAM-F10 School explorer
 
-> **Proposed, not approved:** GAP-510 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Help people aged 13 to 17 find out what kinds of work exist and what leads there, with no route for employers to reach them |
@@ -709,6 +711,7 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | CAM-F10.R4 | show the guardian and the teacher only the data listed under Permissions, and tell the student so |
 | CAM-F10.R5 | publish an activity only after review by a staff content reviewer who did not write it |
 | CAM-F10.R6 | stop access within 5 minutes after guardian consent is withdrawn |
+| CAM-F10.R7 | Let the student create a one-page printable summary of chosen items on the device, with no public link (GAP-510) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -717,6 +720,7 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | CAM-F10.A3 | Given a teacher who assigned an activity, when they read the class list, then completion is shown and reflections are not in the response | CAM-F10.T3 | security |
 | CAM-F10.A4 | Given consent is withdrawn, when 5 minutes have passed, then the session is refused and the guardian gets confirmation | CAM-F10.T4 | integration |
 | CAM-F10.A5 | Given the explorer is used for 10 minutes, when analytics events are inspected, then none refers to the student | CAM-F10.T5 | security |
+| CAM-F10.A6 | Given a student with saved items, when they print the summary, then only chosen items appear and no link is created | CAM-F10.T6 | E2E |
 
 ## FRL Freelance and services
 
@@ -1359,8 +1363,6 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 
 ### VEN-F01 Venture workspace
 
-> **Proposed, not approved:** GAP-499 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Turn an idea into tested assumptions and visible steps, with little ceremony |
@@ -1393,6 +1395,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | VEN-F01.R5 | end a member's access within 1 minute after leaving or removal and publish VEN-V02 |
 | VEN-F01.R6 | give no one outside the venture any sign that it exists until it is shared |
 | VEN-F01.R7 | let any active member export the workspace |
+| VEN-F01.R8 | Let a former owner reopen a closed venture within 90 days (config) (GAP-499) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1401,6 +1404,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | VEN-F01.A3 | Given a removed member with an open page, when they save, then 404 is returned | VEN-F01.T3 | security |
 | VEN-F01.A4 | Given a student venture, when the university's admin searches, then nothing shows it | VEN-F01.T4 | security |
 | VEN-F01.A5 | Given a new founder, when they create a venture, add an assumption, test it and record a decision, then the history shows all four steps | VEN-F01.T5 | E2E |
+| VEN-F01.A6 | Given a venture closed 30 days ago, when its former owner reopens it, then it is active with its records | VEN-F01.T6 | API |
 
 ### VEN-F02 Co-founder and early-team matching
 

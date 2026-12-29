@@ -291,8 +291,6 @@ stateDiagram-v2
 
 ### TRS-F01 Reporting and blocking
 
-> **Proposed, not approved:** GAP-519 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 Reporting must take less than a minute and must not ask the reporter to know the policy. The form shows three to eight reasons that fit the subject, in plain words, and maps them to the reason codes above.
 
 | Aspect | Specification |
@@ -326,6 +324,7 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F01.R6 | Stop all contact listed in TRS-B27 within 5 seconds of a block, on every signed-in device |
 | TRS-F01.R7 | Show each reporter whether the report is received, being reviewed or decided, with the outcome in general words ("We removed it", "We found no violation") |
 | TRS-F01.R8 | Accept a public report without an account after the email is confirmed by a code, at most 5 a day for each address (config) |
+| TRS-F01.R9 | Own person-level block and mute in R1: a block follows TRS-B27, and mute hides content without telling the other person; SOC-F07 and COM features use this block and do not define another (GAP-519) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -336,12 +335,11 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F01.A5 | Given a person with an open report, when they send the same report again, then no second report is stored and the first is shown | TRS-F01.T5 | API |
 | TRS-F01.A6 | Given a notice about removed content, when the reported person reads it or calls the API, then no response field identifies a reporter | TRS-F01.T6 | security |
 | TRS-F01.A7 | Given a keyboard and a screen reader, when a person opens, completes and closes the report dialog, then focus returns to the menu that opened it and the result is announced | TRS-F01.T7 | accessibility |
+| TRS-F01.A8 | Given an R1 account, when the person blocks another, then contact stops without any R3 feature | TRS-F01.T8 | security |
 
 ### TRS-F02 Moderation cases
 
 > **Proposed, not approved:** GAP-443 adds child-safety and emergency disclosure, and GAP-445 rights under a restriction. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
->
-> **Proposed, not approved:** GAP-449, GAP-450, GAP-460 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -376,6 +374,9 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F02.R8 | Apply the exposure limits of TRS-B11, and never use a reviewer's opt-out or exposure data in performance views |
 | TRS-F02.R9 | Refuse access to a case when TRS-B12 applies, and write the refused attempt to the audit log |
 | TRS-F02.R10 | End a timed action at its end time without staff work and tell the person |
+| TRS-F02.R11 | Keep a block record of the proved contacts of a permanently banned account for 24 months (config; pending counsel confirmation), disclose this in the ban notice, match it at registration, refuse with an appeal link and keep nothing else (GAP-449) |
+| TRS-F02.R12 | Let the author of content hidden until changed submit a corrected version, have a reviewer restore or refuse it with a reason, and stop the action clock while the review waits (GAP-450) |
+| TRS-F02.R13 | Mark a case overdue when a target passes, escalate it to the queue lead and tell the reporter that review is still open with a new date (GAP-460) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -386,10 +387,11 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F02.A5 | Given two moderators on one case, when both save, then one decision is stored and the other person sees the conflict | TRS-F02.T5 | integration |
 | TRS-F02.A6 | Given a moderator who is connected to the reported person, when they open the case link, then access is refused and logged | TRS-F02.T6 | security |
 | TRS-F02.A7 | Given a suspension for 7 days, when it ends, then full use returns and a notice is sent without staff work | TRS-F02.T7 | integration |
+| TRS-F02.A8 | Given a banned person's proved email, when someone registers with it, then registration is refused and the appeal link is shown | TRS-F02.T8 | integration |
+| TRS-F02.A9 | Given content hidden until changed, when the author submits a fix that meets the policy, then the reviewer restores it and the author is told | TRS-F02.T9 | E2E |
+| TRS-F02.A10 | Given a case past its target, when the clock job runs, then it is overdue, escalated and the reporter has one update | TRS-F02.T10 | integration |
 
 ### TRS-F03 Appeals
-
-> **Proposed, not approved:** GAP-451, GAP-471 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -420,6 +422,8 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F03.R4 | Restore everything that the action changed within 10 minutes of a reversal, or list what cannot be restored |
 | TRS-F03.R5 | Show the target date from the first moment and tell the person before it is missed, with a new date |
 | TRS-F03.R6 | Report the reversal rate by reason, language and action type to the quality view |
+| TRS-F03.R7 | Offer "Add proof" or "Ask for review" on every automatic hold, state a target of 1 working day (config) and tell the person the outcome (GAP-451) |
+| TRS-F03.R8 | Name the rule in the notice when a job post or employer review is refused before publishing, and allow an appeal to a different reviewer (GAP-471) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -428,6 +432,8 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F03.A3 | Given a banned person, when they open the signed link within 30 days, then they can appeal and reach nothing else | TRS-F03.T3 | security |
 | TRS-F03.A4 | Given an appeal already sent, when a second is sent for the same action, then it is refused and the first is shown | TRS-F03.T4 | API |
 | TRS-F03.A5 | Given an appeal near its target date, when 80% of the time has passed, then the lead is alerted, and on delay the person gets a new date | TRS-F03.T5 | integration |
+| TRS-F03.A6 | Given an automatic hold, when the person asks for review, then a case exists with a target time and the outcome is sent | TRS-F03.T6 | E2E |
+| TRS-F03.A7 | Given a refused employer review, when the author appeals, then a reviewer other than the first decides | TRS-F03.T7 | security |
 
 ### TRS-F04 Fraud and abuse detection
 
@@ -698,8 +704,6 @@ Configuration replaces constants in code for anything the business, counsel or f
 | TRS-F09.A3 | Given a data pipeline that stopped, when the limit passes, then figures show their age and are not replaced by zero | TRS-F09.T3 | integration |
 
 ### TRS-F10 Privacy and legal operations
-
-> **Proposed, not approved:** GAP-518 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -985,8 +989,6 @@ An outbox event moves `pending → relayed`, or `pending → dead`, and `dead �
 
 ### PLT-F01 Notifications
 
-> **Proposed, not approved:** GAP-447, GAP-485 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 A domain states a fact and a recipient. PLT decides whether, when, where and in which language the person hears it. Appointments, contracts and money use the category `transaction` because missing them causes harm.
 
 | Channel | Used for | Default rule |
@@ -1032,6 +1034,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | PLT-F01.R10 | Replay failed events only to the consumer that failed, in order per subject, with a reason and with a second person above 1,000 events; refuse an event older than 25 days and name the reconciliation job instead |
 | PLT-F01.R11 | Show the state of work that takes longer than 2 seconds to the person who started it, and let that person or a holder of `platform.job.manage` cancel it |
 | PLT-F01.R12 | Register one notification type, with owner, audience, time and category, for every notice that a requirement names, and refuse a release in which a requirement names a notice without a registered type |
+| PLT-F01.R13 | Register the locked types data_breach_notice and service_notice, category security and transaction, and show open service incidents on a public status page that PLT-F01 owns (GAP-447) |
+| PLT-F01.R14 | Register a type, audience and opt-out rule for version offers, cohort moves, live sessions, aid decisions, regrades, peer review and endorsements (GAP-485) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1045,6 +1049,8 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | PLT-F01.A8 | Given 1,000 failed events that are replayed twice, when both runs finish, then each effect exists once | PLT-F01.T8 | integration |
 | PLT-F01.A9 | Given a failed event 26 days old, when a replay is asked for, then it is refused with the name of the reconciliation job | PLT-F01.T9 | API |
 | PLT-F01.A10 | Given a requirement that names a notice, when the release check runs without a registered type, then the check fails with the requirement ID | PLT-F01.T10 | integration |
+| PLT-F01.A11 | Given a breach notice and a user who switched off every optional category, when the notice is sent, then it reaches the user and cannot be switched off | PLT-F01.T11 | integration |
+| PLT-F01.A12 | Given each of those events, when it occurs, then exactly one message of a registered type is created | PLT-F01.T12 | integration |
 
 #### All notification types
 
@@ -1190,12 +1196,19 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `refund_refused` | Call, PAY-F08, when a refund request is refused or the bank refuses the money back | Buyer | App, email | No | transaction |
 | `storage_limit` | Call, PLT-F06, at 80% and 100% of the storage limit | Person, or organization admins for organization storage | App, email | No | transaction |
 | `product_news` | Call, staff broadcast | People who opted in | Email | Yes, opt-in | marketing |
+| `data_breach_notice` | Call, TRS-F10 | Affected people | App, email | No | security |
+| `service_notice` | Call, PLT-F01 | Affected users | App, email | No | transaction |
+| `course_version_offer` | Call, LRN-F12 | Enrolled learners | App, email | Yes | transaction |
+| `cohort_moved` | Call, LRN-F08 | Cohort members | App, email | No | transaction |
+| `live_session_changed` | Call, LRN-F09 | Registered learners | App, email, push | No | transaction |
+| `aid_decision` | Call, LRN-F14 | Applicant | App, email | No | transaction |
+| `regrade_result` | Call, ASM-F07 | Test taker | App, email | No | transaction |
+| `peer_review_update` | Call, LRN-F05 | Submitter and reviewers | App, email | Yes | transaction |
+| `endorsement_update` | Call, SKL-F04 | Subject and endorser | App, email | Yes | social |
 
 Three `transaction` types have a part that can be switched off, as their row says, because nothing is lost at that moment.
 
 ### PLT-F02 Role-aware home
-
-> **Proposed, not approved:** GAP-457 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 The block content for each context is listed in the [information architecture](../../03-experience/INFORMATION_ARCHITECTURE.md). This feature owns how items reach the home, their order and their life.
 
@@ -1228,6 +1241,7 @@ The block content for each context is listed in the [information architecture](.
 | PLT-F02.R4 | Remove an item within 5 seconds after its action is finished on any device |
 | PLT-F02.R5 | Never mix items of two contexts; other contexts show only their count in the switcher |
 | PLT-F02.R6 | Mark promoted content as "Promoted" and never place it in P1 or P2 |
+| PLT-F02.R7 | Let a person hide and reorder home blocks, keep the choice for each context across devices, and never hide an item of class P1 (GAP-457) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1236,10 +1250,9 @@ The block content for each context is listed in the [information architecture](.
 | PLT-F02.A3 | Given the jobs service does not answer, when the home opens, then the other blocks appear and one block shows its error | PLT-F02.T3 | integration |
 | PLT-F02.A4 | Given a member of 16 years, when the home opens, then no personalized suggestion is present | PLT-F02.T4 | security |
 | PLT-F02.A5 | Given a new account, when the home opens for the first time, then one first step is shown and no empty block | PLT-F02.T5 | UI |
+| PLT-F02.A6 | Given a home with four blocks, when the person hides one and reorders the rest, then every device shows the same order and P1 items stay | PLT-F02.T6 | E2E |
 
 ### PLT-F03 Search
-
-> **Proposed, not approved:** GAP-527 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1274,6 +1287,7 @@ The block content for each context is listed in the [information architecture](.
 | PLT-F03.R6 | Rebuild the index beside the running one, compare counts and samples, and switch without a pause |
 | PLT-F03.R7 | Compare people and job entries daily with their source by version and repair differences |
 | PLT-F03.R8 | Let a person clear recent searches and stop their storage |
+| PLT-F03.R9 | At R1 search jobs, organizations and skills only, and add each other object type in the release of its owning feature (GAP-527) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1284,6 +1298,7 @@ The block content for each context is listed in the [information architecture](.
 | PLT-F03.A5 | Given a stale entry for a closed job, when it is opened, then the job page says that it is closed and offers similar open jobs | PLT-F03.T5 | E2E |
 | PLT-F03.A6 | Given an erased account, when the erasure is confirmed, then no search document refers to it | PLT-F03.T6 | integration |
 | PLT-F03.A7 | Given 1 million documents and 200 searches a second, when load runs for 30 minutes, then the targets of PLT-F03.R1 hold | PLT-F03.T7 | performance |
+| PLT-F03.A8 | Given an R1 search, when a person types a query, then only jobs, organizations and skills are returned | PLT-F03.T8 | integration |
 
 ### PLT-F04 Recommendations
 
@@ -1327,8 +1342,6 @@ The block content for each context is listed in the [information architecture](.
 
 ### PLT-F05 Command menu and quick actions
 
-> **Proposed, not approved:** GAP-528 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Reach any page or action without the mouse |
@@ -1357,12 +1370,14 @@ The block content for each context is listed in the [information architecture](.
 | PLT-F05.R3 | List only permitted actions and never explain a missing one |
 | PLT-F05.R4 | Follow the combobox pattern with announced result counts, and return focus on close |
 | PLT-F05.R5 | Match action names in the interface language and in English |
+| PLT-F05.R6 | Until this menu is released in R2, offer quick actions inside the search field of PLT-F03 and no separate menu (GAP-528) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | PLT-F05.A1 | Given an interviewer, when they type "offer", then no offer action is listed | PLT-F05.T1 | security |
 | PLT-F05.A2 | Given a keyboard only, when a person opens the menu, chooses "Switch to Example Ltd" and presses Enter, then the context changes and focus is on the new page heading | PLT-F05.T2 | accessibility |
 | PLT-F05.A3 | Given "Delete résumé" chosen in the menu, when Enter is pressed, then the normal confirmation opens and nothing is deleted yet | PLT-F05.T3 | UI |
+| PLT-F05.A4 | Given an R1 user, when they type an action name in search, then the permitted action is offered | PLT-F05.T4 | integration |
 
 ### PLT-F06 Files and media
 

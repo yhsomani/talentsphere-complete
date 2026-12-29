@@ -99,7 +99,7 @@ The screen IDs below are explicitly linked from each screen specification's `Fea
 | SOC-F06 | Articles | R3 | SOC-S07, SOC-S08 | [social-community-events](flows/social-community-events.md) |
 | SOC-F07 | Newsletters | R4 | SOC-S08, SOC-S09, SOC-S10 | [social-community-events](flows/social-community-events.md) |
 | SOC-F08 | Topics, mentions and hashtags | R3 | SOC-S02, SOC-S04, SOC-S05, SOC-S11 | [social-community-events](flows/social-community-events.md) |
-| SOC-F09 | Organization pages and updates | R3 | SOC-S04, SOC-S12, SOC-S13 | [social-community-events](flows/social-community-events.md) |
+| SOC-F09 | Organization updates and followers | R3 | SOC-S04, SOC-S12, SOC-S13 | [social-community-events](flows/social-community-events.md) |
 | SOC-F10 | Creator tools | R4 | SOC-S04, SOC-S07, SOC-S14 | [social-community-events](flows/social-community-events.md) |
 | SOC-F11 | Warm introductions | R4 | SOC-S01, SOC-S02, SOC-S15 | [social-community-events](flows/social-community-events.md) |
 | MSG-F01 | Direct conversations | R1 | MSG-S01, MSG-S02, MSG-S04 | [social-community-events](flows/social-community-events.md) |
@@ -228,7 +228,7 @@ The screen IDs below are explicitly linked from each screen specification's `Fea
 | PLT-F02 | Role-aware home | R1 | PLT-S03 | [trust-platform](flows/trust-platform.md) |
 | PLT-F03 | Search | R1 | PLT-S04, PLT-S05, PLT-S28 | [trust-platform](flows/trust-platform.md) |
 | PLT-F04 | Recommendations | R2 | PLT-S03, PLT-S06 | [trust-platform](flows/trust-platform.md) |
-| PLT-F05 | Command menu and quick actions | R1 | PLT-S07 | [trust-platform](flows/trust-platform.md) |
+| PLT-F05 | Command menu and quick actions | R2 | PLT-S07 | [trust-platform](flows/trust-platform.md) |
 | PLT-F06 | Files and media | R0 | PLT-S08, PLT-S09 | [trust-platform](flows/trust-platform.md) |
 | PLT-F07 | AI service | R2 | PLT-S10, PLT-S11, PLT-S12 | [trust-platform](flows/trust-platform.md) |
 | PLT-F08 | Offline and low-bandwidth use | R2 | PLT-S13, PLT-S22 | [trust-platform](flows/trust-platform.md) |

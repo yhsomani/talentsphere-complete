@@ -156,8 +156,6 @@ stateDiagram-v2
 
 ### SOC-F02 Feed
 
-> **Proposed, not approved:** GAP-523 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 The feed is a bounded reading list. It favours items a person can act on, and it ends. Ranking happens in three open steps: collect posts no older than 14 days (config) from connections, follows, followed topics and communities; order them by the allowed signals; then apply limits (at most 2 items in a row and 3 in 20 from one author, at most 20% from outside the person's own choices).
 
 | Aspect | Specification |
@@ -436,9 +434,7 @@ This feature gives a verified result reach. The card is read live from its owner
 | SOC-F08.A2 | Given a person who allows mentions from connections only, when a stranger types their name, then they are not suggested, and a forced request is refused | SOC-F08.T2 | API |
 | SOC-F08.A3 | Given a mentioned person, when they remove the mention, then the name is plain text and the post stays | SOC-F08.T3 | UI |
 
-### SOC-F09 Organization pages and updates
-
-> **Proposed, not approved:** GAP-530 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+### SOC-F09 Organization updates and followers
 
 ORG-F06 owns the page and its facts. This feature adds the organization's posts, its followers and the desk where editors prepare updates.
 
@@ -671,8 +667,6 @@ A message moves `held` → `sent` → `deleted`; a held message can also end as 
 
 ### MSG-F02 Message requests and contact rules
 
-> **Proposed, not approved:** GAP-511 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let strangers ask politely and let people decide who may ask |
@@ -703,6 +697,7 @@ A message moves `held` → `sent` → `deleted`; a held message can also end as 
 | MSG-F02.R5 | Answer a block, a closed contact rule and an age restriction with the same words |
 | MSG-F02.R6 | Create no direct conversation or request in which either person is under 18 |
 | MSG-F02.R7 | Mark recruiter outreach with organization and job, and refuse it when the person has the recruiter switch off |
+| MSG-F02.R8 | Let a message request name one project of the recipient that the sender can see, and show it to the recipient (GAP-511) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -712,6 +707,7 @@ A message moves `held` → `sent` → `deleted`; a held message can also end as 
 | MSG-F02.A4 | Given B blocked A, when A sends a request, then the answer equals the answer for a closed contact rule | MSG-F02.T4 | security |
 | MSG-F02.A5 | Given an account 5 days old with 3 requests today, when it sends a fourth, then it is refused with the time of the next one | MSG-F02.T5 | unit |
 | MSG-F02.A6 | Given A and B connect while a request is open, when either opens messages, then one direct conversation is open | MSG-F02.T6 | integration |
+| MSG-F02.A7 | Given a public project, when a visitor sends a request about it, then the recipient sees the project name | MSG-F02.T7 | API |
 
 ### MSG-F03 Context threads
 
@@ -923,8 +919,6 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 
 ### COM-F01 Community creation and membership
 
-> **Proposed, not approved:** GAP-500 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Give people with a shared purpose a governed place |
@@ -958,6 +952,7 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 | COM-F01.R8 | Ask moderators and then members to take over a community without an answering owner before archiving it, and reactivate an ownerless archived community for a former moderator or member only after `staff_moderator` confirms, within 12 months |
 | COM-F01.R9 | Show the owner of a community the figures of members, active members, share of questions with an accepted answer, time to first answer, returning members and removals upheld on appeal, suppressing every group under 10 and every total that would reveal one |
 | COM-F01.R10 | Let a suspended member leave, keep the end date of the suspension on the record, and apply it again when the person joins before that date |
+| COM-F01.R11 | Let an owner delete an archived community after step-up, member notice, a 14-day export window (config) and refunds of unused paid time (GAP-500) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -972,6 +967,7 @@ A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answ
 | COM-F01.A9 | Given an ownerless archived community, when a former moderator asks in month 3 and staff confirm, then it is `active` with that person as owner | COM-F01.T9 | integration |
 | COM-F01.A10 | Given a community with 9 active members, when the owner opens the figures, then the number is suppressed | COM-F01.T10 | API |
 | COM-F01.A11 | Given a member suspended for 10 more days who left, when they join again, then they are suspended until the same date | COM-F01.T11 | API |
+| COM-F01.A12 | Given an archived paid community, when the owner deletes it, then members are told, can export and get refunds | COM-F01.T12 | E2E |
 
 ### COM-F02 Discussion spaces
 
@@ -1314,8 +1310,6 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 
 ### EVT-F01 Event creation and pages
 
-> **Proposed, not approved:** GAP-493 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Publish an event that a person can judge and plan for |
@@ -1345,6 +1339,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F01.R4 | On cancellation stop registration at once, publish EVT-V05 and show "Cancelled" on the page; cancel by itself, with full refunds, an event still without a date 90 days (config) after its postponement |
 | EVT-F01.R5 | Show a speaker's or judge's name only after that person agreed |
 | EVT-F01.R6 | Keep the page of a past event with its status, and offer similar open events |
+| EVT-F01.R7 | When an event is restricted stop sales, tell registrants, give paid ones a refund right, and cancel with full refunds if the restriction is not lifted before the start (GAP-493) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1355,10 +1350,9 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F01.A5 | Given a person without organization, when they publish a paid event, then it is refused with rule EVT-B01 | EVT-F01.T5 | API |
 | EVT-F01.A6 | Given an event postponed without a date 40 days ago, when a paid attendee cancels, then the refund is 100% | EVT-F01.T6 | integration |
 | EVT-F01.A7 | Given an event postponed 90 days ago with no new date, when the timer runs, then it is cancelled, every paid attendee is refunded in full and each is told once | EVT-F01.T7 | integration |
+| EVT-F01.A8 | Given a restricted event with paid registrations, when its start arrives, then it is cancelled and every payment is refunded | EVT-F01.T8 | integration |
 
 ### EVT-F02 Registration and ticketing
-
-> **Proposed, not approved:** GAP-494, GAP-498 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1391,6 +1385,8 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F02.R6 | Show the person their waiting-list place and the end of an offer |
 | EVT-F02.R7 | Give organizers answers only for the stated purpose and delete them 90 days after the event (config) |
 | EVT-F02.R8 | Show an applicant for a ticket that needs approval the date by which the organizer must answer, and decline the request with the reason "no answer" after 7 days or 24 hours before the start, whichever is first (config), telling the person; take no request that needs approval later than that |
+| EVT-F02.R9 | When an organizer removes a paid registration, refund it in full, give the reason and offer a way to contest (GAP-494) |
+| EVT-F02.R10 | Let organizers send announcements by registration state, at most 3 a day (config), without marketing content and with a report link (GAP-498) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1403,6 +1399,8 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F02.A7 | Given a paid ticket that needs approval, when the organizer approves, then the registration is `held`, not `confirmed`, and becomes `confirmed` only from PAY-V01 and the seat is held for 24 hours (config) | EVT-F02.T7 | integration |
 | EVT-F02.A8 | Given 5 people waiting when offers end before the start (EVT-B07), then each registration is `released` and each person is told once | EVT-F02.T8 | integration |
 | EVT-F02.A9 | Given a request without an answer for 7 days, when the timer runs, then it is `declined` with the reason "no answer" and the person is told | EVT-F02.T9 | integration |
+| EVT-F02.A10 | Given a paid registration, when the organizer removes it, then the person is refunded and can contest | EVT-F02.T10 | integration |
+| EVT-F02.A11 | Given a registered and a waiting person, when the organizer announces to registered people, then only registered people get it | EVT-F02.T11 | integration |
 
 ### EVT-F03 Attendance and participation record
 
@@ -1482,8 +1480,6 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 
 ### EVT-F05 Hackathons
 
-> **Proposed, not approved:** GAP-504 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let teams build something in limited time and be judged fairly |
@@ -1514,6 +1510,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F05.R5 | Refuse results while an entry has fewer locked judgements than the published number, or an open review in a prize place |
 | EVT-F05.R6 | Show each team its scores by criterion and the comments, without judge names |
 | EVT-F05.R7 | Accept a complete entry when some members have not confirmed their part, mark those parts "not confirmed", and give evidence only to members who confirm before the end of 48 hours (config) after the submission deadline |
+| EVT-F05.R8 | List event sponsors, and share a participant's contact with a sponsor only after opt-in for that sponsor, off by default (GAP-504) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1523,6 +1520,7 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F05.A4 | Given two judges differ by 40% of the scale, when results are computed, then a further judge is required first | EVT-F05.T4 | unit |
 | EVT-F05.A5 | Given provisional results, when a participant appeals within 48 hours, then that place does not become final before a decision | EVT-F05.T5 | integration |
 | EVT-F05.A6 | Given a team of 4 with one unconfirmed part, when the lead submits before the deadline, then the entry is received and that member gets no evidence until they confirm | EVT-F05.T6 | integration |
+| EVT-F05.A7 | Given a participant who did not opt in, when the sponsor asks for contacts, then their contact is not returned | EVT-F05.T7 | security |
 
 ### EVT-F06 Coding competitions
 

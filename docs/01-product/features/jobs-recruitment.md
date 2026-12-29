@@ -377,8 +377,6 @@ Fit answers "what do I meet, what do I not meet, and what does nobody know yet?"
 
 ### JOB-F05 Application
 
-> **Proposed, not approved:** GAP-466 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | A person applies once, with proof they chose, and knows exactly what was sent |
@@ -415,6 +413,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F05.R9 | ask no question about protected characteristics or current pay in the application form |
 | JOB-F05.R10 | say in the submission preview, before "Submit", that a later withdrawal stops the employer's access but cannot undo what was already read, and which parts stay in the employer's record after withdrawal: that the person applied, the dates, and the team's notes, scorecards and decisions until REC-B27 ends them (wording pending counsel confirmation) |
 | JOB-F05.R11 | remind the person, where a file is added as proof, to remove personal data of other people before sending it |
+| JOB-F05.R12 | Let the applicant replace one attached file once, only before anyone in the employer organization has opened the application, keeping the first version in the record (GAP-466) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -427,6 +426,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F05.A7 | Given 400% zoom and keyboard only / When a person completes the form / Then every step, error and preview can be used | JOB-F05.T7 | accessibility |
 | JOB-F05.A8 | Given the submission preview / When it opens / Then both sentences of JOB-F05.R10 are shown before "Submit" | JOB-F05.T8 | UI |
 | JOB-F05.A9 | Given an application form / When the person adds a file as proof / Then the reminder about other people's data is shown before it is sent | JOB-F05.T9 | UI |
+| JOB-F05.A10 | Given a submitted application nobody has opened, when the person replaces the file, then the employer sees the new file only | JOB-F05.T10 | security |
 
 ### JOB-F06 Application tracking
 
@@ -518,8 +518,6 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 
 ### JOB-F08 Employer reviews
 
-> **Proposed, not approved:** GAP-475 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | People learn what work and interviews are like from those who were there |
@@ -548,6 +546,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F08.R3 | publish averages only from at least 10 published reviews, and show the count and period |
 | JOB-F08.R4 | show reviews newest first and state the order; no paid option may change it |
 | JOB-F08.R5 | inform author and employer of a removal decision with the rule, and offer an appeal to both |
+| JOB-F08.R6 | Keep the published version of an employer review visible while an edit is reviewed, and let an employer edit and resubmit a refused reply (GAP-475) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -555,6 +554,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F08.A2 | Given a published review / When an organization owner reads it through any interface / Then no field identifies the author | JOB-F08.T2 | security |
 | JOB-F08.A3 | Given 9 published reviews / When a visitor opens the page / Then reviews are readable and no average is shown | JOB-F08.T3 | unit |
 | JOB-F08.A4 | Given a removed review and a successful appeal / When the action is reversed / Then the review is visible again with its original date | JOB-F08.T4 | integration |
+| JOB-F08.A5 | Given a published review with a pending edit, when a visitor opens it, then the published version is shown | JOB-F08.T5 | integration |
 
 ### JOB-F09 Pay insight
 
@@ -597,8 +597,6 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 
 ### JOB-F10 Job promotion
 
-> **Proposed, not approved:** GAP-477 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | An employer can buy visibility without harming the quality of search |
@@ -627,6 +625,7 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | JOB-F10.R3 | start a campaign only after PAY-V01 and start it once when the event repeats |
 | JOB-F10.R4 | target only by role, skill and place, never by age, sex or other protected facts |
 | JOB-F10.R5 | report results as counts, with person groups under 10 hidden |
+| JOB-F10.R6 | Give a paid promotion with a future date the state scheduled, start it on the date, and refund it in full when cancelled before the start (GAP-477) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -634,6 +633,7 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | JOB-F10.A2 | Given a promoted post / When a person views its fit / Then the fit equals that of the same post without promotion | JOB-F10.T2 | integration |
 | JOB-F10.A3 | Given PAY-V01 is delivered twice / When both are processed / Then one campaign period is used | JOB-F10.T3 | integration |
 | JOB-F10.A4 | Given a campaign for a post that closes / When it closes / Then the promotion ends within 5 minutes and one refund for unused days is requested | JOB-F10.T4 | integration |
+| JOB-F10.A5 | Given a scheduled promotion, when the recruiter cancels it before the start, then the full amount is refunded | JOB-F10.T5 | integration |
 
 ### JOB-F11 Referrals
 
@@ -674,8 +674,6 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 
 ### JOB-F12 External job distribution and import
 
-> **Proposed, not approved:** GAP-469 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | An employer maintains a job once, and people never see it twice |
@@ -703,6 +701,7 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | JOB-F12.R2 | create at most one post per external reference and organization, however often the item is delivered |
 | JOB-F12.R3 | apply all publishing checks to imported items and report the result for each item |
 | JOB-F12.R4 | show "From" and the source name on an imported post, and say before leaving that the application continues elsewhere |
+| JOB-F12.R5 | Create a new linked draft when a closed external reference reappears, and refuse and report a feed change to a field that the post locks (GAP-469) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -710,6 +709,7 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | JOB-F12.A2 | Given a post live on two channels / When it closes / Then both receive a removal request within 15 minutes | JOB-F12.T2 | integration |
 | JOB-F12.A3 | Given an item with a candidate fee / When it is imported / Then it is refused and named in the report | JOB-F12.T3 | integration |
 | JOB-F12.A4 | Given a partner without `jobs.write` / When it sends an item / Then the answer is 403 | JOB-F12.T4 | security |
+| JOB-F12.A5 | Given a closed imported post, when the same reference reappears, then a new draft links to the old post | JOB-F12.T5 | integration |
 
 ## REC: Recruitment
 
@@ -883,8 +883,6 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 
 ### REC-F01 Requisitions and approval
 
-> **Proposed, not approved:** GAP-463 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Headcount, pay band and team are agreed before candidates invest time |
@@ -913,6 +911,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F01.R3 | ask for a new approval when openings or the pay band rise after approval |
 | REC-F01.R4 | mark the requisition filled when accepted offers equal openings, and offer to close the post and answer the remaining candidates |
 | REC-F01.R5 | reduce the filled count and return the requisition to `approved` when an accepted offer ends before the start, without a new approval if openings and pay band are unchanged |
+| REC-F01.R6 | Show the affected post, candidates and open offers before a requisition is held or cancelled, and require a choice to keep or withdraw each open offer (GAP-463) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -920,6 +919,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F01.A2 | Given the requester is also an approver / When they approve / Then the answer is 422 and nothing changes | REC-F01.T2 | security |
 | REC-F01.A3 | Given an approved band up to INR 1,200,000 / When it is raised / Then the state returns to `pending_approval` and the open post keeps its old range | REC-F01.T3 | integration |
 | REC-F01.A4 | Given one opening that is filled / When the candidate ends the offer before the start / Then the requisition is `approved` with none filled and a new offer can be prepared | REC-F01.T4 | integration |
+| REC-F01.A5 | Given a requisition with one open offer, when a manager cancels it, then nothing changes until a choice is made for the offer | REC-F01.T5 | E2E |
 
 ### REC-F02 Hiring pipeline
 
@@ -1008,8 +1008,6 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 
 ### REC-F04 Candidate assessment
 
-> **Proposed, not approved:** GAP-467 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | See relevant skill under fair conditions, with no more effort than needed |
@@ -1038,6 +1036,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F04.R3 | read a result from ASM for each view, show it by skill with its conditions, and store no copy of a score |
 | REC-F04.R4 | offer the same test under the same conditions to everyone in a stage, and list who did not get it |
 | REC-F04.R5 | keep adjustment requests and integrity signals out of every recruitment response |
+| REC-F04.R6 | Tell both sides when a test invitation expires, and let the recruiter extend it once or cancel it with a reason (GAP-467) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1045,6 +1044,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F04.A2 | Given 120 minutes of tests already sent for a job / When a 90-minute test is added / Then the answer is 422 with REC-B10 | REC-F04.T2 | API |
 | REC-F04.A3 | Given extra time was granted / When any team member reads the candidate / Then nothing shows it | REC-F04.T3 | security |
 | REC-F04.A4 | Given withdrawal before evaluation / When the evaluation ends / Then no result is readable in REC | REC-F04.T4 | integration |
+| REC-F04.A5 | Given an expired test, when the recruiter extends it, then the candidate gets a new due date and a second extension is refused | REC-F04.T5 | E2E |
 
 ### REC-F05 Interview scheduling
 
@@ -1089,8 +1089,6 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 
 ### REC-F06 Scorecards and hiring decision
 
-> **Proposed, not approved:** GAP-462 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Decide on job-related evidence that was written down independently |
@@ -1122,6 +1120,7 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F06.R6 | warn about protected topics in notes and store that the warning was shown |
 | REC-F06.R7 | send the candidate the reason text, shared feedback if chosen, and how to ask for a review |
 | REC-F06.R8 | send a contest to platform staff when the organization has only one active member: a staff task with the normal due date, holding the decision, reasons, supporting topics and history; staff check process and reasons, never the choice of candidate, and cannot change the decision |
+| REC-F06.R9 | Cancel open interviews and test invitations when a rejection is sent or the job is filled, free the slots and tell the interviewers (GAP-462) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1131,10 +1130,9 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F06.A4 | Given an API client credential / When it records a decision / Then the answer is 403 | REC-F06.T4 | security |
 | REC-F06.A5 | Given a sent rejection with feedback / When the candidate opens the application / Then they see reason, feedback and the way to contest it | REC-F06.T5 | E2E |
 | REC-F06.A6 | Given an organization with one member / When a candidate contests a rejection / Then a staff task exists with the normal due date and the first decider cannot answer it | REC-F06.T6 | integration |
+| REC-F06.A7 | Given a candidate with an open interview, when the rejection is sent, then the interview is cancelled and the interviewers are told | REC-F06.T7 | integration |
 
 ### REC-F07 Offers and acceptance
-
-> **Proposed, not approved:** GAP-464, GAP-465, GAP-473 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1170,6 +1168,9 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F07.R7 | require a reason and a second person to end an accepted offer (except as in REC-F07.R9), and tell the candidate at once |
 | REC-F07.R8 | expire an offer at the end of the stated day in the candidate's time zone |
 | REC-F07.R9 | where the organization has only one active member, end an accepted offer after step-up with the record "No second person", 24 hours after the request (config), during which the person can cancel it, and tell the candidate at once when it takes effect |
+| REC-F07.R10 | Let the candidate or the employer record "did not start" within 30 days (config) after the start date; the other side is told and can dispute it, and the filled count is corrected (GAP-464) |
+| REC-F07.R11 | Give each offer condition the states open, met, not met and overdue, give the candidate 5 working days (config) to respond to "not met", and require a named person to decide the outcome with a reason (GAP-465) |
+| REC-F07.R12 | Apply the delegate and reminder rule of REC-F01 to an offer approval that waits (GAP-473) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1180,10 +1181,11 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F07.A5 | Given a recruiter session / When it calls the accept operation / Then the answer is 404 | REC-F07.T5 | security |
 | REC-F07.A6 | Given an offer with 4 days left / When the employer sets an earlier date / Then the answer is 422 with REC-B19 | REC-F07.T6 | unit |
 | REC-F07.A7 | Given an organization with one member and an accepted offer / When the owner ends it with step-up / Then nothing changes for 24 hours, then the offer ends, the record says "No second person" and the candidate is told | REC-F07.T7 | integration |
+| REC-F07.A8 | Given an accepted offer past its start date, when the employer records did not start, then the candidate is told and the requisition count drops by one | REC-F07.T8 | integration |
+| REC-F07.A9 | Given an overdue condition, when the employer marks it not met, then the candidate can respond before a named person decides | REC-F07.T9 | integration |
+| REC-F07.A10 | Given an offer approval waiting 3 working days, when the reminder job runs, then the approver is reminded and after 7 days the next level is asked | REC-F07.T10 | integration |
 
 ### REC-F08 Candidate communication
-
-> **Proposed, not approved:** GAP-472 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1214,6 +1216,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F08.R4 | stop a scheduled message when the candidate's state changes in a way that makes it wrong, and tell the author |
 | REC-F08.R5 | show the reply record of the organization to its own team before the public sees it on job pages |
 | REC-F08.R6 | when a member of a hiring team is suspended, leaves or is removed, also by directory sync, pass their open candidates, scheduled messages and reminders to one other person: another recruiter of the team, else the hiring manager, else an organization owner; give that person one notice and leave reply dates unchanged |
+| REC-F08.R7 | Remind the recruiter before a promised update date on a held candidate, require a new date to keep the hold, and tell the candidate when a date is missed (GAP-472) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1222,6 +1225,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F08.A3 | Given 40 recipients / When the message is sent / Then no recipient can see another | REC-F08.T3 | security |
 | REC-F08.A4 | Given a rejection template / When it is sent without a decision / Then the answer is 409 | REC-F08.T4 | API |
 | REC-F08.A5 | Given a recruiter removed by directory sync with 12 waiting candidates / When the event is processed / Then one other named person owns all 12, the reply dates are unchanged and that person has one notice | REC-F08.T5 | integration |
+| REC-F08.A6 | Given a hold with a promised date that passed, when the daily job runs, then the candidate is told and the recruiter must set a new date | REC-F08.T6 | integration |
 
 ### REC-F09 Candidate search
 
@@ -1376,8 +1380,6 @@ A selection rate of a group below 80% of the highest group's rate (config) is ma
 
 ### REC-F13 Agency recruiting
 
-> **Proposed, not approved:** GAP-507 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Agencies work for clients with consent from candidates and no disputes on who introduced whom |
@@ -1405,6 +1407,7 @@ A selection rate of a group below 80% of the highest group's rate (config) is ma
 | REC-F13.R2 | allow one active ownership for each person and client, also under concurrent confirmations |
 | REC-F13.R3 | limit an agency to the client's jobs in the engagement and to its own candidates in them |
 | REC-F13.R4 | never tell an agency that a person already applied or was introduced by another agency |
+| REC-F13.R5 | Let an agency invite a client on another system to an expiring reviewer link that shows only candidates who confirmed that client and job, with each opening logged (GAP-507) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1412,6 +1415,7 @@ A selection rate of a group below 80% of the highest group's rate (config) is ma
 | REC-F13.A2 | Given two agencies and confirmations 1 second apart / When both are processed / Then one ownership exists and the second agency sees the neutral text | REC-F13.T2 | integration |
 | REC-F13.A3 | Given an ended engagement / When the agency opens a client candidate / Then only the plain status is shown | REC-F13.T3 | API |
 | REC-F13.A4 | Given an agency recruiter / When they request a candidate of another agency / Then the answer is 404 | REC-F13.T4 | security |
+| REC-F13.A5 | Given a reviewer link, when it expires, then no candidate data is returned | REC-F13.T5 | security |
 
 ### REC-F14 Hire handover
 

@@ -120,8 +120,6 @@ stateDiagram-v2
 
 ### SKL-F01 Skill taxonomy
 
-> **Proposed, not approved:** GAP-490 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 A taxonomy that cannot change becomes wrong; one that changes without care breaks profiles, posts and tests. The answer is releases with an impact report and explicit remapping.
 
 | Aspect | Specification |
@@ -156,6 +154,7 @@ A taxonomy that cannot change becomes wrong; one that changes without care break
 | SKL-F01.R7 | Keep `original_skill_id` on evidence and resolve any retired, merged or split ID on every read operation |
 | SKL-F01.R8 | Complete remapping of all records within 24 hours of publication (config), resume after a failure without repeating finished records, and report the remaining count to staff |
 | SKL-F01.R9 | Show the source classification, its version, its licence text and a mark for changed entries on the public skill page |
+| SKL-F01.R10 | Tell the proposer of a skill the result and offer the mapped skill (GAP-490) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -165,6 +164,7 @@ A taxonomy that cannot change becomes wrong; one that changes without care break
 | SKL-F01.A4 | Given skill C is split into D and E, when the person has not chosen, then C and its evidence stay visible with "Choose what applies" and neither D nor E is added | SKL-F01.T4 | integration |
 | SKL-F01.A5 | Given the remap job stops half-way, when it restarts, then every record is remapped exactly once | SKL-F01.T5 | integration |
 | SKL-F01.A6 | Given a change that makes a broader-skill loop, when it is saved, then it is refused and the loop is named | SKL-F01.T6 | unit |
+| SKL-F01.A7 | Given a proposed skill mapped to another, when the release is published, then the proposer is told and offered the mapped skill | SKL-F01.T7 | integration |
 
 ### SKL-F02 Personal skill record
 
@@ -257,8 +257,6 @@ The ledger is what makes the platform different, so it accepts facts only from t
 
 ### SKL-F04 Skill endorsement by qualified peers
 
-> **Proposed, not approved:** GAP-525 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let someone who saw the work confirm a skill, in a stated context |
@@ -287,6 +285,7 @@ The ledger is what makes the platform different, so it accepts facts only from t
 | SKL-F04.R3 | Publish nothing before the subject accepts |
 | SKL-F04.R4 | Revoke the evidence within 60 seconds when the endorsement is withdrawn or removed, or when either person blocks the other |
 | SKL-F04.R5 | Label mutual endorsements of the same skill given within 30 days (config) and hold them at E1 |
+| SKL-F04.R6 | Request endorsements and references through one request, with an optional skill tag; a tagged answer follows SKL-F04 and an untagged one PRO-F08 (GAP-525) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -294,6 +293,7 @@ The ledger is what makes the platform different, so it accepts facts only from t
 | SKL-F04.A2 | Given two people endorse each other for Python within 30 days, when both are accepted, then both are E1 and labelled mutual | SKL-F04.T2 | integration |
 | SKL-F04.A3 | Given no shared context, when an endorsement is submitted, then it is refused with the reason | SKL-F04.T3 | API |
 | SKL-F04.A4 | Given an offered endorsement, when the subject has not accepted, then no other person can read it | SKL-F04.T4 | security |
+| SKL-F04.A5 | Given a request with a skill tag, when the person answers, then the answer is stored as an endorsement once | SKL-F04.T5 | API |
 
 ### SKL-F05 Skill freshness
 
@@ -852,8 +852,6 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 
 ### ASM-F06 Assessment delivery
 
-> **Proposed, not approved:** GAP-480, GAP-483, GAP-484 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let a person take a test calmly, with correct time and no lost work, on weak connections too |
@@ -887,6 +885,9 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | ASM-F06.R8 | Store one submission per attempt, however often the request is repeated |
 | ASM-F06.R9 | Never send answer keys, hidden tests or points of unseen questions to the browser |
 | ASM-F06.R10 | Refuse AI service requests from a person with a running `ai_none` attempt, on every surface, and say why |
+| ASM-F06.R11 | Run a recording check before a controlled-mode attempt, start the clock only when it passes, and on stopped recording or withdrawn consent pause, explain and let the person resume or end without a finding of cheating (GAP-480) |
+| ASM-F06.R12 | Let the person report a faulty question during an attempt without stopping the clock, and show the report to the grader and the author (GAP-483) |
+| ASM-F06.R13 | Let the assigner extend, reopen, cancel, credit time to or void an assigned test with a reason and a notice, and let the taker ask for more time (GAP-484) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -897,10 +898,11 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | ASM-F06.A5 | Given a person has extra time, when the recruiter reads the result by screen, API or export, then nothing shows an adjustment | ASM-F06.T5 | security |
 | ASM-F06.A6 | Given a running `ai_none` attempt, when the person asks the career assistant in another tab, then the request is refused with the reason | ASM-F06.T6 | integration |
 | ASM-F06.A7 | Given a screen reader and 400% zoom, when a person completes a test with every closed type, then all steps work and each time warning is announced once | ASM-F06.T7 | accessibility |
+| ASM-F06.A8 | Given a controlled attempt, when recording stops, then the person is told and no integrity finding is made automatically | ASM-F06.T8 | E2E |
+| ASM-F06.A9 | Given a running attempt, when the person reports a question, then the attempt continues and the report reaches the grader | ASM-F06.T9 | E2E |
+| ASM-F06.A10 | Given an assigned test, when the assigner extends it, then the taker sees the new date and the change is logged | ASM-F06.T10 | API |
 
 ### ASM-F07 Evaluation and grading
-
-> **Proposed, not approved:** GAP-481 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -934,6 +936,7 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | ASM-F07.R7 | Show the person total, section scores, pass mark, grader comments and, if the author allows it, the correct answers |
 | ASM-F07.R8 | Preview a mass regrade with counts of raised, unchanged and protected scores before it runs |
 | ASM-F07.R9 | Answer a regrade request within 10 working days (config) with a reason |
+| ASM-F07.R10 | Set a grading due time of 10 working days (config) for open answers, escalate when it passes, tell the person with a new date and offer a refund or free retake after a second miss (GAP-481) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -943,10 +946,9 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | ASM-F07.A4 | Given a grader opens an answer, when the page and its data are inspected, then no identity field is present | ASM-F07.T4 | security |
 | ASM-F07.A5 | Given an open integrity review, when scoring ends, then no ASM-V02 is sent and the person sees "Result on hold" with the reason | ASM-F07.T5 | integration |
 | ASM-F07.A6 | Given ASM-V02 for evaluation 2 arrives before evaluation 1, when consumers process both, then evaluation 2 stays current | ASM-F07.T6 | integration |
+| ASM-F07.A7 | Given an answer not graded on time, when the due time passes, then it is escalated and the person has a new date | ASM-F07.T7 | integration |
 
 ### ASM-F08 Skill validation exams
-
-> **Proposed, not approved:** GAP-479 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -978,6 +980,7 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | ASM-F08.R5 | Show failed attempts to nobody but the person |
 | ASM-F08.R6 | Set the pass mark by a documented method with at least three subject experts and review it yearly or after 200 attempts (config) |
 | ASM-F08.R7 | Give a new booking or a refund, by the person's choice, when the platform prevented the attempt |
+| ASM-F08.R8 | Offer the supervised-place form only where places, booking, a named supervisor, check-in and the failure states (no show, place closed, interrupted) are set up, and give a free new booking when the place failed (GAP-479) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -986,6 +989,7 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | ASM-F08.A3 | Given a failed attempt 5 days ago, when a new booking is made, then it is refused with the next date | ASM-F08.T3 | API |
 | ASM-F08.A4 | Given a failed attempt, when a recruiter, a connection or a visitor looks at the person, then nothing shows it | ASM-F08.T4 | security |
 | ASM-F08.A5 | Given the badge job runs twice for one pass, when it ends, then one badge exists | ASM-F08.T5 | integration |
+| ASM-F08.A6 | Given a booked supervised exam whose place closes, when the supervisor records it, then the person gets a free new booking or a refund | ASM-F08.T6 | E2E |
 
 ### ASM-F09 Integrity and appeals
 
@@ -1322,8 +1326,6 @@ stateDiagram-v2
 
 ### CRD-F02 Credential issuing
 
-> **Proposed, not approved:** GAP-482 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Issue signed certificates and badges that state what was done, under which conditions and for how long they count |
@@ -1354,6 +1356,7 @@ stateDiagram-v2
 | CRD-F02.R5 | Ask the holder to confirm the printed name before the first credential is issued |
 | CRD-F02.R6 | Report a bulk issue by row as issued, waiting for claim, duplicate or refused with the reason |
 | CRD-F02.R7 | Keep old public keys published after a rotation, so that earlier signatures can still be checked |
+| CRD-F02.R8 | Let the issuer cancel or re-address a credential that awaits claim, and let the recipient answer "This is not me" without an account, which voids the invitation and erases the address (GAP-482) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1362,6 +1365,7 @@ stateDiagram-v2
 | CRD-F02.A3 | Given a CSV of 100 rows with 3 duplicates and 2 bad dates, when it is issued, then 95 are issued and 5 rows show their reason | CRD-F02.T3 | integration |
 | CRD-F02.A4 | Given one changed character in the signed content, when the signature is checked, then it is invalid | CRD-F02.T4 | security |
 | CRD-F02.A5 | Given a key was rotated, when an older credential is checked, then it is still valid | CRD-F02.T5 | integration |
+| CRD-F02.A6 | Given a credential awaiting claim at a wrong address, when the recipient answers that it is not them, then the invitation is void and the address is erased | CRD-F02.T6 | security |
 
 ### CRD-F03 Public verification page
 

@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from docs_governance import (  # noqa: E402
+    dependency_mismatches,
     EXPECTED_COUNTS,
     FAMILIES,
     ROOT,
@@ -40,6 +41,17 @@ class HelperTests(unittest.TestCase):
         self.assertEqual([item["id"] for item in rows], ["IDN-F01", "PRO-F02"])
         self.assertEqual([item["release"] for item in rows], [0, 1])
         self.assertEqual(rows[1]["dependencies"], ["IDN-F01", "SKL-F03"])
+
+    def test_catalogue_dependencies_must_match_specifications(self):
+        rows = [
+            {"id": "AAA-F01", "release": 1, "dependencies": []},
+            {"id": "AAA-F02", "release": 2, "dependencies": ["AAA-F01"]},
+        ]
+        specified = {"AAA-F01": {"AAA-F02"}, "AAA-F02": {"AAA-F01"}}
+        self.assertEqual(dependency_mismatches(rows, specified), [])
+        self.assertEqual(
+            dependency_mismatches(rows, {"AAA-F02": set()}), [("AAA-F02", "AAA-F01")]
+        )
 
     def test_dropped_and_invalid_releases_are_told_apart(self):
         rows = feature_rows(row("IDN-F01", "Dropped") + row("IDN-F02", "R9"))

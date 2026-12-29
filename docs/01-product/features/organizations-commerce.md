@@ -21,6 +21,7 @@ The type selects which modules are offered and which verification evidence is as
 | `training_provider` | Academy, coaching firm | Courses, cohorts, credentials, sales | Register entry or business tax registration |
 | `nonprofit` | Charity, foundation, sponsor | Grants, mentoring programmes, events | Charity, trust or society registration |
 | `community_body` | Professional association, chapter | Community, events, memberships | Registration, or a letter from a parent body that is already verified |
+| `incubator` | Incubator or accelerator | Ventures, mentorship, events | Registration, or a letter from a verified host institution |
 
 ### Business rules
 
@@ -197,8 +198,6 @@ stateDiagram-v2
 
 ### ORG-F01 Organization creation
 
-> **Proposed, not approved:** GAP-503 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 Creation is short on purpose: a name, a type and a country are enough to start setting up in private. Proof comes later, in ORG-F05, before anything public.
 
 | Aspect | Specification |
@@ -233,6 +232,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.R7 | At closing, end all memberships, publish ORG-V02 with level `closed`, and keep finance and hiring records by their retention class |
 | ORG-F01.R8 | Let an owner who holds `organizations.data.export` get a file of the organization's records with a list of its contents within 72 hours (config), also while the organization is restricted, unpaid or closing; include candidate records only with `recruitment.candidate.export`, and never while the organization is restricted or after a permanent ban (JOB-F06.R9), and student records only with `organizations.student.export`, and name in the list what was left out and why (pending counsel confirmation) |
 | ORG-F01.R9 | Let two staff members close an insolvent organization with evidence despite the blockers, cancel no claim, end undecided applications as in JOB-F06.R10 and keep accepted offers (pending counsel and finance confirmation) |
+| ORG-F01.R10 | Offer the organization type incubator with the modules and verification evidence of the role catalogue (data value incubator) (GAP-503) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -244,6 +244,7 @@ Creation is short on purpose: a name, a type and a country are enough to start s
 | ORG-F01.A6 | Given an `org_admin` who is not an owner, when they call close, then the answer is 403 | ORG-F01.T6 | security |
 | ORG-F01.A7 | Given an owner without `organizations.student.export`, when the export is ready, then it holds no student record and names the omission | ORG-F01.T7 | integration |
 | ORG-F01.A8 | Given an insolvent organization with unpaid invoices and undecided applications / When a second staff member approves the closing with evidence / Then it is closed, the applications are `closed`, and every invoice and claim is still recorded | ORG-F01.T8 | integration |
+| ORG-F01.A9 | Given an incubator, when it registers, then it can choose the type incubator | ORG-F01.T9 | API |
 
 ### ORG-F02 Members, invitations and roles
 
@@ -476,8 +477,6 @@ Policy keys. A key appears with the release of the feature that uses it:
 
 ### ORG-F07 Institution administration
 
-> **Proposed, not approved:** GAP-474 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 An institution's file is often a spreadsheet with mistakes in it. The import therefore treats the file as a proposal: check, show, confirm, and allow a way back.
 
 | Aspect | Specification |
@@ -513,6 +512,7 @@ An institution's file is often a spreadsheet with mistakes in it. The import the
 | ORG-F07.R8 | On `graduated`, `left` or `transferred`: set the end date, publish ORG-V05, end sponsored seats at the end of the paid period or after 30 days, whichever is sooner, and stop showing the person's profile data to the institution |
 | ORG-F07.R9 | Limit `faculty` to the batches they are assigned to |
 | ORG-F07.R10 | Give the student a dispute action on every field, and escalate a dispute to the owner when it is open for 30 days |
+| ORG-F07.R11 | Let an admin void a never-claimed student record with a reason and remove its personal data (GAP-474) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -523,10 +523,9 @@ An institution's file is often a spreadsheet with mistakes in it. The import the
 | ORG-F07.A5 | Given faculty of batch A, when they open a student of batch B, then the answer is 404 | ORG-F07.T5 | security |
 | ORG-F07.A6 | Given a student who graduates, when 30 days pass, then sponsored seats have ended, their account and certificates remain, and new profile changes are not visible to the institution | ORG-F07.T6 | E2E |
 | ORG-F07.A7 | Given a cell with `=HYPERLINK(...)`, when the error file is opened, then the cell is plain text | ORG-F07.T7 | security |
+| ORG-F07.A8 | Given a record created for the wrong person and not claimed, when the admin voids it, then the personal data is gone and the void is logged | ORG-F07.T8 | security |
 
 ### ORG-F08 Corporate learning
-
-> **Proposed, not approved:** GAP-468, GAP-515, GAP-521 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 Employees learn on one account for life. The design question is what the employer may see. The answer is fixed in ORG-B18 and ORG-B19, shown to the person before they start, and cannot be widened by a contract.
 
@@ -547,7 +546,7 @@ Employees learn on one account for life. The design question is what the employe
 | Validation | Up to 5,000 people per assignment (config); due date at least 1 day ahead; purpose 10 to 300 characters |
 | Errors | "You need 14 more seats. Remove people or add seats." |
 | Edge cases | Employee already has the course: LRN keeps one enrolment. The assignment is linked to it, and earlier progress is counted, only after the employee agrees. Until then the lead sees "Assigned". Course withdrawn: recipients keep access until the due date and the lead is told. Reporting option changed after start: applies only to people who have not started. Two assignments of the same course: one enrolment, both report |
-| Depends on | ORG-F03, LRN-F07, PAY-F05 |
+| Depends on | ORG-F03, LRN-F02, PAY-F05 |
 | Integrations | INT-27, INT-39, ORG-V04; consumes LRN-V02, LRN-V03, LRN-V05 (LRN-V05 leads to a private reminder to the employee, not to the employer) |
 | Screens / Data / API | ORG-S16, ORG-S17, ORG-S18 / ORG-E11 / ORG-P53, ORG-P54, ORG-P55, ORG-P56, ORG-P57 |
 
@@ -561,6 +560,9 @@ Employees learn on one account for life. The design question is what the employe
 | ORG-F08.R6 | Send reminders 7 days and 1 day before the due date and 1 day after, to the employee only |
 | ORG-F08.R7 | On departure, set unfinished recipients to `ended`, release the seat and leave completed learning with the person |
 | ORG-F08.R8 | Suppress unit totals under 10 people for viewers who are not the learning lead or the direct manager of those people |
+| ORG-F08.R9 | Define close, cancel and remove recipient for a training assignment: release unused seats, keep the employee's progress, stop reminders and tell the employee (GAP-468) |
+| ORG-F08.R10 | Let the lead accept an equivalent activity as completion of mandatory training, with a reason, as the equal alternative to the course (GAP-515) |
+| ORG-F08.R11 | Assign single courses without learning paths, and offer a path as a choice only where LRN-F07 is released (GAP-521) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -571,6 +573,9 @@ Employees learn on one account for life. The design question is what the employe
 | ORG-F08.A5 | Given an employee who leaves with one finished and one open course, when removal completes, then the certificate stays, the open course asks the person to pay to go on, and one seat is free | ORG-F08.T5 | E2E |
 | ORG-F08.A6 | Given a line manager, when they ask for the training of a person who is not their report, then the answer is 404 | ORG-F08.T6 | security |
 | ORG-F08.A7 | Given 100 people and 90 free seats, when the lead confirms, then 90 seats are taken, 10 people are listed with `no_seat` and can be retried | ORG-F08.T7 | integration |
+| ORG-F08.A8 | Given an assignment with an unfinished recipient, when the lead removes them, then the seat is free, progress stays and no reminder is sent | ORG-F08.T8 | integration |
+| ORG-F08.A9 | Given an employee who did an equivalent activity, when the lead accepts it, then the assignment is complete and records the activity | ORG-F08.T9 | API |
+| ORG-F08.A10 | Given a release without LRN-F07, when a lead creates an assignment, then a course can be assigned and no path is offered | ORG-F08.T10 | integration |
 
 ### ORG-F09 Workforce directory and skills
 
@@ -613,8 +618,6 @@ Employees learn on one account for life. The design question is what the employe
 
 ### ORG-F10 Internal mobility
 
-> **Proposed, not approved:** GAP-476 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | People can move inside the organization without risk, and leaders can plan for key roles |
@@ -644,6 +647,7 @@ Employees learn on one account for life. The design question is what the employe
 | ORG-F10.R4 | Compute fit for the employee's own eyes; reviewers get only what the employee included |
 | ORG-F10.R5 | Open an internal role to employees for the set head start of 0 to 30 days before the public post goes live |
 | ORG-F10.R6 | Keep each succession entry with author, job-related reason and review date, and log every view |
+| ORG-F10.R7 | Let either side withdraw an accepted internal move before its start date, and tell open applicants when the role is filled or closed (GAP-476) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -651,10 +655,9 @@ Employees learn on one account for life. The design question is what the employe
 | ORG-F10.A2 | Given a selected employee who has not confirmed, when the reviewer tries to inform the manager in the system, then it is refused | ORG-F10.T2 | API |
 | ORG-F10.A3 | Given a 10-day head start, when an outside visitor searches on day 5, then the role is not found | ORG-F10.T3 | integration |
 | ORG-F10.A4 | Given a succession list, when an `org_owner` who is not a viewer opens it, then the answer is 404 | ORG-F10.T4 | security |
+| ORG-F10.A5 | Given an accepted internal move not yet started, when the employee withdraws, then the role reopens and reviewers are told | ORG-F10.T5 | integration |
 
 ### ORG-F11 Organization analytics
-
-> **Proposed, not approved:** GAP-470 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -684,6 +687,7 @@ Employees learn on one account for life. The design question is what the employe
 | ORG-F11.R3 | Offer no metric or cut that uses protected characteristics, sharing refusals or private learning, and none on internal interest under the floor |
 | ORG-F11.R4 | Produce exports with the same suppression, and record who exported what |
 | ORG-F11.R5 | Refresh at least once a day and show the time |
+| ORG-F11.R6 | Show every scheduled report with its owner and recipients, let a permitted person stop it, and end or reassign it when the owner loses the role (GAP-470) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -691,6 +695,7 @@ Employees learn on one account for life. The design question is what the employe
 | ORG-F11.A2 | Given a unit analyst, when they ask for another unit, then the answer is 404 | ORG-F11.T2 | security |
 | ORG-F11.A3 | Given an export, when it is opened, then it has definitions, period and suppression notes | ORG-F11.T3 | integration |
 | ORG-F11.A4 | Given a chart, when used with a screen reader, then the same numbers are in a table | ORG-F11.T4 | accessibility |
+| ORG-F11.A5 | Given a schedule whose owner lost the role, when the role change is applied, then the report is not sent until a permitted owner takes it | ORG-F11.T5 | security |
 
 ## PAY — Commerce and finance
 
@@ -936,8 +941,6 @@ stateDiagram-v2
 
 ### PAY-F01 Product and price catalogue
 
-> **Proposed, not approved:** GAP-508 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Finance can change what is sold and for how much without a release, and every past price stays explainable |
@@ -968,6 +971,7 @@ stateDiagram-v2
 | PAY-F01.R5 | Refuse products whose grant list contains a key marked `never_sold` (PAY-B37) |
 | PAY-F01.R6 | Show on the pricing page the same amounts as checkout, with tax shown according to the country's rule |
 | PAY-F01.R7 | Keep the old price for a running subscription until notice was given and the next period starts |
+| PAY-F01.R8 | Let a seller mark a course as purchasable by organizations with a seat price and licence terms that define ORG-F08 course licences (GAP-508) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -976,6 +980,7 @@ stateDiagram-v2
 | PAY-F01.A3 | Given an active version, when any field is changed by any route, then it is refused | PAY-F01.T3 | API |
 | PAY-F01.A4 | Given two overlapping drafts approved at the same time, when both commit, then one fails | PAY-F01.T4 | integration |
 | PAY-F01.A5 | Given a product that grants a verified badge, when it is saved, then it is refused with PAY-B37 | PAY-F01.T5 | unit |
+| PAY-F01.A6 | Given a course not marked purchasable, when an organization tries to buy seats, then the purchase is refused | PAY-F01.T6 | API |
 
 ### PAY-F02 Checkout and orders
 
@@ -1065,8 +1070,6 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 
 ### PAY-F04 Subscriptions and entitlements
 
-> **Proposed, not approved:** GAP-461 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | People and organizations get exactly what their plan says, can change it any time, and are never surprised by a charge |
@@ -1100,6 +1103,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F04.R8 | Retry a failed renewal on days 1, 3, 7 and 14, keep access until then, and stop retrying at once when the bank says that the method is closed |
 | PAY-F04.R9 | Publish PAY-V03 on each change, and make new limits effective in all domains within 60 seconds |
 | PAY-F04.R10 | Keep access to a person's own data, export, applications, credentials and safety tools in every state, including after non-payment |
+| PAY-F04.R11 | End the subscription, revoke the recurring debit approval and stop further charges when a plan payment is refunded in full or lost in a dispute (GAP-461) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1110,6 +1114,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F04.A5 | Given a trial without a decision, when it ends, then no charge exists and the plan is free | PAY-F04.T5 | integration |
 | PAY-F04.A6 | Given a renewal whose notice failed on every channel, when the renewal date comes, then no charge is made | PAY-F04.T6 | integration |
 | PAY-F04.A7 | Given a person whose plan ended for non-payment, when they export their data or withdraw an application, then it works | PAY-F04.T7 | E2E |
+| PAY-F04.A8 | Given a plan whose last charge was refunded in full, when the next renewal date arrives, then no charge is made | PAY-F04.T8 | integration |
 
 ### PAY-F05 Organization billing
 
@@ -1294,8 +1299,6 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 
 ### PAY-F09 Invoices and tax documents
 
-> **Proposed, not approved:** GAP-478 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
-
 | Aspect | Specification |
 | --- | --- |
 | Objective | Each buyer and seller gets the document that their country asks for, correct the first time |
@@ -1328,6 +1331,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F09.R7 | Produce documents as tagged, readable PDF and as structured data |
 | PAY-F09.R8 | Let the buyer ask within 30 days (config) of issue for a corrected document, and then issue a full credit note and a new linked document without moving money or changing a ledger balance (pending tax adviser confirmation, OD-14) |
 | PAY-F09.R9 | Store each tax certificate against its invoice, and refuse one that names no invoice or an amount above what is unpaid |
+| PAY-F09.R10 | Keep an unmatched or excess bank transfer in a queue with a 10 working day deadline (config; pending finance confirmation), let finance allocate, return or hold it as customer credit, and tell the customer (GAP-478) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1338,6 +1342,7 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F09.A5 | Given a seller, when they open another seller's document, then the answer is 404 | PAY-F09.T5 | security |
 | PAY-F09.A6 | Given a wrong tax number, when a correction is accepted, then the original is `credited`, the new document is linked and the ledger change is zero. | PAY-F09.T6 | integration |
 | PAY-F09.A7 | Given a tax certificate that names no invoice, when it is uploaded, then it is refused. | PAY-F09.T7 | API |
+| PAY-F09.A8 | Given a transfer above the invoice amount, when it is received, then it appears in the queue and the customer is told | PAY-F09.T8 | integration |
 
 ### PAY-F10 Ledger, reconciliation and reporting
 
