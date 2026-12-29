@@ -1016,6 +1016,8 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 
 ### FRL-F04 Contracts and milestones
 
+> **Proposed, not approved:** GAP-445 sets what a restricted party can still do, and when timers pause. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Give both parties one agreed scope, a visible path from delivery to acceptance and a fair answer when either is late |

@@ -337,6 +337,8 @@ Reporting must take less than a minute and must not ask the reporter to know the
 
 ### TRS-F02 Moderation cases
 
+> **Proposed, not approved:** GAP-443 adds child-safety and emergency disclosure, and GAP-445 rights under a restriction. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | One fair, timely and explained decision for each concern |

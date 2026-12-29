@@ -171,6 +171,8 @@ Enterprise sign-in connection: `draft` → `testing` → `active` → `disabled`
 
 ### IDN-F01 Registration and age gate
 
+> **Proposed, not approved:** GAP-444 adds a review for suspected under-age accounts. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
+
 The age question comes first because the platform then holds no contact detail of a child it must refuse. The page does not say which age is accepted before the date is entered.
 
 | Aspect | Specification |
@@ -217,6 +219,8 @@ The age question comes first because the platform then holds no contact detail o
 | IDN-F01.A7 | Given only a keyboard and a screen reader, when the person registers, then every step, error and code field can be completed | IDN-F01.T7 | accessibility |
 
 ### IDN-F02 Sign-in and sessions
+
+> **Proposed, not approved:** GAP-441 adds protection against recycled or swapped phone numbers. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -555,6 +559,8 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F08.A10 | Given a payout dispute open for 30 days, when staff approve partial erasure, then only the named payment records stay and the person sees the reason and end date | IDN-F08.T10 | integration |
 
 ### IDN-F09 Guardian-linked accounts
+
+> **Proposed, not approved:** GAP-442 adds teen confirmation and cancellation, and a "This isn't me" answer. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
 
 The teen starts the process, or a guardian sends the teen a link. In both cases both sides must act, so that neither is signed up by the other. The platform checks that the guardian is an identifiable adult. It records the stated relationship and does not claim to prove parenthood.
 
