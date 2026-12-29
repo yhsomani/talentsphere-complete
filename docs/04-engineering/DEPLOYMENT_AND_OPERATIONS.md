@@ -507,3 +507,56 @@ One list for trust and law. Each line needs an owner and proof; the binding rule
 - [ ] Dispute cases have staff, time limits and a second reviewer
 - [ ] For each country: law, tax, storage region, language, payment, moderation and support entries are complete and approved by the owner
 - [ ] A regional cell, if needed, was recovered on its own in a drill
+
+## 18. Evidence for the open release blockers
+
+This section says what to run and what to record for GitHub issues #44 to #47. It proves nothing by itself: each line stays open until a named person has done it on the named system and linked the proof. Keep secrets, tokens, addresses of real people and message contents out of the record.
+
+Every record names the date, the operator, the environment, the `main` commit and the result.
+
+### #44 Email delivery
+
+1. Create the Brevo sender and add SPF, DKIM and DMARC for the sending domain at the DNS host.
+2. Set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`, `EMAIL_FROM` and an HTTPS `APP_URL` in the staging secret store.
+3. Run [the smoke check](../../deploy/oracle/smoke.sh), then the test send it prints.
+4. With test mailboxes, receive a work-email verification, a referee request and a password reset. Open each link once, then again and after it expires: the second and third tries must be refused.
+5. Make the provider reject a send and confirm that operators see the failure and the retries.
+6. Stop the worker between the send and the job acknowledgement and record whether the message arrives twice.
+
+Record also: received date for each of the three messages, and the SPF, DKIM and DMARC results from the message headers.
+
+### #45 Privacy, legal and erasure
+
+1. Counsel approves the Privacy Policy and Terms. Record the version and the public address.
+2. The owner records the operator's legal name and the privacy and security inboxes; send one test message to each and record who received it.
+3. The owner and counsel decide what happens to organization-owned records, records shared by several people and backup copies.
+4. On staging, request erasure, cancel it, request it again, let it run, and interrupt one run. Check the status shown at each step.
+5. Compare the export and the erasure with every table and file store that holds the test person's data.
+6. Restore a backup taken before the erasure and confirm the person is erased again ([recovery](../../deploy/oracle/RECOVERY.md)).
+
+Record also: the approved retention periods and backup expiry. Do not claim deletion from backups without the evidence of step 6 and the expiry rule.
+
+### #46 Migration rehearsal on a populated copy
+
+The owner names and authorizes the source backup first. Use an isolated copy only; never point these commands at production.
+
+1. Restore the backup into the isolated database and record its date and PostgreSQL version.
+2. `DATABASE_URL=<copy> node scripts/release-preflight.mjs --mode=pre-00043`. Settle each reported collision by an approved rule before going on.
+3. Count the rows of every table.
+4. `DATABASE_URL=<copy> node scripts/migrate.mjs`. It applies every pending migration, not only 00043; record the list and the checksum of `00043_core_persistence_alignment.sql`.
+5. Run it a second time: it must apply nothing.
+6. `DATABASE_URL=<copy> node scripts/release-preflight.mjs --mode=schema`, count the rows again and explain every difference.
+7. Start the application on the copy and run the smoke journeys.
+8. Restore the source backup again to show the way back, or record the reviewed fix-forward plan.
+
+### #47 Oracle staging and recovery
+
+Follow the [host preparation and deployment](../../deploy/oracle/README.md) and the [full recovery drill](../../deploy/oracle/RECOVERY.md).
+
+1. `bash deploy/oracle/smoke.sh` passes on the host.
+2. Stop the worker and confirm that a monitored alert arrives for the stale heartbeat.
+3. Start a second API against the same database and record that it is refused.
+4. Restore database and files on a spare host and time each step against the recovery targets.
+5. Return to the previous version and record how long it took.
+
+Record also: restore time and data lost, in the table in `RECOVERY.md`.
