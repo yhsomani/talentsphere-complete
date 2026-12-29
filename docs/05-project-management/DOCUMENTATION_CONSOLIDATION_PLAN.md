@@ -43,7 +43,7 @@ The owner asked the agent to decide where possible. Each can be reversed.
 | 4 | Split each `SPEC.md`: shared rules stay, one file per feature in `spec/` | Done |
 | 5 | Retire the repeated parts of `FLOWS.md` after keeping every branch that the screen text does not state | Done |
 | 6 | Fold unique items from `specs/` into their owners, then remove the old planning files | Done |
-| 7 | Generate the screen inventory and traceability tables by script | Next |
+| 7 | Generate the screen inventory and traceability tables by script | Done for the screen inventory; the traceability matrix stays hand-written |
 
 ## 5. Open findings
 
