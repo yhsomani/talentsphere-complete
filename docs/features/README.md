@@ -3,6 +3,8 @@
 One folder per module. To work on a feature, open its module folder and read only that
 feature's section in `SPEC.md`, then follow its screen, data and operation IDs.
 
+Each module's `SPEC.md` holds its domain rules and life cycles and lists one file per feature under `spec/`.
+
 | Module | Domain codes | Features | Files |
 | --- | --- | --- | --- |
 | Early careers, freelance and ventures | CAM, FRL, VEN | 22 | [Spec](campus-freelance-ventures/SPEC.md) · [Screens](campus-freelance-ventures/SCREENS.md) · [Flows](campus-freelance-ventures/FLOWS.md) · [API](campus-freelance-ventures/API.md) · [Data](campus-freelance-ventures/DATA.md) · [Backlog](campus-freelance-ventures/BACKLOG.md) |

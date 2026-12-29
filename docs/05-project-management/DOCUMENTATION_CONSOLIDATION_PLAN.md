@@ -15,7 +15,7 @@ The owner asked the agent to decide where possible. Each can be reversed.
 
 | Choice | Reason |
 | --- | --- |
-| A folder of six files per module, not one `SPEC.md` | One file would be 59,000 to 79,000 words; a task about one feature needs about 3,000 |
+| A folder per module, with one file per feature under `spec/`, not one `SPEC.md` | One file would be 59,000 to 79,000 words; a task about one feature needs about 3,000 |
 | `core/` documents are short maps that link to the owners | The architecture documents alone are about 90,000 words; merging them recreates the problem |
 | Access control, security, integrations, data, design system, accessibility and UX stay standalone | Each is a focused subject with its own readers |
 | Business model, competitive strategy and journeys stay outside the six core documents | None of the six owns them |
@@ -40,8 +40,8 @@ The owner asked the agent to decide where possible. Each can be reversed.
 | 1 | One folder per module; links and validator follow; stale traceability ranges repaired | Done |
 | 2 | Restore the `ADR-nnn` decisions that code and documents still cite, from `git show 044f6bbd^:docs/engineering/DECISIONS.md`, [history file](../governance/DECISIONS.md) | Done |
 | 3 | Write the six [core maps](../core/PRODUCT.md) | Done |
-| 4 | Split each `SPEC.md` into shared rules and one file per feature | Next; needs the integrity script to accept a module index |
-| 5 | Retire the repeated parts of `FLOWS.md` after keeping every branch that the screen text does not state | Planned |
+| 4 | Split each `SPEC.md`: shared rules stay, one file per feature in `spec/` | Done |
+| 5 | Retire the repeated parts of `FLOWS.md` after keeping every branch that the screen text does not state | Next |
 | 6 | Fold unique items from `specs/` into their owners, then remove the old planning files | Planned |
 | 7 | Generate the screen inventory and traceability tables by script | Waits for the owner decision on generated indexes (`OD-A11`) |
 

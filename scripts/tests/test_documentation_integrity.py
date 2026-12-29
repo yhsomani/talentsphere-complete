@@ -47,6 +47,25 @@ class DocumentationIntegrityTests(unittest.TestCase):
             self.assertTrue(any("not linked from docs/INDEX.md" in error
                                 for error in report["errors"]))
 
+    def test_module_spec_indexes_only_its_own_feature_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "docs/features/sample/spec").mkdir(parents=True)
+            (root / "docs/INDEX.md").write_text(
+                "[Sample](features/sample/SPEC.md)\n", encoding="utf-8"
+            )
+            spec = root / "docs/features/sample/SPEC.md"
+            spec.write_text("[F01](spec/LRN-F01.md) [other](DATA.md)\n", encoding="utf-8")
+            files = [spec]
+            for name in ("spec/LRN-F01.md", "spec/LRN-F02.md", "DATA.md"):
+                path = spec.parent / name
+                path.write_text("# x\n", encoding="utf-8")
+                files.append(path)
+            self.assertEqual(
+                unindexed_documents(root, files),
+                ["docs/features/sample/DATA.md", "docs/features/sample/spec/LRN-F02.md"],
+            )
+
     def test_index_link_with_an_anchor_counts_and_history_needs_no_entry(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
