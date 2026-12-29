@@ -385,6 +385,8 @@ Policy keys. A key appears with the release of the feature that uses it:
 
 ### ORG-F05 Organization verification
 
+> **Proposed, not approved:** GAP-446 limits an organization while a check caused by a takeover signal is open. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | People can trust that an employer or issuer exists and that the people acting for it are allowed to |
