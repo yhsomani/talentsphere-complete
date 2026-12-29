@@ -1,6 +1,6 @@
 # Business model
 
-This file owns how TalentSphere earns, what stays free, the structure of plans and commissions, the unit economics and the financial controls behind a pricing decision. The business case is in the [BRD](BRD.md), market evidence in the [competitive strategy](COMPETITIVE_STRATEGY.md), and the exact behaviour of prices, orders, refunds and payouts in the [commerce features](features/organizations-commerce.md).
+This file owns how TalentSphere earns, what stays free, the structure of plans and commissions, the unit economics and the financial controls behind a pricing decision. The business case is in the [BRD](BRD.md), market evidence in the [competitive strategy](COMPETITIVE_STRATEGY.md), and the exact behaviour of prices, orders, refunds and payouts in the [commerce features](../features/organizations-commerce/SPEC.md).
 
 ## 1. Status and limits
 

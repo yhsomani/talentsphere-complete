@@ -9,7 +9,7 @@ This guide is for product owners, designers, architects, engineers, QA, security
 3. [Platform Specification](./spec.md) — cross-domain outcomes and acceptance.
 4. [BRD](../../docs/01-product/BRD.md) and [PRD](../../docs/01-product/PRD.md) — business and product definition.
 5. [Feature Catalogue](../../docs/01-product/FEATURE_CATALOG.md) — domain and feature identities, scope, priority, and release.
-6. The relevant detailed feature file under [docs/01-product/features/](../../docs/01-product/features/).
+6. The relevant detailed feature file under [feature modules](../../docs/features/README.md).
 7. Relevant data, API, integration, security, screen, testing, operations, roadmap, and traceability owners listed in [docs/INDEX.md](../../docs/INDEX.md).
 
 ## For a bounded feature change

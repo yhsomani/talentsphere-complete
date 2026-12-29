@@ -7,7 +7,7 @@
 **Product authority:** [SSOT.md](../../SSOT.md)  
 **Business requirements:** [BRD](../../docs/01-product/BRD.md)  
 **Detailed product requirements:** [PRD](../../docs/01-product/PRD.md)  
-**Feature definitions:** [Feature catalogue](../../docs/01-product/FEATURE_CATALOG.md) and [nine domain feature specifications](../../docs/01-product/features/)
+**Feature definitions:** [Feature catalogue](../../docs/01-product/FEATURE_CATALOG.md) and [nine domain feature specifications](../../docs/features/)
 
 ## 1. Product outcome
 
@@ -65,15 +65,15 @@ The product catalogue defines the complete intended product scope across 22 doma
 
 | Domain group                            | Domains            | Canonical detailed specification                                                                    |
 | --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
-| Identity and profile                    | IDN, PRO           | [identity-profile.md](../../docs/01-product/features/identity-profile.md)                           |
-| Skills, assessment, credentials         | SKL, ASM, CRD      | [skills-assessment-credentials.md](../../docs/01-product/features/skills-assessment-credentials.md) |
-| Learning                                | LRN                | [learning.md](../../docs/01-product/features/learning.md)                                           |
-| Network, messaging, communities, events | SOC, MSG, COM, EVT | [social-community-events.md](../../docs/01-product/features/social-community-events.md)             |
-| Jobs and recruitment                    | JOB, REC           | [jobs-recruitment.md](../../docs/01-product/features/jobs-recruitment.md)                           |
-| Campus, freelance, ventures             | CAM, FRL, VEN      | [campus-freelance-ventures.md](../../docs/01-product/features/campus-freelance-ventures.md)         |
-| Portfolio, career, mentorship           | PRJ, CAR, MNT      | [portfolio-career-mentorship.md](../../docs/01-product/features/portfolio-career-mentorship.md)     |
-| Organizations and commerce              | ORG, PAY           | [organizations-commerce.md](../../docs/01-product/features/organizations-commerce.md)               |
-| Trust and platform                      | TRS, PLT           | [trust-platform.md](../../docs/01-product/features/trust-platform.md)                               |
+| Identity and profile                    | IDN, PRO           | [identity-profile.md](../../docs/features/identity-profile/SPEC.md)                           |
+| Skills, assessment, credentials         | SKL, ASM, CRD      | [skills-assessment-credentials.md](../../docs/features/skills-assessment-credentials/SPEC.md) |
+| Learning                                | LRN                | [learning.md](../../docs/features/learning/SPEC.md)                                           |
+| Network, messaging, communities, events | SOC, MSG, COM, EVT | [social-community-events.md](../../docs/features/social-community-events/SPEC.md)             |
+| Jobs and recruitment                    | JOB, REC           | [jobs-recruitment.md](../../docs/features/jobs-recruitment/SPEC.md)                           |
+| Campus, freelance, ventures             | CAM, FRL, VEN      | [campus-freelance-ventures.md](../../docs/features/campus-freelance-ventures/SPEC.md)         |
+| Portfolio, career, mentorship           | PRJ, CAR, MNT      | [portfolio-career-mentorship.md](../../docs/features/portfolio-career-mentorship/SPEC.md)     |
+| Organizations and commerce              | ORG, PAY           | [organizations-commerce.md](../../docs/features/organizations-commerce/SPEC.md)               |
+| Trust and platform                      | TRS, PLT           | [trust-platform.md](../../docs/features/trust-platform/SPEC.md)                               |
 
 The roadmap and priorities are controlled by [Implementation Roadmap](../../docs/05-project-management/IMPLEMENTATION_ROADMAP.md). The accepted owner decisions OD-A01 to OD-A03 are recorded in the [Decision Register](../../docs/00-governance/DECISION_REGISTER.md). Other assumptions and launch gates remain open until formally decided.
 
@@ -187,14 +187,14 @@ As platform staff, I need least-privilege administration, auditable configuratio
 | TS-PLAT-004 | The product MUST enforce explicit, purpose-bound visibility and sharing choices for personal information.                                        | [Security specification](../../docs/02-architecture/SECURITY_SPECIFICATION.md)         |
 | TS-PLAT-005 | The product MUST prevent payment, subscription, sponsorship, or promotion from changing evidence strength, verification, reviews, or hiring fit. | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                              |
 | TS-PLAT-006 | The product MUST make consequential decisions about people attributable to an authorized human and provide a contest route.                      | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                              |
-| TS-PLAT-007 | The product MUST provide coherent learning, practice, assessment, feedback, credential, and evidence lifecycles.                                 | [Learning feature specifications](../../docs/01-product/features/learning.md)          |
-| TS-PLAT-008 | The product MUST provide legitimate job publishing, candidate-controlled applications, transparent status, and human-led hiring workflows.       | [Jobs and recruitment](../../docs/01-product/features/jobs-recruitment.md)             |
-| TS-PLAT-009 | The product MUST support organization verification, membership, delegation, and tenant-scoped administration.                                    | [Organizations and commerce](../../docs/01-product/features/organizations-commerce.md) |
-| TS-PLAT-010 | The product MUST process orders, payments, refunds, ledger entries, and payouts using provider-confirmed, idempotent state transitions.          | [Organizations and commerce](../../docs/01-product/features/organizations-commerce.md) |
+| TS-PLAT-007 | The product MUST provide coherent learning, practice, assessment, feedback, credential, and evidence lifecycles.                                 | [Learning feature specifications](../../docs/features/learning/SPEC.md)          |
+| TS-PLAT-008 | The product MUST provide legitimate job publishing, candidate-controlled applications, transparent status, and human-led hiring workflows.       | [Jobs and recruitment](../../docs/features/jobs-recruitment/SPEC.md)             |
+| TS-PLAT-009 | The product MUST support organization verification, membership, delegation, and tenant-scoped administration.                                    | [Organizations and commerce](../../docs/features/organizations-commerce/SPEC.md) |
+| TS-PLAT-010 | The product MUST process orders, payments, refunds, ledger entries, and payouts using provider-confirmed, idempotent state transitions.          | [Organizations and commerce](../../docs/features/organizations-commerce/SPEC.md) |
 | TS-PLAT-011 | The product MUST support export, correction, consent withdrawal, retention, and erasure across relevant domains and processors.                  | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md)                   |
 | TS-PLAT-012 | The product MUST provide accessible, responsive, low-bandwidth experiences and define all meaningful UI states.                                  | [UX and accessibility](../../docs/03-experience/UX_SPECIFICATION.md)                   |
-| TS-PLAT-013 | The product MUST make search, notifications, recommendations, and AI assistance explainable, controllable, and non-coercive.                     | [Trust and platform](../../docs/01-product/features/trust-platform.md)                 |
-| TS-PLAT-014 | The product MUST provide auditable moderation, support, appeals, incident handling, and privileged administration.                               | [Trust and platform](../../docs/01-product/features/trust-platform.md)                 |
+| TS-PLAT-013 | The product MUST make search, notifications, recommendations, and AI assistance explainable, controllable, and non-coercive.                     | [Trust and platform](../../docs/features/trust-platform/SPEC.md)                 |
+| TS-PLAT-014 | The product MUST provide auditable moderation, support, appeals, incident handling, and privileged administration.                               | [Trust and platform](../../docs/features/trust-platform/SPEC.md)                 |
 | TS-PLAT-015 | The product MUST provide privacy-preserving analytics with defined populations, periods, source data, and suppression rules.                     | [Non-functional requirements](../../docs/01-product/NFR.md)                            |
 
 ## 8. Cross-cutting quality requirements

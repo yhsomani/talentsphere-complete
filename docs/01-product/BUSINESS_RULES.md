@@ -1,6 +1,6 @@
 # Business rules
 
-This file owns the rules that bind every domain. Rules for one domain (`LRN-B01`, `REC-B04`) stand with its features in the [feature specifications](features/). A domain rule may be stricter than a general rule, never looser. Where a rule holds a number marked (config), staff can change it under TRS-F07 with a second person's approval.
+This file owns the rules that bind every domain. Rules for one domain (`LRN-B01`, `REC-B04`) stand with its features in the [feature specifications](../features/README.md). A domain rule may be stricter than a general rule, never looser. Where a rule holds a number marked (config), staff can change it under TRS-F07 with a second person's approval.
 
 ## 1. People and consent
 

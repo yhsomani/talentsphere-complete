@@ -26,13 +26,13 @@ SOURCES = {
 # definition (a heading or the first cell of a row), never a mention.
 FAMILIES = {
     "features": ("docs/01-product/FEATURE_CATALOG.md", r"^\| ([A-Z]{3}-F\d{2}) \|"),
-    "specifications": ("docs/01-product/features/*.md", r"^### ([A-Z]{3}-F\d{2})\b"),
-    "domain_rules": ("docs/01-product/features/*.md", r"^\| ([A-Z]{3}-B\d{2}) \|"),
+    "specifications": ("docs/features/*/SPEC.md", r"^### ([A-Z]{3}-F\d{2})\b"),
+    "domain_rules": ("docs/features/*/SPEC.md", r"^\| ([A-Z]{3}-B\d{2}) \|"),
     "general_rules": (SOURCES["general_rules"], r"^\| (GEN-B\d{2}) \|"),
-    "entities": ("docs/02-architecture/data/*.md", r"^### ([A-Z]{3}-E\d{2})\b"),
-    "operations": ("docs/02-architecture/api/*.md", r"^\| ([A-Z]{3}-P\d{2}) \|"),
-    "screens": ("docs/03-experience/screens/*.md", r"^### ([A-Z]{3}-S\d{2})\b"),
-    "tasks": ("docs/05-project-management/backlog/*.md", r"^\| ([A-Z]{3}-W\d{2}) \|"),
+    "entities": ("docs/features/*/DATA.md", r"^### ([A-Z]{3}-E\d{2})\b"),
+    "operations": ("docs/features/*/API.md", r"^\| ([A-Z]{3}-P\d{2}) \|"),
+    "screens": ("docs/features/*/SCREENS.md", r"^### ([A-Z]{3}-S\d{2})\b"),
+    "tasks": ("docs/features/*/BACKLOG.md", r"^\| ([A-Z]{3}-W\d{2}) \|"),
     "risks": (SOURCES["risks"], r"^\| (RSK-\d{2}) \|"),
     "open_decisions": (SOURCES["risks"], r"^\| (OD-\d{2}) \|"),
 }
@@ -250,7 +250,7 @@ def missing_controlled_terms(markdown: str) -> list[str]:
 
 def business_rule_definitions(root: Path) -> list[tuple[str, str, str]]:
     """Return (ID, normalized rule text, source path) from canonical rule owners."""
-    paths = [root / SOURCES["general_rules"], *sorted((root / "docs/01-product/features").glob("*.md"))]
+    paths = [root / SOURCES["general_rules"], *sorted((root / "docs/features").glob("*/SPEC.md"))]
     definitions: list[tuple[str, str, str]] = []
     pattern = re.compile(r"^\|\s*((?:GEN|[A-Z]{3})-B\d{2})\s*\|\s*([^|]+?)\s*\|", re.M)
     for path in paths:
@@ -281,7 +281,7 @@ def requirement_completeness(root: Path) -> dict[str, Any]:
     findings: list[dict[str, str]] = []
     totals = {"features": 0, "with_requirements": 0, "with_acceptance": 0, "with_test_links": 0}
     heading = re.compile(r"^### ([A-Z]{3}-F\d{2})\b", re.M)
-    for path in sorted((root / "docs/01-product/features").glob("*.md")):
+    for path in sorted((root / "docs/features").glob("*/SPEC.md")):
         try:
             content = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):

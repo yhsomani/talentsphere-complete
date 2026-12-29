@@ -1,6 +1,6 @@
 # User journeys
 
-This file owns the end-to-end journeys that the product must support. A journey follows one person across domains, from a real situation to a result. It is the test of whether features fit together. Feature behaviour is in the [feature files](features/), screens in the [screen specifications](../03-experience/SCREEN_SPECIFICATIONS.md), and patterns in the [UX specification](../03-experience/UX_SPECIFICATION.md).
+This file owns the end-to-end journeys that the product must support. A journey follows one person across domains, from a real situation to a result. It is the test of whether features fit together. Feature behaviour is in the [feature files](../features/README.md), screens in the [screen specifications](../03-experience/SCREEN_SPECIFICATIONS.md), and patterns in the [UX specification](../03-experience/UX_SPECIFICATION.md).
 
 The people below are examples used for design. They are not research subjects, and no behaviour described here has been observed yet.
 

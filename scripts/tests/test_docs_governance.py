@@ -113,8 +113,8 @@ class HelperTests(unittest.TestCase):
     def test_duplicate_rule_wording_is_reported_as_a_review_candidate(self):
         definitions = [
             ("GEN-B01", "same normalized rule text", "docs/01-product/BUSINESS_RULES.md"),
-            ("LRN-B02", "same normalized rule text", "docs/01-product/features/learning.md"),
-            ("JOB-B03", "different rule text", "docs/01-product/features/jobs-recruitment.md"),
+            ("LRN-B02", "same normalized rule text", "docs/features/learning/SPEC.md"),
+            ("JOB-B03", "different rule text", "docs/features/jobs-recruitment/SPEC.md"),
         ]
         candidates = duplicate_rule_text_candidates(definitions)
         self.assertEqual(len(candidates), 1)
@@ -126,9 +126,9 @@ class HelperTests(unittest.TestCase):
     def test_requirement_completeness_reports_missing_acceptance_test_links(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            feature_dir = root / "docs/01-product/features"
+            feature_dir = root / "docs/features/sample"
             feature_dir.mkdir(parents=True)
-            (feature_dir / "sample.md").write_text(
+            (feature_dir / "SPEC.md").write_text(
                 "### LRN-F01 Complete\n"
                 "| ID | Requirement |\n| --- | --- |\n| LRN-F01.R1 | Must work |\n"
                 "| LRN-F01.A1 | Given X, when Y, then Z | LRN-F01.T1 | unit |\n"

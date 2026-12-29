@@ -1,6 +1,6 @@
 # Test strategy
 
-This file owns how requirements are verified: levels, environments, data, gates, and the scenario sets that every feature and integration must cover. Tests for a feature (`LRN-F03.T1`) are listed beside its acceptance criteria in the [feature specifications](../01-product/features/); tests for an integration (`INT-04.T1`) in the [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md); tests for shared behaviour (`FR-01.T1`) in the [functional requirements](../01-product/FRD.md). No test exists yet. Results are never recorded in this blueprint.
+This file owns how requirements are verified: levels, environments, data, gates, and the scenario sets that every feature and integration must cover. Tests for a feature (`LRN-F03.T1`) are listed beside its acceptance criteria in the [feature specifications](../features/README.md); tests for an integration (`INT-04.T1`) in the [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md); tests for shared behaviour (`FR-01.T1`) in the [functional requirements](../01-product/FRD.md). No test exists yet. Results are never recorded in this blueprint.
 
 ## 1. Principles
 

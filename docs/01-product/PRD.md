@@ -82,15 +82,15 @@ The product has 22 domains and 214 features. The [catalogue](FEATURE_CATALOG.md)
 
 | Group | Domains | Specification |
 | --- | --- | --- |
-| Identity and profile | IDN, PRO | [features](features/identity-profile.md) |
-| Skills, assessment, credentials | SKL, ASM, CRD | [features](features/skills-assessment-credentials.md) |
-| Learning | LRN | [features](features/learning.md) |
-| Network, messaging, communities, events | SOC, MSG, COM, EVT | [features](features/social-community-events.md) |
-| Jobs and recruitment | JOB, REC | [features](features/jobs-recruitment.md) |
-| Campus, freelance, ventures | CAM, FRL, VEN | [features](features/campus-freelance-ventures.md) |
-| Portfolio, career, mentorship | PRJ, CAR, MNT | [features](features/portfolio-career-mentorship.md) |
-| Organizations and commerce | ORG, PAY | [features](features/organizations-commerce.md) |
-| Trust and platform | TRS, PLT | [features](features/trust-platform.md) |
+| Identity and profile | IDN, PRO | [features](../features/identity-profile/SPEC.md) |
+| Skills, assessment, credentials | SKL, ASM, CRD | [features](../features/skills-assessment-credentials/SPEC.md) |
+| Learning | LRN | [features](../features/learning/SPEC.md) |
+| Network, messaging, communities, events | SOC, MSG, COM, EVT | [features](../features/social-community-events/SPEC.md) |
+| Jobs and recruitment | JOB, REC | [features](../features/jobs-recruitment/SPEC.md) |
+| Campus, freelance, ventures | CAM, FRL, VEN | [features](../features/campus-freelance-ventures/SPEC.md) |
+| Portfolio, career, mentorship | PRJ, CAR, MNT | [features](../features/portfolio-career-mentorship/SPEC.md) |
+| Organizations and commerce | ORG, PAY | [features](../features/organizations-commerce/SPEC.md) |
+| Trust and platform | TRS, PLT | [features](../features/trust-platform/SPEC.md) |
 
 **How a feature is specified.** Each entry holds the requirement ID, objective, users, user story, preconditions, trigger, main and alternative flows, result, rules, input, output, permissions, validation, errors, edge cases, dependencies, integrations, screens, data, operations, acceptance criteria and tests. Behaviour that holds everywhere is written once in the [functional requirements](FRD.md); quality targets are in the [non-functional requirements](NFR.md).
 
@@ -126,7 +126,7 @@ One search box covers people, skills, jobs, courses, organizations, events, comm
 
 ### 6.5 Recommendations and fit
 
-A fit explanation has four parts: what matches (with evidence level), what is missing, what is unknown, and what the person or recruiter can do. It has no total. Order in a discovery list for seekers is explained by named factors; applicant/candidate lists for recruiters are never sorted by computed fit (`FR-15`). Fit is advice in both directions, and its rules are open to challenge under JOB-B and REC-B rules and [TRS-F03](features/trust-platform.md).
+A fit explanation has four parts: what matches (with evidence level), what is missing, what is unknown, and what the person or recruiter can do. It has no total. Order in a discovery list for seekers is explained by named factors; applicant/candidate lists for recruiters are never sorted by computed fit (`FR-15`). Fit is advice in both directions, and its rules are open to challenge under JOB-B and REC-B rules and [TRS-F03](../features/trust-platform/SPEC.md).
 
 ### 6.6 Notifications
 

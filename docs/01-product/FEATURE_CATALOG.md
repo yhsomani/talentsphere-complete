@@ -1,6 +1,6 @@
 # Feature catalogue
 
-This file owns the identity of every product domain and feature: its ID, purpose, users, release and dependencies. The behaviour of each feature is in the domain group's file under [features/](features/). Nothing here is built; every row is a proposed requirement.
+This file owns the identity of every product domain and feature: its ID, purpose, users, release and dependencies. The behaviour of each feature is in the domain group's file under [features/](../features/README.md). Nothing here is built; every row is a proposed requirement.
 
 ## How to read it
 
@@ -22,28 +22,28 @@ This file owns the identity of every product domain and feature: its ID, purpose
 
 | Code | Domain | Purpose | Specification |
 | --- | --- | --- | --- |
-| IDN | Identity and access | Who someone is, how they sign in, what they may do and what they agreed to | [identity-profile](features/identity-profile.md) |
-| PRO | Professional profile | One professional identity, many controlled views of it | [identity-profile](features/identity-profile.md) |
-| SKL | Skills and evidence | The shared skill language and the proof behind each skill | [skills-assessment-credentials](features/skills-assessment-credentials.md) |
-| ASM | Assessment and practice | Practice, exams and evaluation, including isolated code execution | [skills-assessment-credentials](features/skills-assessment-credentials.md) |
-| CRD | Credentials and verification | Issue, check, share and revoke claims | [skills-assessment-credentials](features/skills-assessment-credentials.md) |
-| LRN | Learning | Courses, programmes, cohorts and teaching | [learning](features/learning.md) |
-| SOC | Professional network | Connections, feed and publishing | [social-community-events](features/social-community-events.md) |
-| MSG | Messaging | Private conversations with consent and safety | [social-community-events](features/social-community-events.md) |
-| COM | Communities | Groups, forums and shared knowledge | [social-community-events](features/social-community-events.md) |
-| EVT | Events and competitions | Webinars, fairs, hackathons and contests | [social-community-events](features/social-community-events.md) |
-| JOB | Job marketplace | Publish, find and apply to work | [jobs-recruitment](features/jobs-recruitment.md) |
-| REC | Recruitment | Employer hiring from requisition to accepted offer | [jobs-recruitment](features/jobs-recruitment.md) |
-| CAM | Early careers and campus | Internships, apprenticeships and campus placement | [campus-freelance-ventures](features/campus-freelance-ventures.md) |
-| FRL | Freelance and services | Independent work with milestones and protected payment | [campus-freelance-ventures](features/campus-freelance-ventures.md) |
-| VEN | Ventures | Support for people who start something | [campus-freelance-ventures](features/campus-freelance-ventures.md) |
-| PRJ | Projects and portfolio | Work that can be shown and checked | [portfolio-career-mentorship](features/portfolio-career-mentorship.md) |
-| CAR | Career development | Goals, gaps, plans and next steps | [portfolio-career-mentorship](features/portfolio-career-mentorship.md) |
-| MNT | Mentorship and guidance | Human help, booked and accountable | [portfolio-career-mentorship](features/portfolio-career-mentorship.md) |
-| ORG | Organizations and institutions | Workspaces, people, departments, programmes and workforce | [organizations-commerce](features/organizations-commerce.md) |
-| PAY | Commerce and finance | Prices, orders, subscriptions, payouts and books | [organizations-commerce](features/organizations-commerce.md) |
-| TRS | Trust, safety and administration | Keep the platform honest and governed | [trust-platform](features/trust-platform.md) |
-| PLT | Platform services | Notifications, search, recommendations, files, AI, analytics, integrations | [trust-platform](features/trust-platform.md) |
+| IDN | Identity and access | Who someone is, how they sign in, what they may do and what they agreed to | [identity-profile](../features/identity-profile/SPEC.md) |
+| PRO | Professional profile | One professional identity, many controlled views of it | [identity-profile](../features/identity-profile/SPEC.md) |
+| SKL | Skills and evidence | The shared skill language and the proof behind each skill | [skills-assessment-credentials](../features/skills-assessment-credentials/SPEC.md) |
+| ASM | Assessment and practice | Practice, exams and evaluation, including isolated code execution | [skills-assessment-credentials](../features/skills-assessment-credentials/SPEC.md) |
+| CRD | Credentials and verification | Issue, check, share and revoke claims | [skills-assessment-credentials](../features/skills-assessment-credentials/SPEC.md) |
+| LRN | Learning | Courses, programmes, cohorts and teaching | [learning](../features/learning/SPEC.md) |
+| SOC | Professional network | Connections, feed and publishing | [social-community-events](../features/social-community-events/SPEC.md) |
+| MSG | Messaging | Private conversations with consent and safety | [social-community-events](../features/social-community-events/SPEC.md) |
+| COM | Communities | Groups, forums and shared knowledge | [social-community-events](../features/social-community-events/SPEC.md) |
+| EVT | Events and competitions | Webinars, fairs, hackathons and contests | [social-community-events](../features/social-community-events/SPEC.md) |
+| JOB | Job marketplace | Publish, find and apply to work | [jobs-recruitment](../features/jobs-recruitment/SPEC.md) |
+| REC | Recruitment | Employer hiring from requisition to accepted offer | [jobs-recruitment](../features/jobs-recruitment/SPEC.md) |
+| CAM | Early careers and campus | Internships, apprenticeships and campus placement | [campus-freelance-ventures](../features/campus-freelance-ventures/SPEC.md) |
+| FRL | Freelance and services | Independent work with milestones and protected payment | [campus-freelance-ventures](../features/campus-freelance-ventures/SPEC.md) |
+| VEN | Ventures | Support for people who start something | [campus-freelance-ventures](../features/campus-freelance-ventures/SPEC.md) |
+| PRJ | Projects and portfolio | Work that can be shown and checked | [portfolio-career-mentorship](../features/portfolio-career-mentorship/SPEC.md) |
+| CAR | Career development | Goals, gaps, plans and next steps | [portfolio-career-mentorship](../features/portfolio-career-mentorship/SPEC.md) |
+| MNT | Mentorship and guidance | Human help, booked and accountable | [portfolio-career-mentorship](../features/portfolio-career-mentorship/SPEC.md) |
+| ORG | Organizations and institutions | Workspaces, people, departments, programmes and workforce | [organizations-commerce](../features/organizations-commerce/SPEC.md) |
+| PAY | Commerce and finance | Prices, orders, subscriptions, payouts and books | [organizations-commerce](../features/organizations-commerce/SPEC.md) |
+| TRS | Trust, safety and administration | Keep the platform honest and governed | [trust-platform](../features/trust-platform/SPEC.md) |
+| PLT | Platform services | Notifications, search, recommendations, files, AI, analytics, integrations | [trust-platform](../features/trust-platform/SPEC.md) |
 
 Eight domains go beyond the original brief: SKL and CRD are separated from assessment because proof must outlive the test that produced it; MSG is separated from the network because hiring and mentorship need it without a feed; FRL and VEN cover independent work and entrepreneurship; TRS and PLT hold what every domain shares; and workforce features in ORG continue the relationship after the hire.
 

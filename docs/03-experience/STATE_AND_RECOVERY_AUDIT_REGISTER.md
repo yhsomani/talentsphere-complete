@@ -117,21 +117,21 @@ A state change must join to one or more `DEC-GF` decision branches, `NAV-GF` nav
 Merged from `STATE_TRANSITION_INDEX.md` on 2026-12-29; the status lines below apply to this section only.
 
 **Status:** Source-discovery index · documentation-only · 26 December 2026.  
-**Authority:** The nine files under [01-product/features/](../01-product/features/) own business-entity lifecycle diagrams and the state names/transitions. This index deliberately does not copy those diagrams, preventing a second competing source of truth.
+**Authority:** The `SPEC.md` files of the [feature modules](../features/README.md) own business-entity lifecycle diagrams and the state names/transitions. This index deliberately does not copy those diagrams, preventing a second competing source of truth.
 
 ### 8.1 Discovered lifecycle diagrams
 
 | Feature specification group | Lifecycle section | State-diagram blocks found | Authoritative source |
 |---|---|---:|---|
-| Identity and professional profile | IDN / PRO | 9 | [identity-profile.md](../01-product/features/identity-profile.md#idn-identity-and-access) |
-| Jobs and recruitment | JOB / REC | 13 | [jobs-recruitment.md](../01-product/features/jobs-recruitment.md#job-job-marketplace) |
-| Learning | LRN | 6 | [learning.md](../01-product/features/learning.md#lrn--learning) |
-| Skills, assessment and credentials | SKL / ASM / CRD | 17 | [skills-assessment-credentials.md](../01-product/features/skills-assessment-credentials.md#skl--skills-and-evidence) |
-| Campus, freelance and ventures | CAM / FRL / VEN | 17 | [campus-freelance-ventures.md](../01-product/features/campus-freelance-ventures.md#cam-early-careers-and-campus) |
-| Organizations and commerce | ORG / PAY | 21 | [organizations-commerce.md](../01-product/features/organizations-commerce.md) |
-| Projects, career and mentorship | PRJ / CAR / MNT | 9 | [portfolio-career-mentorship.md](../01-product/features/portfolio-career-mentorship.md#prj--projects-and-portfolio) |
-| Social, messaging, communities and events | SOC / MSG / COM / EVT | 10 | [social-community-events.md](../01-product/features/social-community-events.md#soc--professional-network) |
-| Trust and platform | TRS / PLT | 30 | [trust-platform.md](../01-product/features/trust-platform.md#trs-trust-safety-and-administration) |
+| Identity and professional profile | IDN / PRO | 9 | [identity-profile.md](../features/identity-profile/SPEC.md#idn-identity-and-access) |
+| Jobs and recruitment | JOB / REC | 13 | [jobs-recruitment.md](../features/jobs-recruitment/SPEC.md#job-job-marketplace) |
+| Learning | LRN | 6 | [learning.md](../features/learning/SPEC.md#lrn--learning) |
+| Skills, assessment and credentials | SKL / ASM / CRD | 17 | [skills-assessment-credentials.md](../features/skills-assessment-credentials/SPEC.md#skl--skills-and-evidence) |
+| Campus, freelance and ventures | CAM / FRL / VEN | 17 | [campus-freelance-ventures.md](../features/campus-freelance-ventures/SPEC.md#cam-early-careers-and-campus) |
+| Organizations and commerce | ORG / PAY | 21 | [organizations-commerce.md](../features/organizations-commerce/SPEC.md) |
+| Projects, career and mentorship | PRJ / CAR / MNT | 9 | [portfolio-career-mentorship.md](../features/portfolio-career-mentorship/SPEC.md#prj--projects-and-portfolio) |
+| Social, messaging, communities and events | SOC / MSG / COM / EVT | 10 | [social-community-events.md](../features/social-community-events/SPEC.md#soc--professional-network) |
+| Trust and platform | TRS / PLT | 30 | [trust-platform.md](../features/trust-platform/SPEC.md#trs-trust-safety-and-administration) |
 | Functional requirements shared lifecycles | FRD §24.1–§24.4 | 4 | [FRD §24](../01-product/FRD.md#24-shared-state-machines) |
 | **Total feature-specific** | **22 product domains** | **132** | Nine canonical feature specifications |
 | **Total including shared FRD lifecycles** | **22 product domains + shared behaviours** | **136** | Nine feature specifications + FRD |

@@ -6,15 +6,15 @@ This file owns the conventions of the logical data model and the index of its pa
 
 | Part | Domains |
 | --- | --- |
-| [identity-profile](data/identity-profile.md) | IDN, PRO |
-| [skills-assessment-credentials](data/skills-assessment-credentials.md) | SKL, ASM, CRD |
-| [learning](data/learning.md) | LRN |
-| [social-community-events](data/social-community-events.md) | SOC, MSG, COM, EVT |
-| [jobs-recruitment](data/jobs-recruitment.md) | JOB, REC |
-| [campus-freelance-ventures](data/campus-freelance-ventures.md) | CAM, FRL, VEN |
-| [portfolio-career-mentorship](data/portfolio-career-mentorship.md) | PRJ, CAR, MNT |
-| [organizations-commerce](data/organizations-commerce.md) | ORG, PAY |
-| [trust-platform](data/trust-platform.md) | TRS, PLT |
+| [identity-profile](../features/identity-profile/DATA.md) | IDN, PRO |
+| [skills-assessment-credentials](../features/skills-assessment-credentials/DATA.md) | SKL, ASM, CRD |
+| [learning](../features/learning/DATA.md) | LRN |
+| [social-community-events](../features/social-community-events/DATA.md) | SOC, MSG, COM, EVT |
+| [jobs-recruitment](../features/jobs-recruitment/DATA.md) | JOB, REC |
+| [campus-freelance-ventures](../features/campus-freelance-ventures/DATA.md) | CAM, FRL, VEN |
+| [portfolio-career-mentorship](../features/portfolio-career-mentorship/DATA.md) | PRJ, CAR, MNT |
+| [organizations-commerce](../features/organizations-commerce/DATA.md) | ORG, PAY |
+| [trust-platform](../features/trust-platform/DATA.md) | TRS, PLT |
 
 ## 2. What every entity has
 

@@ -31,15 +31,15 @@ The actor counts are in the [actor catalogue](../01-product/USER_TYPE_AND_ROLE_C
 
 | Domain group | Screens and flows | Module maps | Flow file |
 | --- | --: | --: | --- |
-| CAM / FRL / VEN | 57 | 3 | [Flows](flows/campus-freelance-ventures.md) |
-| IDN / PRO | 40 | 2 | [Flows](flows/identity-profile.md) |
-| JOB / REC | 38 | 2 | [Flows](flows/jobs-recruitment.md) |
-| LRN | 39 | 1 | [Flows](flows/learning.md) |
-| ORG / PAY | 42 | 2 | [Flows](flows/organizations-commerce.md) |
-| PRJ / CAR / MNT | 41 | 3 | [Flows](flows/portfolio-career-mentorship.md) |
-| SKL / ASM / CRD | 46 | 3 | [Flows](flows/skills-assessment-credentials.md) |
-| SOC / MSG / COM / EVT | 48 | 4 | [Flows](flows/social-community-events.md) |
-| TRS / PLT | 54 | 2 | [Flows](flows/trust-platform.md) |
+| CAM / FRL / VEN | 57 | 3 | [Flows](../features/campus-freelance-ventures/FLOWS.md) |
+| IDN / PRO | 40 | 2 | [Flows](../features/identity-profile/FLOWS.md) |
+| JOB / REC | 38 | 2 | [Flows](../features/jobs-recruitment/FLOWS.md) |
+| LRN | 39 | 1 | [Flows](../features/learning/FLOWS.md) |
+| ORG / PAY | 42 | 2 | [Flows](../features/organizations-commerce/FLOWS.md) |
+| PRJ / CAR / MNT | 41 | 3 | [Flows](../features/portfolio-career-mentorship/FLOWS.md) |
+| SKL / ASM / CRD | 46 | 3 | [Flows](../features/skills-assessment-credentials/FLOWS.md) |
+| SOC / MSG / COM / EVT | 48 | 4 | [Flows](../features/social-community-events/FLOWS.md) |
+| TRS / PLT | 54 | 2 | [Flows](../features/trust-platform/FLOWS.md) |
 | **Total** | **405** | **22** | **9 files** |
 
 Features by release: R0 14 · R1 50 · R2 51 · R3 50 · R4 34 · R5 15.

@@ -424,7 +424,7 @@ Signals never use protected characteristics, language, religion, caste, region o
 
 - Everything that people can publish or send can be reported by everybody who sees it, also without an account for public content.
 - Queues are ordered by possible harm. Threat to life, child safety, sexual content without consent and impersonation go first and have a duty rota at all hours.
-- **Clocks (config).** Reported Indian rules shorten some lawful removal orders to 3 hours and some complaints by affected people to 2 hours. The system measures both from receipt, and shows the remaining time in the queue. Other reports: the times for first action and decision are those of the severity table in the [trust specification](../01-product/features/trust-platform.md), as product targets.
+- **Clocks (config).** Reported Indian rules shorten some lawful removal orders to 3 hours and some complaints by affected people to 2 hours. The system measures both from receipt, and shows the remaining time in the queue. Other reports: the times for first action and decision are those of the severity table in the [trust specification](../features/trust-platform/SPEC.md), as product targets.
 - A decision states the rule, the content, the action, whether automation was used, and the way to appeal.
 - Orders from authorities are checked by `staff_privacy` with counsel, limited to what they demand, recorded, and published in number in the transparency report where law allows.
 

@@ -6,15 +6,15 @@ This file owns the rules that every API operation and event follows, and the ind
 
 | Part | Domains |
 | --- | --- |
-| [identity-profile](api/identity-profile.md) | IDN, PRO |
-| [skills-assessment-credentials](api/skills-assessment-credentials.md) | SKL, ASM, CRD |
-| [learning](api/learning.md) | LRN |
-| [social-community-events](api/social-community-events.md) | SOC, MSG, COM, EVT |
-| [jobs-recruitment](api/jobs-recruitment.md) | JOB, REC |
-| [campus-freelance-ventures](api/campus-freelance-ventures.md) | CAM, FRL, VEN |
-| [portfolio-career-mentorship](api/portfolio-career-mentorship.md) | PRJ, CAR, MNT |
-| [organizations-commerce](api/organizations-commerce.md) | ORG, PAY |
-| [trust-platform](api/trust-platform.md) | TRS, PLT |
+| [identity-profile](../features/identity-profile/API.md) | IDN, PRO |
+| [skills-assessment-credentials](../features/skills-assessment-credentials/API.md) | SKL, ASM, CRD |
+| [learning](../features/learning/API.md) | LRN |
+| [social-community-events](../features/social-community-events/API.md) | SOC, MSG, COM, EVT |
+| [jobs-recruitment](../features/jobs-recruitment/API.md) | JOB, REC |
+| [campus-freelance-ventures](../features/campus-freelance-ventures/API.md) | CAM, FRL, VEN |
+| [portfolio-career-mentorship](../features/portfolio-career-mentorship/API.md) | PRJ, CAR, MNT |
+| [organizations-commerce](../features/organizations-commerce/API.md) | ORG, PAY |
+| [trust-platform](../features/trust-platform/API.md) | TRS, PLT |
 
 ## 2. Style
 
