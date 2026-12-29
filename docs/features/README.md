@@ -3,7 +3,7 @@
 One folder per module. To work on a feature, open its module folder and read only that
 feature's section in `SPEC.md`, then follow its screen, data and operation IDs.
 
-Each module's `SPEC.md` holds its domain rules and life cycles and lists one file per feature under `spec/`.
+Each module's `SPEC.md` holds its domain rules and life cycles and lists one file per feature under `spec/`. `FLOWS.md` holds the branches; a screen's purpose, access, route and states are in `SCREENS.md`.
 
 | Module | Domain codes | Features | Files |
 | --- | --- | --- | --- |

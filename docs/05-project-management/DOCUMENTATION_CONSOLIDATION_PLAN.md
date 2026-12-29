@@ -41,8 +41,8 @@ The owner asked the agent to decide where possible. Each can be reversed.
 | 2 | Restore the `ADR-nnn` decisions that code and documents still cite, from `git show 044f6bbd^:docs/engineering/DECISIONS.md`, [history file](../governance/DECISIONS.md) | Done |
 | 3 | Write the six [core maps](../core/PRODUCT.md) | Done |
 | 4 | Split each `SPEC.md`: shared rules stay, one file per feature in `spec/` | Done |
-| 5 | Retire the repeated parts of `FLOWS.md` after keeping every branch that the screen text does not state | Next |
-| 6 | Fold unique items from `specs/` into their owners, then remove the old planning files | Planned |
+| 5 | Retire the repeated parts of `FLOWS.md` after keeping every branch that the screen text does not state | Done |
+| 6 | Fold unique items from `specs/` into their owners, then remove the old planning files | Next |
 | 7 | Generate the screen inventory and traceability tables by script | Waits for the owner decision on generated indexes (`OD-A11`) |
 
 ## 5. Open findings
