@@ -6,15 +6,15 @@ This file owns the rules that every screen inherits and the index of the parts t
 
 | Part | Domains |
 | --- | --- |
-| [identity-profile](screens/identity-profile.md) | IDN, PRO |
-| [skills-assessment-credentials](screens/skills-assessment-credentials.md) | SKL, ASM, CRD |
-| [learning](screens/learning.md) | LRN |
-| [social-community-events](screens/social-community-events.md) | SOC, MSG, COM, EVT |
-| [jobs-recruitment](screens/jobs-recruitment.md) | JOB, REC |
-| [campus-freelance-ventures](screens/campus-freelance-ventures.md) | CAM, FRL, VEN |
-| [portfolio-career-mentorship](screens/portfolio-career-mentorship.md) | PRJ, CAR, MNT |
-| [organizations-commerce](screens/organizations-commerce.md) | ORG, PAY |
-| [trust-platform](screens/trust-platform.md) | TRS, PLT |
+| [identity-profile](../features/identity-profile/SCREENS.md) | IDN, PRO |
+| [skills-assessment-credentials](../features/skills-assessment-credentials/SCREENS.md) | SKL, ASM, CRD |
+| [learning](../features/learning/SCREENS.md) | LRN |
+| [social-community-events](../features/social-community-events/SCREENS.md) | SOC, MSG, COM, EVT |
+| [jobs-recruitment](../features/jobs-recruitment/SCREENS.md) | JOB, REC |
+| [campus-freelance-ventures](../features/campus-freelance-ventures/SCREENS.md) | CAM, FRL, VEN |
+| [portfolio-career-mentorship](../features/portfolio-career-mentorship/SCREENS.md) | PRJ, CAR, MNT |
+| [organizations-commerce](../features/organizations-commerce/SCREENS.md) | ORG, PAY |
+| [trust-platform](../features/trust-platform/SCREENS.md) | TRS, PLT |
 
 ## 2. Layout templates
 

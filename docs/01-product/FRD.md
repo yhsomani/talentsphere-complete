@@ -4,7 +4,7 @@ This file owns the functional requirements that hold in every domain and belong 
 
 ## 1. How to read it
 
-`FR-01` is a requirement, `FR-01.A1` its acceptance criterion and `FR-01.T1` the test. "The person" is anyone who uses the product. "The owner" is the person or organization that a record belongs to. Numbers marked "(config)" are starting values that change under [TRS-F07](features/trust-platform.md).
+`FR-01` is a requirement, `FR-01.A1` its acceptance criterion and `FR-01.T1` the test. "The person" is anyone who uses the product. "The owner" is the person or organization that a record belongs to. Numbers marked "(config)" are starting values that change under [TRS-F07](../features/trust-platform/SPEC.md).
 
 Some behaviour that holds everywhere has its own owner. It is not repeated here.
 
@@ -13,9 +13,9 @@ Some behaviour that holds everywhere has its own owner. It is not repeated here.
 | Rules about people, evidence, decisions, money and records (`GEN-B01` and following) | [Business rules](BUSINESS_RULES.md) |
 | How forms, lists, undo, uploads, consent, payment and AI output look and behave (`PAT-01` and following) | [UX specification](../03-experience/UX_SPECIFICATION.md#2-interaction-patterns) |
 | Loading, empty, error and conflict states; field types | [Screen specifications](../03-experience/SCREEN_SPECIFICATIONS.md) |
-| Sign-in, contexts, consent, export and deletion of an account | IDN-F01 to IDN-F08 in [identity-profile](features/identity-profile.md) |
-| Notifications, home, search, recommendations, files, AI, offline use, analytics, calendar, languages | PLT-F01 to PLT-F14 in [trust-platform](features/trust-platform.md) |
-| Reports, cases, support, audit log, configuration | TRS-F01 to TRS-F10 in [trust-platform](features/trust-platform.md) |
+| Sign-in, contexts, consent, export and deletion of an account | IDN-F01 to IDN-F08 in [identity-profile](../features/identity-profile/SPEC.md) |
+| Notifications, home, search, recommendations, files, AI, offline use, analytics, calendar, languages | PLT-F01 to PLT-F14 in [trust-platform](../features/trust-platform/SPEC.md) |
+| Reports, cases, support, audit log, configuration | TRS-F01 to TRS-F10 in [trust-platform](../features/trust-platform/SPEC.md) |
 | Permissions and two-person approval | [Access control](../02-architecture/ACCESS_CONTROL.md) |
 | Error codes, paging, idempotency, versions | [API specification](../02-architecture/API_SPECIFICATION.md) |
 | Speed, availability, security and accessibility targets | [Non-functional requirements](NFR.md) |
@@ -539,27 +539,27 @@ Requirement IDs follow the feature: `LRN-F03.R1` is the first requirement of fea
 
 | Domain | Features | Requirement IDs begin with | Specification |
 | --- | --- | --- | --- |
-| IDN Identity and access | IDN-F01 to IDN-F10 | IDN-F01.R1 | [identity-profile](features/identity-profile.md) |
-| PRO Professional profile | PRO-F01 to PRO-F10 | PRO-F01.R1 | [identity-profile](features/identity-profile.md) |
-| SKL Skills and evidence | SKL-F01 to SKL-F07 | SKL-F01.R1 | [skills-assessment-credentials](features/skills-assessment-credentials.md) |
-| ASM Assessment and practice | ASM-F01 to ASM-F13 | ASM-F01.R1 | [skills-assessment-credentials](features/skills-assessment-credentials.md) |
-| CRD Credentials and verification | CRD-F01 to CRD-F07 | CRD-F01.R1 | [skills-assessment-credentials](features/skills-assessment-credentials.md) |
-| LRN Learning | LRN-F01 to LRN-F20 | LRN-F01.R1 | [learning](features/learning.md) |
-| SOC Professional network | SOC-F01 to SOC-F11 | SOC-F01.R1 | [social-community-events](features/social-community-events.md) |
-| MSG Messaging | MSG-F01 to MSG-F05 | MSG-F01.R1 | [social-community-events](features/social-community-events.md) |
-| COM Communities | COM-F01 to COM-F07 | COM-F01.R1 | [social-community-events](features/social-community-events.md) |
-| EVT Events and competitions | EVT-F01 to EVT-F08 | EVT-F01.R1 | [social-community-events](features/social-community-events.md) |
-| JOB Job marketplace | JOB-F01 to JOB-F12 | JOB-F01.R1 | [jobs-recruitment](features/jobs-recruitment.md) |
-| REC Recruitment | REC-F01 to REC-F14 | REC-F01.R1 | [jobs-recruitment](features/jobs-recruitment.md) |
-| CAM Early careers and campus | CAM-F01 to CAM-F10 | CAM-F01.R1 | [campus-freelance-ventures](features/campus-freelance-ventures.md) |
-| FRL Freelance and services | FRL-F01 to FRL-F08 | FRL-F01.R1 | [campus-freelance-ventures](features/campus-freelance-ventures.md) |
-| VEN Ventures | VEN-F01 to VEN-F04 | VEN-F01.R1 | [campus-freelance-ventures](features/campus-freelance-ventures.md) |
-| PRJ Projects and portfolio | PRJ-F01 to PRJ-F07 | PRJ-F01.R1 | [portfolio-career-mentorship](features/portfolio-career-mentorship.md) |
-| CAR Career development | CAR-F01 to CAR-F09 | CAR-F01.R1 | [portfolio-career-mentorship](features/portfolio-career-mentorship.md) |
-| MNT Mentorship and guidance | MNT-F01 to MNT-F07 | MNT-F01.R1 | [portfolio-career-mentorship](features/portfolio-career-mentorship.md) |
-| ORG Organizations and institutions | ORG-F01 to ORG-F11 | ORG-F01.R1 | [organizations-commerce](features/organizations-commerce.md) |
-| PAY Commerce and finance | PAY-F01 to PAY-F10 | PAY-F01.R1 | [organizations-commerce](features/organizations-commerce.md) |
-| TRS Trust, safety and administration | TRS-F01 to TRS-F10 | TRS-F01.R1 | [trust-platform](features/trust-platform.md) |
-| PLT Platform services | PLT-F01 to PLT-F14 | PLT-F01.R1 | [trust-platform](features/trust-platform.md) |
+| IDN Identity and access | IDN-F01 to IDN-F10 | IDN-F01.R1 | [identity-profile](../features/identity-profile/SPEC.md) |
+| PRO Professional profile | PRO-F01 to PRO-F10 | PRO-F01.R1 | [identity-profile](../features/identity-profile/SPEC.md) |
+| SKL Skills and evidence | SKL-F01 to SKL-F07 | SKL-F01.R1 | [skills-assessment-credentials](../features/skills-assessment-credentials/SPEC.md) |
+| ASM Assessment and practice | ASM-F01 to ASM-F13 | ASM-F01.R1 | [skills-assessment-credentials](../features/skills-assessment-credentials/SPEC.md) |
+| CRD Credentials and verification | CRD-F01 to CRD-F07 | CRD-F01.R1 | [skills-assessment-credentials](../features/skills-assessment-credentials/SPEC.md) |
+| LRN Learning | LRN-F01 to LRN-F20 | LRN-F01.R1 | [learning](../features/learning/SPEC.md) |
+| SOC Professional network | SOC-F01 to SOC-F11 | SOC-F01.R1 | [social-community-events](../features/social-community-events/SPEC.md) |
+| MSG Messaging | MSG-F01 to MSG-F05 | MSG-F01.R1 | [social-community-events](../features/social-community-events/SPEC.md) |
+| COM Communities | COM-F01 to COM-F07 | COM-F01.R1 | [social-community-events](../features/social-community-events/SPEC.md) |
+| EVT Events and competitions | EVT-F01 to EVT-F08 | EVT-F01.R1 | [social-community-events](../features/social-community-events/SPEC.md) |
+| JOB Job marketplace | JOB-F01 to JOB-F12 | JOB-F01.R1 | [jobs-recruitment](../features/jobs-recruitment/SPEC.md) |
+| REC Recruitment | REC-F01 to REC-F14 | REC-F01.R1 | [jobs-recruitment](../features/jobs-recruitment/SPEC.md) |
+| CAM Early careers and campus | CAM-F01 to CAM-F10 | CAM-F01.R1 | [campus-freelance-ventures](../features/campus-freelance-ventures/SPEC.md) |
+| FRL Freelance and services | FRL-F01 to FRL-F08 | FRL-F01.R1 | [campus-freelance-ventures](../features/campus-freelance-ventures/SPEC.md) |
+| VEN Ventures | VEN-F01 to VEN-F04 | VEN-F01.R1 | [campus-freelance-ventures](../features/campus-freelance-ventures/SPEC.md) |
+| PRJ Projects and portfolio | PRJ-F01 to PRJ-F07 | PRJ-F01.R1 | [portfolio-career-mentorship](../features/portfolio-career-mentorship/SPEC.md) |
+| CAR Career development | CAR-F01 to CAR-F09 | CAR-F01.R1 | [portfolio-career-mentorship](../features/portfolio-career-mentorship/SPEC.md) |
+| MNT Mentorship and guidance | MNT-F01 to MNT-F07 | MNT-F01.R1 | [portfolio-career-mentorship](../features/portfolio-career-mentorship/SPEC.md) |
+| ORG Organizations and institutions | ORG-F01 to ORG-F11 | ORG-F01.R1 | [organizations-commerce](../features/organizations-commerce/SPEC.md) |
+| PAY Commerce and finance | PAY-F01 to PAY-F10 | PAY-F01.R1 | [organizations-commerce](../features/organizations-commerce/SPEC.md) |
+| TRS Trust, safety and administration | TRS-F01 to TRS-F10 | TRS-F01.R1 | [trust-platform](../features/trust-platform/SPEC.md) |
+| PLT Platform services | PLT-F01 to PLT-F14 | PLT-F01.R1 | [trust-platform](../features/trust-platform/SPEC.md) |
 
 These requirements enter with the first release that uses them: sections 2, 3, 6, 7, 8, 13, 15, 21 and 22 in R0; sections 4, 5, 9, 10, 11, 14, 16, 20 and 23 in R1; sections 12, 17, 18 and 19 in R2. A feature released earlier than its section takes the requirements that apply to it.

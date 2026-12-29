@@ -30,7 +30,7 @@ The rows below are the current normative design defaults used to keep the bluepr
 | Age | 18 and over until R3; then 13 to 17 with verified guardian consent and strong limits | [Security](docs/02-architecture/SECURITY_SPECIFICATION.md) |
 | Architecture | One modular application; code execution, media, workers and live rooms run apart | [System architecture](docs/02-architecture/SYSTEM_ARCHITECTURE.md) |
 | Money | Licensed partners hold and split funds; the platform keeps a double-entry ledger | [Business model](docs/01-product/BUSINESS_MODEL.md) |
-| AI | One governed gateway; labelled, optional, confirmed by a person | [Trust and platform features](docs/01-product/features/trust-platform.md) |
+| AI | One governed gateway; labelled, optional, confirmed by a person | [Trust and platform features](docs/features/trust-platform/SPEC.md) |
 | Never sold | Verification results, credibility, fit, reviews, personal data | [Business model](docs/01-product/BUSINESS_MODEL.md) |
 
 ## Spec-Driven Development
@@ -68,7 +68,7 @@ The Spec Kit platform specification is a cross-domain layer. The canonical docum
 | [Business model](docs/01-product/BUSINESS_MODEL.md) | Revenue streams, plans, commercial policy |
 | [PRD](docs/01-product/PRD.md) | Vision, principles, scope, product behaviour, release promises |
 | [Feature catalogue](docs/01-product/FEATURE_CATALOG.md) | Every feature's ID, release, priority and dependencies |
-| [Feature specifications](docs/01-product/features/) | The full behaviour, rules, criteria and tests of each feature, in nine files |
+| [Feature specifications](docs/features/README.md) | The full behaviour, rules, criteria and tests of each feature, one folder per module |
 | [Functional requirements](docs/01-product/FRD.md) | Behaviour shared by many features |
 | [Non-functional requirements](docs/01-product/NFR.md) | Quality targets |
 | [User journeys](docs/01-product/USER_JOURNEYS.md) | How people and organizations reach a goal across features |
@@ -111,7 +111,7 @@ The Spec Kit platform specification is a cross-domain layer. The canonical docum
 
 | Document | Owns |
 | --- | --- |
-| [Roadmap](docs/05-project-management/IMPLEMENTATION_ROADMAP.md) | Initiatives, order, exit conditions; tasks in nine [backlog](docs/05-project-management/backlog/) files |
+| [Roadmap](docs/05-project-management/IMPLEMENTATION_ROADMAP.md) | Initiatives, order, exit conditions; tasks in each module’s [backlog](docs/features/README.md) |
 | [Traceability](docs/05-project-management/REQUIREMENTS_TRACEABILITY.md) | Links from objective to task for every feature |
 | [Risks and open decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md) | Risks and top-level mitigations, assumptions to test, questions only the owner, counsel or finance can answer |
 | [Glossary](docs/GLOSSARY.md) | The meaning of terms |
@@ -123,7 +123,7 @@ For agent and contributor reading order, first read [root AGENTS.md](AGENTS.md),
 | You are | Read in this order |
 | --- | --- |
 | New to the project | This page, PRD, user journeys, glossary |
-| Building a feature | Its catalogue row, its feature specification, then the data, API, screen and backlog parts with the same file name, then the FRD |
+| Building a feature | Its catalogue row, its feature specification, then the data, API, screen and backlog files in the same module folder, then the FRD |
 | Changing how two domains work together | Domain architecture, integration specification |
 | Deciding a price, policy or legal question | Business model, risks and open decisions |
 | Preparing a release | Roadmap, NFR, test strategy, deployment and operations |

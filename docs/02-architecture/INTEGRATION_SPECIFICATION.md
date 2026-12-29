@@ -1396,7 +1396,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Initiating event or call | A person joins a paid plan (COM-F07); PAY-V01, PAY-V02 and PAY-V03 report the result |
 | Business objective | Community owners earn from their work, and members can leave as easily as they joined |
 | Data owner | COM owns membership and what the plan contains; PAY owns subscription, commission and payout |
-| Data contract | Call: `community_id`, `plan_id`, `account_id`, `period` enum(month, year), `idempotency_key`. PAY-V03: the fields of the [PAY event](api/organizations-commerce.md#pay-events), with `holder_type` account |
+| Data contract | Call: `community_id`, `plan_id`, `account_id`, `period` enum(month, year), `idempotency_key`. PAY-V03: the fields of the [PAY event](../features/organizations-commerce/API.md#pay-events), with `holder_type` account |
 | Permissions | `community.plan.manage` for the plan; the member's own account for the purchase |
 | Consent | The member confirms price, renewal and cancellation terms before paying |
 | Expected behaviour | 1. Access opens at PAY-V01.<br>2. Cancelling keeps access until the paid period ends.<br>3. The member's own posts stay theirs after leaving.<br>4. If the owner closes the community, the unused part of each period is refunded |
@@ -1492,7 +1492,7 @@ The full sequence of a restriction is in [section 8.6](#86-organization-restrict
 
 ### INT-62 Consumer sign-in providers
 
-**PROPOSED.** R0 offers no outside consumer sign-in provider, and this contract stays proposed until a vendor is approved under OD-A15. The linking, age and recovery rules below are those of the [identity specification](../01-product/features/identity-profile.md); the technical checks and the 10-minute limits are new and need review by the security lead.
+**PROPOSED.** R0 offers no outside consumer sign-in provider, and this contract stays proposed until a vendor is approved under OD-A15. The linking, age and recovery rules below are those of the [identity specification](../features/identity-profile/SPEC.md); the technical checks and the 10-minute limits are new and need review by the security lead.
 
 | Aspect | Contract |
 | --- | --- |

@@ -26,22 +26,22 @@
 | 27 journeys | [User journeys](../../01-product/USER_JOURNEYS.md) |
 | Roles, account states and permissions | [Access Control](../../02-architecture/ACCESS_CONTROL.md) |
 | Site map, navigation, contexts and homes | [Information architecture](../INFORMATION_ARCHITECTURE.md) |
-| Screen behavior and field constraints | [Nine canonical screen specifications](../screens/) |
+| Screen behavior and field constraints | [Nine canonical screen specifications](../../features/README.md) |
 | Risks and open decisions | [Decision register](../../00-governance/DECISION_REGISTER.md), [risks/open decisions](../../05-project-management/RISKS_AND_OPEN_DECISIONS.md) |
 
 ## Screen-level flows by domain group
 
 | Domains | Canonical screen specs | Individual flow diagrams |
 |---|---|---|
-| CAM / FRL / VEN | [Screens](../screens/campus-freelance-ventures.md) | [Flows](campus-freelance-ventures.md) |
-| IDN / PRO | [Screens](../screens/identity-profile.md) | [Flows](identity-profile.md) |
-| JOB / REC | [Screens](../screens/jobs-recruitment.md) | [Flows](jobs-recruitment.md) |
-| LRN | [Screens](../screens/learning.md) | [Flows](learning.md) |
-| ORG / PAY | [Screens](../screens/organizations-commerce.md) | [Flows](organizations-commerce.md) |
-| PRJ / CAR / MNT | [Screens](../screens/portfolio-career-mentorship.md) | [Flows](portfolio-career-mentorship.md) |
-| SKL / ASM / CRD | [Screens](../screens/skills-assessment-credentials.md) | [Flows](skills-assessment-credentials.md) |
-| SOC / MSG / COM / EVT | [Screens](../screens/social-community-events.md) | [Flows](social-community-events.md) |
-| TRS / PLT | [Screens](../screens/trust-platform.md) | [Flows](trust-platform.md) |
+| CAM / FRL / VEN | [Screens](../../features/campus-freelance-ventures/SCREENS.md) | [Flows](../../features/campus-freelance-ventures/FLOWS.md) |
+| IDN / PRO | [Screens](../../features/identity-profile/SCREENS.md) | [Flows](../../features/identity-profile/FLOWS.md) |
+| JOB / REC | [Screens](../../features/jobs-recruitment/SCREENS.md) | [Flows](../../features/jobs-recruitment/FLOWS.md) |
+| LRN | [Screens](../../features/learning/SCREENS.md) | [Flows](../../features/learning/FLOWS.md) |
+| ORG / PAY | [Screens](../../features/organizations-commerce/SCREENS.md) | [Flows](../../features/organizations-commerce/FLOWS.md) |
+| PRJ / CAR / MNT | [Screens](../../features/portfolio-career-mentorship/SCREENS.md) | [Flows](../../features/portfolio-career-mentorship/FLOWS.md) |
+| SKL / ASM / CRD | [Screens](../../features/skills-assessment-credentials/SCREENS.md) | [Flows](../../features/skills-assessment-credentials/FLOWS.md) |
+| SOC / MSG / COM / EVT | [Screens](../../features/social-community-events/SCREENS.md) | [Flows](../../features/social-community-events/FLOWS.md) |
+| TRS / PLT | [Screens](../../features/trust-platform/SCREENS.md) | [Flows](../../features/trust-platform/FLOWS.md) |
 
 ## Journey, module and cross-role levels
 

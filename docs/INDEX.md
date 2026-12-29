@@ -12,22 +12,22 @@ Start with the [documentation entry point](README.md) for the deterministic read
 | Experience | [Information architecture](03-experience/INFORMATION_ARCHITECTURE.md); [UX](03-experience/UX_SPECIFICATION.md); [experience/navigation/context architecture](03-experience/INFORMATION_ARCHITECTURE.md#16-experience-navigation-and-context-architecture-proposed); [master ecosystem flow](03-experience/MASTER_ECOSYSTEM_FLOW.md); [master screen transition catalogue](03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md); [cross-role handoff and swimlane register](03-experience/CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md); [decision point catalogue](03-experience/DECISION_POINT_CATALOGUE.md); [state and recovery audit](03-experience/STATE_AND_RECOVERY_AUDIT_REGISTER.md); [flow traceability crosswalk](03-experience/FLOW_TRACEABILITY_MATRIX.md#7-parent-flow-traceability-crosswalk-draft); [greenfield screen discovery register](03-experience/SCREEN_INVENTORY.md#1-candidate-screen-discovery-not-approved-inventory); [screens](03-experience/SCREEN_SPECIFICATIONS.md); [design system](03-experience/DESIGN_SYSTEM.md); [accessibility](03-experience/ACCESSIBILITY.md) |
 | User-flow architecture | [master ecosystem flow](03-experience/MASTER_ECOSYSTEM_FLOW.md); [screen transition catalogue](03-experience/MASTER_SCREEN_TRANSITION_CATALOGUE.md); [cross-role swimlane register](03-experience/CROSS_ROLE_HANDOFF_AND_SWIMLANE_REGISTER.md); [actor lifecycle crosswalk](01-product/USER_TYPE_LIFECYCLE_CROSSWALK.md); [journey reconciliation crosswalk](01-product/JOURNEY_RECONCILIATION_CROSSWALK.md); [405-screen inventory](03-experience/SCREEN_INVENTORY.md); [platform overview and flow index](03-experience/flows/README.md); [flow traceability](03-experience/FLOW_TRACEABILITY_MATRIX.md); [136-state index](03-experience/STATE_AND_RECOVERY_AUDIT_REGISTER.md#8-state-transition-index); [open items](03-experience/FLOW_COVERAGE_REGISTER.md#7-flow-open-items); [coverage register](03-experience/FLOW_COVERAGE_REGISTER.md); [decision point catalogue](03-experience/DECISION_POINT_CATALOGUE.md); [state/recovery audit](03-experience/STATE_AND_RECOVERY_AUDIT_REGISTER.md); [flow traceability crosswalk](03-experience/FLOW_TRACEABILITY_MATRIX.md#7-parent-flow-traceability-crosswalk-draft); [diagram/interaction standards](03-experience/FLOW_STANDARDS.md) |
 | Engineering | [Standards](04-engineering/ENGINEERING_STANDARDS.md); [test strategy](04-engineering/TEST_STRATEGY.md); [20-class security audit](04-engineering/SECURITY_AUDIT_20_ATTACK_CLASSES.md); [AI governance and quality](04-engineering/AI_GOVERNANCE_AND_QUALITY.md); [operating model/service blueprint](04-engineering/OPERATING_MODEL_AND_SERVICE_BLUEPRINT.md); [production-readiness crosswalk](04-engineering/PRODUCTION_READINESS_CROSSWALK.md); [deployment and operations](04-engineering/DEPLOYMENT_AND_OPERATIONS.md); [observability and reliability](04-engineering/OBSERVABILITY_AND_RELIABILITY.md) |
-| Project management | [Roadmap](05-project-management/IMPLEMENTATION_ROADMAP.md); [greenfield roadmap and gates](05-project-management/IMPLEMENTATION_ROADMAP.md#8-proposed-capability-waves-and-evidence-gates); [multi-lens review register](05-project-management/MULTI_LENS_REVIEW_REGISTER.md); [traceability](05-project-management/REQUIREMENTS_TRACEABILITY.md); [greenfield traceability framework](05-project-management/REQUIREMENTS_TRACEABILITY.md#9-traceability-and-coverage-framework-proposed); [risks and open decisions](05-project-management/RISKS_AND_OPEN_DECISIONS.md) |
+| Project management | [Roadmap](05-project-management/IMPLEMENTATION_ROADMAP.md); [greenfield roadmap and gates](05-project-management/IMPLEMENTATION_ROADMAP.md#8-proposed-capability-waves-and-evidence-gates); [multi-lens review register](05-project-management/MULTI_LENS_REVIEW_REGISTER.md); [traceability](05-project-management/REQUIREMENTS_TRACEABILITY.md); [greenfield traceability framework](05-project-management/REQUIREMENTS_TRACEABILITY.md#9-traceability-and-coverage-framework-proposed); [risks and open decisions](05-project-management/RISKS_AND_OPEN_DECISIONS.md); [documentation consolidation plan](05-project-management/DOCUMENTATION_CONSOLIDATION_PLAN.md) |
 | Shared | [Glossary](GLOSSARY.md) |
 
 Five subjects are split into the same nine domain groups. The conventions are in the parent document.
 
 | Domain group | Features | Data | API and events | Screens | Backlog |
 | --- | --- | --- | --- | --- | --- |
-| Identity and profile | [features](01-product/features/identity-profile.md) | [data](02-architecture/data/identity-profile.md) | [API](02-architecture/api/identity-profile.md) | [screens](03-experience/screens/identity-profile.md) | [backlog](05-project-management/backlog/identity-profile.md) |
-| Skills, assessment, credentials | [features](01-product/features/skills-assessment-credentials.md) | [data](02-architecture/data/skills-assessment-credentials.md) | [API](02-architecture/api/skills-assessment-credentials.md) | [screens](03-experience/screens/skills-assessment-credentials.md) | [backlog](05-project-management/backlog/skills-assessment-credentials.md) |
-| Learning | [features](01-product/features/learning.md) | [data](02-architecture/data/learning.md) | [API](02-architecture/api/learning.md) | [screens](03-experience/screens/learning.md) | [backlog](05-project-management/backlog/learning.md) |
-| Network, messaging, communities, events | [features](01-product/features/social-community-events.md) | [data](02-architecture/data/social-community-events.md) | [API](02-architecture/api/social-community-events.md) | [screens](03-experience/screens/social-community-events.md) | [backlog](05-project-management/backlog/social-community-events.md) |
-| Jobs and recruitment | [features](01-product/features/jobs-recruitment.md) | [data](02-architecture/data/jobs-recruitment.md) | [API](02-architecture/api/jobs-recruitment.md) | [screens](03-experience/screens/jobs-recruitment.md) | [backlog](05-project-management/backlog/jobs-recruitment.md) |
-| Campus, freelance, ventures | [features](01-product/features/campus-freelance-ventures.md) | [data](02-architecture/data/campus-freelance-ventures.md) | [API](02-architecture/api/campus-freelance-ventures.md) | [screens](03-experience/screens/campus-freelance-ventures.md) | [backlog](05-project-management/backlog/campus-freelance-ventures.md) |
-| Portfolio, career, mentorship | [features](01-product/features/portfolio-career-mentorship.md) | [data](02-architecture/data/portfolio-career-mentorship.md) | [API](02-architecture/api/portfolio-career-mentorship.md) | [screens](03-experience/screens/portfolio-career-mentorship.md) | [backlog](05-project-management/backlog/portfolio-career-mentorship.md) |
-| Organizations and commerce | [features](01-product/features/organizations-commerce.md) | [data](02-architecture/data/organizations-commerce.md) | [API](02-architecture/api/organizations-commerce.md) | [screens](03-experience/screens/organizations-commerce.md) | [backlog](05-project-management/backlog/organizations-commerce.md) |
-| Trust and platform | [features](01-product/features/trust-platform.md) | [data](02-architecture/data/trust-platform.md) | [API](02-architecture/api/trust-platform.md) | [screens](03-experience/screens/trust-platform.md) | [backlog](05-project-management/backlog/trust-platform.md) |
+| Identity and profile | [features](features/identity-profile/SPEC.md) | [data](features/identity-profile/DATA.md) | [API](features/identity-profile/API.md) | [screens](features/identity-profile/SCREENS.md) | [backlog](features/identity-profile/BACKLOG.md) |
+| Skills, assessment, credentials | [features](features/skills-assessment-credentials/SPEC.md) | [data](features/skills-assessment-credentials/DATA.md) | [API](features/skills-assessment-credentials/API.md) | [screens](features/skills-assessment-credentials/SCREENS.md) | [backlog](features/skills-assessment-credentials/BACKLOG.md) |
+| Learning | [features](features/learning/SPEC.md) | [data](features/learning/DATA.md) | [API](features/learning/API.md) | [screens](features/learning/SCREENS.md) | [backlog](features/learning/BACKLOG.md) |
+| Network, messaging, communities, events | [features](features/social-community-events/SPEC.md) | [data](features/social-community-events/DATA.md) | [API](features/social-community-events/API.md) | [screens](features/social-community-events/SCREENS.md) | [backlog](features/social-community-events/BACKLOG.md) |
+| Jobs and recruitment | [features](features/jobs-recruitment/SPEC.md) | [data](features/jobs-recruitment/DATA.md) | [API](features/jobs-recruitment/API.md) | [screens](features/jobs-recruitment/SCREENS.md) | [backlog](features/jobs-recruitment/BACKLOG.md) |
+| Campus, freelance, ventures | [features](features/campus-freelance-ventures/SPEC.md) | [data](features/campus-freelance-ventures/DATA.md) | [API](features/campus-freelance-ventures/API.md) | [screens](features/campus-freelance-ventures/SCREENS.md) | [backlog](features/campus-freelance-ventures/BACKLOG.md) |
+| Portfolio, career, mentorship | [features](features/portfolio-career-mentorship/SPEC.md) | [data](features/portfolio-career-mentorship/DATA.md) | [API](features/portfolio-career-mentorship/API.md) | [screens](features/portfolio-career-mentorship/SCREENS.md) | [backlog](features/portfolio-career-mentorship/BACKLOG.md) |
+| Organizations and commerce | [features](features/organizations-commerce/SPEC.md) | [data](features/organizations-commerce/DATA.md) | [API](features/organizations-commerce/API.md) | [screens](features/organizations-commerce/SCREENS.md) | [backlog](features/organizations-commerce/BACKLOG.md) |
+| Trust and platform | [features](features/trust-platform/SPEC.md) | [data](features/trust-platform/DATA.md) | [API](features/trust-platform/API.md) | [screens](features/trust-platform/SCREENS.md) | [backlog](features/trust-platform/BACKLOG.md) |
 
 ### Flow diagram corpus
 
@@ -35,18 +35,18 @@ The flow index links to the individual diagrams below. They are draft visualizat
 
 | Domain / flow | Document |
 |---|---|
-| Campus, freelance and ventures | [Campus flow diagrams](03-experience/flows/campus-freelance-ventures.md) |
+| Campus, freelance and ventures | [Campus flow diagrams](features/campus-freelance-ventures/FLOWS.md) |
 | Cross-role processes | [Cross-role business-process diagrams](03-experience/flows/cross-role-business-processes.md) |
-| Identity and profile | [Identity/profile flow diagrams](03-experience/flows/identity-profile.md) |
-| Jobs and recruitment | [Jobs/recruitment flow diagrams](03-experience/flows/jobs-recruitment.md) |
-| Learning | [Learning flow diagrams](03-experience/flows/learning.md) |
-| Organizations and commerce | [Organization/commerce flow diagrams](03-experience/flows/organizations-commerce.md) |
+| Identity and profile | [Identity/profile flow diagrams](features/identity-profile/FLOWS.md) |
+| Jobs and recruitment | [Jobs/recruitment flow diagrams](features/jobs-recruitment/FLOWS.md) |
+| Learning | [Learning flow diagrams](features/learning/FLOWS.md) |
+| Organizations and commerce | [Organization/commerce flow diagrams](features/organizations-commerce/FLOWS.md) |
 | Platform overview | [Platform overview diagrams](03-experience/flows/platform-overview.md) |
-| Portfolio, career and mentorship | [Portfolio/career/mentorship flow diagrams](03-experience/flows/portfolio-career-mentorship.md) |
+| Portfolio, career and mentorship | [Portfolio/career/mentorship flow diagrams](features/portfolio-career-mentorship/FLOWS.md) |
 | Role-based journeys | [Role-based journey diagrams](03-experience/flows/role-based-journeys.md) |
-| Skills, assessment and credentials | [Skills/assessment/credential flow diagrams](03-experience/flows/skills-assessment-credentials.md) |
-| Social, community and events | [Social/community/event flow diagrams](03-experience/flows/social-community-events.md) |
-| Trust and platform | [Trust/platform flow diagrams](03-experience/flows/trust-platform.md) |
+| Skills, assessment and credentials | [Skills/assessment/credential flow diagrams](features/skills-assessment-credentials/FLOWS.md) |
+| Social, community and events | [Social/community/event flow diagrams](features/social-community-events/FLOWS.md) |
+| Trust and platform | [Trust/platform flow diagrams](features/trust-platform/FLOWS.md) |
 
 ## Spec-Driven Development
 
@@ -61,7 +61,7 @@ The project uses [GitHub Spec Kit](https://github.com/github/spec-kit) for speci
 | [Conceptual data model](../specs/001-talent-sphere-platform/data-model.md) | Cross-domain entity concepts and invariants |
 | [Requirements checklist](../specs/001-talent-sphere-platform/checklists/requirements.md) | Reviewer-owned requirements-quality checks |
 
-Detailed feature behaviour remains in the nine canonical files under [01-product/features/](01-product/features/). Future bounded feature changes should receive their own numbered `specs/NNN-feature-name/` folder and update the canonical owning documents in the same change.
+Detailed feature behaviour remains in the `SPEC.md` of each [feature module](features/README.md). Future bounded feature changes should receive their own numbered `specs/NNN-feature-name/` folder and update the canonical owning documents in the same change.
 
 ## Task context paths
 
