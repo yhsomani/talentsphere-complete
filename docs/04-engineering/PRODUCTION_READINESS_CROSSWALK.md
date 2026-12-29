@@ -9,7 +9,7 @@
 
 This document maps the production-readiness material supplied for TalentSphere to the existing canonical specifications. It is deliberately a crosswalk, not a second copy of those specifications.
 
-The owner documents listed below remain authoritative. This file does not create a new technology mandate, change an existing acceptance criterion, approve a product or legal decision, or state that anything is implemented, tested or compliant. Where this crosswalk and an owner document differ, the owner document wins until the owner approves a change. Record unresolved conflicts in `docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md` and update the owner document after a decision.
+The owner documents listed below remain authoritative. This file does not create a new technology mandate, change an existing acceptance criterion, approve a product or legal decision, or state that anything is implemented, tested or compliant. The one exception is [§11](#11-as-built-cross-check), which records what the code did when it was checked at a named commit. Where this crosswalk and an owner document differ, the owner document wins until the owner approves a change. Record unresolved conflicts in `docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md` and update the owner document after a decision.
 
 The product blueprint is a greenfield target specification. A requirement being documented is not evidence that the control exists in software or has passed verification.
 
@@ -282,3 +282,85 @@ Do not remove `.claude/skills/` merely because matching skill files exist under 
 - [ ] `SSOT.md` and `docs/INDEX.md` list this crosswalk as a navigation/traceability document.
 - [ ] No application code, source configuration, dependencies, database, migration, CI/CD or deployment files were changed.
 - [ ] No feature is described as implemented, tested, compliant or production-ready without evidence.
+
+## 11. As-built cross-check
+
+This section answers "does it work, and how do I check it myself?" for the 21 engineering items requested by the owner and for every function area of the app. It describes the code, not the target. It approves nothing and is not proof of production readiness.
+
+**Checked at:** commit `07bcac0`, on a local copy. No staging or production system was tested. A result applies only to the code it was run on: after a code change, run the check again. No code was changed for this section.
+
+### 11.1 Status words
+
+- **Works:** present, and the named check passed.
+- **Partial:** some of it works; the row says what is missing.
+- **Missing:** not in the repository.
+- **Not applicable:** nothing in the app needs it today.
+- **NOT RUN:** the check was not carried out, so the result is unknown.
+
+### 11.2 The 21 requested items
+
+| # | Item | Status | What was found | How to check |
+|---:|---|---|---|---|
+| 1 | DAST scan on staging | Missing; staging scan NOT RUN | No scan workflow, and no staging deployment is recorded. A passive ZAP baseline on a local copy (11 URLs) gave 0 failures, 3 warnings and 59 passes. The warnings: comments in the script bundle, `style-src 'unsafe-inline'` in the page policy, and a notice that this is a modern web app. An active scan was NOT RUN. | `zap-baseline.py -t <authorized staging URL>` from the official ZAP image |
+| 2 | CORS allowlist | Works | A listed website got the CORS header; `https://evil.example` did not. The list is `CORS_ALLOWED_ORIGINS`; production refuses `localhost` in it. No check was seen that rejects `*` or plain `http` entries. | Send a request with an unlisted `Origin` header; the reply must have no `access-control-allow-origin` |
+| 3 | Webhook timestamp and ID | Works | The signature covers the timestamp, messages older than 300 seconds are refused, and a repeated event ID changes nothing, including when copies arrive together. | `pnpm exec vitest run billing stripe-billing`; `tests/pg/billing.test.ts` |
+| 4 | Passwords hidden in logs | Partial | A real sign-up did not log the password, and a top-level `password` field is hidden. **Gap:** a nested field such as `body.password` or `user.token` is printed if code ever logs it. Whether any current code does so was not checked in full. | `pnpm exec vitest run log-redaction log-safety request-log-fields`; list in `packages/domain/src/log-redaction.ts` |
+| 5 | SBOM | Missing in CI | The command works (CycloneDX 1.7, 75 production components), but no workflow runs or keeps it. The dependency audit in CI does run and found no known vulnerabilities. | `pnpm sbom --sbom-format cyclonedx --prod`; `pnpm audit --prod --audit-level=high` |
+| 6 | Transactional outbox | Partial | Emails and password resets are queued in the same transaction as the data. Other events (applications, evidence, messages, moderation, billing and more) are queued afterwards. **Gap, reproduced:** when the queue insert failed, the project was saved, the user saw success, and the event was lost with only a log line. | Compare `queueJob` (safe) with `dispatchJob` (not safe) in `apps/api/src` |
+| 7 | Saga | Partial | No general saga. Single steps are undone where needed: a failed upload record deletes its file, account erasure resumes after a failure, and an interview scorecard can be compensated. Changes within the database share one transaction. | `pnpm exec vitest run files erasure-resume erasure-file-failure technical-interview` |
+| 8 | API versioning | Works, with one version | Every application route is under `/api/v1`. No automated check stops someone removing or changing a v1 route that an older client uses. | `pnpm exec vitest run api-server` |
+| 9 | Request coalescing | Partial | 100 simultaneous `/ready` calls did 1 database check. 100 simultaneous `/api/v1/feature-flags` calls did 100 queries. | `tests/pg/writer-lease.test.ts` covers `/ready` |
+| 10 | CDC | Missing | There is no downstream system to feed. The architecture chooses an outbox and PostgreSQL queues instead, so item 6 comes first. | Not applicable until a downstream system is approved |
+| 11 | BFF layer | Missing | The web app is the only client in the repository; there is no mobile app to serve separately. | Not applicable until a second client is approved |
+| 12 | Graceful degradation | Partial | Uploads answer 503 without the virus scanner, email and Stripe can be off, a page crash stays on that page, and the web shell opens offline. The API does not start without its database, by design. | `pnpm exec vitest run files maintenance-mode email-delivery-gate`; browser: `offline-shell`, `reference-failures` |
+| 13 | Expand-contract migrations | Partial | The rule is written in [Deployment and Operations §8](DEPLOYMENT_AND_OPERATIONS.md), applied files are protected by checksum, and all 73 migrations applied cleanly to an empty database. No check blocks a migration that drops or renames something in use. | `pnpm exec vitest run database-migrations`; `node scripts/check-new-hosted-migrations.mjs` |
+| 14 | Synthetic monitoring | Missing | Described in [Observability and Reliability §7](OBSERVABILITY_AND_RELIABILITY.md). Only a manual script exists; nothing runs on a schedule. | `deploy/oracle/smoke.sh` against an authorized target |
+| 15 | Disaster recovery drill | Partial; real drill NOT RUN | Backup and restore scripts and a [runbook](../../deploy/oracle/RECOVERY.md) exist, but its drill table is empty. A plain local dump and restore of a small seeded database kept every table's row count. That did not test the scripts, encryption, uploaded files or loss of the server. | Follow the runbook on an authorized host and fill in its drill table |
+| 16 | Queue lag | Missing | The admin health page shows the worker heartbeat and active job count, not the age of the oldest waiting job or the number of dead jobs. The [decision log](../governance/DECISIONS.md) says a queue-age check is there; the code does not have it. | `GET /api/v1/admin/health-diagnostics` as an administrator |
+| 17 | Data reconciliation | Missing | Each Stripe webhook reads the current subscription from Stripe, but no job compares all records, so a webhook that never arrives is not noticed. | Compare Stripe and the subscription records by hand until a job exists |
+| 18 | Performance budget | Partial | Browser tests fail on large slowdowns: page 2000 ms, API 500 ms, interaction 1500 ms, layout shift 0.1. There is no limit on download size. | `pnpm test:performance` |
+| 19 | Main photo priority | Not applicable | The app shows no photos or background photos. The main font is already preloaded. | Search `apps/web/src` for `<img` |
+| 20 | Tree shaking | Partial | Unused code is removed by the production build, but all pages ship in one 538.77 kB file (161.03 kB compressed), so visitors download pages they never open. | `pnpm build` and read the size list and warning |
+| 21 | HTTP/3 | Works on the Oracle setup | Caddy started its HTTP/3 listener and advertised it. No HTTP/3 client connection was made. On Coolify it depends on Traefik settings outside this repository. | `curl --http3 -I https://<host>` with an HTTP/3 build of curl |
+
+**Worth fixing first:** item 6 (events can be lost), then 16 (stuck jobs go unseen), 4 (nested log fields) and 17 (missed payments go unseen). Each is a code change and needs its own approval.
+
+### 11.3 Test results
+
+| Check | Command | Result |
+|---|---|---|
+| Unit, integration and security | `pnpm test` | 2,240 passed, 0 failed |
+| Real PostgreSQL 16 | `pnpm test:pg` with a disposable `TEST_DATABASE_URL` | 161 passed, 0 failed |
+| Browser, including accessibility and performance | `pnpm test:e2e` | 475 passed, 0 failed, run in four separate parts |
+| Types, build and lint | `pnpm typecheck`, `pnpm build`, `pnpm lint` | Passed, with a bundle size warning (item 20) |
+| Deployment files | `bash scripts/check-deploy-compose.sh` | Passed |
+| Container image build and scan | `bash scripts/check-deploy-images.sh` | NOT RUN |
+| Real Stripe, email, virus scanner, staging and production | None in the repository | NOT RUN |
+
+### 11.4 Every function area
+
+"Routes" is the number of API routes that gave at least one success answer during the integration and security tests, out of those the server registers. All 301 did. This shows each route works in at least one case, not in every case.
+
+Run an area's tests with `pnpm exec vitest run <names>` and `pnpm exec playwright test <names>`. All the tests named below passed.
+
+| Area | Routes | API tests | Browser tests |
+|---|---:|---|---|
+| Sign-up, sign-in, password reset, profile, settings | 19/19 | `auth-profile` `password-reset` `session-cookie` `settings` | `auth-profile` `password-reset` `settings-page` `account-security` |
+| Evidence and skills | 25/25 | `evidence-skills` `evidence-visibility` `skill-profile` `skill-decay` | `evidence-skills` `credentials` `skills-graph` |
+| Work history and references | 9/9 | `work-history-graph` `work-history-removal` | `work-history-graph` `work-history-removal` |
+| Jobs, applications, feedback, salaries | 42/42 | `jobs-applications` `application-drafts` `job-templates` `salary-intelligence` | `journey-apply-to-hire` `application-drafts` `offer-to-hire` |
+| Interviews | 13/13 | `technical-interview` | `technical-interview` |
+| Organizations and recruiter tools | 23/23 | `org-roles` `talent-pool-intelligence` `talent-segmentation` | `talent-pool-intelligence` `company-handle` |
+| Learning, challenges, certificates | 23/23 | `lms-courses` `challenges-assessment` `certificate-verification` | `lesson-player` `challenges` `certificate-verification` |
+| Portfolio, resumes, imports, files | 26/26 | `portfolio` `resumes` `imports` `files` | `portfolio-resumes` `resume-edit` `profile-import` |
+| Career goals and paths | 9/9 | `career-goals` `career-trajectory` | `career-goal` `career-trajectory` |
+| Connections, referrals, alumni | 31/31 | `networking` `referral-requests` `warm-introductions` `alumni-networks` | `network-page` `referral-requests` `alumni-networks` |
+| Messages and notifications | 10/10 | `messaging` `notifications` | `messaging` `notifications` |
+| Search | 5/5 | `search` `saved-searches` | `unified-search` `saved-searches-alerts` |
+| AI assistant | 6/6 | `ai-gateway` | `messaging-notifications-ai` |
+| Plans and payments | 9/9 | `billing` `stripe-billing` `plan-enforcement` | `checkout-idempotency` `gamification-billing-admin-search` |
+| Moderation, admin, analytics | 23/23 | `moderation` `admin` `analytics` | `moderation` `analytics` |
+| Reputation, activity, points | 25/25 | `reputation-engine` `activity-contributions` `gamification` | `reputation-engine` `activity-contributions` |
+| Health checks | 3/3 | `api-server` | none |
+
+**Passing here does not mean switched on.** Of the 301 routes, 127 belong to parked features. They are on in tests, but a deployed site answers 404 for them until an administrator turns the feature on. `apps/api/src/parked.ts` lists them, and `parked-features` tests that behaviour.
