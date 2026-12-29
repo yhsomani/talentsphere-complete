@@ -305,7 +305,7 @@ Splits and returns are not events. FRL calls PAY's interface "carry out settleme
 | VEN-P02 | `POST /v1/ventures` | Create | USR:ventures.venture.create | `name`, `problem`, `people_affected`, `first_idea`?, `project_id`? | 201 | 403 `account_restricted` under 18 | RL-WRITE; IK |
 | VEN-P03 | `GET /v1/ventures/{id}` | Workspace | PTY | — | 200 venture, members, open assumptions in order, topics, milestones from PRJ | — | RL-READ |
 | VEN-P04 | `PATCH /v1/ventures/{id}` | Edit | PTY:ventures.venture.manage | Fields of VEN-S02 | 200 | — | RL-WRITE; version |
-| VEN-P05 | `POST /v1/ventures/{id}/state` | Pause, resume, close, change owner | Owner | `to` or `new_owner_id`, `closing_note`? | 200 | 409 state | RL-WRITE; IK; `ventures.venture.close` |
+| VEN-P05 | `POST /v1/ventures/{id}/state` | Pause, resume, close, change owner | Owner | `to` or `new_owner_id`, `closing_note`? | 200 | 409 state | RL-WRITE; IK; `ventures.venture.close`, `ventures.owner.change` |
 | VEN-P06 | `POST /v1/ventures/{id}/members` | Invite | PTY:ventures.member.manage | `account_id` or `email`, `role` enum(member, adviser), `title`, `is_founder` | 201 invited | 409 `duplicate`; VEN-B14 | RL-OUT; IK |
 | VEN-P07 | `POST /v1/venture-members/{id}/actions` | Accept, decline, leave, remove, show on profile | OWN; Owner for remove | `action` | 200 | VEN-B12 for the last owner | RL-WRITE; IK; `ventures.member.change` |
 | VEN-P08 | `POST /v1/ventures/{id}/assumptions` | Add | PTY:ventures.venture.manage | `claim` 20–300, `kind`, `risk`, `uncertainty` 1–5 | 201 | 422 limit of 200 | RL-WRITE; IK |

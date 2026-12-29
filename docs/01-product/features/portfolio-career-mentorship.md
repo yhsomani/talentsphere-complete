@@ -225,7 +225,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F02.R6 | Show the owner daily counts for 90 days by portfolio, project and link, without viewer names, addresses or organizations. |
 | PRJ-F02.R7 | From R5, serve a portfolio on a domain only after a DNS check succeeds, repeat the check weekly, and stop serving there after 14 days of failed checks with two notices before. |
 | PRJ-F02.R8 | Lock a passcode-protected link for 15 minutes after 10 wrong passcodes (config). |
-| PRJ-F02.R9 | say before a portfolio or private link is shared that withdrawing it stops later access but cannot undo what was already read |
+| PRJ-F02.R9 | Say before a portfolio or private link is shared that withdrawing it stops later access but cannot undo what was already read |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -798,7 +798,7 @@ stateDiagram-v2
 | --- | --- |
 | CAR-F06.R1 | Build the list from the job's own requirements and the interview details given by the employer, and state the source of each item. |
 | CAR-F06.R2 | Fit the list to the hours left before the interview. |
-| CAR-F06.R3 | Hold experiences until 3 for the organization have passed review, and show quarter and role family only. |
+| CAR-F06.R3 | Hold back experiences until 3 for the organization have passed review, and show quarter and role family only. |
 | CAR-F06.R4 | Refuse texts that contain a person's name, contact details or a protected assessment item, before human review. |
 | CAR-F06.R5 | Collect no rating of the employer here; ratings belong to JOB-F08. |
 
@@ -1005,7 +1005,7 @@ stateDiagram-v2
   waitlisted --> held: seat offered
   waitlisted --> cancelled: by mentee
   waitlisted --> expired: session starts or is cancelled
-  held --> expired: 10 minutes
+  held --> expired: 10 minutes, or 12 hours for a waiting-list offer (30 minutes on the last day)
   held --> requested: offering needs an answer
   held --> awaiting_payment: paid, no answer needed
   held --> confirmed: free, no answer needed

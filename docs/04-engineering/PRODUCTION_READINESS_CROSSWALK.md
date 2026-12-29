@@ -217,12 +217,6 @@ The Government of India commencement notification G.S.R. 843(E) stages commencem
 
 As of **26 December 2026**, the one-year tranche has passed under either date interpretation, while the eighteen-month tranche remains in the future under either interpretation. This does not mean that all Act provisions or Rules are in force. In particular, the Rule 6 security safeguards and Rule 7 breach-notification requirements are in the eighteen-month Rules tranche; Rule 4 is in the one-year tranche. Rule 8 and Schedule III contain purpose/class-specific retention provisions and must not be generalized into a universal three-year deletion rule. The Rules were also subject to a corrigendum, G.S.R. 892(E), dated 10 December 2025. Counsel must check the current consolidated legislation, corrigenda, later commencement notices, exact publication date and TalentSphere's actual role.
 
-Using the Gazette date of 13 November 2025:
-
-- the one-year date is **13 November 2026**;
-- the eighteen-month date is **13 May 2027**.
-
-As of 25 December 2026, the one-year tranche has reached its stated date, but the eighteen-month tranche has not. Do not state that every substantive Act provision or every Rule is already in force. Counsel must check the current consolidated legislation, corrigenda, later commencement notices and the exact provisions that apply to TalentSphere.
 
 Official primary sources:
 

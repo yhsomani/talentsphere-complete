@@ -250,8 +250,8 @@ A block is stored by SOC through its own operation. The report dialog calls it a
 | PLT-P36 | `GET /v1/me/ai-history`; `DELETE …/{requestId}/content` | See use; delete content | USR OWN | `?use_case_key=` | 200; 204 | — | RL-READ |
 | PLT-P37 | `GET /v1/staff/ai/use-cases` | Policies, versions, evaluation | STF:`platform.ai_policy.manage` | `?status=` | 200 | — | RL-READ |
 | PLT-P38 | `POST /v1/staff/ai/use-cases/{key}/versions`; `POST …/{version}/evaluate`; `POST …/{version}/activate` | Draft, test, release | STF:`platform.ai_model.manage` | Fields of PLT-E10; `evaluation_set_id` | 201; 202 operation; 202 `approval_id` | 409 not evaluated | RL-WRITE; `platform.ai_policy.change` |
-| PLT-P39 | `POST /v1/staff/ai/use-cases/{key}/suspend` | Stop now | STF:`platform.ai_policy.manage` | `reason` | 200 | — | `platform.ai_policy.suspend` |
-| PLT-P40 | `GET /v1/staff/ai/usage`; `GET /v1/orgs/{orgId}/ai/usage`; `PUT /v1/orgs/{orgId}/ai/policy` | Cost and use; switches for members | STF:`platform.ai_policy.manage`; ORG:`platform.ai_policy.manage` +SU | `?period=&use_case_key=`; `disabled_use_cases[]`, `monthly_limit`? money | 200 | — | RL-READ; `platform.ai_policy.change` |
+| PLT-P39 | `POST /v1/staff/ai/use-cases/{key}/suspend` | Stop now | STF:`platform.ai_policy.manage` | `reason` | 200 | — | RL-WRITE; `platform.ai_policy.suspend` |
+| PLT-P40 | `GET /v1/staff/ai/usage`; `GET /v1/orgs/{orgId}/ai/usage`; `PUT /v1/orgs/{orgId}/ai/policy` | Cost and use; switches for members | STF:`platform.ai_policy.manage`; ORG:`platform.ai_policy.manage` +SU | `?period=&use_case_key=`; `disabled_use_cases[]`, `monthly_limit`? money | 200 | — | RL-READ, RL-WRITE; `platform.ai_policy.change` |
 | PLT-P41 | `POST /v1/me/offline-packs` | Build a pack | USR OWN of the enrolment | `device_id`, `subject_type`, `subject_id`, `quality` | 202 `id`, estimated size | 402 or 422 at the limits | RL-HEAVY; IK |
 | PLT-P42 | `GET /v1/me/offline-packs`, `GET …/{packId}` | List; manifest | USR OWN | `?device_id=` | 200 files, key, `expires_at` | 410 when ended | RL-READ |
 | PLT-P43 | `DELETE /v1/me/offline-packs/{packId}` | Remove | USR OWN | — | 204 | — | RL-WRITE |

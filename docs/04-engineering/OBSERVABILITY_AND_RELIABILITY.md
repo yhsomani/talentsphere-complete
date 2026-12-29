@@ -156,7 +156,7 @@ Severity follows the [incident levels](DEPLOYMENT_AND_OPERATIONS.md#severity). S
 | ALT-31 | Search freshness p95 above 5 minutes, or hiding later than 10 seconds | SEV-3; hiding SEV-2 | RB-13 |
 | ALT-32 | Comparison job finds more than 10 differences in one integration | SEV-3 | RB-05 |
 | ALT-33 | AI errors above 10% for 15 minutes, or 80% of the monthly budget used | SEV-3 | RB-18 |
-| ALT-34 | Domain has not answered an erasure by day 21, or a retention job left records past their period | SEV-3; from day 28 SEV-2 | RB-19 |
+| ALT-34 | Domain has not answered an erasure 5 days after the erasure order (day 19, IDN-F08.R6), or a retention job left records past their period | SEV-3; from day 28 SEV-2 | RB-19 |
 | ALT-35 | Certificate valid for less than 21 days; less than 7 days | SEV-4; SEV-2 | RB-21 |
 | ALT-36 | Storage of a database above 75%, or fewer than two future partitions | SEV-3 | RB-25 |
 | ALT-37 | Front-end sessions with errors at twice the usual share for 15 minutes | SEV-3 | RB-27 |

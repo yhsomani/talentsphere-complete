@@ -166,7 +166,9 @@ flowchart TD
  J -- "Yes" --> K{"Published refund rule met?"}
  K -- "Yes" --> L
  K -- "No" --> Q["Staff review, second person above the limit"]
- Q --> L["Provider/ledger reconcile; adjust entitlement and order"]
+ Q -- "Approved" --> L["Provider/ledger reconcile; adjust entitlement and order"]
+ Q -- "Declined" --> R["Give the reason and the way to complain"]
+ R --> M
  J -- "No" --> M{"Payout eligible?"}
  L --> M
  M -- "No" --> N["Hold and disclose reason/status"]
@@ -192,6 +194,7 @@ flowchart TD
  A --> M["For privacy request: check controller scope and legal hold"]
  M --> N{"Retention exception applies?"}
  N -- "Yes / unclear" --> O["Legal review and category-specific explanation"]
+ O -- "Data not held or excepted" --> P
  N -- "No" --> P["Execute data rights across processors and verify completion"]
 ```
 

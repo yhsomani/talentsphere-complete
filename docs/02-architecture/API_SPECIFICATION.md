@@ -31,7 +31,7 @@ This file owns the rules that every API operation and event follows, and the ind
 | --- | --- | --- |
 | `Authorization: Bearer` | Request | Partner and mobile clients. Browsers use the secure session cookie |
 | `X-CSRF-Token` | Request | Required with cookie sessions on every method except GET and HEAD |
-| `X-Acting-Context` | Request | Context ID when a person acts for an organization or as a professional role. Missing means personal context |
+| `X-Acting-Context` | Request | Context ID when a person acts in an organization membership. Missing means personal context |
 | `Idempotency-Key` | Request | Required where an operation is marked **IK**. 16 to 64 characters, kept for 24 hours, or 7 days for payments |
 | `If-Match` | Request | Required on `PATCH`, `PUT` and `DELETE` of an entity marked with a version. A stale value answers 412 |
 | `Accept-Language` | Request | Chooses message language |

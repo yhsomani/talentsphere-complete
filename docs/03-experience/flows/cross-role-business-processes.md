@@ -13,11 +13,11 @@
 
 ## BP-01 — Employer onboarding and verification (R1)
 
-**Purpose:** —  
+**Purpose:** Only real organizations hire on the platform  
 **Actors identified in source:** org_owner, staff_verification, staff_trust_analyst  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Completion/result:** A verified organization with an active owner and a page, or a refusal with a reason  
+**Controls:** No publishing or candidate contact before verification (GEN-B30); the reviewer has no interest in the organization; the evidence used is recorded; verification can be withdrawn  
+**Exceptions:** A very small firm without a domain or registration uses other documents and starts with lower limits; a disputed name is held until ownership is shown
 
 ### Source-defined diagram (reused from BRD)
 
@@ -38,54 +38,43 @@ flowchart TD
 
 ### Cross-role audit checklist
 
-- **Initiator:** org_owner, staff_verification, staff_trust_analyst (only where the source identifies a first actor; confirm in BRD).
+- **Initiator:** org_owner (only where the source identifies a first actor; confirm in BRD).
 - **Responsible actor(s):** org_owner, staff_verification, staff_trust_analyst.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** A verified organization with an active owner and a page, or a refusal with a reason
 
 ## BP-02 — Job to hire (R1)
 
-**Purpose:** —  
-**Actors identified in source:** Not individually decomposed in BRD section  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** Recruiter or founder, Candidate, Recruiter, Interviewers, Hiring manager, Employer and hire  
+**Completion/result:** Not stated in BRD §13  
+**Controls:** Stated for each step below  
+**Exceptions:** Not stated in BRD §13
 
 ### Step-by-step cross-role flow draft
 
 ```mermaid
 flowchart TD
   START([Process start]) --> S1["Step 1 · Actor: Recruiter or founder<br/>Writes the post with skills, pay range, place and process<br/>Control: Pay or a stated reason; discriminatory terms are stopped"]
-  S1 --> D1{Control for step 1 satisfied?}
+  S1 --> D1{Pay or a stated reason, and no discriminatory terms?}
+  D1 -->|No| STOP["The post is stopped"]
   D1 -->|Yes| S2["Step 2 · Actor: Candidate<br/>Sees explained fit and applies with a snapshot and chosen evidence<br/>Control: Consent for this employer only; no minimum profile completeness"]
-  D1 -->|No / unresolved| OPEN1["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S2 --> D2{Control for step 2 satisfied?}
-  D2 -->|Yes| S3["Step 3 · Actor: Recruiter<br/>Reviews against stated requirements, moves or rejects<br/>Control: Named person and reason for each rejection"]
-  D2 -->|No / unresolved| OPEN2["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S3 --> D3{Control for step 3 satisfied?}
+  S2 --> S3["Step 3 · Actor: Recruiter<br/>Reviews against stated requirements, moves or rejects<br/>Control: Named person and reason for each rejection"]
+  S3 --> D3{Candidate moves forward?}
+  D3 -->|No| REJ["Rejection by a named person with a reason"]
   D3 -->|Yes| S4["Step 4 · Actor: Interviewers<br/>Meet the candidate, complete scorecards alone<br/>Control: Others' scores stay hidden until one's own is submitted"]
-  D3 -->|No / unresolved| OPEN3["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S4 --> D4{Control for step 4 satisfied?}
-  D4 -->|Yes| S5["Step 5 · Actor: Hiring manager<br/>Decides after the scorecards<br/>Control: Reason recorded; computed fit cannot be the only reason"]
-  D4 -->|No / unresolved| OPEN4["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S5 --> D5{Control for step 5 satisfied?}
-  D5 -->|Yes| S6["Step 6 · Actor: Recruiter<br/>Sends the offer after any needed approval<br/>Control: Offer content is fixed when sent"]
-  D5 -->|No / unresolved| OPEN5["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S6 --> D6{Control for step 6 satisfied?}
-  D6 -->|Yes| S7["Step 7 · Actor: Candidate<br/>Accepts, declines or negotiates<br/>Control: Time to decide is stated"]
-  D6 -->|No / unresolved| OPEN6["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S7 --> D7{Control for step 7 satisfied?}
-  D7 -->|Yes| S8["Step 8 · Actor: Recruiter<br/>Closes the post; every other candidate gets an outcome<br/>Control: Post cannot close with unanswered applicants without a bulk outcome"]
-  D7 -->|No / unresolved| OPEN7["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S8 --> D8{Control for step 8 satisfied?}
-  D8 -->|Yes| S9["Step 9 · Actor: Employer and hire<br/>Confirm that work started<br/>Control: Source for BM-01; becomes a verified experience entry if the person agrees"]
-  D8 -->|No / unresolved| OPEN8["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S9 --> D9{Final control and completion criteria satisfied?}
-  D9 -->|Yes| DONE["Completion: —"]
-  D9 -->|No| OPEN9["OPEN: process exception route needs governing policy"]
+  S4 --> S5["Step 5 · Actor: Hiring manager<br/>Decides after the scorecards<br/>Control: Reason recorded; computed fit cannot be the only reason"]
+  S5 --> S6["Step 6 · Actor: Recruiter<br/>Sends the offer after any needed approval<br/>Control: Offer content is fixed when sent"]
+  S6 --> S7["Step 7 · Actor: Candidate<br/>Accepts, declines or negotiates<br/>Control: Time to decide is stated"]
+  S7 --> D7{Candidate answer}
+  D7 -->|Accepts| S8["Step 8 · Actor: Recruiter<br/>Closes the post; every other candidate gets an outcome<br/>Control: Post cannot close with unanswered applicants without a bulk outcome"]
+  D7 -->|Declines| DEC["Offer declined; BRD states no further step for the post"]
+  D7 -->|Negotiates| NEG["Negotiation; BRD states no further step"]
+  S8 --> S9["Step 9 · Actor: Employer and hire<br/>Confirm that work started<br/>Control: Source for BM-01; becomes a verified experience entry if the person agrees"]
+  S9 --> DONE["Process complete after the last step"]
   DONE --> END([Process complete])
 ```
 
@@ -106,20 +95,20 @@ flowchart TD
 ### Cross-role audit checklist
 
 - **Initiator:** Recruiter or founder (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** Not individually decomposed in BRD section.
+- **Responsible actor(s):** Recruiter or founder, Candidate, Recruiter, Interviewers, Hiring manager, Employer and hire.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** Not stated in BRD §13.
 
 ## BP-03 — Course creation to payout (R2)
 
-**Purpose:** —  
+**Purpose:** Not stated in BRD §13  
 **Actors identified in source:** instructor, content_author, staff_content_reviewer, learner, staff_finance, payment partner  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Completion/result:** Learners with graded work; an instructor paid the amount shown on the statement  
+**Controls:** Reviewer is not the author; share fixed at sale (GEN-B41); no payout without completed checks; course completion alone gives E1  
+**Exceptions:** Material change goes back to review; a withdrawn course refunds the part not delivered; a chargeback reduces later earnings with a line on the statement
 
 ### Source-defined diagram (reused from BRD)
 
@@ -139,54 +128,38 @@ flowchart LR
 
 ### Cross-role audit checklist
 
-- **Initiator:** instructor, content_author, staff_content_reviewer, learner, staff_finance, payment partner (only where the source identifies a first actor; confirm in BRD).
+- **Initiator:** instructor (only where the source identifies a first actor; confirm in BRD).
 - **Responsible actor(s):** instructor, content_author, staff_content_reviewer, learner, staff_finance, payment partner.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** Learners with graded work; an instructor paid the amount shown on the statement
 
 ## BP-04 — Assessment life cycle (R2)
 
-**Purpose:** —  
-**Actors identified in source:** Not individually decomposed in BRD section  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** Subject expert, Assessment lead, Author, Test taker, Evaluator, Reviewer, Skills service  
+**Completion/result:** Not stated in BRD §13  
+**Controls:** Stated for each step below  
+**Exceptions:** Not stated in BRD §13
 
 ### Step-by-step cross-role flow draft
 
 ```mermaid
 flowchart TD
   START([Process start]) --> S1["Step 1 · Actor: Subject expert<br/>Writes items tied to a skill and level<br/>Control: Second expert reviews content, bias and accessibility"]
-  S1 --> D1{Control for step 1 satisfied?}
-  D1 -->|Yes| S2["Step 2 · Actor: Assessment lead<br/>Trials the items and sets the passing standard<br/>Control: Decision and data are kept"]
-  D1 -->|No / unresolved| OPEN1["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S2 --> D2{Control for step 2 satisfied?}
-  D2 -->|Yes| S3["Step 3 · Actor: Author<br/>Composes and publishes a version<br/>Control: Published versions never change"]
-  D2 -->|No / unresolved| OPEN2["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S3 --> D3{Control for step 3 satisfied?}
-  D3 -->|Yes| S4["Step 4 · Actor: Test taker<br/>Sees rules, AI policy and adjustments, then takes the test<br/>Control: Consent to any integrity measure; fair handling of lost connection"]
-  D3 -->|No / unresolved| OPEN3["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S4 --> D4{Control for step 4 satisfied?}
-  D4 -->|Yes| S5["Step 5 · Actor: Evaluator<br/>Scores; a person decides where judgement counts<br/>Control: Blind where possible"]
-  D4 -->|No / unresolved| OPEN4["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S5 --> D5{Control for step 5 satisfied?}
+  S1 --> S2["Step 2 · Actor: Assessment lead<br/>Trials the items and sets the passing standard<br/>Control: Decision and data are kept"]
+  S2 --> S3["Step 3 · Actor: Author<br/>Composes and publishes a version<br/>Control: Published versions never change"]
+  S3 --> S4["Step 4 · Actor: Test taker<br/>Sees rules, AI policy and adjustments, then takes the test<br/>Control: Consent to any integrity measure; fair handling of lost connection"]
+  S4 --> S5["Step 5 · Actor: Evaluator<br/>Scores; a person decides where judgement counts<br/>Control: Blind where possible"]
+  S5 --> D5{Integrity signal?}
   D5 -->|Yes| S6["Step 6 · Actor: Reviewer<br/>Examines any integrity signal<br/>Control: A signal is never proof (GEN-B25)"]
-  D5 -->|No / unresolved| OPEN5["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S6 --> D6{Control for step 6 satisfied?}
-  D6 -->|Yes| S7["Step 7 · Actor: Test taker<br/>Gets result and reasons, may appeal<br/>Control: Another person decides"]
-  D6 -->|No / unresolved| OPEN6["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S7 --> D7{Control for step 7 satisfied?}
-  D7 -->|Yes| S8["Step 8 · Actor: Skills service<br/>Records evidence of level E3 or E4<br/>Control: Withdrawn everywhere if voided"]
-  D7 -->|No / unresolved| OPEN7["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S8 --> D8{Control for step 8 satisfied?}
-  D8 -->|Yes| S9["Step 9 · Actor: Assessment lead<br/>Retires leaked, unfair or old items<br/>Control: People affected are told and may retake"]
-  D8 -->|No / unresolved| OPEN8["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S9 --> D9{Final control and completion criteria satisfied?}
-  D9 -->|Yes| DONE["Completion: —"]
-  D9 -->|No| OPEN9["OPEN: process exception route needs governing policy"]
+  D5 -->|No| S7["Step 7 · Actor: Test taker<br/>Gets result and reasons, may appeal<br/>Control: Another person decides"]
+  S6 --> S7["Step 7 · Actor: Test taker<br/>Gets result and reasons, may appeal<br/>Control: Another person decides"]
+  S7 --> S8["Step 8 · Actor: Skills service<br/>Records evidence of level E3 or E4<br/>Control: Withdrawn everywhere if voided"]
+  S8 --> S9["Step 9 · Actor: Assessment lead<br/>Retires leaked, unfair or old items<br/>Control: People affected are told and may retake"]
+  S9 --> DONE["Process complete after the last step"]
   DONE --> END([Process complete])
 ```
 
@@ -207,20 +180,20 @@ flowchart TD
 ### Cross-role audit checklist
 
 - **Initiator:** Subject expert (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** Not individually decomposed in BRD section.
+- **Responsible actor(s):** Subject expert, Assessment lead, Author, Test taker, Evaluator, Reviewer, Skills service.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** Not stated in BRD §13.
 
 ## BP-05 — Credential life cycle (R2)
 
-**Purpose:** —  
-**Actors identified in source:** issuer staff, holder, verifier, staff_verification. **Controls:** only verified organizations issue; each credential shows criteria and level; revocation needs a reason and tells the holder; the public page shows status and only the details that the holder shares. **Result:** anyone with a link can   
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** issuer staff, holder, verifier, staff_verification  
+**Completion/result:** anyone with a link can check who issued what, when and whether it still stands. The exact states of the entity belong to the domain specification.  
+**Controls:** only verified organizations issue; each credential shows criteria and level; revocation needs a reason and tells the holder; the public page shows status and only the details that the holder shares.  
+**Exceptions:** Not stated in BRD §13
 
 ### Source-defined diagram (reused from BRD)
 
@@ -240,21 +213,21 @@ stateDiagram-v2
 
 ### Cross-role audit checklist
 
-- **Initiator:** issuer staff, holder, verifier, staff_verification. **Controls:** only verified organizations issue; each credential shows criteria and level; re (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** issuer staff, holder, verifier, staff_verification. **Controls:** only verified organizations issue; each credential shows criteria and level; revocation needs a reason and tells the holder; the publi.
+- **Initiator:** issuer staff (only where the source identifies a first actor; confirm in BRD).
+- **Responsible actor(s):** issuer staff, holder, verifier, staff_verification.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** anyone with a link can check who issued what, when and whether it still stands. The exact states of the entity belong to the domain specification.
 
 ## BP-06 — Placement season (R3)
 
-**Purpose:** —  
-**Actors identified in source:** placement_officer, institution_admin, recruiter, students. **Controls:** rules are published before the drive; a change of rule is recorded and announced; a student can question eligibility; no fee to students for taking part; the report uses the definitions of BM-13. **Exceptions:** employer withdr  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** placement_officer, institution_admin, recruiter, students  
+**Completion/result:** outcomes that both sides confirmed, and records the student keeps.  
+**Controls:** rules are published before the drive; a change of rule is recorded and announced; a student can question eligibility; no fee to students for taking part; the report uses the definitions of BM-13.  
+**Exceptions:** employer withdraws, offer is cancelled, a student is absent for a protected reason.
 
 ### Source-defined diagram (reused from BRD)
 
@@ -277,48 +250,36 @@ flowchart TD
 
 ### Cross-role audit checklist
 
-- **Initiator:** placement_officer, institution_admin, recruiter, students. **Controls:** rules are published before the drive; a change of rule is recorded and a (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** placement_officer, institution_admin, recruiter, students. **Controls:** rules are published before the drive; a change of rule is recorded and announced; a student can question eligibility; no fee to.
+- **Initiator:** placement_officer (only where the source identifies a first actor; confirm in BRD).
+- **Responsible actor(s):** placement_officer, institution_admin, recruiter, students.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** outcomes that both sides confirmed, and records the student keeps.
 
 ## BP-07 — Mentorship transaction (R3)
 
-**Purpose:** —  
-**Actors identified in source:** Not individually decomposed in BRD section  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** Mentor, Mentee, Payment partner, Both  
+**Completion/result:** Not stated in BRD §13  
+**Controls:** Stated for each step below  
+**Exceptions:** Not stated in BRD §13
 
 ### Step-by-step cross-role flow draft
 
 ```mermaid
 flowchart TD
   START([Process start]) --> S1["Step 1 · Actor: Mentor<br/>Applies with expertise, limits, format and price or free<br/>Control: Identity check; experience is supported by evidence"]
-  S1 --> D1{Control for step 1 satisfied?}
-  D1 -->|Yes| S2["Step 2 · Actor: Mentee<br/>States a goal and picks an offer and time<br/>Control: Price and cancellation rule shown before payment"]
-  D1 -->|No / unresolved| OPEN1["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S2 --> D2{Control for step 2 satisfied?}
-  D2 -->|Yes| S3["Step 3 · Actor: Payment partner<br/>Takes payment<br/>Control: Platform does not hold the money (GEN-B45)"]
-  D2 -->|No / unresolved| OPEN2["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S3 --> D3{Control for step 3 satisfied?}
-  D3 -->|Yes| S4["Step 4 · Actor: Both<br/>Meet and agree actions<br/>Control: Contact stays on the platform; recording only by consent of both"]
-  D3 -->|No / unresolved| OPEN3["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S4 --> D4{Control for step 4 satisfied?}
-  D4 -->|Yes| S5["Step 5 · Actor: Both<br/>Confirm that the session took place<br/>Control: No-show rule applied equally to both sides"]
-  D4 -->|No / unresolved| OPEN4["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S5 --> D5{Control for step 5 satisfied?}
+  S1 --> S2["Step 2 · Actor: Mentee<br/>States a goal and picks an offer and time<br/>Control: Price and cancellation rule shown before payment"]
+  S2 --> S3["Step 3 · Actor: Payment partner<br/>Takes payment<br/>Control: Platform does not hold the money (GEN-B45)"]
+  S3 --> S4["Step 4 · Actor: Both<br/>Meet and agree actions<br/>Control: Contact stays on the platform; recording only by consent of both"]
+  S4 --> S5["Step 5 · Actor: Both<br/>Confirm that the session took place<br/>Control: No-show rule applied equally to both sides"]
+  S5 --> D5{Both confirm the session took place?}
+  D5 -->|No| NOSHOW["No-show rule applied equally to both sides"]
   D5 -->|Yes| S6["Step 6 · Actor: Payment partner<br/>Releases the mentor's share after the waiting period<br/>Control: Statement shows fee and tax"]
-  D5 -->|No / unresolved| OPEN5["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S6 --> D6{Control for step 6 satisfied?}
-  D6 -->|Yes| S7["Step 7 · Actor: Mentee<br/>Gives feedback or reports conduct<br/>Control: Conduct reports go to trust staff, not to the mentor"]
-  D6 -->|No / unresolved| OPEN6["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S7 --> D7{Final control and completion criteria satisfied?}
-  D7 -->|Yes| DONE["Completion: —"]
-  D7 -->|No| OPEN7["OPEN: process exception route needs governing policy"]
+  S6 --> S7["Step 7 · Actor: Mentee<br/>Gives feedback or reports conduct<br/>Control: Conduct reports go to trust staff, not to the mentor"]
+  S7 --> DONE["Process complete after the last step"]
   DONE --> END([Process complete])
 ```
 
@@ -337,20 +298,20 @@ flowchart TD
 ### Cross-role audit checklist
 
 - **Initiator:** Mentor (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** Not individually decomposed in BRD section.
+- **Responsible actor(s):** Mentor, Mentee, Payment partner, Both.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** Not stated in BRD §13.
 
 ## BP-08 — Freelance contract (R5)
 
-**Purpose:** —  
-**Actors identified in source:** Not individually decomposed in BRD section  
-**Completion/result:** —  
-**Controls:** scope changes need both parties; dispute staff have no interest in the contract; both reviews are revealed together; the licensed arrangement for held money must be approved before opening. **Result:** agreed work, traceable payment and evidence that the client confirmed.  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:**   
+**Completion/result:** Not stated in BRD §13  
+**Controls:** Not stated in BRD §13  
+**Exceptions:** Not stated in BRD §13
 
 ### Source-defined diagram (reused from BRD)
 
@@ -379,48 +340,40 @@ sequenceDiagram
 
 ### Cross-role audit checklist
 
-- **Initiator:** Not individually decomposed in BRD section (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** Not individually decomposed in BRD section.
+- **Initiator:**  (only where the source identifies a first actor; confirm in BRD).
+- **Responsible actor(s):** .
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** Not stated in BRD §13.
 
 ## BP-09 — Moderation and appeal (R1)
 
-**Purpose:** —  
-**Actors identified in source:** Not individually decomposed in BRD section  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** Anyone, System, staff_moderator, Second person, Affected person, Quality lead  
+**Completion/result:** Not stated in BRD §13  
+**Controls:** Stated for each step below  
+**Exceptions:** Not stated in BRD §13
 
 ### Step-by-step cross-role flow draft
 
 ```mermaid
 flowchart TD
   START([Process start]) --> S1["Step 1 · Actor: Anyone<br/>Reports from the item itself<br/>Control: Reporter is protected and can block at once"]
-  S1 --> D1{Control for step 1 satisfied?}
-  D1 -->|Yes| S2["Step 2 · Actor: System<br/>Sets priority by type of harm and legal time limit<br/>Control: Temporary limits at most 72 hours without a person; except a held job post and the block on sessions with minors, which wait for a named person (GEN-B26)"]
-  D1 -->|No / unresolved| OPEN1["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S2 --> D2{Control for step 2 satisfied?}
-  D2 -->|Yes| S3["Step 3 · Actor: staff_moderator<br/>Reads evidence and context, applies the written policy<br/>Control: Least access; upsetting material is blurred"]
-  D2 -->|No / unresolved| OPEN2["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S3 --> D3{Control for step 3 satisfied?}
+  S1 --> S2["Step 2 · Actor: System<br/>Sets priority by type of harm and legal time limit<br/>Control: Temporary limits at most 72 hours without a person; except a held job post and the block on sessions with minors, which wait for a named person (GEN-B26)"]
+  S2 --> S3["Step 3 · Actor: staff_moderator<br/>Reads evidence and context, applies the written policy<br/>Control: Least access; upsetting material is blurred"]
+  S3 --> D3{Severe action?}
   D3 -->|Yes| S4["Step 4 · Actor: Second person<br/>Agrees to severe actions<br/>Control: Needed for permanent removal of an account"]
-  D3 -->|No / unresolved| OPEN3["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S4 --> D4{Control for step 4 satisfied?}
-  D4 -->|Yes| S5["Step 5 · Actor: System<br/>Informs both sides with the rule and the reason<br/>Control: Reporter's identity is not revealed"]
-  D4 -->|No / unresolved| OPEN4["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S5 --> D5{Control for step 5 satisfied?}
+  D3 -->|No| S5["Step 5 · Actor: System<br/>Informs both sides with the rule and the reason<br/>Control: Reporter's identity is not revealed"]
+  S4 --> D4{Second person agrees?}
+  D4 -->|Yes| S5
+  D4 -->|No| HOLD["The severe action is not taken on one person's decision"]
+  S5 --> D5{Affected person appeals?}
   D5 -->|Yes| S6["Step 6 · Actor: Affected person<br/>Appeals<br/>Control: A different reviewer decides (GEN-B24)"]
-  D5 -->|No / unresolved| OPEN5["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S6 --> D6{Control for step 6 satisfied?}
-  D6 -->|Yes| S7["Step 7 · Actor: Quality lead<br/>Samples decisions each week<br/>Control: Errors lead to restored content and better policy"]
-  D6 -->|No / unresolved| OPEN6["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S7 --> D7{Final control and completion criteria satisfied?}
-  D7 -->|Yes| DONE["Completion: —"]
-  D7 -->|No| OPEN7["OPEN: process exception route needs governing policy"]
+  D5 -->|No| S7["Step 7 · Actor: Quality lead<br/>Samples decisions each week<br/>Control: Errors lead to restored content and better policy"]
+  S6 --> S7["Step 7 · Actor: Quality lead<br/>Samples decisions each week<br/>Control: Errors lead to restored content and better policy"]
+  S7 --> DONE["Process complete after the last step"]
   DONE --> END([Process complete])
 ```
 
@@ -439,20 +392,20 @@ flowchart TD
 ### Cross-role audit checklist
 
 - **Initiator:** Anyone (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** Not individually decomposed in BRD section.
+- **Responsible actor(s):** Anyone, System, staff_moderator, Second person, Affected person, Quality lead.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** Not stated in BRD §13.
 
 ## BP-10 — Refund and payment dispute (R2)
 
-**Purpose:** —  
-**Actors identified in source:** buyer, seller, staff_support, staff_finance, payment partner. **Controls:** a refund above the limit needs a second person; never more than was paid; money returns to the original method; each step posts to the ledger. If access is restored after a chargeback is won, the entries are reversed. **Resu  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** buyer, seller, staff_support, staff_finance, payment partner  
+**Completion/result:** the buyer, the seller's statement, the tax document and the ledger all show the same outcome.  
+**Controls:** a refund above the limit needs a second person; never more than was paid; money returns to the original method; each step posts to the ledger. If access is restored after a chargeback is won, the entries are reversed.  
+**Exceptions:** Not stated in BRD §13
 
 ### Source-defined diagram (reused from BRD)
 
@@ -473,48 +426,34 @@ flowchart TD
 
 ### Cross-role audit checklist
 
-- **Initiator:** buyer, seller, staff_support, staff_finance, payment partner. **Controls:** a refund above the limit needs a second person; never more than was p (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** buyer, seller, staff_support, staff_finance, payment partner. **Controls:** a refund above the limit needs a second person; never more than was paid; money returns to the original method; each step po.
+- **Initiator:** buyer (only where the source identifies a first actor; confirm in BRD).
+- **Responsible actor(s):** buyer, seller, staff_support, staff_finance, payment partner.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** the buyer, the seller's statement, the tax document and the ledger all show the same outcome.
 
 ## BP-11 — Month-end close (R2)
 
-**Purpose:** —  
-**Actors identified in source:** Not individually decomposed in BRD section  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** staff_finance, System, Second finance person, Tax adviser, Head of Finance  
+**Completion/result:** Not stated in BRD §13  
+**Controls:** Stated for each step below  
+**Exceptions:** Not stated in BRD §13
 
 ### Step-by-step cross-role flow draft
 
 ```mermaid
 flowchart TD
   START([Process start]) --> S1["Step 1 · Actor: staff_finance<br/>Fixes the cut-off and stops late changes to the period<br/>Control: Later corrections go to the next period"]
-  S1 --> D1{Control for step 1 satisfied?}
-  D1 -->|Yes| S2["Step 2 · Actor: System<br/>Compares ledger, partner report and bank statement<br/>Control: Each difference becomes an item with an owner"]
-  D1 -->|No / unresolved| OPEN1["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S2 --> D2{Control for step 2 satisfied?}
-  D2 -->|Yes| S3["Step 3 · Actor: staff_finance<br/>Explains or corrects each item<br/>Control: Reversing entries only (GEN-B43)"]
-  D2 -->|No / unresolved| OPEN2["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S3 --> D3{Control for step 3 satisfied?}
-  D3 -->|Yes| S4["Step 4 · Actor: staff_finance<br/>Checks seller liabilities, refunds, tax collected and deducted<br/>Control: Agreed with statements sent to sellers"]
-  D3 -->|No / unresolved| OPEN3["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S4 --> D4{Control for step 4 satisfied?}
-  D4 -->|Yes| S5["Step 5 · Actor: Second finance person<br/>Approves the close<br/>Control: Not the person who made the entries"]
-  D4 -->|No / unresolved| OPEN4["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S5 --> D5{Control for step 5 satisfied?}
-  D5 -->|Yes| S6["Step 6 · Actor: Tax adviser<br/>Files returns<br/>Control: Filing record kept"]
-  D5 -->|No / unresolved| OPEN5["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S6 --> D6{Control for step 6 satisfied?}
-  D6 -->|Yes| S7["Step 7 · Actor: Head of Finance<br/>Publishes income, cost and BM-19 to BM-21<br/>Control: Same definitions every month"]
-  D6 -->|No / unresolved| OPEN6["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S7 --> D7{Final control and completion criteria satisfied?}
-  D7 -->|Yes| DONE["Completion: —"]
-  D7 -->|No| OPEN7["OPEN: process exception route needs governing policy"]
+  S1 --> S2["Step 2 · Actor: System<br/>Compares ledger, partner report and bank statement<br/>Control: Each difference becomes an item with an owner"]
+  S2 --> S3["Step 3 · Actor: staff_finance<br/>Explains or corrects each item<br/>Control: Reversing entries only (GEN-B43)"]
+  S3 --> S4["Step 4 · Actor: staff_finance<br/>Checks seller liabilities, refunds, tax collected and deducted<br/>Control: Agreed with statements sent to sellers"]
+  S4 --> S5["Step 5 · Actor: Second finance person<br/>Approves the close<br/>Control: Not the person who made the entries"]
+  S5 --> S6["Step 6 · Actor: Tax adviser<br/>Files returns<br/>Control: Filing record kept"]
+  S6 --> S7["Step 7 · Actor: Head of Finance<br/>Publishes income, cost and BM-19 to BM-21<br/>Control: Same definitions every month"]
+  S7 --> DONE["Process complete after the last step"]
   DONE --> END([Process complete])
 ```
 
@@ -533,20 +472,20 @@ flowchart TD
 ### Cross-role audit checklist
 
 - **Initiator:** staff_finance (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** Not individually decomposed in BRD section.
+- **Responsible actor(s):** staff_finance, System, Second finance person, Tax adviser, Head of Finance.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** Not stated in BRD §13.
 
 ## BP-12 — Personal data request (R0)
 
-**Purpose:** —  
-**Actors identified in source:** the person or guardian, staff_privacy, organizations that hold their own records. **Controls:** no reason is demanded for leaving; a copy is delivered only to the confirmed person; other people's data is removed from exports; erasure is complete only when all domains confirm (GEN-B61). **Result:** a  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** the person or guardian, staff_privacy, organizations that hold their own records  
+**Completion/result:** an answer within the legal period and proof that it was done.  
+**Controls:** no reason is demanded for leaving; a copy is delivered only to the confirmed person; other people's data is removed from exports; erasure is complete only when all domains confirm (GEN-B61).  
+**Exceptions:** Not stated in BRD §13
 
 ### Source-defined diagram (reused from BRD)
 
@@ -569,45 +508,35 @@ flowchart LR
 
 ### Cross-role audit checklist
 
-- **Initiator:** the person or guardian, staff_privacy, organizations that hold their own records. **Controls:** no reason is demanded for leaving; a copy is deli (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** the person or guardian, staff_privacy, organizations that hold their own records. **Controls:** no reason is demanded for leaving; a copy is delivered only to the confirmed person; other people's data.
+- **Initiator:** the person or guardian (only where the source identifies a first actor; confirm in BRD).
+- **Responsible actor(s):** the person or guardian, staff_privacy, organizations that hold their own records.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** an answer within the legal period and proof that it was done.
 
 ## BP-13 — Guardian consent for a minor (R3)
 
-**Purpose:** —  
-**Actors identified in source:** Not individually decomposed in BRD section  
-**Completion/result:** —  
-**Controls:** —  
-**Exceptions:** —
+**Purpose:** Not stated in BRD §13  
+**Actors identified in source:** Minor, 13 to 17, Guardian, System, Person at 18  
+**Completion/result:** Not stated in BRD §13  
+**Controls:** Stated for each step below  
+**Exceptions:** Not stated in BRD §13
 
 ### Step-by-step cross-role flow draft
 
 ```mermaid
 flowchart TD
   START([Process start]) --> S1["Step 1 · Actor: Minor, 13 to 17<br/>States a date of birth and gives a guardian's contact<br/>Control: Nothing except this process is available"]
-  S1 --> D1{Control for step 1 satisfied?}
-  D1 -->|Yes| S2["Step 2 · Actor: Guardian<br/>Proves adulthood and the relationship by an approved method<br/>Control: Least data kept; method approved by counsel"]
-  D1 -->|No / unresolved| OPEN1["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S2 --> D2{Control for step 2 satisfied?}
-  D2 -->|Yes| S3["Step 3 · Actor: Guardian<br/>Reads a short notice and agrees by purpose<br/>Control: No bundled consent"]
-  D2 -->|No / unresolved| OPEN2["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S3 --> D3{Control for step 3 satisfied?}
+  S1 --> S2["Step 2 · Actor: Guardian<br/>Proves adulthood and the relationship by an approved method<br/>Control: Least data kept; method approved by counsel"]
+  S2 --> S3["Step 3 · Actor: Guardian<br/>Reads a short notice and agrees by purpose<br/>Control: No bundled consent"]
+  S3 --> D3{Guardian proven and agrees?}
+  D3 -->|No| NONE["No account is opened; nothing except this process is available"]
   D3 -->|Yes| S4["Step 4 · Actor: System<br/>Opens a limited account<br/>Control: Private, not searchable, not recruited, not profiled"]
-  D3 -->|No / unresolved| OPEN3["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S4 --> D4{Control for step 4 satisfied?}
-  D4 -->|Yes| S5["Step 5 · Actor: Guardian<br/>Sees safety information and can withdraw<br/>Control: Withdrawal restricts at once"]
-  D4 -->|No / unresolved| OPEN4["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S5 --> D5{Control for step 5 satisfied?}
-  D5 -->|Yes| S6["Step 6 · Actor: Person at 18<br/>Chooses new settings and takes full control<br/>Control: Guardian link ends; earlier limits stay until the person changes them"]
-  D5 -->|No / unresolved| OPEN5["OPEN: BRD does not define this control-failure resolution; do not infer an outcome"]
-  S6 --> D6{Final control and completion criteria satisfied?}
-  D6 -->|Yes| DONE["Completion: —"]
-  D6 -->|No| OPEN6["OPEN: process exception route needs governing policy"]
+  S4 --> S5["Step 5 · Actor: Guardian<br/>Sees safety information and can withdraw<br/>Control: Withdrawal restricts at once"]
+  S5 --> S6["Step 6 · Actor: Person at 18<br/>Chooses new settings and takes full control<br/>Control: Guardian link ends; earlier limits stay until the person changes them"]
+  S6 --> DONE["Process complete after the last step"]
   DONE --> END([Process complete])
 ```
 
@@ -625,17 +554,17 @@ flowchart TD
 ### Cross-role audit checklist
 
 - **Initiator:** Minor, 13 to 17 (only where the source identifies a first actor; confirm in BRD).
-- **Responsible actor(s):** Not individually decomposed in BRD section.
+- **Responsible actor(s):** Minor, 13 to 17, Guardian, System, Person at 18.
 - **Receiving actor:** explicit handoffs only; sequence adjacency is not proof of a confirmed handoff.
 - **System-triggered work:** include only where the source names a system trigger, scheduler, notification or partner callback; otherwise OPEN.
 - **Approval/rejection:** follow BRD decisions and controls; unresolved outcomes remain OPEN.
 - **Notifications:** recipient, channel and timing are not presumed from a state transition.
-- **Completion:** —.
+- **Completion:** Not stated in BRD §13.
 
 ## Cross-process gaps requiring audit
 
 1. There is no common event/notification catalogue embedded in every BRD process. Recipient, channel, timing, retry and escalation must be linked to canonical notification/integration specifications before validation.
-2. Where BRD provides a step table without rejection/timeout branches, control failure is marked OPEN rather than invented.
+2. Where BRD provides a step table, a diagram branches only where the step states a choice or a condition. Timeout and other control-failure outcomes that BRD does not state are not drawn and remain open.
 3. Payment partner callbacks, credential issuer/source responses, identity provider outcomes, calendar/video integrations and organization handoffs require explicit external actor contracts.
 4. Stateful business objects need independent state-transition diagrams in addition to navigation/sequence diagrams.
 5. Each branch must be checked against a `GEN-B` or domain `*-B` business-rule ID during traceability audit; no branch is counted rule-validated yet.

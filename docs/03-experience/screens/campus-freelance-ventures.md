@@ -103,7 +103,7 @@ flowchart TD
 | Extras | Small: "Next" card first, problem report in the page menu. Analytics: `placement_action_done` with the action code |
 | Features | CAM-F02, CAM-F03, CAM-F09 |
 
-The action "Add an internship I arranged myself" opens a dialog with the fields of CAM-S05 plus these:
+The action "Add an internship I arranged myself" opens a dialog with the fields of CAM-S05 plus `CAM-S04.host_name` and `CAM-S04.supervisor_email`. The other rows below belong to ending a placement early:
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -211,7 +211,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | CAM-S09.goals_met | Goals met | Checkbox list | Host | — | — | — | — |
 | CAM-S09.ratings | Rate each point | Radio 1–5 or not applicable | Yes | — | One answer per point | "Answer each point or choose Not applicable" | Points differ by side |
 | CAM-S09.feedback | Feedback | Text area | Host | — | Host 50–3,000; intern ≤ 3,000 | "Write at least 50 characters" | — |
-| CAM-S09.skills_confirmed | Skills you saw | Skill picker | No | — | ≤ 10, each with a goal or task | "Say where you saw this skill" | Becomes evidence E2 |
+| CAM-S09.skills_confirmed | Skills you saw | Skill picker | No | — | ≤ 10, each with a goal or task | "Say where you saw this skill" | Becomes evidence E2; E1 with an unverified host or a declared family or money tie (CAM-B11) |
 | CAM-S09.tie | Do you have a family or money tie to this intern? | Radio | Host | — | None, family tie, money tie | "Choose an answer" | With a tie another mentor confirms the skills; otherwise E1 at most |
 
 ### CAM-S10 Apprenticeship contract
@@ -666,8 +666,8 @@ flowchart TD
 | FRL-S03.summary | Summary | Rich text | Yes | — | 100–4,000 | "Write at least 100 characters" | — |
 | FRL-S03.category_code | Category | Select | Yes | — | List | "Choose a category" | — |
 | FRL-S03.skill_ids | Skills | Skill picker | Yes | — | 1–10 | "Add at least one skill" | — |
-| FRL-S03.packages | Packages: name, deliverables, days, change rounds | Repeating group | Yes | One | 1–3; 1–10 deliverables; 1–180 days; 0–10 rounds | "Say what the client gets" | — |
-| FRL-S03.price | Your price | Money | Yes | — | > 0 | "Enter a price above 0" | Beside it: "You receive INR 40,000. The client pays INR 44,000 plus tax" |
+| FRL-S03.packages | Packages: name, deliverables, price, days, change rounds | Repeating group | Yes | One | 1–3; 1–10 deliverables; 1–180 days; 0–10 rounds | "Say what the client gets" | — |
+| FRL-S03.price | Your price | Money | Yes | — | > 0 | "Enter a price above 0" | Per package. Beside it: "You receive INR 40,000. The client pays INR 44,000 plus tax" |
 | FRL-S03.price_from | Starting price | Checkbox | No | Off | One package only | "Only one package can have a starting price" | — |
 | FRL-S03.project_ids | Projects | Picker | No | — | ≤ 12 | — | — |
 | FRL-S03.evidence_ids | Evidence to show | Picker | No | — | ≤ 12 | — | — |
@@ -794,7 +794,7 @@ flowchart TD
 | FRL-S09.portfolio_from | From | Date | If after a date | — | From today | "Choose a date" | — |
 | FRL-S09.confidentiality | Confidentiality | Radio | Yes | None | None, mutual, own text | "Choose one" | — |
 | FRL-S09.confidential_years | Years | Number | If mutual | 2 | 1–5 | — | — |
-| FRL-S09.own_text | Own clause | Text area | If own text | — | 20–10,000 | "Write the clause" | — |
+| FRL-S09.own_text | Own clause | Text area | If own text is chosen for rights or confidentiality | — | 20–10,000 | "Write the clause" | — |
 
 ### FRL-S10 Contract
 
@@ -862,7 +862,7 @@ flowchart TD
 | Path | From FRL-S10 → PAY checkout → FRL-S10 |
 | Sections | Price summary (CMP-49): price for the freelancer, 10% fee (config), tax, total; "Held by (partner), not by TalentSphere"; when it is released or returned; option to add the next two milestones |
 | Data · actions | FRL-E05, PAY-E16 · FRL-P33, FRL-P34 |
-| States | Waiting: "We are waiting for the bank. Don't pay again". Failed: "The payment was not completed. No money was taken". No partner: "Protected payment is not available for this country" |
+| States | Waiting: "We are waiting for the bank. Don't pay again". Failed: "The payment was not completed. No money was taken". No partner: "Protected payment is not available for this country". A client that is not a verified organization and has not passed an identity check is asked to pass it before securing money for the first time (FRL-B02) |
 | Features | FRL-F05 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |

@@ -21,7 +21,7 @@ A UJ may traverse many FLOW-GF domains. One JRN may be invoked by several UJ jou
 
 ## 2. UJ-01…UJ-27 to parent-flow mapping
 
-The table maps each existing canonical narrative journey to relevant parent domains. It does not claim that the legacy narrative steps have already been mapped one by one to screens/actions/decisions. A range such as JRN is not a replacement for the canonical UJ ID.
+The table maps each existing canonical narrative journey to relevant parent domains. It does not claim that the legacy narrative steps have already been mapped one by one to screens/actions/decisions. A prefix such as JRN is not a replacement for the canonical UJ ID.
 
 | Journey ID | Existing canonical journey | Parent flow links | Status |
 |---|---|---|---|
@@ -148,7 +148,7 @@ The existing BRD business processes BP-01…BP-13 are the cross-role process sou
 | GAP-JRN-002 | JRN process contracts not reconciled to canonical UJ steps | JRN-001…050 | Identify reusable process steps, avoid duplicate journeys, preserve one owner per behavior | OPEN |
 | GAP-JRN-003 | BP handoffs may be implied by adjacency | BP-01…13 | Name sender, receiver, accepted task, queue/notification, SLA, rejection, timeout and closure | OPEN |
 | GAP-JRN-004 | Journey steps not fully linked to action/decision/requirement IDs | UJ/JRN/BP | Build a traceable step ledger and verify acceptance tests | OPEN |
-| GAP-JRN-005 | Minor and guardian journey eligibility not approved | UJ-01, UJ-22, JRN-010, JRN-013, JRN-034 | Qualified legal and safeguarding decisions before activation | BLOCKED |
+| GAP-JRN-005 | Minor and guardian journey eligibility not approved | UJ-01, UJ-22, BP-13 | Qualified legal and safeguarding decisions before activation | BLOCKED |
 | GAP-JRN-006 | Candidate parent-flow link can be mistaken for screen reachability | All | Cross-link each screen transition and audit its permission/branch/return path | OPEN |
 
 ## 7. Coverage statement

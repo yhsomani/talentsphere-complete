@@ -897,6 +897,7 @@ stateDiagram-v2
   active --> suspended: moderator action
   suspended --> active: time over or appeal
   suspended --> left: member leaves, end date kept
+  suspended --> removed: moderator action or record ended
   left --> suspended: joins again before the end date
   active --> left
   active --> removed: moderator action or record ended

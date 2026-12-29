@@ -340,4 +340,4 @@ A custom role is possible only where the plan includes it, and only from organiz
 | ROLE-ORG-022 Auditor | Custom role with `trust.org_audit.read` and an end date | Hold read-only audit access on a plan without custom roles |
 | ROLE-STAFF-015 Research or accessibility specialist | No role. No access to production data is intended | — |
 
-Six canonical roles have no record of their own above: `people_admin`, `institution_admin`, `event_organizer` and `member` in organizations, and `staff_auditor` and `staff_content_reviewer` among staff. The catalogue therefore cannot replace Access Control.
+Five canonical roles have no record of their own above: `people_admin`, `institution_admin` and `member` in organizations, and `staff_content_reviewer` and `staff_auditor` among staff. The first four appear only inside other records; `staff_auditor` appears in none. The catalogue therefore cannot replace Access Control.

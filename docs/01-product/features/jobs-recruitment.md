@@ -181,7 +181,7 @@ The checks run before publishing because a scam post does its damage in the firs
 | Aspect | Specification |
 | --- | --- |
 | Objective | An employer publishes a complete, lawful and honest post in one sitting |
-| Users | `recruiter`, `hiring_manager`, `agency_recruiter`, `org_admin`; trust analysts for held posts |
+| Users | `recruiter`, `hiring_manager`, `agency_recruiter`; trust analysts for held posts |
 | User story | JOB-F01.U1 As a recruiter I publish a structured post so that suitable people understand the job and apply.<br>JOB-F01.U2 As a recruiter I change a live post without misleading people who already applied.<br>JOB-F01.U3 As a job seeker I can trust that a post is real, current and free of charges.<br>JOB-F01.U4 As a trust analyst I decide on held posts with the findings in front of me |
 | Preconditions | Active organization context with the permission; verified organization to publish |
 | Trigger | "Post a job", "Duplicate", an approved requisition, or an edit of an existing post |
@@ -203,7 +203,7 @@ The checks run before publishing because a scam post does its damage in the firs
 | --- | --- |
 | JOB-F01.R1 | save a draft with only a title, and list every missing item when publishing is asked |
 | JOB-F01.R2 | refuse to publish for an organization that is unverified, restricted or at its limit of open posts, and keep the draft |
-| JOB-F01.R3 | require a pay range with currency and period, or one of these reasons: "Set by a public pay scale", "Commission only", "Client does not permit it"; and label the post "Pay not given" when a reason is used |
+| JOB-F01.R3 | require a pay range with currency and period, or one of these reasons: "Set by a public pay scale", "Commission only", "Client does not permit it"; and label the post "Pay not given" when one of these reasons is used. An unpaid internship is instead labelled "Unpaid" with its reason and publishes only after the check of CAM-B02 and CAM-B03 |
 | JOB-F01.R4 | check every text field for requests for payment, documents or contact outside the platform, copied text, link domains that do not match the organization, and pay more than 3 times the upper quartile for the role and city (config), and return each finding with its kind and the quoted text |
 | JOB-F01.R5 | check wording against the discrimination list for the work country and post language, suggest neutral wording, and allow an exception only with a legal basis and a staff decision |
 | JOB-F01.R6 | refuse a post covered by JOB-B06 while the country setting blocks work abroad; once allowed, require and display the registration or permit reference for a post covered by JOB-B06, and hold it until staff have confirmed the reference |
@@ -671,7 +671,7 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | Aspect | Specification |
 | --- | --- |
 | Objective | An employer maintains a job once, and people never see it twice |
-| Users | `org_admin`, `recruiter`, partners |
+| Users | `recruiter`, partners |
 | User story | JOB-F12.U1 As an employer I send open posts to chosen channels and withdraw them everywhere at once.<br>JOB-F12.U2 As an employer I bring posts from my hiring system.<br>JOB-F12.U3 As a job seeker I know where an imported job comes from |
 | Preconditions | A connected channel or feed; verified organization |
 | Trigger | Publishing with channels selected; a feed run; a partner request |
@@ -778,6 +778,7 @@ stateDiagram-v2
   rejected --> active: person reopens, candidate told
   active --> withdrawn: candidate
   on_hold --> withdrawn: candidate
+  withdrawn --> active: campus participation restored, employer told
   active --> lapsed: 30 days after post closed
   on_hold --> lapsed: 30 days after post closed
 ```
@@ -1284,7 +1285,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | Aspect | Specification |
 | --- | --- |
 | Objective | An organization shapes its process without breaking fairness or running jobs |
-| Users | `org_admin`, `org_owner` |
+| Users | `recruiter` with `org` scope |
 | User story | REC-F11.U1 As a recruiting lead I define stages, scorecards and templates for a job family.<br>REC-F11.U2 As a recruiting lead I automate reminders and preparation, not decisions |
 | Preconditions | Plan with configuration |
 | Trigger | "Settings, Hiring" |
@@ -1297,7 +1298,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | Permissions | `recruitment.workflow.manage`, `recruitment.template.manage` |
 | Validation | 3 to 15 stages; exactly one `new`, at least one `decision` before `offer`; 1 to 8 topics each with 4 described steps |
 | Errors | Automation that would reject, rank or offer: refused with REC-B03 |
-| Edge cases | Two admins publish at once: the second sees the first version.<br>Template in use cannot be deleted, only retired.<br>Unit template (R4) overrides the organization template |
+| Edge cases | Two people publish at once: the second sees the first version.<br>Template in use cannot be deleted, only retired.<br>Unit template (R4) overrides the organization template |
 | Depends on | REC-F02 |
 | Integrations | INT-20, INT-39 |
 | Screens / Data / API | REC-S17 / REC-E03 / REC-P52, REC-P53, REC-P54 |

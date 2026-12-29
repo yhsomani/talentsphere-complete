@@ -822,7 +822,7 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | Output | Published test, assignment list, invitations |
 | Permissions | `assessment.definition.manage` to build, `assessment.definition.publish` to publish (a second person for platform exams), `assessment.assignment.create` to assign |
 | Validation | 1 to 20 sections, 1 to 200 questions, 5 to 480 minutes. A rule has at least twice as many approved questions as it draws. Points above 0. The pass mark is 1% to 100%. `controlled` mode only for `validation` and `institution` purposes. An assignment window is at least as long as the test plus the largest adjustment |
-| Errors | "Section 2 asks for 6 hard questions and needs at least 12 approved ones. There are 5". "This test takes 110 minutes. Consider a shorter one" is a warning, not a block |
+| Errors | "Section 2 asks for 6 hard questions and needs at least 12 approved ones. There are 5". For a purpose other than hiring, "This test takes 110 minutes. Consider a shorter one" is a warning, not a block. A hiring test over 90 minutes is refused (ASM-B24) |
 | Edge cases | The time zone of the window is shown in the organizer's and the person's zone. A person is assigned twice through two groups: one assignment. A question is retired after publishing: new papers skip it if the pool stays large enough, otherwise the author must act |
 | Depends on | ASM-F01 |
 | Integrations | INT-09, INT-10, INT-11, INT-40; no outgoing events |

@@ -65,7 +65,7 @@ A course completion record is evidence of completion; it is not automatically pr
 
 ## 4. Data lifecycle state families
 
-Each entity needs its own state machine. Do not reuse a generic active/inactive flag for different lifecycles.
+Each entity needs its own state machine. Do not reuse a generic active/inactive flag for different lifecycles. The lists below are illustrative; the [data dictionary](DATA_DICTIONARY.md) and its domain parts own the stored state values.
 
 | Entity family | Required lifecycle states |
 |---|---|

@@ -110,7 +110,7 @@ The research shows that safe sign-in and connectors are often reserved for the t
 | --- | --- |
 | Basis of price | Active students in the current season, in bands. Not the number of placements, which would reward pressure on students |
 | Core | Student records and import, placement policy, drives, student workspace, outcome report |
-| Additions | Assessments for a batch, cohorts and academic programmes (from R4), mentoring programmes (from R4), enterprise sign-in (from R4) |
+| Additions | Assessments for a batch, cohorts (from R3), academic programmes (from R4), mentoring programmes (from R4), enterprise sign-in (from R4) |
 | Contract | Yearly, starting before the season. A pilot covers one season with a stated price for the second |
 | Students | Pay nothing to take part. Keep their profile and evidence when the contract ends |
 | Employers in a drive | Take part free within the institution's drive. Other posts follow the employer plan |

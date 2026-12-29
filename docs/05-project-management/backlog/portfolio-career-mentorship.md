@@ -41,7 +41,7 @@ Work packages for PRJ, CAR and MNT. Releases follow the [catalogue](../../01-pro
 | PRJ-W22 | PRJ-K04 | PRJ-F06.U1 | Feedback screen with three parts and plan link (PRJ-S09) | PRJ-W21, CAR-W10 | PRJ-F06.A2 | UI and E2E tests | M |
 | PRJ-W23 | PRJ-K05 | PRJ-F07.U1, PRJ-F07.U2, PRJ-F07.U3 | Opportunity and interest data, who may post, seats, closing (PRJ-E08, PRJ-E10, PRJ-P42, PRJ-P43, PRJ-P44, PRJ-P45, PRJ-P46, PRJ-P47, PRJ-P48, PRJ-P51) | PRJ-W19, PLT-F04, ORG-F02 | PRJ-F07.A1, PRJ-F07.A2, PRJ-F07.A3, PRJ-F07.A4, PRJ-F07.A5 | API, concurrency and age tests | L |
 | PRJ-W24 | PRJ-K05 | PRJ-F07.U1, PRJ-F07.U2, PRJ-F07.U3 | Opportunity screens (PRJ-S10, PRJ-S11, PRJ-S12) | PRJ-W23 | PRJ-F07.A1 | UI test: "Unpaid" is seen on every card | M |
-| PRJ-W25 | PRJ-K06 | PRJ-F02.U1 | Own domain: DNS check, certificate, weekly check, end of service (PRJ-P53) | PRJ-W13, PAY-F03 | PRJ-F02.A1 | Test of takeover and of an ended plan | M |
+| PRJ-W25 | PRJ-K06 | PRJ-F02.U1 | Own domain: DNS check, certificate, weekly check, end of service (PRJ-P53) | PRJ-W13, PAY-F04 | PRJ-F02.A1 | Test of takeover and of an ended plan | M |
 
 ## CAR — Epics
 
@@ -58,7 +58,7 @@ Work packages for PRJ, CAR and MNT. Releases follow the [catalogue](../../01-pro
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CAR-W01 | CAR-K01 | CAR-F01.U1, CAR-F01.U3 | Goal data with one active goal guaranteed, limits, age rule (CAR-E01) | SKL-F01 | CAR-F01.A2, CAR-F01.A3 | Concurrency test in the database | S |
 | CAR-W02 | CAR-K01 | CAR-F01.U1 | Goal operations and CAR-V01 (CAR-P01, CAR-P02, CAR-P03, CAR-P04, CAR-P05) | CAR-W01 | CAR-F01.A3, CAR-F01.A5 | API and access tests; event holds no private text | M |
-| CAR-W03 | CAR-K01 | CAR-F01.U1, CAR-F01.U2 | Goals and goal editor, onboarding step, three trials from reviewed content (CAR-S01, CAR-S02) | CAR-W02, IDN-F04 | CAR-F01.A1 | Task test with 10 people, half undecided | M |
+| CAR-W03 | CAR-K01 | CAR-F01.U1, CAR-F01.U2 | Goals and goal editor, onboarding step, three trials from reviewed content (CAR-S01, CAR-S02) | CAR-W02, PRO-F01 | CAR-F01.A1 | Task test with 10 people, half undecided | M |
 | CAR-W04 | CAR-K01 | CAR-F01.U1 | Goals on a job post: frozen requirements and closing (JOB-V03) | CAR-W02, JOB-F01 | CAR-F01.A4 | Integration test | S |
 | CAR-W05 | CAR-K02 | CAR-F02.U1, CAR-F02.U2 | Gap calculation as a pure rule set with one test for each row of the gap table (CAR-E04) | CAR-W01, SKL-F06, SKL-F03 | CAR-F02.A1, CAR-F02.A3, CAR-F02.A4 | Table-driven unit tests over all combinations | M |
 | CAR-W06 | CAR-K02 | CAR-F02.U1 | Gap operations and new computation after evidence events (CAR-P06, CAR-P07) | CAR-W05 | CAR-F02.A5, CAR-F02.A6 | Integration and load tests | M |
@@ -75,7 +75,7 @@ Work packages for PRJ, CAR and MNT. Releases follow the [catalogue](../../01-pro
 | CAR-W17 | CAR-K03 | CAR-F08.U1 | Test set: 50 chance questions, injected instructions, wrong sources, advice limits; runs at each model change | CAR-W16 | CAR-F08.A2, CAR-F08.A3 | Two people rate the answers; result stored with the model version | M |
 | CAR-W18 | CAR-K03 | CAR-F08.U1, CAR-F08.U2, CAR-F08.U3 | Assistant screen with sources, data used and stop (CAR-S11) | CAR-W16 | CAR-F08.A1, CAR-F08.A5 | E2E and accessibility tests | M |
 | CAR-W19 | CAR-K04 | CAR-F06.U1 | Preparation data, checklist rules, operations and screen (CAR-E09, CAR-P19, CAR-P20, CAR-P21, CAR-P22, CAR-S08) | JOB-F03, ASM-F11 | CAR-F06.A1 | Unit tests for 1 hour, 20 hours and 10 days left | M |
-| CAR-W20 | CAR-K04 | CAR-F06.U2 | Interview experiences: checks, staff review, hold until 3, screen (CAR-E08, CAR-P23, CAR-P24, CAR-P25, CAR-P26, CAR-P42, CAR-S09) | TRS-F02, REC-F01 | CAR-F06.A2, CAR-F06.A3, CAR-F06.A4, CAR-F06.A5 | Security test for author traces; 30 sample texts | L |
+| CAR-W20 | CAR-K04 | CAR-F06.U2 | Interview experiences: checks, staff review, hold until 3, screen (CAR-E08, CAR-P23, CAR-P24, CAR-P25, CAR-P26, CAR-P42, CAR-S09) | TRS-F02, JOB-F03 | CAR-F06.A2, CAR-F06.A3, CAR-F06.A4, CAR-F06.A5 | Security test for author traces; 30 sample texts | L |
 | CAR-W21 | CAR-K04 | CAR-F07.U1, CAR-F07.U2 | Comparison data with field encryption, money rules, operations (CAR-E07, CAR-P27, CAR-P28, CAR-P29, CAR-P30) | REC-F07 | CAR-F07.A1, CAR-F07.A3, CAR-F07.A4 | Unit tests of money; security test; logs inspected | M |
 | CAR-W22 | CAR-K04 | CAR-F07.U1 | Comparison screen for wide and small sizes (CAR-S10) | CAR-W21 | CAR-F07.A2 | Task test with 5 people and real-looking offers | M |
 | CAR-W23 | CAR-K04 | CAR-F09.U1, CAR-F09.U2 | Check-in schedule, answers, turning off, CAR-V03, floor of 10 (CAR-E06, CAR-P36, CAR-P37, CAR-P38, CAR-S12) | CAR-W02, PLT-F01 | CAR-F09.A1, CAR-F09.A2, CAR-F09.A3, CAR-F09.A4 | Controlled clock; E2E of the turn-off link | M |

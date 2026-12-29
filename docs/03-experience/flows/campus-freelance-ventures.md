@@ -171,15 +171,15 @@ Each diagram resolves the screen's entry/access, initial data resolution, input/
 **Source:** [CAM-S01 specification](../screens/campus-freelance-ventures.md#cam-s01-internships)  
 **Purpose:** Find an internship with known pay and length  
 **Access:** public; save needs sign-in  
-**Entry / navigation contract:** From Jobs, search, campus home → CAM-S02  
+**Entry / navigation contract:** From JOB-S01 with the internship filter, PLT-S04, CAM-S15 → CAM-S02  
 **Route:** /internships · **Features:** CAM-F01 · **Actions:** JOB-E01, CAM-E01 · job search of JOB, CAM-P01  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty with filters: 'No internship matches. 'Paid only' and 2 other filters are on.' and 'Clear filters'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From Jobs, search, campus home → CAM-S02"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): JOB-S01 with the internship filter, PLT-S04, CAM-S15"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -188,11 +188,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty with filters: 'No internship matches. 'Paid only' and 2 other filters are on.' and 'Clear filters'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S02"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S02"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty with filters: 'No internship matches. 'Paid only' and 2 other filters are on.' and 'Clear filters'"]
 ```
 
 ### FLOW-CAM-S02 — CAM-S02: Internship page
@@ -200,15 +205,15 @@ flowchart TD
 **Source:** [CAM-S02 specification](../screens/campus-freelance-ventures.md#cam-s02-internship-page)  
 **Purpose:** Judge the offer before applying  
 **Access:** public  
-**Entry / navigation contract:** From CAM-S01, a link → application in JOB  
+**Entry / navigation contract:** From CAM-S01, [link] a shared or direct link → JOB-S04 to apply; [return] CAM-S01  
 **Route:** /jobs/{jobId}/{slug} with a terms block · **Features:** CAM-F01, CAM-F03 · **Actions:** CAM-E01, CAM-E04 (summary) · CAM-P01; apply in JOB  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Closed: 'This internship closed on (date)' with similar ones. Summary below the floor: 'Not enough evaluations yet'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S01, a link → application in JOB"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S01, [link] a shared or direct link"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -217,11 +222,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Closed: 'This internship closed on (date)' with similar ones. Summary below the floor: 'Not enough evaluations yet'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Destination wording: application in JOB. Resolve to a screen ID or record OPEN if not explicit."]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): JOB-S04 to apply; [return] CAM-S01"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S01"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Closed: 'This internship closed on (date)' with similar ones. Summary below the floor: 'Not enough evaluations yet'"]
 ```
 
 ### FLOW-CAM-S03 — CAM-S03: Internship terms
@@ -229,14 +239,14 @@ flowchart TD
 **Source:** [CAM-S03 specification](../screens/campus-freelance-ventures.md#cam-s03-internship-terms)  
 **Purpose:** Add what makes a post an internship  
 **Access:** campus.internship.manage; staff decision block for campus.internship.review on the staff host at /cases/internships/{termsId}  
-**Entry / navigation contract:** From job editing → preview; unpaid → waiting state  
+**Entry / navigation contract:** From JOB-S13 job editing → the preview step of JOB-S13; unpaid → [stay] waiting state until the staff decision on the staff block of this screen, then JOB-S14  
 **Route:** Step 'Internship terms' in /o/{org}/jobs/{jobId} · **Features:** CAM-F01 · **Actions:** CAM-E01 · CAM-P02, CAM-P03, CAM-P04, CAM-P76  
 **Inputs / validation:** 15 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** In review: 'We check unpaid internships before they are public. You will hear within 3 working days (config)'. Refused: reason and 'Edit terms'. Staff queue empty: 'No internship waits for a check'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From job editing → preview; unpaid → waiting state"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): JOB-S13 job editing"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -249,14 +259,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: In review: 'We check unpaid internships before they are public. You will hear within 3 working days (config)'. Refused: reason and 'Edit terms'. Staff queue empty: 'No in"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Destination wording: preview; unpaid → waiting state. Resolve to a screen ID or record OPEN if not explicit."]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): the preview step of JOB-S13; unpaid → [stay] waiting state until the staff decision on the staff block of this screen, then JOB-S14"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S03; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: In review: 'We check unpaid internships before they are public. You will hear within 3 working days (config)'. Refused: reason and 'Edit terms'. Staff queue empty: 'No internship waits for a check'"]
 ```
 
 ### FLOW-CAM-S04 — CAM-S04: My placement
@@ -264,14 +276,14 @@ flowchart TD
 **Source:** [CAM-S04 specification](../screens/campus-freelance-ventures.md#cam-s04-my-placement)  
 **Purpose:** One place for plan, record and help  
 **Access:** the intern; named supervisor; campus.placement.read  
-**Entry / navigation contract:** From campus home, CAM-S08, a notice → CAM-S05, CAM-S06, CAM-S07, CAM-S09, CAM-S10  
-**Route:** /campus/placements/{placementId}; host and institution: /o/{org}/campus/placements/{placementId} and /o/{org}/placement/ · **Features:** CAM-F02, CAM-F03, CAM-F09 · **Actions:** CAM-E02, CAM-E03, CAM-E04, CAM-E11 · CAM-P05, CAM-P06, CAM-P07, CAM-P10, CAM-P12, CAM-P15, CAM-P16, CAM-P18  
+**Entry / navigation contract:** From campus home, CAM-S08, a notice → CAM-S05, CAM-S06, CAM-S07, CAM-S09, CAM-S10, CAM-S23  
+**Route:** /campus/placements/{placementId}; host and institution: /o/{org}/campus/placements/{place… · **Features:** CAM-F02, CAM-F03, CAM-F09 · **Actions:** CAM-E02, CAM-E03, CAM-E04, CAM-E11 · CAM-P05, CAM-P06, CAM-P07, CAM-P10, CAM-P12, CAM-P15, CAM-P16, CAM-P18  
 **Inputs / validation:** 5 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty log: 'Write a few lines each week. It takes about five minutes and supports your record later.' Waiting: 'Example Ltd still has to confirm version 2'. Ended early: last day, and 'Ask the host to confirm your dates'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From campus home, CAM-S08, a notice → CAM-S05, CAM-S06, CAM-S07, CAM-S09, CAM-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): campus home, CAM-S08, a notice"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -284,14 +296,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty log: 'Write a few lines each week. It takes about five minutes and supports your record later.' Waiting: 'Example Ltd still has to confirm version 2'. Ended early: "]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S05, CAM-S06, CAM-S07, CAM-S09, CAM-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S05, CAM-S06, CAM-S07, CAM-S09, CAM-S10, CAM-S23"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S08"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S04; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty log: 'Write a few lines each week. It takes about five minutes and supports your record later.' Waiting: 'Example Ltd still has to confirm version 2'. Ended early: last day, and 'Ask the host to confirm your dates'"]
 ```
 
 ### FLOW-CAM-S05 — CAM-S05: Agreement
@@ -306,7 +320,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S04 → CAM-S04"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S04"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -319,14 +333,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Changed while reading: 'Version 3 replaced this one. Compare them'. Success: 'All three have confirmed. It starts on (date)'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S04"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S04"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S04"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S05; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Changed while reading: 'Version 3 replaced this one. Compare them'. Success: 'All three have confirmed. It starts on (date)'"]
 ```
 
 ### FLOW-CAM-S06 — CAM-S06: Log or check-in
@@ -341,7 +357,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S04, a reminder → CAM-S04"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S04, a reminder"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -354,14 +370,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Hours above the agreement: 'This is more than the agreed 35 hours. You can still submit'. Success: 'Submitted. (Name) can now read it'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S04"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S04"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S04"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S06; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Hours above the agreement: 'This is more than the agreed 35 hours. You can still submit'. Success: 'Submitted. (Name) can now read it'"]
 ```
 
 ### FLOW-CAM-S07 — CAM-S07: Report a problem
@@ -369,14 +387,14 @@ flowchart TD
 **Source:** [CAM-S07 specification](../screens/campus-freelance-ventures.md#cam-s07-report-a-problem)  
 **Purpose:** Report safely  
 **Access:** the person on the placement; staff and recipient see the case in their own queues  
-**Entry / navigation contract:** From CAM-S04 → reference page  
+**Entry / navigation contract:** From CAM-S04 → [stay] reference result on this screen; TRS-S02 to follow the report; [exit] the quick-exit button opens a neutral page outside TalentSphere  
 **Route:** …/placements/{placementId}/report · **Features:** CAM-F02 · **Actions:** CAM-E11 · CAM-P13, CAM-P14  
 **Inputs / validation:** 7 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Success: reference, what happens next and when, how to add more. No toast, no email with the subject of the report
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S04 → reference page"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S04"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -389,14 +407,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Success: reference, what happens next and when, how to add more. No toast, no email with the subject of the report"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Destination wording: reference page. Resolve to a screen ID or record OPEN if not explicit."]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): [stay] reference result on this screen; TRS-S02 to follow the report; [exit] the quick-exit button opens a neutral page outside TalentSphere"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S04"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S07; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Success: reference, what happens next and when, how to add more. No toast, no email with the subject of the report"]
 ```
 
 ### FLOW-CAM-S08 — CAM-S08: Placement work list
@@ -404,14 +424,14 @@ flowchart TD
 **Source:** [CAM-S08 specification](../screens/campus-freelance-ventures.md#cam-s08-placement-work-list)  
 **Purpose:** See who needs attention  
 **Access:** campus.placement.read; supervisors see their own  
-**Entry / navigation contract:** From Hiring or Placement → CAM-S04, CAM-S10  
+**Entry / navigation contract:** From [rail] Hiring through CAM-S27 for a host company, [rail] Placement through CAM-S11 for an institution → CAM-S04, CAM-S10  
 **Route:** Host /o/{org}/campus/placements; institution /o/{org}/placement/internships · **Features:** CAM-F02, CAM-F04 · **Actions:** CAM-E02, CAM-E03, CAM-E05 · CAM-P19, CAM-P20, CAM-P12  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Interns, apprentices and trainees appear here when they accept an offer.' A sensitive issue changes nothing here
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From Hiring or Placement → CAM-S04, CAM-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): [rail] Hiring through CAM-S27 for a host company, [rail] Placement through CAM-S11 for an institution"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -424,14 +444,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Interns, apprentices and trainees appear here when they accept an offer.' A sensitive issue changes nothing here"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S04, CAM-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S04, CAM-S10"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S08; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Interns, apprentices and trainees appear here when they accept an offer.' A sensitive issue changes nothing here"]
 ```
 
 ### FLOW-CAM-S09 — CAM-S09: Evaluation
@@ -441,12 +463,12 @@ flowchart TD
 **Access:** intern; host with campus.placement.evaluate; facts with campus.placement.complete  
 **Entry / navigation contract:** From CAM-S04 → CAM-S04 Result  
 **Route:** …/placements/{placementId}/evaluation · **Features:** CAM-F03, CAM-F09 · **Actions:** CAM-E02, CAM-E04 · CAM-P16, CAM-P17, CAM-P18  
-**Inputs / validation:** 6 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
+**Inputs / validation:** 7 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Submitted, waiting: 'Yours is in. Both open on 2027-08-14 at the latest'. Revealed: both side by side
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S04 → CAM-S04 Result"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S04"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -459,14 +481,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Submitted, waiting: 'Yours is in. Both open on 2027-08-14 at the latest'. Revealed: both side by side"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S04"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S04 Result"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S04"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S09; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Submitted, waiting: 'Yours is in. Both open on 2027-08-14 at the latest'. Revealed: both side by side"]
 ```
 
 ### FLOW-CAM-S10 — CAM-S10: Apprenticeship contract
@@ -481,7 +505,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S08 → CAM-S04"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S08"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -494,14 +518,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Returned: portal's reason and reopened fields. Rule set changed: 'This contract keeps the rules of 2026-04-01'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S04"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S04"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S08"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S10; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Returned: portal's reason and reopened fields. Rule set changed: 'This contract keeps the rules of 2026-04-01'"]
 ```
 
 ### FLOW-CAM-S11 — CAM-S11: Drives
@@ -509,14 +535,14 @@ flowchart TD
 **Source:** [CAM-S11 specification](../screens/campus-freelance-ventures.md#cam-s11-drives)  
 **Purpose:** Run the season  
 **Access:** campus.drive.read; 'New drive' with campus.drive.manage  
-**Entry / navigation contract:** From navigation → CAM-S12, CAM-S13, CAM-S14, CAM-S18, CAM-S19, CAM-S21  
+**Entry / navigation contract:** From [rail] Placement → CAM-S12, CAM-S13, CAM-S14, CAM-S18, CAM-S19, CAM-S21, CAM-S08  
 **Route:** /o/{org}/placement · **Features:** CAM-F05, CAM-F08 · **Actions:** CAM-E06, CAM-E13 · CAM-P24, CAM-P25, CAM-P50  
 **Inputs / validation:** 6 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Publish a placement policy, then create your first drive. Students see both.' with 'Write policy'. The dialog 'Record offers you know of' adds up to 200 rows and says 'These count as placed only when the student confirms'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From navigation → CAM-S12, CAM-S13, CAM-S14, CAM-S18, CAM-S19, CAM-S21"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): [rail] Placement"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -529,14 +555,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Publish a placement policy, then create your first drive. Students see both.' with 'Write policy'. The dialog 'Record offers you know of' adds up to 200 rows and "]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S12, CAM-S13, CAM-S14, CAM-S18, CAM-S19, CAM-S21"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S12, CAM-S13, CAM-S14, CAM-S18, CAM-S19, CAM-S21, CAM-S08"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S11; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Publish a placement policy, then create your first drive. Students see both.' with 'Write policy'. The dialog 'Record offers you know of' adds up to 200 rows and says 'These count as placed only when the student confirms'"]
 ```
 
 ### FLOW-CAM-S12 — CAM-S12: Drive set-up
@@ -551,7 +579,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S11, CAM-S20 → CAM-S13"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S11, CAM-S20"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -564,14 +592,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Many unknown: '38 students can't be checked because marks are missing. Open the list'. Unregistered employer: 'They will get a list only of students who agree'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S13"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S13"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S11, CAM-S20"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S12; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Many unknown: '38 students can't be checked because marks are missing. Open the list'. Unregistered employer: 'They will get a list only of students who agree'"]
 ```
 
 ### FLOW-CAM-S13 — CAM-S13: Drive day
@@ -586,7 +616,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S11 → CAM-S12, CAM-S18"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S11"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -599,14 +629,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Missing results: '4 results are missing, so nothing is released yet'. Empty: 'Students appear here when they register'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S12, CAM-S18"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S12, CAM-S18"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S11"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S13; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Missing results: '4 results are missing, so nothing is released yet'. Empty: 'Students appear here when they register'"]
 ```
 
 ### FLOW-CAM-S14 — CAM-S14: Placement policy
@@ -621,7 +653,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S11 → CAM-S11"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S11"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -634,14 +666,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Too late: 'Drives close in less than 7 days. This version starts with the next drive'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S11"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S11"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S11"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S14; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Too late: 'Drives close in less than 7 days. This version starts with the next drive'"]
 ```
 
 ### FLOW-CAM-S15 — CAM-S15: Campus home
@@ -649,14 +683,14 @@ flowchart TD
 **Source:** [CAM-S15 specification](../screens/campus-freelance-ventures.md#cam-s15-campus-home)  
 **Purpose:** What is due, then what is open  
 **Access:** campus.drive.join  
-**Entry / navigation contract:** From Home, notices → CAM-S16, CAM-S17, CAM-S04, offer in REC  
+**Entry / navigation contract:** From [rail] Work, Campus; PLT-S03, PLT-S01 notices → CAM-S16, CAM-S17, CAM-S04, REC-S12 for an offer, CAM-S01  
 **Route:** /campus · **Features:** CAM-F06, CAM-F02 · **Actions:** CAM-E08, CAM-E13, CAM-E02 · CAM-P30, CAM-P45, CAM-P05  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Your placement office has no open drive now. You can still look for jobs and internships yourself.' Not linked: 'Connect your student record to see drives'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From Home, notices → CAM-S16, CAM-S17, CAM-S04, offer in REC"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): [rail] Work, Campus; PLT-S03, PLT-S01 notices"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -669,14 +703,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Your placement office has no open drive now. You can still look for jobs and internships yourself.' Not linked: 'Connect your student record to see drives'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S16, CAM-S17, CAM-S04"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S16, CAM-S17, CAM-S04, REC-S12 for an offer, CAM-S01"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S15; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Your placement office has no open drive now. You can still look for jobs and internships yourself.' Not linked: 'Connect your student record to see drives'"]
 ```
 
 ### FLOW-CAM-S16 — CAM-S16: Drive page
@@ -691,7 +727,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S15 → offer in REC, CAM-S17"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S15"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -704,14 +740,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Not eligible: rule, value, 'Ask for a record check'. Not selected: 'Not selected after the technical round. Example Ltd decided on 2027-01-14'. Unregistered employer: 'Th"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S17"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): offer in REC, CAM-S17"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S15"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S16; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Not eligible: rule, value, 'Ask for a record check'. Not selected: 'Not selected after the technical round. Example Ltd decided on 2027-01-14'. Unregistered employer: 'This employer is not on TalentSphere. Your placement office passes on your data'"]
 ```
 
 ### FLOW-CAM-S17 — CAM-S17: Season and record
@@ -726,7 +764,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S15, CAM-S16 → CAM-S15"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S15, CAM-S16"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -739,14 +777,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Success after opting out: 'You are opted out. You can come back until 2027-06-30'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S15"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S15"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S15, CAM-S16"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S17; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Success after opting out: 'You are opted out. You can come back until 2027-06-30'"]
 ```
 
 ### FLOW-CAM-S18 — CAM-S18: Appeals
@@ -761,7 +801,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S11 → CAM-S13, student records"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S11"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -774,14 +814,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: First decider: 'You took the first decision, so another person must decide' with no buttons. Empty: 'No appeal is waiting'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S13"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S13, student records"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S11"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S18; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: First decider: 'You took the first decision, so another person must decide' with no buttons. Empty: 'No appeal is waiting'"]
 ```
 
 ### FLOW-CAM-S19 — CAM-S19: Employers
@@ -796,7 +838,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S11 → CAM-S20"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S11"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -809,14 +851,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Add the employers you already work with. You can invite them later.' Duplicate: link to the existing record"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S20"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S20"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S11"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S19; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Add the employers you already work with. You can invite them later.' Duplicate: link to the existing record"]
 ```
 
 ### FLOW-CAM-S20 — CAM-S20: Relationship
@@ -831,7 +875,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S19, CAM-S27 → CAM-S12"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S19, CAM-S27"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -844,14 +888,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Employer left the platform or was restricted: banner and 'Drives continue as agreed'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S12"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S12"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S19, CAM-S27"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S20; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Employer left the platform or was restricted: banner and 'Drives continue as agreed'"]
 ```
 
 ### FLOW-CAM-S21 — CAM-S21: Placement report
@@ -859,15 +905,15 @@ flowchart TD
 **Source:** [CAM-S21 specification](../screens/campus-freelance-ventures.md#cam-s21-placement-report)  
 **Purpose:** Make, check and publish honest figures  
 **Access:** campus.report.create, campus.report.publish, campus.report.read; public read  
-**Entry / navigation contract:** From CAM-S11 → public page  
-**Route:** /o/{org}/placement/reports/{reportId}; public: section 'Placement results' on the organization page · **Features:** CAM-F08 · **Actions:** CAM-E13, CAM-E14 · CAM-P57, CAM-P58, CAM-P59, CAM-P60, CAM-P75  
+**Entry / navigation contract:** From CAM-S11 → ORG-S10, section Placement results, after a second person publishes; [stay] draft and versions on this screen  
+**Route:** /o/{org}/placement/reports/{reportId}; public: section 'Placement results' on the organiz… · **Features:** CAM-F08 · **Actions:** CAM-E13, CAM-E14 · CAM-P57, CAM-P58, CAM-P59, CAM-P60, CAM-P75  
 **Inputs / validation:** 5 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Hidden figure: 'Hidden: fewer than 10 people'. Creator: 'Another person must publish this report'. Empty: 'Create a report after the cut-off date of a season'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S11 → public page"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S11"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -876,11 +922,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Hidden figure: 'Hidden: fewer than 10 people'. Creator: 'Another person must publish this report'. Empty: 'Create a report after the cut-off date of a season'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Destination wording: public page. Resolve to a screen ID or record OPEN if not explicit."]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): ORG-S10, section Placement results, after a second person publishes; [stay] draft and versions on this screen"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S11"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Hidden figure: 'Hidden: fewer than 10 people'. Creator: 'Another person must publish this report'. Empty: 'Create a report after the cut-off date of a season'"]
 ```
 
 ### FLOW-CAM-S22 — CAM-S22: Trainee programme
@@ -895,7 +946,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S27 → CAM-S23"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S27"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -908,14 +959,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Trainees appear here when they accept an offer from a linked post'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S23"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S23"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S27"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S22; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Trainees appear here when they accept an offer from a linked post'"]
 ```
 
 ### FLOW-CAM-S23 — CAM-S23: Trainee plan
@@ -924,13 +977,13 @@ flowchart TD
 **Purpose:** See now, next and past rotations  
 **Access:** trainee; owner; current and next supervisor  
 **Entry / navigation contract:** From CAM-S22, CAM-S04 → CAM-S09  
-**Route:** Trainee: tab 'Rotations' in CAM-S04; owner: /o/{org}/campus/programmes/{id}/trainees/{placementId} · **Features:** CAM-F09 · **Actions:** CAM-E02 · CAM-P06, CAM-P64, CAM-P17  
+**Route:** Trainee: tab 'Rotations' in CAM-S04; owner: /o/{org}/campus/programmes/{id}/trainees/{pla… · **Features:** CAM-F09 · **Actions:** CAM-E02 · CAM-P06, CAM-P64, CAM-P17  
 **Inputs / validation:** 2 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** No supervisor: 'Your programme owner is finding a supervisor. Contact: (name)'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S22, CAM-S04 → CAM-S09"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S22, CAM-S04"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -943,14 +996,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: No supervisor: 'Your programme owner is finding a supervisor. Contact: (name)'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S09"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S09"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S22, CAM-S04"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S23; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: No supervisor: 'Your programme owner is finding a supervisor. Contact: (name)'"]
 ```
 
 ### FLOW-CAM-S24 — CAM-S24: Explore
@@ -958,15 +1013,15 @@ flowchart TD
 **Source:** [CAM-S24 specification](../screens/campus-freelance-ventures.md#cam-s24-explore)  
 **Purpose:** Find kinds of work by own interest  
 **Access:** ages 13 to 17 with guardian link, campus.explorer.use; reading is public  
-**Entry / navigation contract:** From Career or a class task → CAM-S25  
+**Entry / navigation contract:** From CAR-S01, CAM-S26 class task → CAM-S25  
 **Route:** /career/explore · **Features:** CAM-F10 · **Actions:** CAM-E16, CAM-E17 · CAM-P65, CAM-P67  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty list: 'Save a kind of work to find it again. Only you can see your notes.' No link: 'A parent or guardian needs to agree first'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From Career or a class task → CAM-S25"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAR-S01, CAM-S26 class task"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -975,11 +1030,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty list: 'Save a kind of work to find it again. Only you can see your notes.' No link: 'A parent or guardian needs to agree first'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S25"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S25"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty list: 'Save a kind of work to find it again. Only you can see your notes.' No link: 'A parent or guardian needs to agree first'"]
 ```
 
 ### FLOW-CAM-S25 — CAM-S25: Kind of work or activity
@@ -994,10 +1054,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From CAM-S24 → CAM-S24, exploratory goal in CAR"]
-  ENTRY --> ACCESS{Access condition satisfied?}
-  ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
-  ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): CAM-S24"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -1006,15 +1064,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Success: 'Finished. Your teacher sees that you finished, not your note'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S24"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S24, exploratory goal in CAR"]
   SCREEN --> BACK["Back/cancel to source screen(s): CAM-S24"]
-  SCREEN --> SESSION{Session still valid?}
-  SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
-  REAUTH -->|Success| RESUME["Return to CAM-S25; check action status before retry"]
-  REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Success: 'Finished. Your teacher sees that you finished, not your note'"]
 ```
 
 ### FLOW-CAM-S26 — CAM-S26: Class and guardian view
@@ -1022,14 +1081,14 @@ flowchart TD
 **Source:** [CAM-S26 specification](../screens/campus-freelance-ventures.md#cam-s26-class-and-guardian-view)  
 **Purpose:** See completion only  
 **Access:** campus.explorer.assign; guardian with an active link  
-**Entry / navigation contract:** From navigation → CAM-S25  
+**Entry / navigation contract:** From [rail] Placement for a teacher, IDN-S18 for a guardian → CAM-S25, CAM-S24  
 **Route:** Teacher /o/{org}/placement/explorer; guardian: section 'Explorer' in /guardian · **Features:** CAM-F10 · **Actions:** CAM-E17 · CAM-P69, CAM-P70, CAM-P71  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Set a first activity for your class'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From navigation → CAM-S25"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): [rail] Placement for a teacher, IDN-S18 for a guardian"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1042,14 +1101,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Set a first activity for your class'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S25"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S25, CAM-S24"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S26; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Set a first activity for your class'"]
 ```
 
 ### FLOW-CAM-S27 — CAM-S27: Campus, for employers
@@ -1057,14 +1118,14 @@ flowchart TD
 **Source:** [CAM-S27 specification](../screens/campus-freelance-ventures.md#cam-s27-campus-for-employers)  
 **Purpose:** Invitations, visits, drives, programmes  
 **Access:** campus.drive.participate, campus.relationship.manage  
-**Entry / navigation contract:** From Hiring → CAM-S20, CAM-S22, job pipeline in REC  
+**Entry / navigation contract:** From [rail] Hiring, REC-S01 → CAM-S20, CAM-S22, REC-S03, CAM-S08  
 **Route:** /o/{org}/campus · **Features:** CAM-F05, CAM-F07, CAM-F09 · **Actions:** CAM-E06, CAM-E09, CAM-E15 · CAM-P24, CAM-P52, CAM-P53, CAM-P56  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Institutions that accept requests are listed here. Ask one for a campus visit.'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From Hiring → CAM-S20, CAM-S22, job pipeline in REC"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): [rail] Hiring, REC-S01"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1077,14 +1138,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Institutions that accept requests are listed here. Ask one for a campus visit.'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S20, CAM-S22"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): CAM-S20, CAM-S22, REC-S03, CAM-S08"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S27; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Institutions that accept requests are listed here. Ask one for a campus visit.'"]
 ```
 
 ### FLOW-CAM-S28 — CAM-S28: Explorer editor
@@ -1092,14 +1155,14 @@ flowchart TD
 **Source:** [CAM-S28 specification](../screens/campus-freelance-ventures.md#cam-s28-explorer-editor)  
 **Purpose:** Write and approve explorer content  
 **Access:** campus.explorer.manage, campus.explorer.publish  
-**Entry / navigation contract:** From the staff console → preview of CAM-S25  
+**Entry / navigation contract:** From TRS-S16 on the staff console → preview of CAM-S25  
 **Route:** Staff host /config/explorer/{activityId} · **Features:** CAM-F10 · **Actions:** CAM-E16 · CAM-P72, CAM-P73  
 **Inputs / validation:** 8 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Author: 'Another reviewer must approve this'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From the staff console → preview of CAM-S25"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): TRS-S16 on the staff console"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1112,14 +1175,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Author: 'Another reviewer must approve this'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): CAM-S25"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): preview of CAM-S25"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S28; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Author: 'Another reviewer must approve this'"]
 ```
 
 ### FLOW-FRL-S01 — FRL-S01: Services
@@ -1127,15 +1192,15 @@ flowchart TD
 **Source:** [FRL-S01 specification](../screens/campus-freelance-ventures.md#frl-s01-services)  
 **Purpose:** Find a service  
 **Access:** public  
-**Entry / navigation contract:** From search, home → FRL-S02  
+**Entry / navigation contract:** From PLT-S04, PLT-S03 → FRL-S02, FRL-S04  
 **Route:** /services · **Features:** FRL-F01 · **Actions:** FRL-E01 · FRL-P01  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** No result: 'No service matches. Write a brief and let freelancers come to you' with 'New brief'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From search, home → FRL-S02"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): PLT-S04, PLT-S03"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -1144,11 +1209,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: No result: 'No service matches. Write a brief and let freelancers come to you' with 'New brief'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S02"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S02, FRL-S04"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: No result: 'No service matches. Write a brief and let freelancers come to you' with 'New brief'"]
 ```
 
 ### FLOW-FRL-S02 — FRL-S02: Service page
@@ -1163,8 +1233,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S01, a profile → FRL-S09"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S01, a profile"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -1173,11 +1243,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Paused: '(Name) takes no new work until they reopen this service'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S09"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S09"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S01"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Paused: '(Name) takes no new work until they reopen this service'"]
 ```
 
 ### FLOW-FRL-S03 — FRL-S03: Service editor
@@ -1192,7 +1267,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S17 → FRL-S02"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S17"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1205,14 +1280,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Not ready: 'Finish your payout details before clients can buy' with a link"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S02"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S02"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S17"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S03; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Not ready: 'Finish your payout details before clients can buy' with a link"]
 ```
 
 ### FLOW-FRL-S04 — FRL-S04: Brief editor
@@ -1227,7 +1304,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S19, FRL-S01 → FRL-S06"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S19, FRL-S01"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1240,14 +1317,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Looks like a job: 'This reads like a job with fixed hours. A job post may fit better' with both options"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S06"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S06"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S19, FRL-S01"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S04; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Looks like a job: 'This reads like a job with fixed hours. A job post may fit better' with both options"]
 ```
 
 ### FLOW-FRL-S05 — FRL-S05: Find work
@@ -1262,8 +1341,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S17 → FRL-S06"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S17"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -1272,11 +1351,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'No brief matches now. Save this search to hear about new ones'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S06"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S06"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S17"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'No brief matches now. Save this search to hear about new ones'"]
 ```
 
 ### FLOW-FRL-S06 — FRL-S06: Brief page
@@ -1291,8 +1375,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S05, an invitation → FRL-S07"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S05, an invitation"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -1301,11 +1385,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Changed: 'The client changed the scope on 2027-02-01. See what changed'. Not invited: not found"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S07"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S07"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S05"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Changed: 'The client changed the scope on 2027-02-01. See what changed'. Not invited: not found"]
 ```
 
 ### FLOW-FRL-S07 — FRL-S07: Proposal
@@ -1320,7 +1409,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S06 → FRL-S17"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S06"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1333,14 +1422,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Brief closed while writing: 'This brief closed. Your draft is kept so that you can reuse it'. Result: 'The client chose another proposal. Reason: dates'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S17"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S17"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S06"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S07; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Brief closed while writing: 'This brief closed. Your draft is kept so that you can reuse it'. Result: 'The client chose another proposal. Reason: dates'"]
 ```
 
 ### FLOW-FRL-S08 — FRL-S08: Compare proposals
@@ -1355,7 +1446,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S19 → FRL-S09"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S19"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1368,14 +1459,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Proposals appear here. Inviting three freelancers often helps' with 'Invite'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S09"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S09"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S19"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S08; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Proposals appear here. Inviting three freelancers often helps' with 'Invite'"]
 ```
 
 ### FLOW-FRL-S09 — FRL-S09: Contract terms
@@ -1390,7 +1483,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S08, FRL-S02 → FRL-S18, FRL-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S08, FRL-S02"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1403,14 +1496,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: '(Name) signed version 2. Read it and sign, or ask for a change'. Newer version: comparison before signing"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S18, FRL-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S18, FRL-S10"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S08, FRL-S02"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S09; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: '(Name) signed version 2. Read it and sign, or ask for a change'. Newer version: comparison before signing"]
 ```
 
 ### FLOW-FRL-S10 — FRL-S10: Contract
@@ -1418,14 +1513,14 @@ flowchart TD
 **Source:** [FRL-S10 specification](../screens/campus-freelance-ventures.md#frl-s10-contract)  
 **Purpose:** Who must do what, by when  
 **Access:** parties with freelance.contract.read  
-**Entry / navigation contract:** From FRL-S17, FRL-S19, notices → FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16  
+**Entry / navigation contract:** From FRL-S17, FRL-S19, notices → FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16, MSG-S02, PAY-S13  
 **Route:** {contract} · **Features:** FRL-F04, FRL-F05 · **Actions:** FRL-E04, FRL-E05, FRL-E07 · FRL-P23, FRL-P24, FRL-P30, FRL-P31, FRL-P34, FRL-P38  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
-**Source-defined states:** Bank review: 'The client's bank is checking this payment. The money stays held'. Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thread: warning with what is lost and 'Report'
+**Source-defined states:** Bank review: 'The client's bank is checking this payment. The money stays held'; then 'Money secured again' or 'The bank returned the money to the client'. Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thread: warning with what is lost and 'Report'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S17, FRL-S19, notices → FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S17, FRL-S19, notices"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1438,14 +1533,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Bank review: 'The client's bank is checking this payment. The money stays held'. Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thr"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S11, FRL-S12, FRL-S13, FRL-S14, FRL-S16, MSG-S02, PAY-S13"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S17, FRL-S19"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S10; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Bank review: 'The client's bank is checking this payment. The money stays held'; then 'Money secured again' or 'The bank returned the money to the client'. Late: the options of FRL-B13 or FRL-B14 for the affected side. Outside payment in the thread: warning with what is lost and 'Report'"]
 ```
 
 ### FLOW-FRL-S11 — FRL-S11: Delivery and acceptance
@@ -1460,7 +1557,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S10 → FRL-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S10"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1473,14 +1570,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: File not safe: 'One file did not pass the safety check. The delivery counts after you replace it'. Accepted automatically: the record says so with the reminder times"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S10"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S10"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S11; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: File not safe: 'One file did not pass the safety check. The delivery counts after you replace it'. Accepted automatically: the record says so with the reminder times"]
 ```
 
 ### FLOW-FRL-S12 — FRL-S12: Change or end
@@ -1491,11 +1590,11 @@ flowchart TD
 **Entry / navigation contract:** From FRL-S10 → FRL-S10, FRL-S14  
 **Route:** {contract}/changes/new, {contract}/changes/{changeId} · **Features:** FRL-F04, FRL-F05 · **Actions:** FRL-E07 · FRL-P29, FRL-P30, FRL-P38  
 **Inputs / validation:** 6 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
-**Source-defined states:** 'No answer by 2027-03-09 means no change'. Ending with money held: 'Without agreement by 2027-03-16 a dispute opens'. Ending with no money held and no delivery waiting: 'Without an answer by 2027-03-16 you can end the contract alone'
+**Source-defined states:** 'No answer by 2027-03-09 means no change'. Ending with money held: 'Without agreement by 2027-03-16 a dispute opens'. Ending with no money held and no delivery waiting: 'Without an answer by 2027-03-16 you can end the contract alone', then 'End contract'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S10 → FRL-S10, FRL-S14"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S10"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1508,14 +1607,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: 'No answer by 2027-03-09 means no change'. Ending with money held: 'Without agreement by 2027-03-16 a dispute opens'. Ending with no money held and no delivery waiting: 'Without an answer by 2027-03-16 you can end the contract alone'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S10, FRL-S14"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S10, FRL-S14"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S10"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S12; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: 'No answer by 2027-03-09 means no change'. Ending with money held: 'Without agreement by 2027-03-16 a dispute opens'. Ending with no money held and no delivery waiting: 'Without an answer by 2027-03-16 you can end the contract alone', then 'End contract'"]
 ```
 
 ### FLOW-FRL-S13 — FRL-S13: Secure money
@@ -1526,11 +1627,11 @@ flowchart TD
 **Entry / navigation contract:** From FRL-S10 → PAY checkout → FRL-S10  
 **Route:** {contract}/milestones/{milestoneId}/secure · **Features:** FRL-F05 · **Actions:** FRL-E05, PAY-E16 · FRL-P33, FRL-P34  
 **Inputs / validation:** 1 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
-**Source-defined states:** Waiting: 'We are waiting for the bank. Don't pay again'. Failed: 'The payment was not completed. No money was taken'. No partner: 'Protected payment is not available for this country'
+**Source-defined states:** Waiting: 'We are waiting for the bank. Don't pay again'. Failed: 'The payment was not completed. No money was taken'. No partner: 'Protected payment is not available for this country'. A client that is not a verified organization and has not passed an identity check is asked to pass it before securing money for the first time (FRL-B02)
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S10 → PAY checkout → FRL-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S10"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1543,14 +1644,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Waiting: 'We are waiting for the bank. Don't pay again'. Failed: 'The payment was not completed. No money was taken'. No partner: 'Protected payment is not available for "]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): PAY checkout → FRL-S10"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S10"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S13; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Waiting: 'We are waiting for the bank. Don't pay again'. Failed: 'The payment was not completed. No money was taken'. No partner: 'Protected payment is not available for this country'. A client that is not a verified organization and has not passed an identity check is asked to pass it before securing money for the first time (FRL-B02)"]
 ```
 
 ### FLOW-FRL-S14 — FRL-S14: Dispute
@@ -1565,7 +1668,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S10, FRL-S12 → FRL-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S10, FRL-S12"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1578,14 +1681,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Opened: 'The money stays held. (Name) has until 2027-03-12, 18:00 IST to answer'. Missed answer: 'Our team now reviews what is here. Missing the date does not decide the "]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S10"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S10, FRL-S12"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S14; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Opened: 'The money stays held. (Name) has until 2027-03-12, 18:00 IST to answer'. Missed answer: 'Our team now reviews what is here. Missing the date does not decide the case'"]
 ```
 
 ### FLOW-FRL-S15 — FRL-S15: Staff decision
@@ -1593,14 +1698,14 @@ flowchart TD
 **Source:** [FRL-S15 specification](../screens/campus-freelance-ventures.md#frl-s15-staff-decision)  
 **Purpose:** Decide on facts  
 **Access:** freelance.dispute.decide with step-up and reason  
-**Entry / navigation contract:** From the staff queue → queue  
+**Entry / navigation contract:** From TRS-S04 filtered to work disputes → [next] next case in TRS-S04, or TRS-S04 when none waits; the decision appears on FRL-S14 and FRL-S10 for both sides  
 **Route:** Staff host /cases/work-disputes/{disputeId} · **Features:** FRL-F06 · **Actions:** FRL-E08 · FRL-P40, FRL-P45, FRL-P46, FRL-P47  
 **Inputs / validation:** 4 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Same person: 'You took part in this decision, so another person must act'. Above the limit: 'A second person must approve before money moves'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From the staff queue → queue"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): TRS-S04 filtered to work disputes"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1613,14 +1718,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Same person: 'You took part in this decision, so another person must act'. Above the limit: 'A second person must approve before money moves'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Destination wording: queue. Resolve to a screen ID or record OPEN if not explicit."]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): [next] next case in TRS-S04, or TRS-S04 when none waits; the decision appears on FRL-S14 and FRL-S10 for both sides"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S15; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Same person: 'You took part in this decision, so another person must act'. Above the limit: 'A second person must approve before money moves'"]
 ```
 
 ### FLOW-FRL-S16 — FRL-S16: Finish and review
@@ -1635,7 +1742,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S10 → FRL-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S10"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1648,14 +1755,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: 'Your review is in. Both open on 2027-04-20 at the latest'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S10"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S10"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S16; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: 'Your review is in. Both open on 2027-04-20 at the latest'"]
 ```
 
 ### FLOW-FRL-S17 — FRL-S17: Freelance home
@@ -1663,14 +1772,14 @@ flowchart TD
 **Source:** [FRL-S17 specification](../screens/campus-freelance-ventures.md#frl-s17-freelance-home)  
 **Purpose:** Next step in work and proposals  
 **Access:** freelancer  
-**Entry / navigation contract:** From the context switcher → FRL-S03, FRL-S05, FRL-S07, FRL-S10, earnings in PAY  
+**Entry / navigation contract:** From IDN-S09 context switcher → FRL-S03, FRL-S05, FRL-S07, FRL-S10, PAY-S11  
 **Route:** /freelance · **Features:** FRL-F01, FRL-F03, FRL-F05 · **Actions:** FRL-E01, FRL-E03, FRL-E04 · FRL-P22, FRL-P23, FRL-P54  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Publish a service or answer a brief. Start only when the money is secured.'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From the context switcher → FRL-S03, FRL-S05, FRL-S07, FRL-S10, earnings in PAY"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): IDN-S09 context switcher"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1683,14 +1792,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Publish a service or answer a brief. Start only when the money is secured.'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S03, FRL-S05, FRL-S07, FRL-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S03, FRL-S05, FRL-S07, FRL-S10, PAY-S11"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S17; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Publish a service or answer a brief. Start only when the money is secured.'"]
 ```
 
 ### FLOW-FRL-S18 — FRL-S18: Team
@@ -1705,7 +1816,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From FRL-S09 → FRL-S09"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): FRL-S09"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1718,14 +1829,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: 'Waiting for (name) to agree. You can't sign before that'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S09"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S09"]
   SCREEN --> BACK["Back/cancel to source screen(s): FRL-S09"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S18; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: 'Waiting for (name) to agree. You can't sign before that'"]
 ```
 
 ### FLOW-FRL-S19 — FRL-S19: My briefs
@@ -1733,14 +1846,14 @@ flowchart TD
 **Source:** [FRL-S19 specification](../screens/campus-freelance-ventures.md#frl-s19-my-briefs)  
 **Purpose:** The client's side of all work  
 **Access:** freelance.brief.manage  
-**Entry / navigation contract:** From Home, Hiring → FRL-S04, FRL-S08, FRL-S10  
+**Entry / navigation contract:** From PLT-S03, [rail] Hiring through REC-S01 → FRL-S04, FRL-S08, FRL-S10  
 **Route:** /briefs/mine, /o/{org}/briefs · **Features:** FRL-F02, FRL-F04 · **Actions:** FRL-E02, FRL-E04 · FRL-P13, FRL-P15, FRL-P23  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Describe a piece of work and what you will accept. Freelancers answer with milestones and prices.'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From Home, Hiring → FRL-S04, FRL-S08, FRL-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): PLT-S03, [rail] Hiring through REC-S01"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1753,14 +1866,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Describe a piece of work and what you will accept. Freelancers answer with milestones and prices.'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): FRL-S04, FRL-S08, FRL-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): FRL-S04, FRL-S08, FRL-S10"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to FRL-S19; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Describe a piece of work and what you will accept. Freelancers answer with milestones and prices.'"]
 ```
 
 ### FLOW-VEN-S01 — VEN-S01: Ventures home
@@ -1768,14 +1883,14 @@ flowchart TD
 **Source:** [VEN-S01 specification](../screens/campus-freelance-ventures.md#ven-s01-ventures-home)  
 **Purpose:** Own ventures and what is next  
 **Access:** founder; ventures.venture.create  
-**Entry / navigation contract:** From the context switcher → VEN-S02, VEN-S05, VEN-S07  
+**Entry / navigation contract:** From IDN-S09 context switcher → VEN-S02, VEN-S05, VEN-S07, VEN-S06  
 **Route:** /ventures · **Features:** VEN-F01, VEN-F03 · **Actions:** VEN-E01, VEN-E02, VEN-E05 · VEN-P01, VEN-P02, VEN-P07, VEN-P18  
 **Inputs / validation:** No independent field table detected; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Write down one idea and the claim that worries you most. Only you can see it.'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From the context switcher → VEN-S02, VEN-S05, VEN-S07"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): IDN-S09 context switcher"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1788,14 +1903,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Write down one idea and the claim that worries you most. Only you can see it.'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S02, VEN-S05, VEN-S07"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): VEN-S02, VEN-S05, VEN-S07, VEN-S06"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to VEN-S01; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Write down one idea and the claim that worries you most. Only you can see it.'"]
 ```
 
 ### FLOW-VEN-S02 — VEN-S02: Workspace
@@ -1810,7 +1927,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From VEN-S01 → VEN-S03, VEN-S04, VEN-S09"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): VEN-S01"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1823,14 +1940,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: No assumptions: 'What must be true for this to work? Start with one claim.'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S03, VEN-S04, VEN-S09"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): VEN-S03, VEN-S04, VEN-S09"]
   SCREEN --> BACK["Back/cancel to source screen(s): VEN-S01"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to VEN-S02; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: No assumptions: 'What must be true for this to work? Start with one claim.'"]
 ```
 
 ### FLOW-VEN-S03 — VEN-S03: Assumption
@@ -1845,7 +1964,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From VEN-S02 → VEN-S02"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): VEN-S02"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1858,14 +1977,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Running: 'Method, measure and limit are fixed until you record a result'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S02"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): VEN-S02"]
   SCREEN --> BACK["Back/cancel to source screen(s): VEN-S02"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to VEN-S03; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Running: 'Method, measure and limit are fixed until you record a result'"]
 ```
 
 ### FLOW-VEN-S04 — VEN-S04: Team and agreements
@@ -1880,7 +2001,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From VEN-S02, VEN-S06 → VEN-S02"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): VEN-S02, VEN-S06"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1893,14 +2014,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Alone: 'These topics are easier to settle before the first conflict. Invite someone, or read them now.'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S02"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): VEN-S02"]
   SCREEN --> BACK["Back/cancel to source screen(s): VEN-S02, VEN-S06"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to VEN-S04; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Alone: 'These topics are easier to settle before the first conflict. Invite someone, or read them now.'"]
 ```
 
 ### FLOW-VEN-S05 — VEN-S05: Matching preferences
@@ -1915,7 +2038,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From VEN-S01, VEN-S06 → VEN-S06"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): VEN-S01, VEN-S06"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1928,14 +2051,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: On: 'You are visible to people who have matching on, except those you hid from'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S06"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): VEN-S06"]
   SCREEN --> BACK["Back/cancel to source screen(s): VEN-S01, VEN-S06"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to VEN-S05; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: On: 'You are visible to people who have matching on, except those you hid from'"]
 ```
 
 ### FLOW-VEN-S06 — VEN-S06: Find people
@@ -1943,14 +2068,14 @@ flowchart TD
 **Source:** [VEN-S06 specification](../screens/campus-freelance-ventures.md#ven-s06-find-people)  
 **Purpose:** Find someone by mutual interest  
 **Access:** ventures.match.use, preference on  
-**Entry / navigation contract:** From VEN-S01 → thread, VEN-S04  
+**Entry / navigation contract:** From VEN-S01 → MSG-S02 thread, VEN-S04, VEN-S05  
 **Route:** /ventures/people · **Features:** VEN-F02 · **Actions:** VEN-E07 · VEN-P14, VEN-P15, VEN-P16, VEN-P17  
 **Inputs / validation:** 1 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Nobody matches all conditions. Widening the region would show more people.' Preference off: explanation and link to VEN-S05
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From VEN-S01 → thread, VEN-S04"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): VEN-S01"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -1963,14 +2088,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Nobody matches all conditions. Widening the region would show more people.' Preference off: explanation and link to VEN-S05"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S04"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): MSG-S02 thread, VEN-S04, VEN-S05"]
   SCREEN --> BACK["Back/cancel to source screen(s): VEN-S01"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to VEN-S06; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Nobody matches all conditions. Widening the region would show more people.' Preference off: explanation and link to VEN-S05"]
 ```
 
 ### FLOW-VEN-S07 — VEN-S07: Programme and application
@@ -1985,8 +2112,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From VEN-S01, an organization page → VEN-S01"]
-  ENTRY --> LOAD["Load public or visitor-accessible screen data"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): VEN-S01, an organization page"]
+  ENTRY --> LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -1995,11 +2122,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Declined: 'Not selected. Reason: (text). Decided by (name) on (date)'. Waiting list: position"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S01"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): VEN-S01"]
   SCREEN --> BACK["Back/cancel to source screen(s): VEN-S01"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Declined: 'Not selected. Reason: (text). Decided by (name) on (date)'. Waiting list: position"]
 ```
 
 ### FLOW-VEN-S08 — VEN-S08: Programme management
@@ -2007,14 +2139,14 @@ flowchart TD
 **Source:** [VEN-S08 specification](../screens/campus-freelance-ventures.md#ven-s08-programme-management)  
 **Purpose:** Run intake and cohort  
 **Access:** ventures.programme.manage, ventures.application.read, ventures.application.decide  
-**Entry / navigation contract:** From organization navigation → VEN-S07  
+**Entry / navigation contract:** From [rail] organization navigation, PLT-S03 for the organization → VEN-S07  
 **Route:** /o/{org}/ventures/{programmeId} · **Features:** VEN-F03 · **Actions:** VEN-E05, VEN-E06 · VEN-P20, VEN-P21, VEN-P22, VEN-P24, VEN-P25, VEN-P26  
 **Inputs / validation:** 15 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Empty: 'Applications appear here after (date)'. Locked: 'Criteria are fixed because the programme is open'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From organization navigation → VEN-S07"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): [rail] organization navigation, PLT-S03 for the organization"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -2027,14 +2159,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Empty: 'Applications appear here after (date)'. Locked: 'Criteria are fixed because the programme is open'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S07"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): VEN-S07"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to VEN-S08; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Applications appear here after (date)'. Locked: 'Criteria are fixed because the programme is open'"]
 ```
 
 ### FLOW-VEN-S09 — VEN-S09: Showcase editor
@@ -2049,7 +2183,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From VEN-S02 → VEN-S10"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): VEN-S02"]
   ENTRY --> ACCESS{Access condition satisfied?}
   ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
   ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
@@ -2062,14 +2196,16 @@ flowchart TD
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
   VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Refused text: marked words and 'Showcase pages can't state amounts sought, valuations or share offers'"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Navigate to canonical destination(s): VEN-S10"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): VEN-S10"]
   SCREEN --> BACK["Back/cancel to source screen(s): VEN-S02"]
   SCREEN --> SESSION{Session still valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to VEN-S09; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Refused text: marked words and 'Showcase pages can't state amounts sought, valuations or share offers'"]
 ```
 
 ### FLOW-VEN-S10 — VEN-S10: Showcase
@@ -2077,17 +2213,17 @@ flowchart TD
 **Source:** [VEN-S10 specification](../screens/campus-freelance-ventures.md#ven-s10-showcase)  
 **Purpose:** Read, follow, offer help  
 **Access:** by audience  
-**Entry / navigation contract:** From a share or link → message request  
+**Entry / navigation contract:** From [link] a share or link with a token, VEN-S09 → MSG-S04, which sends a message request; [return] the referring page  
 **Route:** /ventures/showcases/{id} or link with token · **Features:** VEN-F04 · **Actions:** VEN-E08 · VEN-P30, VEN-P31  
 **Inputs / validation:** 1 field(s) with field-level rules in source spec; Field-level constraints are in the screen specification.  
 **Source-defined states:** Withdrawn: 'This page is no longer shared'
 
 ```mermaid
 flowchart TD
-  START([Start / entry]) --> ENTRY["Entry: From a share or link → message request"]
-  ENTRY --> ACCESS{Access condition satisfied?}
-  ACCESS -->|No| DENY["Denied or not found: disclose no protected data; return safely or use support"]
-  ACCESS -->|Yes| LOAD["Load screen data and current permissions"]
+  START([Start / entry]) --> ENTRY["Entry (screen inventory): [link] a share or link with a token, VEN-S09"]
+  ENTRY --> ACCESS{"Is it true that the audience or link includes this viewer?"}
+  ACCESS -->|No| DENY["Show not found or unavailable; disclose nothing"]
+  ACCESS -->|Yes| LOAD["Load public content; sign-in required only for protected actions"]
   LOAD --> READY{Required data available?}
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
@@ -2096,15 +2232,16 @@ flowchart TD
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
-  VALID -->|Yes| PROCESS["Perform source-listed action(s)"]
-  PROCESS -->|Success| SUCCESS["Show source-defined success/state outcome: Withdrawn: 'This page is no longer shared'"]
+  VALID -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+  NEED -->|No| PROCESS["Perform source-listed action(s)"]
+  NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+  SIGNIN --> NEED
+  NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+  PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure or timeout| FAILURE["Show source-defined error where present; never mark the action successful; offer safe retry/status check"]
-  SUCCESS --> NEXT["Destination wording: message request. Resolve to a screen ID or record OPEN if not explicit."]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): MSG-S04, which sends a message request; [return] the referring page"]
   SCREEN --> BACK["Back/cancel to prior navigation context where available"]
-  SCREEN --> SESSION{Session still valid?}
-  SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
-  REAUTH -->|Success| RESUME["Return to VEN-S10; check action status before retry"]
-  REAUTH -->|Failure| END([End / signed out])
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Withdrawn: 'This page is no longer shared'"]
 ```
 
 ## Batch audit notes

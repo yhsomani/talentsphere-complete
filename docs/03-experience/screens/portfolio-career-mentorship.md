@@ -376,7 +376,7 @@ flowchart LR
 | Route | `/career/goals/new`, `/career/goals/{goalId}/edit` |
 | Purpose | Set or change a direction |
 | Persona and access | Owner; under 18 only "Exploring" |
-| Reached from / leads to | CAR-S01, onboarding, role, job, CAR-S06 / CAR-S01, CAR-S03 |
+| Reached from / leads to | CAR-S01, [any] onboarding, "Set a goal" or "Set as my goal" on a role or job page (CAR-F01), CAR-S06 / CAR-S01, CAR-S03 |
 | Layout | LT-FORM in two steps: direction, then circumstances (can be skipped) |
 | Sections and components | Three equal choice cards; form; "Only you see this" beside reason and limits |
 | Data | CAR-E01 |

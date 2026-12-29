@@ -63,6 +63,6 @@ Every update to a gap must include: root cause; affected requirement IDs; affect
 
 ## 5. Proposed product behaviour
 
-GAP-401 to GAP-440 were approved by the owner on 28 December 2026 ([OD-A16](../00-governance/DECISION_REGISTER.md)) and are now written into the owning specifications. Their original wording is in Git history. None is implemented in software by that approval.
+GAP-401 to GAP-440 were approved by the owner on 28 December 2026 ([OD-A16](../00-governance/DECISION_REGISTER.md)) and are now written into the owning specifications. Their original wording is in Git history. Items that need counsel, a tax adviser or finance are written but stay unconfirmed. None is implemented in software by that approval.
 
 Numbering continues at 441.

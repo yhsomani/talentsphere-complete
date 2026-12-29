@@ -140,7 +140,7 @@ One side's view at the end of a placement or rotation.
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (`placement_id`, `rotation_seq`, `side`) |
+| Unique | (`placement_id`, `rotation_seq`, `side`), nulls not distinct |
 | Relationships | Many to 1 placement |
 | Indexes | (`status`, `reveal_at`) |
 | Life cycle | draft → submitted → revealed; both rows in one transaction |

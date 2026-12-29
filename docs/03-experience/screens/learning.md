@@ -1,4 +1,4 @@
-# Learning screens
+# Screens: learning
 
 Screens of the LRN domain. Inherited layouts, states, field defaults, accessibility and analytics are in the [screen specifications](../SCREEN_SPECIFICATIONS.md); addresses are in the [information architecture](../INFORMATION_ARCHITECTURE.md); patterns (PAT) are in the [UX specification](../UX_SPECIFICATION.md) and components (CMP) in the [design system](../DESIGN_SYSTEM.md).
 
@@ -1030,7 +1030,7 @@ flowchart LR
 | LRN-S39.covers_pct | Share of the price | Percent | Yes | 100 | 1 to 100 | "Enter 1 to 100" | |
 | LRN-S39.places | Places | Number | Yes | Empty | 1 to 10,000; funded | "The funding covers 20 places" | |
 | LRN-S39.selection | If more people qualify than places | Radio | Yes | Draw | Draw, first suitable | "Choose a method" | |
-| LRN-S39.opens_at | Opens | Date and time | Yes | Now | Future | "Choose a future time" | |
+| LRN-S39.opens_at | Opens | Date and time | Yes | Now | Now or later | "Choose a future time" | |
 | LRN-S39.closes_at | Closes | Date and time | Yes | 30 days later | 7 to 180 days after opening | "Leave at least 7 days" | |
 | LRN-S39.decision_by | Answer by | Date | Yes | 10 working days after closing | At most that | "Choose a date within 10 working days" | |
 | LRN-S39.funding_ref | Funding | Link to PAY | Yes | None | Confirmed | "Confirm the funding first" | |

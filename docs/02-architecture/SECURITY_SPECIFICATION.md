@@ -180,7 +180,7 @@ Verification names: **auto** (runs in the pipeline), **test** (scheduled or rele
 | ID | Control | Requirement | From | Verification |
 | --- | --- | --- | --- | --- |
 | CTL-01 | Password policy | 10 to 128 characters, no composition rules, no forced change without cause, refused when on a list of leaked passwords (checked without sending the password). Stored with a memory-hard hash, own salt and a pepper in the key service | R0 | auto, review |
-| CTL-02 | Strong factors | Passkeys for everyone. A second factor is required for `org_owner`, `org_admin`, `recruiter`, `agency_recruiter`, `billing_manager`, `people_admin`, `institution_admin`, `placement_officer` and every seller. Staff use hardware-bound passkeys only | R0 | auto, test |
+| CTL-02 | Strong factors | Passkeys for everyone. A second factor is required for `org_owner`, `org_admin`, `recruiter`, `agency_recruiter`, `billing_manager`, `people_admin`, `institution_admin`, `placement_officer`, `guardian`, every seller and anyone with an active payout account (IDN-B10). Staff use hardware-bound passkeys only | R0 | auto, test |
 | CTL-03 | Sign-in protection | Limits by account, address and device; the same answer and time for known and unknown accounts; a delay that grows instead of a lock that others can cause; challenge only on suspicion, with an accessible form | R0 | auto, monitor |
 | CTL-04 | Step-up | Second factor within 10 minutes (config) for the actions marked SU or P4. After a change of factor, e-mail, phone or payout details, payouts and exports wait 24 hours (config), and the old contact is told. After a change of payout details payouts wait 72 hours (config, PAY-F06.R7) | R0 | auto |
 | CTL-05 | Recovery | Two independent proofs. SMS alone never recovers an account that has a stronger factor. Recovery ends other sessions and informs every known contact. Staff recovery needs two people | R0 | test, review |
@@ -612,7 +612,7 @@ These matter only when the platform offers its service there or watches behaviou
 
 ### 11.4 Sources
 
-All accessed 2026-12-25 as search results only. The numbers are those of the research notes, so there are gaps.
+Accessed 2026-12-25 as search results only, except [102]–[108], which were checked on 2026-12-26. The numbers are those of the research notes, so there are gaps.
 
 | No. | Address |
 | --- | --- |

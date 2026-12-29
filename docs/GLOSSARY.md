@@ -12,8 +12,8 @@ One meaning for each term, in documents, in the product and in code.
 | Attempt | One person's one run of an assessment |
 | Batch | A group of students of one academic programme and intake |
 | Booking | An agreed time with a mentor |
-| Capability | Something a person can be on the platform, such as instructor or mentor. It is not an organization role |
 | Candidate record | The employer's working record about one application |
+| Capability | Something a person can be on the platform, such as instructor or mentor. It is not an organization role |
 | Claim | A statement by a person about themselves |
 | Cohort | A dated group that takes a course or programme together |
 | Community | A group with members, rules and spaces |
@@ -33,12 +33,16 @@ One meaning for each term, in documents, in the product and in code.
 | Institution | An organization that educates |
 | Integrity signal | An observation during an assessment that may need a human look |
 | Issuer | A verified organization that gives credentials |
+| Job verification | A review of the job posting and its terms; it is separate from verifying the employer's legal entity. |
 | Ledger entry | One side of a balanced financial posting |
 | Membership | The relation between an account and an organization or community |
 | Milestone | A part of a project or contract with its own result |
 | Offer | An employer's formal proposal to a candidate |
 | Organization | A company, institution, agency or community body with its own workspace |
+| Organization verification | A review of the organization's identity and representative authority; it does not certify every related posting or transaction. |
 | Permission | The right to do one action, written `domain.resource.action` |
+| Person | A human being. One person has one account (`GEN-B01`), with capabilities and organization memberships that change over time. |
+| Persona | A user-research or experience-design model of needs and context; it is not an account type or permission. |
 | Pipeline | The ordered stages through which candidates move for one job |
 | Placement | A student's confirmed internship or job outcome through an institution or the platform |
 | Portfolio | A person's chosen arrangement of projects |
@@ -46,6 +50,7 @@ One meaning for each term, in documents, in the product and in code.
 | Privacy floor | The smallest group for which a figure is shown |
 | Programme | A structured set of learning. An **academic programme** leads to an award by an institution |
 | Promoted | Paid for, and labelled so |
+| Quiz | An assessment used inside a course, generally for practice or knowledge checking; not every assessment is a quiz. |
 | Readiness view | The state of each dimension of a goal, without a total |
 | Recommendation | A written reference by a person (profile), or a suggestion by the system. Always say which |
 | Requisition | An approved need to hire |
@@ -55,17 +60,12 @@ One meaning for each term, in documents, in the product and in code.
 | Seller | A person or organization that receives money through the platform |
 | Snapshot | A frozen copy with its source and time |
 | Step-up | A fresh second factor before a sensitive action |
+| Subscription | A commercial agreement for a plan, period, seats or usage; it is not an authorization permission. |
 | Tenant | An organization seen as a boundary for data |
 | Unit | A part of an organization: department, campus, team or client |
+| User type | A catalogue category for an actor/persona and its primary product intent; it is not a role or permission. |
 | Verification | An accountable party confirms or declines a claim |
 | Verified career outcome | A job, internship, promotion, paid contract or recognized qualification confirmed by the other party. The measure is defined in the [BRD](01-product/BRD.md) |
-| Job verification | A review of the job posting and its terms; it is separate from verifying the employer's legal entity. |
-| Organization verification | A review of the organization's identity and representative authority; it does not certify every related posting or transaction. |
-| Person | A human being who may hold one or more accounts, capabilities and organization memberships over time. |
-| Persona | A user-research or experience-design model of needs and context; it is not an account type or permission. |
-| Quiz | An assessment used inside a course, generally for practice or knowledge checking; not every assessment is a quiz. |
-| Subscription | A commercial agreement for a plan, period, seats or usage; it is not an authorization permission. |
-| User type | A catalogue category for an actor/persona and its primary product intent; it is not a role or permission. |
 
 
 ## Controlled terminology
