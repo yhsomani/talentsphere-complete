@@ -63,8 +63,8 @@ Role definitions and detailed permissions are owned by [Access Control](../../do
 
 The product catalogue defines the complete intended product scope across 22 domains and its multi-release roadmap. Domain and feature identity, priority, release mapping, and dependencies remain authoritative in the [Feature Catalogue](../../docs/01-product/FEATURE_CATALOG.md). The nine feature groups below are the canonical detailed specifications; this document does not duplicate their feature-level rules.
 
-| Domain group                            | Domains            | Canonical detailed specification                                                                    |
-| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| Domain group                            | Domains            | Canonical detailed specification                                                              |
+| --------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------- |
 | Identity and profile                    | IDN, PRO           | [identity-profile.md](../../docs/features/identity-profile/SPEC.md)                           |
 | Skills, assessment, credentials         | SKL, ASM, CRD      | [skills-assessment-credentials.md](../../docs/features/skills-assessment-credentials/SPEC.md) |
 | Learning                                | LRN                | [learning.md](../../docs/features/learning/SPEC.md)                                           |
@@ -179,23 +179,23 @@ As platform staff, I need least-privilege administration, auditable configuratio
 
 ## 7. Cross-platform functional requirements
 
-| ID          | Requirement                                                                                                                                      | Canonical owner                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| TS-PLAT-001 | The product MUST provide one personal account with multiple separately granted capabilities and one active context at a time.                    | [Identity and access](../../docs/02-architecture/ACCESS_CONTROL.md)                    |
-| TS-PLAT-002 | The product MUST keep personal records separate from organization-owned records and scope all organization data to its tenant.                   | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md)                   |
-| TS-PLAT-003 | The product MUST distinguish user claims from evidence and show evidence source, date, strength, and status.                                     | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                              |
-| TS-PLAT-004 | The product MUST enforce explicit, purpose-bound visibility and sharing choices for personal information.                                        | [Security specification](../../docs/02-architecture/SECURITY_SPECIFICATION.md)         |
-| TS-PLAT-005 | The product MUST prevent payment, subscription, sponsorship, or promotion from changing evidence strength, verification, reviews, or hiring fit. | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                              |
-| TS-PLAT-006 | The product MUST make consequential decisions about people attributable to an authorized human and provide a contest route.                      | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                              |
+| ID          | Requirement                                                                                                                                      | Canonical owner                                                                  |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| TS-PLAT-001 | The product MUST provide one personal account with multiple separately granted capabilities and one active context at a time.                    | [Identity and access](../../docs/02-architecture/ACCESS_CONTROL.md)              |
+| TS-PLAT-002 | The product MUST keep personal records separate from organization-owned records and scope all organization data to its tenant.                   | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md)             |
+| TS-PLAT-003 | The product MUST distinguish user claims from evidence and show evidence source, date, strength, and status.                                     | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                        |
+| TS-PLAT-004 | The product MUST enforce explicit, purpose-bound visibility and sharing choices for personal information.                                        | [Security specification](../../docs/02-architecture/SECURITY_SPECIFICATION.md)   |
+| TS-PLAT-005 | The product MUST prevent payment, subscription, sponsorship, or promotion from changing evidence strength, verification, reviews, or hiring fit. | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                        |
+| TS-PLAT-006 | The product MUST make consequential decisions about people attributable to an authorized human and provide a contest route.                      | [Business rules](../../docs/01-product/BUSINESS_RULES.md)                        |
 | TS-PLAT-007 | The product MUST provide coherent learning, practice, assessment, feedback, credential, and evidence lifecycles.                                 | [Learning feature specifications](../../docs/features/learning/SPEC.md)          |
 | TS-PLAT-008 | The product MUST provide legitimate job publishing, candidate-controlled applications, transparent status, and human-led hiring workflows.       | [Jobs and recruitment](../../docs/features/jobs-recruitment/SPEC.md)             |
 | TS-PLAT-009 | The product MUST support organization verification, membership, delegation, and tenant-scoped administration.                                    | [Organizations and commerce](../../docs/features/organizations-commerce/SPEC.md) |
 | TS-PLAT-010 | The product MUST process orders, payments, refunds, ledger entries, and payouts using provider-confirmed, idempotent state transitions.          | [Organizations and commerce](../../docs/features/organizations-commerce/SPEC.md) |
-| TS-PLAT-011 | The product MUST support export, correction, consent withdrawal, retention, and erasure across relevant domains and processors.                  | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md)                   |
-| TS-PLAT-012 | The product MUST provide accessible, responsive, low-bandwidth experiences and define all meaningful UI states.                                  | [UX and accessibility](../../docs/03-experience/UX_SPECIFICATION.md)                   |
+| TS-PLAT-011 | The product MUST support export, correction, consent withdrawal, retention, and erasure across relevant domains and processors.                  | [Data architecture](../../docs/02-architecture/DATA_ARCHITECTURE.md)             |
+| TS-PLAT-012 | The product MUST provide accessible, responsive, low-bandwidth experiences and define all meaningful UI states.                                  | [UX and accessibility](../../docs/03-experience/UX_SPECIFICATION.md)             |
 | TS-PLAT-013 | The product MUST make search, notifications, recommendations, and AI assistance explainable, controllable, and non-coercive.                     | [Trust and platform](../../docs/features/trust-platform/SPEC.md)                 |
 | TS-PLAT-014 | The product MUST provide auditable moderation, support, appeals, incident handling, and privileged administration.                               | [Trust and platform](../../docs/features/trust-platform/SPEC.md)                 |
-| TS-PLAT-015 | The product MUST provide privacy-preserving analytics with defined populations, periods, source data, and suppression rules.                     | [Non-functional requirements](../../docs/01-product/NFR.md)                            |
+| TS-PLAT-015 | The product MUST provide privacy-preserving analytics with defined populations, periods, source data, and suppression rules.                     | [Non-functional requirements](../../docs/01-product/NFR.md)                      |
 
 ## 8. Cross-cutting quality requirements
 
