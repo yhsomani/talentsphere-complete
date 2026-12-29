@@ -206,13 +206,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 
 | ID | Conflict or gap | Where | Decides |
 | --- | --- | --- | --- |
-| CF-08 | Hidden data is removed from images only, or also from documents and video | System architecture §12; PLT-B22 | Security lead |
-| CF-09 | The converter has no network, or a route to two buckets | CTL-15; system architecture §12 | Architect |
-| CF-11 | Permissions may be 60 seconds old, or a change must apply sooner: at the next request, or within 5 seconds on cached decisions | System architecture §11 and §24; access control; NFR-SEC-04 | Architect |
-| CF-12 | Retries inside a request: once, or at most 3 | System architecture §23; engineering standards §4 | Architect |
-| CF-13 | A 15-second whole request against a 30-second AI answer and the rule that a limit is shorter than the caller's | System architecture §23; engineering standards §4 | Architect |
-| CF-14 | Search latency of 500 ms or 800 ms | NFR-PERF-07; PLT-F03.R1 | Product owner |
-| CF-15 | 300 KB is script only, or the whole first view without media | NFR-PERF-12; PLT-B45 | Architect |
 | CF-16 | Offline actions are disabled, or queued to send later | Screen specifications §3; PAT-24 | UX lead |
 | CF-17 | A filtered empty list offers "Clear filters", or names the filter to remove | Screen specifications §3; PAT-02 | UX lead |
 | CF-18 | A material change asks for acceptance again, but no record keeps the history: IDN-E01 holds one terms version and IDN-E10 has no terms purpose; TRS-E11 lacks several document kinds of security §12 | TRS-F07; IDN-E01; IDN-E10; TRS-E11 | Product owner with counsel |
@@ -220,8 +213,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-20 | Every class of data has an end, but accounts are kept without one | Security §8.16; retention class RT-ACC | Counsel |
 | CF-21 | A particle celebration is asked for; the design system avoids confetti. MI-09 stays proposed | Design system §1 and §2.9 | Owner |
 | CF-22 | Product choice remains open: offer password reset by one-time link, or retain code-based recovery. Security §8.1 and CTL-73 now specify the conditional token lifecycle if links are approved; this is not approval to enable the link flow | IDN-F04; Security §8.1; CTL-05/CTL-73 | Owner with security lead |
-| CF-23 | Idempotency keys last 24 hours, the same as the longest offline wait, leaving no margin | API specification §3; NFR-COMP-05 | Architect |
-| CF-25 | Scripts run by nonce, while public pages are cached at the edge, where one nonce would be reused | CTL-13; system architecture §11 | Security lead with architect |
 | CF-26 | A file that fails conversion stays available to its owner, while a file that does not parse is refused | PLT-F06 alternative flows; CTL-67 | Security lead |
 | CF-27 | Time until a file is ready: 10 MB in 30 s and a 1-hour video in 60 minutes, or 25 MB in 30 s and a first rendition of a 10-minute video in 10 minutes | NFR-PERF-14; PLT-F06.R2 | Product owner |
 | CF-28 | No values yet for the limits on pixels, frames, pages, unpacked size, entries, nesting, uploads per day and open uploads; no types for recordings, exports and evidence | CTL-67, CTL-69; PLT-F06 | Security lead |
@@ -294,11 +285,9 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-124 | Trust staff cannot restrict closed or archived items. Proposal, not approved: allow it, with reversal to the earlier state | FRD | Product owner with security lead |
 | CF-125 | Row security gives staff rows only with an access grant, so moderators, finance and privacy staff see none. Proposal, not approved: add staff access limited to their permissions | Data architecture; access control | Security lead with architect |
 | CF-126 | The rule that nobody grants what they do not hold stops owners from assigning recruiter roles. Proposal, not approved: exempt role administration by owners | Access control | Security lead |
-| CF-127 | Recruiters may manage assessment adjustments and decide integrity cases, while an employer must never learn of an adjustment. Proposal, not approved: platform staff only | Access control; SKL feature specification | Security lead |
 | CF-128 | Minors, mentor applicants, hiring managers and community owners lack permissions that their features need. Proposal, not approved: grant narrowly; minors follow organizations only | Access control; feature specifications | Security lead |
 | CF-129 | Audience values differ between access control, the data model, the API and INT-03. Proposal, not approved: use the access control set | Access control; data dictionary; INT-03 | Architect |
 | CF-130 | A report may carry at most 20 messages in one place and 50 in another. Proposal, not approved: 20 | TRS-P01; MSG-B13; MSG-S07 | Product owner |
-| CF-131 | The path /v1/me/connections is used by two domains. Proposal, not approved: rename the platform one | API specification | Architect |
 | CF-134 | A room token lasts 2 minutes or 10 minutes. Proposal, not approved: allow a shorter time for each domain | Learning API; PLT-F11.R6; system architecture | Architect |
 | CF-137 | Some staff actions are served on the public host. Proposal, not approved: staff host only | Security specification | Security lead |
 | CF-138 | A self-arranged supervisor has no way to confirm with a placement link. Proposal, not approved: a single-use confirmation operation | Campus API | Architect |

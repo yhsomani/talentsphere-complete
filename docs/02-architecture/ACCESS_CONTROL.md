@@ -1068,7 +1068,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 | `organizations.training.read` | Y | – | – | – | L | – |
 
 - L: `people_admin` sees by name only training that a law or policy makes mandatory.
-- **Hiring tests.** For tests used for a job in scope, RC also holds `assessment.question.read`, `assessment.question.manage`, `assessment.definition.read`, `assessment.definition.manage`, `assessment.definition.publish` and `assessment.adjustment.manage`. RC, HM and assigned IV hold `assessment.attempt.read` and `assessment.attempt.grade`. RC and HM hold `assessment.integrity.read` and `assessment.integrity.decide`. An appeal goes to platform staff when no different person in the organization can decide it.
+- **Hiring tests.** For tests used for a job in scope, RC also holds `assessment.question.read`, `assessment.question.manage`, `assessment.definition.read`, `assessment.definition.manage`, `assessment.definition.publish`. Adjustments for a hiring test are decided by platform staff (ASM-P51), so the employer does not learn of them. RC, HM and assigned IV hold `assessment.attempt.read` and `assessment.attempt.grade`. RC and HM hold `assessment.integrity.read` and `assessment.integrity.decide`. An appeal goes to platform staff when no different person in the organization can decide it.
 - **Employers without `people_admin`.** OW holds `credentials.verification.respond` until a `people_admin` is named.
 
 **Institution, workforce and campus**

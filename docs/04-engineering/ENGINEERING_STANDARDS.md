@@ -51,7 +51,7 @@ Checks that fail the build: a domain imports another domain's internals; a query
 | Matter | Rule |
 | --- | --- |
 | Time limit | Every network, storage and lock wait has one. It is shorter than the caller's |
-| Retry | Only when the operation is idempotent and the failure can pass. At most 3 attempts inside a request, with jitter |
+| Retry | Only when the operation is idempotent and the failure can pass. At most one retry inside a request, with jitter |
 | Circuit | An adapter stops calling a failing provider and uses the behaviour stated in the integration contract |
 | Provider call | Never inside a database transaction |
 | Job | Can run twice, can be stopped, reports progress, has a time limit and a dead-letter rule |

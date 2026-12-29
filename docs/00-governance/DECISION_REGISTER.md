@@ -70,6 +70,17 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-163 | Staff roles end after at most 6 months | Security lead |
 | CF-164 | Approving above the pay band needs permission to see pay | Security lead |
 | CF-165 | The mentor search needs sign-in | Child-safety lead |
+| CF-08 | Hidden data is removed from images, documents and video | Security lead |
+| CF-09 | The converter process has no network | Architect |
+| CF-11 | A permission change applies at the next request | Architect |
+| CF-12 | One retry inside a request | Architect |
+| CF-13 | A streamed AI answer has its own 35-second limit | Architect |
+| CF-14 | Search results within 500 ms | Product owner |
+| CF-15 | 300 KB is the whole first view without media | Architect |
+| CF-23 | Idempotency keys last 72 hours | Architect |
+| CF-25 | Cached pages use script hashes, not a nonce | Security lead |
+| CF-127 | Hiring-test adjustments are decided by platform staff; integrity cases stay with the employer, who sees no adjustment | Security lead |
+| CF-131 | The outside-service path is `connected-accounts` | Architect |
 
 ## How OD-A16 was applied
 

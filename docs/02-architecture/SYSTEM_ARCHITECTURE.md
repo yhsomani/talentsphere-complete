@@ -197,7 +197,7 @@ Code is split by route; a route's code loads when it is opened, and shared parts
 | Tests, code editor, live room, boards | In the browser after a light server frame | Never | Highly interactive |
 | Staff console | Separate entry and host, client-side | Never | No shared session with the public app |
 
-A public page that is unpublished, expired or restricted answers 404 or 410 and leaves the sitemap. The purge must reach the edge within 60 seconds; until then the page shows the older public content, never private content, because the renderer only asks for public views.
+A public page that is unpublished, expired or restricted (profiles have no edge copy) answers 404 or 410 and leaves the sitemap. The purge must reach the edge within 60 seconds; until then the page shows the older public content, never private content, because the renderer only asks for public views.
 
 ### State, forms and offline
 
@@ -375,11 +375,11 @@ Cache rules:
 
 1. The client asks for an upload with purpose, name, type and size. PLT checks the purpose rule and quota and returns a signed address for a quarantine bucket. Large files use resumable parts.
 2. The upload finishes; PLT creates a scan job. The file is unusable until PLT-V01 reports it clean.
-3. The media environment checks the real type against the stated type, scans it, removes location and device metadata from images, and converts: images to several sizes, documents to page images and text, video to adaptive streaming renditions with captions as separate tracks.
+3. The media environment checks the real type against the stated type, scans it, removes location, device and author metadata from images, documents and video (PLT-B22, keeping AI-origin marks), and converts: images to several sizes, documents to page images and text, video to adaptive streaming renditions with captions as separate tracks.
 4. Clean results move to the private bucket under a random key. Public files are copied to the public bucket only when their owner publishes.
 5. Private files are read through signed addresses valid for 5 minutes (config) that the owning domain issues after its own permission check.
 
-The converter has no network route except to its two buckets, and each file is handled in a fresh process. User files are served from a separate domain so that they can never read the session of the app. A file that nobody refers to is removed after 30 days.
+The converter process has no network; a separate controller moves files between its two buckets, and each file is handled in a fresh process. User files are served from a separate domain so that they can never read the session of the app. A file that nobody refers to is removed after 30 days.
 
 Images are delivered in the layout widths of the design system, as AVIF or WebP with a fallback, at a starting quality of 80 (config, AS-N15), following NFR-PERF-19. Upload parts that are never completed and refused files in quarantine are removed by a storage lifecycle rule. No bucket is public except the public bucket, and each role has only the bucket rights it uses.
 
@@ -770,7 +770,7 @@ Announced peaks (contests, drives, exams) are entered in a load calendar. The pl
 
 | Pattern | Rule |
 | --- | --- |
-| Time limits | Every outside call has one. Defaults (config): database statement 5 s for requests, 60 s for jobs; call between modules 2 s; provider connect 2 s, provider answer 10 s; AI answer 30 s with streaming; whole request 15 s |
+| Time limits | Every outside call has one. Defaults (config): database statement 5 s for requests, 60 s for jobs; call between modules 2 s; provider connect 2 s, provider answer 10 s; AI answer 30 s with streaming; whole request 15 s, except a streamed AI answer, whose endpoint allows 35 s. A caller always waits longer than the limit it calls |
 | Retry | Only repeatable calls. In a request: once. Event handlers: 8 attempts from 5 seconds to 6 hours. Outside providers from a job: 5 attempts in about 1 hour |
 | Circuit breaker | Per provider: opens at 50% failures over 20 calls in 60 seconds, tries again after 30 seconds (config). The feature shows its fallback |
 | Bulkhead | Separate connection pools and concurrency limits per role, job pool and provider |
@@ -812,7 +812,7 @@ Announced peaks (contests, drives, exams) are entered in a load calendar. The pl
 | Identity provider | Outage | That sign-in button fails | Other sign-in methods; enterprise break-glass owner account |
 | AI provider | Outage or refusal | Draft help missing | Second provider, then the feature without AI |
 | Search index | Behind or damaged | New items missing; hidden items must not open | Owner check on opening; rebuild beside the old index |
-| Permission cache | Old grant | Access slightly too long | At most 60 seconds, and none for high-risk actions |
+| Permission cache | Old grant | Access slightly too long | A changed grant invalidates the entry: next request, and within 5 seconds on streams and cached decisions (access control). The 60-second entry life is only a backstop |
 | Key service | Unavailable | Encrypted fields and new files fail | Data keys kept in memory for 5 minutes; features without P4 data continue |
 | Configuration | Bad value | Wrong limits or a feature disappears | Typed limits on values, two-person approval, one-step return to the last value |
 

@@ -57,7 +57,7 @@ flowchart TB
 | Topic | `/topics/{topicSlug}` | Posts, articles and questions on a subject | SOC-F08 | R3 |
 | Communities | `/communities`, `/communities/{communitySlug}` | Find and view communities | COM-F01 | R3 |
 | Events | `/events`, `/events/{eventId}/{slug}` | Find and view events | EVT-F01 | R3 |
-| Mentors | `/mentors`, `/mentors/{handle}` | Find a mentor | MNT-F02 | R3 |
+| Mentors | `/mentors`, `/mentors/{handle}` | Find a mentor (sign-in and age 18; not public) | MNT-F02 | R3 |
 | Services | `/services`, `/services/{serviceId}/{slug}` | Freelance packages | FRL-F01 | R5 |
 | Project briefs | `/briefs`, `/briefs/{briefId}/{slug}` | Freelance work on offer | FRL-F02 | R5 |
 | Pricing | `/pricing` | Plans for each kind of customer | PAY-F01 | R2 |
