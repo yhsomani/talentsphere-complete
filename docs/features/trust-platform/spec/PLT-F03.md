@@ -27,7 +27,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 
 | ID | The system must |
 | --- | --- |
-| PLT-F03.R1 | Return suggestions within 200 ms and results within 800 ms (95th percentile targets) |
+| PLT-F03.R1 | Return suggestions within 200 ms and results within 500 ms, as NFR-PERF-07 (95th percentile targets) |
 | PLT-F03.R2 | Add the reader's audience, block list, age rule and organization to every query, and compute counts after that filter |
 | PLT-F03.R3 | Remove an item within 10 seconds of removal, block, restriction or narrower visibility, and hide it first when several changes wait |
 | PLT-F03.R4 | Treat taxonomy synonyms and Hindi and Latin spellings of a skill as the same skill |
