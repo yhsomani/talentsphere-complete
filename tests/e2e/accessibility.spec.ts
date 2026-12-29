@@ -133,6 +133,7 @@ test.describe('A11Y: Accessible names (WCAG 2.5.3 Label in Name / 4.1.2 Name, Ro
   test('every interactive control has an accessible name', async ({ page }) => {
     for (const route of ROUTES) {
       await page.goto(route.path);
+      await expect(page.locator('h1')).toHaveCount(1);
       const controls = page.locator(INTERACTIVE);
       const count = await controls.count();
 
@@ -164,6 +165,7 @@ test.describe('A11Y: Accessible names (WCAG 2.5.3 Label in Name / 4.1.2 Name, Ro
   test('every form input has a programmatic label', async ({ page }) => {
     for (const route of ROUTES) {
       await page.goto(route.path);
+      await expect(page.locator('h1')).toHaveCount(1);
       const inputs = page.locator('input:not([type="hidden"]), select, textarea');
       const count = await inputs.count();
 
@@ -191,6 +193,7 @@ test.describe('A11Y: Accessible names (WCAG 2.5.3 Label in Name / 4.1.2 Name, Ro
   test('every image carries an alt attribute', async ({ page }) => {
     for (const route of ROUTES) {
       await page.goto(route.path);
+      await expect(page.locator('h1')).toHaveCount(1);
       const images = page.locator(IMAGES);
       const count = await images.count();
 
@@ -252,6 +255,7 @@ test.describe('A11Y: Keyboard operation (WCAG 2.1.1 Keyboard / 2.4.1 Bypass Bloc
 
   test('every interactive control on the login form is operable by keyboard', async ({ page }) => {
     await page.goto('/login');
+    await expect(page.locator('h1')).toHaveCount(1);
 
     // NOTE: `${INTERACTIVE}:visible` would bind :visible only to the last
     // selector branch, letting the (correctly) display:none mobile menu
@@ -546,6 +550,7 @@ test.describe('A11Y: Page-specific structure', () => {
     await page.goto('/checkout');
 
     const regions = page.locator('section[data-testid^="plan-"]');
+    await expect(regions.first()).toBeVisible();
     const count = await regions.count();
     expect(count, 'pricing must list its options').toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {

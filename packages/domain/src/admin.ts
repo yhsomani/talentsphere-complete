@@ -35,6 +35,10 @@ export interface SystemDiagnostics {
   uptimeSeconds: number;
   registeredUsersCount: number;
   activeJobsCount: number;
+  /** How long the longest-waiting background job has been due, in seconds. */
+  oldestWaitingJobSeconds: number;
+  /** Background jobs that ran out of attempts and need a person. */
+  deadJobsCount: number;
   evaluatedAt: string;
 }
 

@@ -97,6 +97,8 @@ describe('Background job observability', () => {
     expect(diagnostics.queue).toBe('degraded');
     // Active = queued + running, measured from the store, not a dead array.
     expect(diagnostics.activeJobsCount).toBeGreaterThanOrEqual(1);
+    expect(diagnostics.oldestWaitingJobSeconds).toBeGreaterThanOrEqual(0);
+    expect(diagnostics.deadJobsCount).toBe(0);
   });
 });
 

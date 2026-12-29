@@ -3,7 +3,7 @@ FROM node:24-bookworm-slim AS build
 WORKDIR /app
 RUN corepack enable
 COPY . .
-RUN pnpm install --frozen-lockfile && pnpm build
+RUN pnpm install --frozen-lockfile && pnpm build && node scripts/precompress-web.mjs
 
 # Production packages of the API, the worker and the database scripts only: no
 # compiler, test tool or web package reaches the images below (GAP-316).

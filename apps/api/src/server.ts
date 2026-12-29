@@ -72,6 +72,7 @@ import { registerInstructorReputationRoutes } from './instructor-reputation-rout
 import { registerReputationRoutes } from './reputation-routes.js';
 import { registerApplicationFeedbackRoutes } from './application-feedback-routes.js';
 import { createTurns } from './in-turn.js';
+import { shareInFlight } from './share-in-flight.js';
 import { refuseControlCharacters, repairText } from './well-formed.js';
 import { registerInterviewRoutes } from './interview-routes.js';
 import { registerJobTemplateRoutes } from './job-template-routes.js';
@@ -408,6 +409,8 @@ export async function buildApp(
   // observable and survives a restart (STORAGE=pg). dispatchJob never throws:
   // a failed enqueue is logged rather than failing the user's request, which
   // makes event loss visible in logs instead of silent.
+  // An event about a change saved through persist() does not use this: it is a
+  // `queueJob` op in the same persist() call, so both are stored or neither is.
   const JOB_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
   let dispatchCount = 0;
   const dispatchJob = async (event: {
@@ -816,9 +819,12 @@ export async function buildApp(
   });
 
   // Public Feature Flags Route (F-35)
+  // Every visitor's page load asks for the same list, so requests that arrive
+  // while it is being read share that one query. Nothing is kept afterwards.
+  const readFlags = shareInFlight(() => storage.featureFlags.list());
   app.get('/api/v1/feature-flags', async () => {
     const flagsObj: Record<string, boolean> = {};
-    for (const flag of await storage.featureFlags.list()) {
+    for (const flag of await readFlags()) {
       flagsObj[flag.key] = flag.enabled;
     }
     for (const key of Object.keys(PARKED_FEATURES) as ParkedFeatureKey[]) {
@@ -1895,7 +1901,6 @@ export async function buildApp(
     mayKnowJob,
     memberMay,
     persist,
-    dispatchJob,
     notificationFor,
     orgMemberProfileIds,
     markDraftSubmitted: (candidateProfileId, jobId) =>
@@ -2014,7 +2019,6 @@ export async function buildApp(
     storage,
     extractUser,
     persist,
-    dispatchJob,
     challengesById,
     challengesBySlug,
     assessmentSessionsById,
@@ -2151,7 +2155,6 @@ export async function buildApp(
     isErased: (userId) => usersById.get(userId)?.passwordHash === ERASED_CREDENTIAL,
     extractUser,
     persist,
-    dispatchJob,
     notificationFor,
     mayStartConversation,
     assertAcceptsMessagesFrom,
@@ -3814,7 +3817,6 @@ export async function buildApp(
     extractUser,
     maybeExtractUser,
     persist,
-    dispatchJob,
     auditLogs,
     viewerIsConnected,
     hasHiringMembership,

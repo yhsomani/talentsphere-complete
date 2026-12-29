@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
@@ -226,6 +226,30 @@ describe('Shared retry brain', () => {
   it('truncateError bounds captured errors to 4096 chars', () => {
     expect(truncateError(new Error('y'.repeat(10_000)))).toHaveLength(4096);
     expect(truncateError('plain string')).toBe('plain string');
+  });
+});
+
+describe('Queue delay', () => {
+  it('counts from when a job was due, not from a retry that lies ahead', async () => {
+    const store = new MemoryJobStore();
+    expect(await store.delay()).toEqual({ oldestWaitingSeconds: 0, deadJobs: 0 });
+    await store.enqueue({ kind: 'a.b', payload: {} });
+    vi.useFakeTimers({ now: Date.now() + 700_000 });
+    try {
+      expect((await store.delay()).oldestWaitingSeconds).toBeGreaterThanOrEqual(699);
+      const [job] = await store.claim({ limit: 1, leaseMs: 1000 });
+      expect((await store.delay()).oldestWaitingSeconds).toBe(0);
+      await store.fail(job!.id, {
+        disposition: 'dead',
+        error: 'x',
+        maxAttempts: 1,
+        backoffMs: 0,
+        attempts: 1,
+      });
+      expect(await store.delay()).toEqual({ oldestWaitingSeconds: 0, deadJobs: 1 });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

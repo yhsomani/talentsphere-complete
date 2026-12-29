@@ -3,41 +3,49 @@ import { BrowserRouter, Navigate, Routes, Route, useLocation } from 'react-route
 import { SessionProvider, useSession } from './lib/SessionContext.js';
 import { RestrictedPage } from './components/RestrictedNotice.js';
 import { Layout } from './components/Layout.js';
+import { page } from './lib/page.js';
 import { LandingPage } from './pages/LandingPage.js';
-import { DashboardPage } from './pages/DashboardPage.js';
-import { LoginPage } from './pages/LoginPage.js';
-import { SignUpPage } from './pages/SignUpPage.js';
-import { ForgotPasswordPage } from './pages/ForgotPasswordPage.js';
-import { ResetPasswordPage } from './pages/ResetPasswordPage.js';
-import { CheckoutPage } from './pages/CheckoutPage.js';
-import { EvidencePage } from './pages/EvidencePage.js';
-import { AssessmentsPage } from './pages/AssessmentsPage.js';
-import { JobsPage } from './pages/JobsPage.js';
-import { JobDetailPage } from './pages/JobDetailPage.js';
-import { ApplicationsPage } from './pages/ApplicationsPage.js';
-import { ProfilePage } from './pages/ProfilePage.js';
-import { SettingsPage } from './pages/SettingsPage.js';
-import { PortfolioPage } from './pages/PortfolioPage.js';
-import { ResumesPage } from './pages/ResumesPage.js';
-import { NetworkPage } from './pages/NetworkPage.js';
-import { LearningPage } from './pages/LearningPage.js';
-import { HiringPage } from './pages/HiringPage.js';
-import { HiringJobPage } from './pages/HiringJobPage.js';
-import { ReferencePage } from './pages/ReferencePage.js';
-import { NotificationsPage } from './pages/NotificationsPage.js';
-import { MessagesPage } from './pages/MessagesPage.js';
-import { ConversationPage } from './pages/ConversationPage.js';
 import { NotFoundPage } from './pages/NotFoundPage.js';
-import { PrivacyPage } from './pages/PrivacyPage.js';
-import { TermsPage } from './pages/TermsPage.js';
-import { AdminPage } from './pages/AdminPage.js';
-import { ModerationPage } from './pages/ModerationPage.js';
-import { ReportsPage } from './pages/ReportsPage.js';
-import { VerifyPage } from './pages/VerifyPage.js';
-import { CoursePage } from './pages/CoursePage.js';
-import { CareerPage } from './pages/CareerPage.js';
-import { ImportPage } from './pages/ImportPage.js';
-import { GoalPage } from './pages/GoalPage.js';
+
+// Each page is its own download, fetched when it is first opened, so a visitor
+// does not wait for the pages they never see. Layout shows a placeholder
+// meanwhile, and RouteErrorBoundary handles a page that cannot be fetched.
+const DashboardPage = page(() => import('./pages/DashboardPage.js'), 'DashboardPage');
+const LoginPage = page(() => import('./pages/LoginPage.js'), 'LoginPage');
+const SignUpPage = page(() => import('./pages/SignUpPage.js'), 'SignUpPage');
+const ForgotPasswordPage = page(
+  () => import('./pages/ForgotPasswordPage.js'),
+  'ForgotPasswordPage'
+);
+const ResetPasswordPage = page(() => import('./pages/ResetPasswordPage.js'), 'ResetPasswordPage');
+const CheckoutPage = page(() => import('./pages/CheckoutPage.js'), 'CheckoutPage');
+const EvidencePage = page(() => import('./pages/EvidencePage.js'), 'EvidencePage');
+const AssessmentsPage = page(() => import('./pages/AssessmentsPage.js'), 'AssessmentsPage');
+const JobsPage = page(() => import('./pages/JobsPage.js'), 'JobsPage');
+const JobDetailPage = page(() => import('./pages/JobDetailPage.js'), 'JobDetailPage');
+const ApplicationsPage = page(() => import('./pages/ApplicationsPage.js'), 'ApplicationsPage');
+const ProfilePage = page(() => import('./pages/ProfilePage.js'), 'ProfilePage');
+const SettingsPage = page(() => import('./pages/SettingsPage.js'), 'SettingsPage');
+const PortfolioPage = page(() => import('./pages/PortfolioPage.js'), 'PortfolioPage');
+const ResumesPage = page(() => import('./pages/ResumesPage.js'), 'ResumesPage');
+const NetworkPage = page(() => import('./pages/NetworkPage.js'), 'NetworkPage');
+const LearningPage = page(() => import('./pages/LearningPage.js'), 'LearningPage');
+const HiringPage = page(() => import('./pages/HiringPage.js'), 'HiringPage');
+const HiringJobPage = page(() => import('./pages/HiringJobPage.js'), 'HiringJobPage');
+const ReferencePage = page(() => import('./pages/ReferencePage.js'), 'ReferencePage');
+const NotificationsPage = page(() => import('./pages/NotificationsPage.js'), 'NotificationsPage');
+const MessagesPage = page(() => import('./pages/MessagesPage.js'), 'MessagesPage');
+const ConversationPage = page(() => import('./pages/ConversationPage.js'), 'ConversationPage');
+const PrivacyPage = page(() => import('./pages/PrivacyPage.js'), 'PrivacyPage');
+const TermsPage = page(() => import('./pages/TermsPage.js'), 'TermsPage');
+const AdminPage = page(() => import('./pages/AdminPage.js'), 'AdminPage');
+const ModerationPage = page(() => import('./pages/ModerationPage.js'), 'ModerationPage');
+const ReportsPage = page(() => import('./pages/ReportsPage.js'), 'ReportsPage');
+const VerifyPage = page(() => import('./pages/VerifyPage.js'), 'VerifyPage');
+const CoursePage = page(() => import('./pages/CoursePage.js'), 'CoursePage');
+const CareerPage = page(() => import('./pages/CareerPage.js'), 'CareerPage');
+const ImportPage = page(() => import('./pages/ImportPage.js'), 'ImportPage');
+const GoalPage = page(() => import('./pages/GoalPage.js'), 'GoalPage');
 
 // QW-04: authenticated workspaces are reachable only with a session;
 // anyone else is sent to /login with the requested destination preserved in

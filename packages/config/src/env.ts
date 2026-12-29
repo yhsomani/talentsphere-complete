@@ -253,6 +253,15 @@ export function emailDeliveryConfigured(env: ServerEnv): boolean {
   );
 }
 
+function isHttpsOrigin(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.origin === value;
+  } catch {
+    return false;
+  }
+}
+
 export function productionConfigProblems(env: ServerEnv): string[] {
   if (!isDeployed(env)) return [];
   const where = env.NODE_ENV;
@@ -360,6 +369,16 @@ export function productionConfigProblems(env: ServerEnv): string[] {
     }
     if (/localhost/.test(env.CORS_ALLOWED_ORIGINS)) {
       problems.push('CORS_ALLOWED_ORIGINS still allows localhost in production');
+    }
+    // The browser sends an exact origin, so '*', a path or a trailing slash never
+    // matches, and a plain-http site could be altered on the way to the visitor.
+    const badOrigins = env.CORS_ALLOWED_ORIGINS.split(',')
+      .map((origin) => origin.trim())
+      .filter((origin) => !isHttpsOrigin(origin) && !/localhost/.test(origin));
+    if (badOrigins.length > 0) {
+      problems.push(
+        `CORS_ALLOWED_ORIGINS must list exact https origins such as https://app.example.com, not: ${badOrigins.join(', ')}`
+      );
     }
   }
   problems.push(...stripeConfigProblems(env));

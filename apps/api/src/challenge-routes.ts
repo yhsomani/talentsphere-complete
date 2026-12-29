@@ -28,11 +28,6 @@ export interface ChallengeRouteDeps {
   storage: Pick<Storage, 'challenges'>;
   extractUser(req: FastifyRequest): AuthPayload;
   persist(...ops: CoreOp[]): Promise<void>;
-  dispatchJob(event: {
-    type: string;
-    payload: Record<string, unknown>;
-    enqueuedAt?: string;
-  }): Promise<void>;
   challengesById: Map<string, Challenge>;
   challengesBySlug: Map<string, Challenge>;
   assessmentSessionsById: Map<string, AssessmentSession>;
@@ -54,7 +49,6 @@ export function registerChallengeRoutes(app: FastifyInstance, deps: ChallengeRou
     storage,
     extractUser,
     persist,
-    dispatchJob,
     challengesById,
     challengesBySlug,
     assessmentSessionsById,
@@ -211,17 +205,20 @@ export function registerChallengeRoutes(app: FastifyInstance, deps: ChallengeRou
           evalResult.evidence = existingEvidence;
         }
         if (evalResult.evidence && !existingEvidence) {
-          await persist({ kind: 'evidence', value: evalResult.evidence });
-
-          await dispatchJob({
-            type: 'evidence.propagate',
-            payload: {
-              evidenceId: evalResult.evidence.id,
-              status: evalResult.evidence.status,
-              level: evalResult.evidence.verificationLevel,
-            },
-            enqueuedAt: new Date().toISOString(),
-          });
+          await persist(
+            { kind: 'evidence', value: evalResult.evidence },
+            {
+              kind: 'queueJob',
+              value: {
+                kind: 'evidence.propagate',
+                payload: {
+                  evidenceId: evalResult.evidence.id,
+                  status: evalResult.evidence.status,
+                  level: evalResult.evidence.verificationLevel,
+                },
+              },
+            }
+          );
         }
 
         // 2. Server-issued XP: once per challenge, 200 XP/day (BR-25, CF-32).
