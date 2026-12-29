@@ -1037,7 +1037,7 @@ A prefix such as `s_` only keeps state names apart in a diagram; the stored valu
 | Integrations | INT-31, INT-32; consumes PLT-V01, PLT-V02, ORG-V03; produces FRL-V01, FRL-V02, FRL-V03 |
 | Screens / Data / API | FRL-S09, FRL-S10, FRL-S11, FRL-S12, FRL-S16, FRL-S19 / FRL-E04, FRL-E05, FRL-E06, FRL-E07 / FRL-P23, FRL-P24, FRL-P25, FRL-P26, FRL-P27, FRL-P28, FRL-P29, FRL-P30, FRL-P31, FRL-P32, FRL-P35, FRL-P36, FRL-P37, FRL-P38 |
 
-**Clauses that the parties choose**
+#### Clauses that the parties choose
 
 | Matter | Choices | Default |
 | --- | --- | --- |

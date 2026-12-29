@@ -41,7 +41,7 @@ flowchart TD
 | Route | `/join` |
 | Purpose | Start one account after the age and country check |
 | Access | Visitor; a signed-in person is sent home |
-| From / to | [any] Join, an action that needs an account, ORG-S04, IDN-S17 / IDN-S02, IDN-S03; [external] a consumer sign-in provider and back (integration specification §7.2) |
+| From / to | [any] Join, an action that needs an account, ORG-S04, IDN-S17 / IDN-S02, IDN-S03; [external] a consumer sign-in provider and back (integration specification §7.2; none at R0, IDN-F02.R1) |
 | Layout | LT-FOCUS, two steps: "About you", "How to reach you" |
 | Components | CMP-16 step line, CMP-10 date, CMP-06 country, provider buttons CMP-01 (none at R0, IDN-F02.R1), CMP-04, CMP-07 terms, invitation banner CMP-23 |
 | Data | IDN-E01, IDN-E02, IDN-E10 |
@@ -92,7 +92,7 @@ flowchart TD
 | Route | `/sign-in?next=` |
 | Purpose | Let the owner in |
 | Access | Everyone |
-| From / to | [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page |
+| From / to | [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2; none at R0, IDN-F02.R1); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page |
 | Layout | LT-FOCUS |
 | Components | CMP-04 contact with passkey suggestion, method list, provider buttons (none at R0, IDN-F02.R1), "I can't sign in", "Join" |
 | Data | IDN-E02, IDN-E03, IDN-E04 |

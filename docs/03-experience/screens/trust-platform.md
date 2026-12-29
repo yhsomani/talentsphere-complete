@@ -1094,7 +1094,7 @@ flowchart LR
 | Route | `/meet/{roomId}` |
 | Purpose | Test devices, meet, leave a clean record |
 | Persona and access | Participants; host controls `platform.meeting.host` |
-| Reached from / leads to | PLT-S01 reminder, PLT-S19 / the owner's follow-up page: MNT-S09, REC-S09, LRN-S16 or EVT-S06 |
+| Reached from / leads to | PLT-S01 reminder, PLT-S19 / the owner's follow-up page: MNT-S09 (parties), REC-S09 (assigned interviewers), LRN-S16 (session host) or EVT-S06 (organizer roles) |
 | Layout | Pre-join LT-FOCUS, room LT-PLAYER |
 | Sections and components | Name shown, camera, microphone, speaker test, recording question; room: people, chat, screen, captions, raised hand, "Sound only", host panel, recording sign, leave |
 | Data | PLT-E19 |

@@ -1540,7 +1540,7 @@ flowchart TD
 **Source:** [PLT-S21 specification](../screens/trust-platform.md#plt-s21-meeting-room)  
 **Purpose:** Test devices, meet, leave a clean record  
 **Access:** Participants; host controls platform.meeting.host  
-**Entry / exits:** PLT-S01 reminder, PLT-S19 / the owner's follow-up page: MNT-S09, REC-S09, LRN-S16 or EVT-S06  
+**Entry / exits:** PLT-S01 reminder, PLT-S19 / the owner's follow-up page: MNT-S09 (parties), REC-S09 (assigned interviewers), LRN-S16 (session host) or EVT-S06 (organizer roles)  
 **Route:** /meet/{roomId} · **Features:** PLT-F11 · **Actions:** PLT-P71, PLT-P72  
 **Inputs:** 0 field(s) · **Validation:** None required except the recording answer  
 **States:** Early: 'The room opens at 09:50.' Host missing after 10 minutes: 'The host has not joined. We have told them.' Weak connection: 'We turned off your picture to keep the sound clear.'
@@ -1559,7 +1559,7 @@ flowchart TD
  I --> L["Perform action; check separation of duties and record attributable audit evidence"]
  L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict| N["Show accurate error; do not expose restricted content or claim case/config/data change succeeded"]
- M --> O["Next, depending on the action (screen inventory): the owner's follow-up page: MNT-S09, REC-S09, LRN-S16 or EVT-S06"]
+ M --> O["Next, depending on the action (screen inventory): the owner's follow-up page: MNT-S09 (parties), REC-S09 (assigned interviewers), LRN-S16 (session host) or EVT-S06 (organizer roles)"]
  H --> P["Back/cancel to previous permitted context"]
  H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Early: 'The room opens at 09:50.' Host missing after 10 minutes: 'The host has not joined. We have told them.' Weak connection: 'We turned off your picture to keep the sound clear.'"]
 ```

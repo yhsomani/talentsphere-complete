@@ -550,14 +550,14 @@ flowchart TD
 **Source:** [CAR-S02 specification](../screens/portfolio-career-mentorship.md#car-s02-goal-editor)  
 **Purpose:** Set or change a direction  
 **Access:** Owner; under 18 only 'Exploring'  
-**Entry / exits:** CAR-S01, onboarding, role, job, CAR-S06 / CAR-S01, CAR-S03  
+**Entry / exits:** CAR-S01, [any] onboarding, "Set a goal" or "Set as my goal" on a role or job page (CAR-F01), CAR-S06 / CAR-S01, CAR-S03  
 **Route:** /career/goals/new, /career/goals/{goalId}/edit · **Features:** CAR-F01 · **Actions:** Create (CAR-P02), save (CAR-P03)  
 **Inputs:** 9 field(s) · **Validation:** Field constraints in source.  
 **States:** Limit: 'You have 5 open goals. Close or drop one first.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry (screen inventory): CAR-S01, onboarding, role, job, CAR-S06"]
+ A([Start]) --> B["Entry (screen inventory): CAR-S01, [any] onboarding, 'Set a goal' or 'Set as my goal' on a role or job page (CAR-F01), CAR-S06"]
  B --> C{Account state, role/capability, ownership and consent valid?}
  C -->|No| D["Deny safely; state the access route without exposing another person's private work"]
  C -->|Yes| E["Load current project/goal/booking/session state and permissions"]

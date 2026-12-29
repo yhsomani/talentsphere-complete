@@ -8,7 +8,7 @@ Behaviour that a review proposes but the owner has not accepted is not in this f
 
 IDN gives each person one account that lasts through every job, course and organization. Its value is that people keep control when they change employer, that organizations can trust who acted, and that one place answers "may this person do this now?". IDN does not decide what a profile says (PRO), whether an organization is real (ORG), whether a government document is genuine (CRD with a provider) or how messages are delivered (PLT). It never stores identity documents.
 
-### Business rules
+### IDN business rules
 
 | ID | Rule | Reason or source of the value |
 | --- | --- | --- |
@@ -57,7 +57,7 @@ IDN gives each person one account that lasts through every job, course and organ
 | IDN-B43 | An account created by provisioning that never got a personal sign-in can be claimed for 90 days (config) after removal, then it is erased. Organization records follow DEL-OWNER | Fair chance to keep evidence |
 | IDN-B44 | Security notices cannot be switched off and are sent to every proved contact | The owner must learn of an attack |
 
-### Life cycles
+### IDN life cycles
 
 Account. `restricted` covers sanctions and safety limits and always carries a reason.
 
@@ -655,7 +655,7 @@ An organization controls membership and how its context is opened. It never cont
 
 PRO gives a person one place for professional facts and lets them decide, section by section, who sees them. Its value is that a fact is entered once and reused in applications, résumés and public pages without losing control of it. PRO stores what the person says. Whether a claim is true comes from CRD and SKL, and PRO only shows that status. PRO does not rank people, does not score profiles, and does not decide who a recruiter may contact.
 
-### Business rules
+### PRO business rules
 
 | ID | Rule | Reason or source of the value |
 | --- | --- | --- |
@@ -692,7 +692,7 @@ PRO gives a person one place for professional facts and lets them decide, sectio
 | PRO-B31 | A profile has one main language. Translations hold only text the person wrote; organization names, dates and verified facts stay as they are. A missing translation falls back to the main language with a label | One set of facts |
 | PRO-B32 | Entries offered by other domains (an accepted offer, a finished internship, a venture role) arrive as suggestions that only the person sees until accepted | The person owns the profile |
 
-### Life cycles
+### PRO life cycles
 
 Profile page.
 

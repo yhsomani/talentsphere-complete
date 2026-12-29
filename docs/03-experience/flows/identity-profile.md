@@ -119,7 +119,7 @@ flowchart TD
 **Source:** [IDN-S01 specification](../screens/identity-profile.md#idn-s01-join)  
 **Purpose:** Start one account after the age and country check  
 **Access:** Visitor; a signed-in person is sent home  
-**Entry/navigation:** [any] Join, an action that needs an account, ORG-S04, IDN-S17 / IDN-S02, IDN-S03; [external] a consumer sign-in provider and back (integration specification §7.2)  
+**Entry/navigation:** [any] Join, an action that needs an account, ORG-S04, IDN-S17 / IDN-S02, IDN-S03; [external] a consumer sign-in provider and back (integration specification §7.2; none at R0, IDN-F02.R1)  
 **Route:** /join · **Features:** IDN-F01 · **Actions:** Continue: IDN-P01, IDN-P02. Provider (not at R0, IDN-F02.R1): IDN-P07, IDN-P08. Enterprise address: IDN-P76  
 **Inputs:** 7 field(s) documented in source; The page never says which age is accepted  
 **States:** Refusal page: 'You can't create an account right now.' with links to the age policy and public pages; no retry button. Country closed: 'TalentSphere is not open in your country yet.'
@@ -141,7 +141,7 @@ flowchart TD
   VALID -->|Yes| PROCESS["Perform conceptual operation; confirm current authorization"]
   PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure/conflict/timeout| FAIL["Show failure; do not claim success; retry or check status safely"]
-  SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S02, IDN-S03; [external] a consumer sign-in provider and back (integration specification §7.2)"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S02, IDN-S03; [external] a consumer sign-in provider and back (integration specification §7.2; none at R0, IDN-F02.R1)"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Refusal page: 'You can't create an account right now.' with links to the age policy and public pages; no retry button. Country closed: 'TalentSphere is not open in your country yet.'"]
 ```
@@ -181,7 +181,7 @@ flowchart TD
 **Source:** [IDN-S03 specification](../screens/identity-profile.md#idn-s03-sign-in)  
 **Purpose:** Let the owner in  
 **Access:** Everyone  
-**Entry/navigation:** [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page  
+**Entry/navigation:** [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2; none at R0, IDN-F02.R1); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page  
 **Route:** /sign-in?next= · **Features:** IDN-F02 · **Actions:** IDN-P05, IDN-P06, IDN-P04, IDN-P07, IDN-P08 (provider actions not at R0, IDN-F02.R1), IDN-P76  
 **Inputs:** 4 field(s) documented in source; next only to platform paths  
 **States:** 'Those details don't match. Try again or recover your account.' Provider down: '{provider} sign-in isn't answering. Use another way.'
@@ -201,7 +201,7 @@ flowchart TD
   VALID -->|Yes| PROCESS["Perform conceptual operation; confirm current authorization"]
   PROCESS -->|Success| SUCCESS["Success: show the confirmed result of this action"]
   PROCESS -->|Failure/conflict/timeout| FAIL["Show failure; do not claim success; retry or check status safely"]
-  SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page"]
+  SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2; none at R0, IDN-F02.R1); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: 'Those details don't match. Try again or recover your account.' Provider down: '{provider} sign-in isn't answering. Use another way.'"]
 ```
@@ -236,6 +236,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): [return] the wanted page from the next parameter of IDN-S03, or [stay] the same action continued on the calling screen; TRS-S21 after a staff sign-in"]
   SCREEN --> BACK["Back/cancel: IDN-S03"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S04; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -302,6 +303,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S07, IDN-S08"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S06; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -335,6 +337,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S05 after 'This wasn't me'"]
   SCREEN --> BACK["Back/cancel: IDN-S06"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S07; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -371,6 +374,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S06"]
   SCREEN --> BACK["Back/cancel: IDN-S06"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S08; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -407,6 +411,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PLT-S03 for the chosen context (REC-S01, LRN-S27, MNT-S10, FRL-S17, VEN-S01, SOC-S14 or IDN-S18 for a space); adding a capability [stay] lists its duties on this screen, then opens that space home, or MNT-S01 where MNT checks conditions first; ORG-S01 to create an organization, ORG-S02 for an organization context, CRD-S11 when a capability needs an identity check"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S09; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -440,6 +445,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S11, IDN-S12"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S10; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -476,6 +482,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S10"]
   SCREEN --> BACK["Back/cancel: IDN-S10"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S11; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -512,6 +519,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S11"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S12; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -548,6 +556,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): [return] the previous page"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S13; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -584,6 +593,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S15, PRO-S08, ORG-S20"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S14; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -620,6 +630,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S16, PLT-S08"]
   SCREEN --> BACK["Back/cancel: IDN-S14"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S15; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -656,6 +667,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S24"]
   SCREEN --> BACK["Back/cancel: IDN-S15"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S16; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -692,6 +704,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S01 or IDN-S03 and back, IDN-S18"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S17; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -725,6 +738,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S17 for renewal, CAM-S26"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S18; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -761,6 +775,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S01 when opened"]
   SCREEN --> BACK["Back/cancel: IDN-S02"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S19; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -797,6 +812,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PLT-S03, PRO-S08"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S20; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -833,6 +849,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S22"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S21; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -866,6 +883,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): ORG-S05"]
   SCREEN --> BACK["Back/cancel: IDN-S21"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S22; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -928,6 +946,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): IDN-S05, IDN-S15, TRS-S03 for an appeal"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to IDN-S24; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -964,6 +983,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): [return] the task that brought the person; otherwise the page of the first intent chosen: JOB-S01, LRN-S01, CAR-S01, PRO-S02 or ORG-S01; PRO-S03, PRO-S04 and SKL-S01 inside the steps"]
   SCREEN --> BACK["Back/cancel: IDN-S02"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S01; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1000,6 +1020,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S03, PRO-S04, PRO-S08, PRO-S11, PRO-S13, PRO-S15, PRO-S16, MNT-S01, ORG-S15, PRJ-S01, SKL-S01"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S02; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1036,6 +1057,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S02"]
   SCREEN --> BACK["Back/cancel: PRO-S02, PRO-S01"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S03; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1072,6 +1094,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S05"]
   SCREEN --> BACK["Back/cancel: PRO-S01, PRO-S02, PRO-S06"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S04; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1108,6 +1131,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S02"]
   SCREEN --> BACK["Back/cancel: PRO-S04"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S05; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1144,6 +1168,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S07, PRO-S04"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S06; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1180,6 +1205,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S06, application"]
   SCREEN --> BACK["Back/cancel: PRO-S06"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S07; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1216,6 +1242,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S09, PRO-S11"]
   SCREEN --> BACK["Back/cancel: PRO-S02, IDN-S14, PRO-S12"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S08; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1249,6 +1276,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): [return] the screen that opened it"]
   SCREEN --> BACK["Back/cancel: PRO-S08, PRO-S11, PRO-S12"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S09; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1318,6 +1346,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S10, PRO-S09"]
   SCREEN --> BACK["Back/cancel: PRO-S02, PRO-S08"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S11; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1354,6 +1383,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S09, IDN-S14, PRO-S08"]
   SCREEN --> BACK["Back/cancel to prior safe context"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S12; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1390,6 +1420,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S14"]
   SCREEN --> BACK["Back/cancel: PRO-S02"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S13; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1426,6 +1457,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S13"]
   SCREEN --> BACK["Back/cancel: PRO-S10"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S14; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1462,6 +1494,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S08"]
   SCREEN --> BACK["Back/cancel: PRO-S02"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S15; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
@@ -1498,6 +1531,7 @@ flowchart TD
   SUCCESS --> NEXT["Next, depending on the action (screen inventory): PRO-S09"]
   SCREEN --> BACK["Back/cancel: PRO-S02"]
   SCREEN --> SESSION{Session valid?}
+  SESSION -->|Yes| SCREEN
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; sensitive action is not replayed"]
   REAUTH -->|Success| RESUME["Return to PRO-S16; check outcome before retry"]
   REAUTH -->|Failure| END([End / signed out])
