@@ -42,7 +42,7 @@ The actor counts are in the [actor catalogue](../01-product/USER_TYPE_AND_ROLE_C
 | TRS / PLT | 54 | 2 | [Flows](../features/trust-platform/FLOWS.md) |
 | **Total** | **405** | **22** | **9 files** |
 
-Features by release: R0 14 · R1 50 · R2 51 · R3 50 · R4 34 · R5 15.
+Features by release: R0 14 · R1 49 · R2 52 · R3 50 · R4 34 · R5 15.
 
 ## 3. What a diagram or link does not prove
 

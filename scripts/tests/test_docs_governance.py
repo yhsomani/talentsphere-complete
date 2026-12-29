@@ -1,6 +1,7 @@
 """Tests for the audit of the TalentSphere blueprint."""
 from __future__ import annotations
 
+import subprocess
 import shutil
 import sys
 import tempfile
@@ -182,6 +183,18 @@ class RepositoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             errors = audit(Path(directory))["errors"]
         self.assertEqual(errors, [f"missing canonical source: {path}" for path in SOURCES.values()])
+
+
+class ScreenInventoryTest(unittest.TestCase):
+    def test_generated_tables_are_current(self) -> None:
+        root = Path(__file__).resolve().parents[2]
+        result = subprocess.run(
+            [sys.executable, str(root / "scripts/generate_screen_inventory.py"), "--check"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":
