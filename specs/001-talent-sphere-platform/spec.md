@@ -286,7 +286,7 @@ Success is measured through the business metrics defined in the BRD and their so
 | OD-A08 | Owner decision                | Release-specific SLO/DR objectives and which, if any, can become contractual.             | Before external commitment                  |
 | OD-A09 | Owner/security decision       | Recovery method, session lifetimes, and break-glass terms.                                | Before R1 opens                             |
 | OD-A10 | Owner decision                | Abandonment criteria, maximum funded loss, and pivot triggers.                            | Before build commitment                     |
-| OD-A11 | Owner decision                | Allowed generated indexes/matrices and identifier-risk naming convention.                 | Before governance automation                |
+| OD-A11 | Owner decision                | Settled: see OD-A11 and OD-A18 in the Decision Register.                                  | Before governance automation                |
 | OD-A12 | Counsel decision              | Lawful basis, controller/processor roles, statutory clocks, and legal classification.     | Before relevant data/public workflows       |
 | OD-A13 | Counsel/assessor decision     | Payment compliance scope and approved model for holding/splitting funds.                  | Before payment release                      |
 | OD-A14 | Counsel/safeguarding decision | Under-18 go/no-go, guardian verification, staffing, and independent review.               | Before any minor-facing release work        |

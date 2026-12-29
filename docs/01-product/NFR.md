@@ -28,7 +28,7 @@ These are proposed design targets. None has been measured, because nothing is bu
 | NFR-PERF-09 | Notifications arrive | In the app within 5 s of the event, p95. Security messages handed to the provider within 30 s, p95 | Requirement; second value Assumption | R0 | Synthetic event; delivery records |
 | NFR-PERF-10 | Code runs start quickly | 3 s from request to start, p95, also in an announced contest | Requirement | R2 | Load test with the contest profile |
 | NFR-PERF-11 | Messages feel immediate | Stored and shown to an open receiver within 1 s, p95 | Assumption | R1 | Synthetic conversation |
-| NFR-PERF-12 | Pages are light | Script at most 170 KB compressed for a public page and 300 KB for the first signed-in view; images fit the screen | Assumption | R1 | Budget check in the pipeline |
+| NFR-PERF-12 | Pages are light | Script at most 170 KB compressed; first view at most 300 KB in total without media, public or signed in; images fit the screen | Assumption | R1 | Budget check in the pipeline |
 | NFR-PERF-13 | Video starts quickly | First frame p75 within 2 s on 4G; stalls below 1% of play time | Assumption | R2 | Player measurements |
 | NFR-PERF-14 | Files become usable | Documents up to 10 MB checked and ready within 30 s, p95; a 1-hour video within 60 minutes, p95 | Assumption | R0; video R2 | Synthetic upload |
 | NFR-PERF-15 | AI help does not block | First text within 3 s and full draft within 30 s, p95; the task can always go on without it | Assumption | R2 | Gateway measurements |
