@@ -39,7 +39,7 @@ Measures use the IDs defined in [section 14](#14-success-measures). No target nu
 | BO-5 | Institutions improve outcomes | Colleges place more of their eligible students, with figures that can be checked | BM-13, BM-14 | Placement drives and institution-confirmed outcomes | Head of Institutions |
 | BO-6 | Healthy network and communities | Members help each other and unwanted contact is rare | BM-15, BM-16 | Accepted answers, reports and case results | Head of Community |
 | BO-7 | Creators, mentors and freelancers earn | People with expertise receive fair, predictable income | BM-17, BM-18 | Seller ledger and payouts | Head of Marketplace |
-| BO-8 | Sustainable revenue | Income covers the cost of serving each customer type, then the fixed cost | BM-19, BM-20, BM-21 | Ledger and cost records, monthly close | Head of Finance |
+| BO-8 | Sustainable revenue | Income covers the cost of serving each customer type, then the fixed cost | BM-09, BM-14, BM-19, BM-20, BM-21, BM-29 | Ledger and cost records, monthly close | Head of Finance |
 | BO-9 | Trust, safety, privacy and lawful operation | Harm is prevented or stopped quickly, and data is used only as agreed | BM-22, BM-23, BM-24, BM-25 | Case, appeal, incident and data-request records | Head of Trust and Safety, with the Data Protection Lead |
 | BO-10 | A platform that is efficient to run and extend | The service is reliable, accessible and cheap to change | BM-26, BM-27, BM-28 | Service monitoring, accessibility checks, cost per active person | Chief Technology Officer |
 
@@ -515,7 +515,7 @@ flowchart TD
   N --> B["Real openings from verified employers<br/>BM-06, BM-07"]
   N --> C["Good meetings between them<br/>BM-05, BM-08, BM-12"]
   N --> D["Kept over time<br/>BM-09, BM-19"]
-  G["Guardrails<br/>BM-04, BM-10, BM-16, BM-22 to BM-27, BM-29"] -.limit.-> N
+  G["Guardrails<br/>BM-04, BM-10, BM-16, BM-22, BM-24 to BM-27, BM-29"] -.limit.-> N
 ```
 
 ### 14.3 Definitions
@@ -525,7 +525,7 @@ flowchart TD
 | ID | Measure | Exact definition | Objective | From |
 | --- | --- | --- | --- | --- |
 | BM-01 | Verified career outcomes | See 14.1 | BO-2 | R1 |
-| BM-02 | People with strong evidence | People with at least one current evidence item at E2 or above ÷ people with at least one claimed skill, on the last day of the period | BO-1 | R1 |
+| BM-02 | People with strong evidence | People with at least one claimed skill and at least one current evidence item at E2 or above ÷ people with at least one claimed skill, on the last day of the period | BO-1 | R1 |
 | BM-03 | Evidence used in decisions | Applications where a member of the hiring team opened at least one evidence item before the first stage decision ÷ applications that had evidence and received a first decision | BO-1 | R1 |
 | BM-04 | Evidence corrected | Evidence items at E2 or above revoked or lowered because they were wrong ÷ all such items issued in the previous 12 months. Normal expiry is excluded | BO-1, guardrail | R1 |
 | BM-05 | Interview rate | Applications that reached a first interview ÷ applications submitted, by month of submission, measured 45 days later; shown for each highest evidence level | BO-2 | R1 |

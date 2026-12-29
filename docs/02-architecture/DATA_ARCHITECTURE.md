@@ -271,7 +271,7 @@ Only the module that owns the data can use its field key. Use of a key is logged
 | --- | --- |
 | Refuse bad data | Types, checks, foreign keys and unique rules in the database, beside validation in the application |
 | Know the source | Imported and external records keep source, batch and time |
-| Avoid doubles | Natural keys for each import; organizations are matched by verified domain and registration number, then by a person's choice. Automatic merging is not allowed |
+| Avoid doubles | Natural keys for each import; organizations are matched by verified domain and registration number, then by a person's choice. Organization records are never merged, automatically or by a person (CF-79) |
 | Merge safely | A merge keeps the losing ID as an alias and can be undone for 30 days |
 | Skills in one language | Free text is mapped to the taxonomy with the original kept. Terms that do not match go to the taxonomy queue |
 | Watch it | A daily check per domain counts broken references, impossible states, stale copies and missing required facts. The domain team owns the result |
@@ -321,9 +321,9 @@ stateDiagram-v2
 | 0 | The person sees what blocks deletion: running contracts, unpaid payouts, being the only owner of an organization, tests in progress. Each has a link to settle it. A legal hold is not shown when law forbids it |
 | 0 | On confirmation, sessions end, IDN-V03 is published, public data is hidden and optional processing stops |
 | 0 to 14 | Cooling-off. The person can sign in only to cancel or to take their export |
-| 14 | The account ID is written to the erasure register in write-once storage. IDN removes contact and sign-in data and publishes IDN-V04 |
+| 14 | With no open blocker (IDN-B33), the account ID is written to the erasure register in write-once storage. IDN removes contact and sign-in data and publishes IDN-V04 |
 | 14 to 21 | Each domain erases, anonymizes or keeps by DEL- code, including files, search documents and copies, and reports counts by entity and the reason for anything kept |
-| 21 | A domain without an answer raises an alert |
+| 19 | Privacy staff are alerted if a domain has not confirmed, 5 days after the erasure order (IDN-F08.R6) |
 | At most 30 | The request is completed. A notice goes to an address held only for this purpose, which is then removed |
 | Up to 35 after erasure | The last backup that holds the data expires |
 

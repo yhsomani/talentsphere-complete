@@ -43,9 +43,9 @@ flowchart TD
 | Access | Visitor; a signed-in person is sent home |
 | From / to | [any] Join, an action that needs an account, ORG-S04, IDN-S17 / IDN-S02, IDN-S03; [external] a consumer sign-in provider and back (integration specification §7.2) |
 | Layout | LT-FOCUS, two steps: "About you", "How to reach you" |
-| Components | CMP-16 step line, CMP-10 date, CMP-06 country, provider buttons CMP-01, CMP-04, CMP-07 terms, invitation banner CMP-23 |
+| Components | CMP-16 step line, CMP-10 date, CMP-06 country, provider buttons CMP-01 (none at R0, IDN-F02.R1), CMP-04, CMP-07 terms, invitation banner CMP-23 |
 | Data | IDN-E01, IDN-E02, IDN-E10 |
-| Actions | Continue: IDN-P01, IDN-P02. Provider: IDN-P07, IDN-P08. Enterprise address: IDN-P76 |
+| Actions | Continue: IDN-P01, IDN-P02. Provider (not at R0, IDN-F02.R1): IDN-P07, IDN-P08. Enterprise address: IDN-P76 |
 | Validation | The page never says which age is accepted |
 | States | Refusal page: "You can't create an account right now." with links to the age policy and public pages; no retry button. Country closed: "TalentSphere is not open in your country yet." |
 | Small screen | Date as three number fields; provider buttons under the contact field |
@@ -94,9 +94,9 @@ flowchart TD
 | Access | Everyone |
 | From / to | [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page |
 | Layout | LT-FOCUS |
-| Components | CMP-04 contact with passkey suggestion, method list, provider buttons, "I can't sign in", "Join" |
+| Components | CMP-04 contact with passkey suggestion, method list, provider buttons (none at R0, IDN-F02.R1), "I can't sign in", "Join" |
 | Data | IDN-E02, IDN-E03, IDN-E04 |
-| Actions | IDN-P05, IDN-P06, IDN-P04, IDN-P07, IDN-P08, IDN-P76 |
+| Actions | IDN-P05, IDN-P06, IDN-P04, IDN-P07, IDN-P08 (provider actions not at R0, IDN-F02.R1), IDN-P76 |
 | Validation | `next` only to platform paths |
 | States | "Those details don't match. Try again or recover your account." Provider down: "{provider} sign-in isn't answering. Use another way." |
 | Small screen | Passkey offered first |
@@ -410,7 +410,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | IDN-S16.reason | Would you tell us why? | Text area | No | Empty | 500 | — | Stored without the person |
-| IDN-S16.confirmation | Type DELETE to confirm | Text | Yes | Empty | Exactly DELETE, any letter case | Type DELETE | The word is translated with the page |
+| IDN-S16.confirmation | Type DELETE to confirm | Text | Yes | Empty | Exactly the word shown (DELETE in English), any letter case | Type DELETE | The word is translated with the page |
 
 ### IDN-S17 Guardian consent
 
@@ -761,7 +761,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Components | CMP-24 cards: name, language, last version, "Used in 3 applications"; archived tab; "New résumé" dialog; "Archive", "Unarchive", "Remove version" |
 | Data | PRO-E05, PRO-E06 |
 | Actions | PRO-P20, PRO-P21, PRO-P24, PRO-P26, PRO-P27, PRO-P23 |
-| States | Empty: "Make a résumé from your profile. You can keep one for each kind of role." Archive: "Employers keep the version you sent." |
+| States | Empty: "Make a résumé from your profile. You can keep one for each kind of role." Archive: "Employers keep the version you sent." At the limit of active résumés (3 on the free plan, 20 with Plus, PRO-B20): the limit is stated, with archiving one as the way to make room |
 | Analytics events | `resume_created` with origin |
 | Features | PRO-F04 |
 
@@ -812,7 +812,7 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Components | Row per section with audience select and exceptions; "Who gains access" before a wider choice; hidden employers (from PRO-S12); "What always stays private"; "Hide everything" |
 | Data | PRO-E07, PRO-E08 |
 | Actions | PRO-P28, PRO-P29, PRO-P36 |
-| States | Wider: "Everyone who is signed in will see your experience." Narrower: "Hidden now. Search follows within a minute; other search engines may take days." "Everything is hidden. Undo" |
+| States | Wider: "Everyone who is signed in will see your experience." Narrower: "Hidden now. Search follows within 10 seconds; other search engines may take days." "Everything is hidden. Undo" |
 | Small screen | Select opens as a sheet with explanations |
 | Accessibility extras | Each option has a one-line description tied to it |
 | Analytics events | `visibility_changed` with direction only |

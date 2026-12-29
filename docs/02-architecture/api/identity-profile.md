@@ -2,7 +2,7 @@
 
 Operations and events of IDN and PRO. Style, headers, access codes, errors, rate classes, idempotency (**IK**) and event rules are in the [API specification](../API_SPECIFICATION.md); permission names are in [access control](../ACCESS_CONTROL.md). Everything is target design.
 
-Conventions of this part: "version" in the last column means that `If-Match` is needed. Operations under `/v1/auth` are used without a session and always need a CSRF token or app attestation from browsers and apps. Lists use the shared cursor paging. Codes such as `code_wrong`, `password_leaked` and `limit_reached` are field codes inside a `validation_failed` answer; a 410 has the code `not_found` and the end date.
+Conventions of this part: "version" in the last column means that `If-Match` is needed. Operations under `/v1/auth` are used without a session and always need a CSRF token or app attestation from browsers and apps. The exception is the enterprise callback IDN-P77, which the identity provider sends and which is checked by its signature. Lists use the shared cursor paging. Codes such as `code_wrong`, `password_leaked` and `limit_reached` are field codes inside a `validation_failed` answer; a 410 has the code `not_found` and the end date.
 
 ## IDN operations
 

@@ -1,6 +1,6 @@
 # TalentSphere business rules
 
-> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text.
+> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text. Section references (SSOT §, PRD §8, OPERATIONS, TESTING) and statements of ownership below belong to that removed document set.
 
 ## Authority
 
@@ -380,4 +380,4 @@ Business-rule changes must:
 | Workflows WF-01 to WF-66, integrity traces WIT-001 to WIT-025, the credential states, and rules for every state machine | SSOT §10 |
 | Which rules a feature uses | The feature contracts in SSOT §9 and the [acceptance criteria](FEATURE_REGISTRY.md#first-release-acceptance-criteria-21-features). Where a contract gives a number another meaning, the text in this file decides |
 
-Numbers have two digits from BR-01 to BR-35 and three after that (GOVERNANCE §9).
+Numbers have two digits from BR-01 to BR-35 and three after that.

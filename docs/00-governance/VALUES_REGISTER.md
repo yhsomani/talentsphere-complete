@@ -1,6 +1,6 @@
 # Values Register
 
-Single authoritative home for numeric thresholds, limits, and safety/security/SLA values. Other documents must link here rather than restating numbers. Where a value is `PROPOSED`, it awaits owner/counsel approval.
+Authoritative home for thresholds, limits and safety/security/SLA values that several documents use. Those documents link here rather than restating the numbers. Quality targets are owned by the [non-functional requirements](../01-product/NFR.md). Where a value is `PROPOSED`, it awaits owner/counsel approval.
 
 | ID | Domain | Parameter | Value | Status | Owner |
 | --- | --- | --- | --- | --- | --- |

@@ -133,14 +133,14 @@ flowchart TD
 **Source:** [SKL-S01 specification](../screens/skills-assessment-credentials.md#skl-s01-my-skills)  
 **Purpose:** Keep an honest list of skills and see which have proof  
 **Access:** Any signed-in person, own record  
-**Entry / exits:** Profile, onboarding, skill page / SKL-S02, SKL-S05, ASM-S13  
+**Entry / exits:** PRO-S02, PRO-S01, SKL-S03 / SKL-S02, SKL-S05, ASM-S13  
 **Route:** /profile/skills; add dialog /profile/skills?add=1 · **Features:** SKL-F02, SKL-F05, SKL-F01 · **Actions:** Add SKL-P07; edit, feature, order SKL-P08; remove SKL-P09 with undo (PAT-09); choose after split SKL-P15; propose SKL-P03; list SKL-P06  
 **Inputs:** 6 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'Add the skills you use. A skill counts even without proof, and you can add proof later.' Action 'Add a skill'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Profile, onboarding, skill page / SKL-S02, SKL-S05, ASM-S13"]
+ A([Start]) --> B["Entry (screen inventory): PRO-S02, PRO-S01, SKL-S03"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -153,10 +153,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Add the skills you use. A skill counts even without proof, and you can add proof later.' Action 'Add a skill'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): SKL-S02, SKL-S05, ASM-S13"]
+ M --> O["Next, depending on the action (screen inventory): SKL-S02, SKL-S05, ASM-S13"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Add the skills you use. A skill counts even without proof, and you can add proof later.' Action 'Add a skill'"]
 ```
 
 ### FLOW-SKL-S02 — SKL-S02: Skill and its evidence
@@ -171,7 +172,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: SKL-S01, notices / SKL-S05, CRD-S12, ASM-S10, ASM-S13"]
+ A([Start]) --> B["Entry (screen inventory): SKL-S01, notices"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -181,14 +182,15 @@ flowchart TD
  F -->|Yes| H["SKL-S02 — Skill and its evidence"]
  H --> I["Action: Read SKL-P10, SKL-P11; who sees details SKL-P12; contest SKL-P13; notices SKL-P08"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'No proof yet. You could take a test, link a project or ask someone who saw your work.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): SKL-S05, CRD-S12, ASM-S10, ASM-S13"]
+ M --> O["Next, depending on the action (screen inventory): SKL-S05, CRD-S12, ASM-S10, ASM-S13"]
  H --> P["Back/cancel: SKL-S01"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to SKL-S02; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'No proof yet. You could take a test, link a project or ask someone who saw your work.'"]
 ```
 
 ### FLOW-SKL-S03 — SKL-S03: Skill page
@@ -196,27 +198,30 @@ flowchart TD
 **Source:** [SKL-S03 specification](../screens/skills-assessment-credentials.md#skl-s03-skill-page)  
 **Purpose:** Explain a skill and lead to roles, learning, tests and jobs  
 **Access:** Public  
-**Entry / exits:** Search, chips anywhere / SKL-S04, SKL-S01, ASM-S05, ASM-S13  
+**Entry / exits:** PLT-S04, [any] skill chips / SKL-S04, SKL-S01, ASM-S05, ASM-S13, COM-S01, SKL-S07, SOC-S11  
 **Route:** /skills/{skillSlug} · **Features:** SKL-F01 · **Actions:** Read SKL-P02; 'Add to my skills' SKL-P07; search SKL-P01  
 **Inputs:** 0 field(s) · **Validation:** Field constraints in source.  
 **States:** Replaced skill: redirect with 'This skill is now part of React'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Search, chips anywhere / SKL-S04, SKL-S01, ASM-S05, ASM-S13"]
- B --> C{Actor, role/capability, ownership, assignment and policy valid?}
- C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
- C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
+ A([Start]) --> B["Entry (screen inventory): PLT-S04, [any] skill chips"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Record and service available?}
  F -->|No| G["Loading/timeout/offline/provider error; preserve safe draft and offer retry/status check"]
  G -->|Retry/status| E
  F -->|Yes| H["SKL-S03 — Skill page"]
  H --> I["Action: Read SKL-P02; 'Add to my skills' SKL-P07; search SKL-P01"]
- I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Replaced skill: redirect with 'This skill is now part of React'"]
+ I --> NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; record actor, evidence provenance and permitted scope"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): SKL-S04, SKL-S01, ASM-S05, ASM-S13"]
+ M --> O["Next, depending on the action (screen inventory): SKL-S04, SKL-S01, ASM-S05, ASM-S13, COM-S01, SKL-S07, SOC-S11"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Replaced skill: redirect with 'This skill is now part of React'"]
 ```
 
 ### FLOW-SKL-S04 — SKL-S04: Role page
@@ -231,20 +236,23 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Search, career goal, SKL-S03 / SKL-S01, job search"]
- B --> C{Actor, role/capability, ownership, assignment and policy valid?}
- C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
- C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
+ A([Start]) --> B["Entry (screen inventory): Search, career goal, SKL-S03"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Record and service available?}
  F -->|No| G["Loading/timeout/offline/provider error; preserve safe draft and offer retry/status check"]
  G -->|Retry/status| E
  F -->|Yes| H["SKL-S04 — Role page"]
  H --> I["Action: Read SKL-P05; list SKL-P04"]
- I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Under the floor: 'Not enough recent posts to show how often each skill is asked for.'"]
+ I --> NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; record actor, evidence provenance and permitted scope"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): SKL-S01"]
+ M --> O["Next, depending on the action (screen inventory): SKL-S01, job search"]
  H --> P["Back/cancel: SKL-S03"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Under the floor: 'Not enough recent posts to show how often each skill is asked for.'"]
 ```
 
 ### FLOW-SKL-S05 — SKL-S05: Endorsements
@@ -259,7 +267,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: SKL-S02, notification / SKL-S02"]
+ A([Start]) --> B["Entry (screen inventory): SKL-S02, notification"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -272,10 +280,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Ask someone who saw your work. One sentence with context is worth more than many clicks.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): SKL-S02"]
+ M --> O["Next, depending on the action (screen inventory): SKL-S02"]
  H --> P["Back/cancel: SKL-S02"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Ask someone who saw your work. One sentence with context is worth more than many clicks.'"]
 ```
 
 ### FLOW-SKL-S06 — SKL-S06: Organization role profiles
@@ -283,14 +292,14 @@ flowchart TD
 **Source:** [SKL-S06 specification](../screens/skills-assessment-credentials.md#skl-s06-organization-role-profiles)  
 **Purpose:** Keep reusable, short requirement lists  
 **Access:** skills.role_profile.manage to edit; members read  
-**Entry / exits:** Job editor, internal roles / job editor  
+**Entry / exits:** JOB-S13, ORG-S22 / JOB-S13  
 **Route:** /o/{orgHandle}/jobs/role-profiles, /{roleProfileId} · **Features:** SKL-F06 · **Actions:** SKL-P20, SKL-P21, SKL-P22; suggest SKL-P23  
 **Inputs:** 6 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'Save the requirements of a role once and use them in every post.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Job editor, internal roles / job editor"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S13, ORG-S22"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -303,10 +312,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Save the requirements of a role once and use them in every post.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S13"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Save the requirements of a role once and use them in every post.'"]
 ```
 
 ### FLOW-SKL-S07 — SKL-S07: Skill demand
@@ -321,20 +331,23 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: SKL-S03, institution reports / SKL-S03"]
- B --> C{Actor, role/capability, ownership, assignment and policy valid?}
- C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
- C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
+ A([Start]) --> B["Entry (screen inventory): SKL-S03, institution reports"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Record and service available?}
  F -->|No| G["Loading/timeout/offline/provider error; preserve safe draft and offer retry/status check"]
  G -->|Retry/status| E
  F -->|Yes| H["SKL-S07 — Skill demand"]
  H --> I["Action: SKL-P24; download CSV"]
- I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Not enough data for this place. Try a wider area.'"]
+ I --> NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; record actor, evidence provenance and permitted scope"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): SKL-S03"]
+ M --> O["Next, depending on the action (screen inventory): SKL-S03"]
  H --> P["Back/cancel: SKL-S03"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Not enough data for this place. Try a wider area.'"]
 ```
 
 ### FLOW-SKL-S08 — SKL-S08: Taxonomy workbench
@@ -342,14 +355,14 @@ flowchart TD
 **Source:** [SKL-S08 specification](../screens/skills-assessment-credentials.md#skl-s08-taxonomy-workbench)  
 **Purpose:** Handle proposals and draft changes  
 **Access:** skills.taxonomy.manage  
-**Entry / exits:** Console home / SKL-S09  
+**Entry / exits:** TRS-S21 / SKL-S09  
 **Route:** Staff host /config/taxonomy · **Features:** SKL-F01 · **Actions:** SKL-P26, SKL-P27, SKL-P32, SKL-P33, SKL-P31  
 **Inputs:** 8 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'No proposals are waiting.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Console home / SKL-S09"]
+ A([Start]) --> B["Entry (screen inventory): TRS-S21"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -362,10 +375,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'No proposals are waiting.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): SKL-S09"]
+ M --> O["Next, depending on the action (screen inventory): SKL-S09"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'No proposals are waiting.'"]
 ```
 
 ### FLOW-SKL-S09 — SKL-S09: Release and impact
@@ -373,14 +387,14 @@ flowchart TD
 **Source:** [SKL-S09 specification](../screens/skills-assessment-credentials.md#skl-s09-release-and-impact)  
 **Purpose:** Judge, approve, publish and follow a release  
 **Access:** Read skills.taxonomy.manage; decide skills.taxonomy.publish  
-**Entry / exits:** SKL-S08 / public notes  
+**Entry / exits:** SKL-S08 / [stay] published release with public notes on this screen; SKL-S08  
 **Route:** Staff host /config/taxonomy/releases/{releaseId} · **Features:** SKL-F01 · **Actions:** SKL-P25, SKL-P31, SKL-P28, SKL-P29, SKL-P30  
 **Inputs:** 0 field(s) · **Validation:** Notes up to 5,000 characters; return needs a comment  
 **States:** Author opens approval: 'You wrote this release, so another person must approve it'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: SKL-S08 / public notes"]
+ A([Start]) --> B["Entry (screen inventory): SKL-S08"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -390,10 +404,11 @@ flowchart TD
  F -->|Yes| H["SKL-S09 — Release and impact"]
  H --> I["Action: SKL-P25, SKL-P31, SKL-P28, SKL-P29, SKL-P30"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Author opens approval: 'You wrote this release, so another person must approve it'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [stay] published release with public notes on this screen; SKL-S08"]
  H --> P["Back/cancel: SKL-S08"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Author opens approval: 'You wrote this release, so another person must approve it'"]
 ```
 
 ### FLOW-ASM-S01 — ASM-S01: Question bank
@@ -401,14 +416,14 @@ flowchart TD
 **Source:** [ASM-S01 specification](../screens/skills-assessment-credentials.md#asm-s01-question-bank)  
 **Purpose:** Find, reuse and maintain questions  
 **Access:** assessment.question.read; create with assessment.question.manage  
-**Entry / exits:** Tests / ASM-S02, ASM-S03, ASM-S06  
+**Entry / exits:** [rail] Hiring, Tests / ASM-S02, ASM-S03, ASM-S06  
 **Route:** /o/{orgHandle}/assessments/questions; instructors /teach/questions/bank · **Features:** ASM-F01, ASM-F13 · **Actions:** ASM-P01, ASM-P02, ASM-P08; retire or mark leaked ASM-P07 (PAT-08)  
 **Inputs:** 0 field(s) · **Validation:** Import: CSV or QTI 3.0, 1,000 rows. Retire reason 20 to 1,000 characters  
 **States:** Empty: 'No questions yet. Write one or import a file.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Tests / ASM-S02, ASM-S03, ASM-S06"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Hiring, Tests"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -418,10 +433,11 @@ flowchart TD
  F -->|Yes| H["ASM-S01 — Question bank"]
  H --> I["Action: ASM-P01, ASM-P02, ASM-P08; retire or mark leaked ASM-P07 (PAT-08)"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'No questions yet. Write one or import a file.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S02, ASM-S03, ASM-S06"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S02, ASM-S03, ASM-S06"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'No questions yet. Write one or import a file.'"]
 ```
 
 ### FLOW-ASM-S02 — ASM-S02: Question editor
@@ -436,7 +452,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S01 / ASM-S03"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S01"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -449,10 +465,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Submit fails: the failing test is opened. Approved version: read-only with 'Make a new version'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S03"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S03"]
  H --> P["Back/cancel: ASM-S01"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Submit fails: the failing test is opened. Approved version: read-only with 'Make a new version'"]
 ```
 
 ### FLOW-ASM-S03 — ASM-S03: Question review
@@ -460,14 +477,14 @@ flowchart TD
 **Source:** [ASM-S03 specification](../screens/skills-assessment-credentials.md#asm-s03-question-review)  
 **Purpose:** Check another person's question before use  
 **Access:** assessment.question.approve, not an editor of the version  
-**Entry / exits:** Notification, ASM-S01 / next item  
+**Entry / exits:** PLT-S01, ASM-S01 / [next] next item, or ASM-S01 when none waits  
 **Route:** /o/{orgHandle}/assessments/questions/review, /{versionId} · **Features:** ASM-F01 · **Actions:** ASM-P03, ASM-P06  
 **Inputs:** 0 field(s) · **Validation:** All five checks answered; changes need notes of 20 to 4,000 characters: 'Say what should change'  
 **States:** Empty: 'Nothing to review.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notification, ASM-S01 / next item"]
+ A([Start]) --> B["Entry (screen inventory): PLT-S01, ASM-S01"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -477,14 +494,15 @@ flowchart TD
  F -->|Yes| H["ASM-S03 — Question review"]
  H --> I["Action: ASM-P03, ASM-P06"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Nothing to review.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [next] next item, or ASM-S01 when none waits"]
  H --> P["Back/cancel: ASM-S01"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S03; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Nothing to review.'"]
 ```
 
 ### FLOW-ASM-S04 — ASM-S04: Coding workspace
@@ -492,27 +510,30 @@ flowchart TD
 **Source:** [ASM-S04 specification](../screens/skills-assessment-credentials.md#asm-s04-coding-workspace)  
 **Purpose:** Read a task, write, run and submit code  
 **Access:** Signed-in person; visitors can read  
-**Entry / exits:** ASM-S05, tests, lessons / next problem  
+**Entry / exits:** ASM-S05, ASM-S09, LRN-S06 / [next] next problem in ASM-S05; [return] ASM-S09, ASM-S19 or LRN-S06 when embedded  
 **Route:** /practice/{questionId}; embedded in ASM-S09, ASM-S19 and lessons · **Features:** ASM-F02, ASM-F03, ASM-F04 · **Actions:** Run ASM-P10, ASM-P11, ASM-P12; save and hints ASM-P15; submit ASM-P16; runtimes ASM-P09  
 **Inputs:** 0 field(s) · **Validation:** 256 KB, 20 files: 'Your code is over 256 KB'  
 **States:** Waiting: 'Your code is in the queue.' Platform fault: 'We could not run this. Your code is saved.' Offline: Run disabled
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S05, tests, lessons / next problem"]
- B --> C{Actor, role/capability, ownership, assignment and policy valid?}
- C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
- C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S05, ASM-S09, LRN-S06"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Record and service available?}
  F -->|No| G["Loading/timeout/offline/provider error; preserve safe draft and offer retry/status check"]
  G -->|Retry/status| E
  F -->|Yes| H["ASM-S04 — Coding workspace"]
  H --> I["Action: Run ASM-P10, ASM-P11, ASM-P12; save and hints ASM-P15; submit ASM-P16; runtimes ASM-P09"]
- I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Waiting: 'Your code is in the queue.' Platform fault: 'We could not run this. Your code is saved.' Offline: Run disabled"]
+ I --> NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; record actor, evidence provenance and permitted scope"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [next] next problem in ASM-S05; [return] ASM-S09, ASM-S19 or LRN-S06 when embedded"]
  H --> P["Back/cancel: ASM-S05"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Waiting: 'Your code is in the queue.' Platform fault: 'We could not run this. Your code is saved.' Offline: Run disabled"]
 ```
 
 ### FLOW-ASM-S05 — ASM-S05: Practice library
@@ -520,27 +541,30 @@ flowchart TD
 **Source:** [ASM-S05 specification](../screens/skills-assessment-credentials.md#asm-s05-practice-library)  
 **Purpose:** Find the next useful problem  
 **Access:** Public; progress when signed in  
-**Entry / exits:** Learn, skill page, plan / ASM-S04, ASM-S16, ASM-S17  
+**Entry / exits:** [rail] Learn, Practice; SKL-S03, CAR-S04 / ASM-S04, ASM-S16, ASM-S17  
 **Route:** /practice · **Features:** ASM-F04 · **Actions:** ASM-P13, ASM-P14, ASM-P17  
 **Inputs:** 0 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty for a skill: 'No practice for this skill yet. See related skills.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Learn, skill page, plan / ASM-S04, ASM-S16, ASM-S17"]
- B --> C{Actor, role/capability, ownership, assignment and policy valid?}
- C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
- C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Learn, Practice; SKL-S03, CAR-S04"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Record and service available?}
  F -->|No| G["Loading/timeout/offline/provider error; preserve safe draft and offer retry/status check"]
  G -->|Retry/status| E
  F -->|Yes| H["ASM-S05 — Practice library"]
  H --> I["Action: ASM-P13, ASM-P14, ASM-P17"]
- I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty for a skill: 'No practice for this skill yet. See related skills.'"]
+ I --> NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; record actor, evidence provenance and permitted scope"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S04, ASM-S16, ASM-S17"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S04, ASM-S16, ASM-S17"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty for a skill: 'No practice for this skill yet. See related skills.'"]
 ```
 
 ### FLOW-ASM-S06 — ASM-S06: Test builder
@@ -548,14 +572,14 @@ flowchart TD
 **Source:** [ASM-S06 specification](../screens/skills-assessment-credentials.md#asm-s06-test-builder)  
 **Purpose:** Compose, check and publish a test  
 **Access:** assessment.definition.manage; publish assessment.definition.publish  
-**Entry / exits:** Tests, job set-up, course editor / ASM-S07  
+**Entry / exits:** ASM-S01, JOB-S13, LRN-S20 / ASM-S07, ASM-S21  
 **Route:** /o/{orgHandle}/assessments/{assessmentId}/edit; list at /o/{orgHandle}/assessments · **Features:** ASM-F05 · **Actions:** ASM-P18, ASM-P19, ASM-P20, ASM-P21, ASM-P22, ASM-P23  
 **Inputs:** 16 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty list: 'Build a short test from reviewed questions, or start from a role template.' Published: read-only with 'Make a new version'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Tests, job set-up, course editor / ASM-S07"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S01, JOB-S13, LRN-S20"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -568,14 +592,15 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty list: 'Build a short test from reviewed questions, or start from a role template.' Published: read-only with 'Make a new version'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S07"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S07, ASM-S21"]
  H --> P["Back/cancel to prior safe context"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S06; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty list: 'Build a short test from reviewed questions, or start from a role template.' Published: read-only with 'Make a new version'"]
 ```
 
 ### FLOW-ASM-S07 — ASM-S07: Assignments and results
@@ -590,7 +615,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S06, hiring pipeline / result, ASM-S14"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S06, hiring pipeline"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -603,10 +628,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Nobody has this test yet. Assign people or a group.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S14"]
+ M --> O["Next, depending on the action (screen inventory): result, ASM-S14"]
  H --> P["Back/cancel: ASM-S06"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Nobody has this test yet. Assign people or a group.'"]
 ```
 
 ### FLOW-ASM-S08 — ASM-S08: Test lobby
@@ -621,7 +647,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Invitation, ASM-S20, ASM-S13 / ASM-S09, ASM-S22, CRD-S11"]
+ A([Start]) --> B["Entry (screen inventory): Invitation, ASM-S20, ASM-S13"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -631,14 +657,15 @@ flowchart TD
  F -->|Yes| H["ASM-S08 — Test lobby"]
  H --> I["Action: ASM-P27; accept or decline ASM-P28; start ASM-P29"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Not open yet: date in own zone and 'Add to calendar'. Closed: who to contact"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S09, ASM-S22, CRD-S11"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S09, ASM-S22, CRD-S11"]
  H --> P["Back/cancel: ASM-S20, ASM-S13"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S08; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Not open yet: date in own zone and 'Add to calendar'. Closed: who to contact"]
 ```
 
 ### FLOW-ASM-S09 — ASM-S09: Test
@@ -646,14 +673,14 @@ flowchart TD
 **Source:** [ASM-S09 specification](../screens/skills-assessment-credentials.md#asm-s09-test)  
 **Purpose:** Answer without distraction or loss  
 **Access:** The assigned person, one live session  
-**Entry / exits:** ASM-S08 / receipt, ASM-S10  
+**Entry / exits:** ASM-S08 / [stay] receipt, ASM-S10, ASM-S04  
 **Route:** /attempts/{attemptId} · **Features:** ASM-F06, ASM-F02, ASM-F10 · **Actions:** ASM-P30, ASM-P31, ASM-P32, ASM-P33  
 **Inputs:** 0 field(s) · **Validation:** By type; open questions are listed before submitting, never blocked  
 **States:** Offline: 'You are offline. Keep working; we save when you are back.' Elsewhere: 'This test is open on another device. Continue here?' Time over: 'Time is over. Your answers were submitted.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S08 / receipt, ASM-S10"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S08"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -663,14 +690,15 @@ flowchart TD
  F -->|Yes| H["ASM-S09 — Test"]
  H --> I["Action: ASM-P30, ASM-P31, ASM-P32, ASM-P33"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Offline: 'You are offline. Keep working; we save when you are back.' Elsewhere: 'This test is open on another device. Continue here?' Time o"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S10"]
+ M --> O["Next, depending on the action (screen inventory): [stay] receipt, ASM-S10, ASM-S04"]
  H --> P["Back/cancel: ASM-S08"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S09; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Offline: 'You are offline. Keep working; we save when you are back.' Elsewhere: 'This test is open on another device. Continue here?' Time over: 'Time is over. Your answers were submitted.'"]
 ```
 
 ### FLOW-ASM-S10 — ASM-S10: Result
@@ -678,14 +706,14 @@ flowchart TD
 **Source:** [ASM-S10 specification](../screens/skills-assessment-credentials.md#asm-s10-result)  
 **Purpose:** Explain the result and the next step  
 **Access:** The person  
-**Entry / exits:** Notice, ASM-S20 / CRD-S02, SKL-S02, ASM-S05  
+**Entry / exits:** Notice, ASM-S20 / CRD-S02, SKL-S02, ASM-S05, ASM-S15, SOC-S06  
 **Route:** /attempts/{attemptId}/result · **Features:** ASM-F07, ASM-F08 · **Actions:** ASM-P34; regrade ASM-P39; keep evidence ASM-P65  
 **Inputs:** 0 field(s) · **Validation:** Reason 30 to 2,000 characters: 'Tell us which answer and why'  
 **States:** Waiting: 'Example Ltd will release this by 12 March at the latest.' On hold: 'We are looking at this attempt' and link to ASM-S15. Not passed: section results and the next date, only visible to the person
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notice, ASM-S20 / CRD-S02, SKL-S02, ASM-S05"]
+ A([Start]) --> B["Entry (screen inventory): Notice, ASM-S20"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -695,10 +723,11 @@ flowchart TD
  F -->|Yes| H["ASM-S10 — Result"]
  H --> I["Action: ASM-P34; regrade ASM-P39; keep evidence ASM-P65"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Waiting: 'Example Ltd will release this by 12 March at the latest.' On hold: 'We are looking at this attempt' and link to ASM-S15. Not passe"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S02, SKL-S02, ASM-S05"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S02, SKL-S02, ASM-S05, ASM-S15, SOC-S06"]
  H --> P["Back/cancel: ASM-S20"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Waiting: 'Example Ltd will release this by 12 March at the latest.' On hold: 'We are looking at this attempt' and link to ASM-S15. Not passed: section results and the next date, only visible to the person"]
 ```
 
 ### FLOW-ASM-S11 — ASM-S11: Grading queue
@@ -706,14 +735,14 @@ flowchart TD
 **Source:** [ASM-S11 specification](../screens/skills-assessment-credentials.md#asm-s11-grading-queue)  
 **Purpose:** See what waits and in which order  
 **Access:** assessment.attempt.grade  
-**Entry / exits:** Home / ASM-S12  
+**Entry / exits:** PLT-S03 / ASM-S12  
 **Route:** /o/{orgHandle}/assessments/grading; instructors /teach/questions/grading · **Features:** ASM-F07 · **Actions:** ASM-P35  
 **Inputs:** 0 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'Nothing to grade.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Home / ASM-S12"]
+ A([Start]) --> B["Entry (screen inventory): PLT-S03"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -723,14 +752,15 @@ flowchart TD
  F -->|Yes| H["ASM-S11 — Grading queue"]
  H --> I["Action: ASM-P35"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Nothing to grade.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S12"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S12"]
  H --> P["Back/cancel to prior safe context"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S11; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Nothing to grade.'"]
 ```
 
 ### FLOW-ASM-S12 — ASM-S12: Grading
@@ -738,14 +768,14 @@ flowchart TD
 **Source:** [ASM-S12 specification](../screens/skills-assessment-credentials.md#asm-s12-grading)  
 **Purpose:** Score one answer by its rubric, without knowing whose it is  
 **Access:** Assigned grader  
-**Entry / exits:** ASM-S11 / next answer  
+**Entry / exits:** ASM-S11 / [next] next answer, or ASM-S11 when none waits  
 **Route:** /o/{orgHandle}/assessments/grading/{evaluationId} · **Features:** ASM-F07, ASM-F10 · **Actions:** ASM-P36, ASM-P37; correct a key ASM-P38 with preview  
 **Inputs:** 5 field(s) · **Validation:** Field constraints in source.  
 **States:** Code run failed on the platform: 'Score waits; the run is repeated'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S11 / next answer"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S11"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -758,14 +788,15 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Code run failed on the platform: 'Score waits; the run is repeated'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [next] next answer, or ASM-S11 when none waits"]
  H --> P["Back/cancel: ASM-S11"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S12; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Code run failed on the platform: 'Score waits; the run is repeated'"]
 ```
 
 ### FLOW-ASM-S13 — ASM-S13: Exams
@@ -773,31 +804,34 @@ flowchart TD
 **Source:** [ASM-S13 specification](../screens/skills-assessment-credentials.md#asm-s13-exams)  
 **Purpose:** Choose and book a skill exam  
 **Access:** Public to read; adults book  
-**Entry / exits:** Skill page, plan / checkout, ASM-S08, CRD-S11  
+**Entry / exits:** SKL-S03, CAR-S04 / PAY-S02, ASM-S08, CRD-S11, ASM-S22  
 **Route:** /tests/exams, /tests/exams/{assessmentId} · **Features:** ASM-F08 · **Actions:** ASM-P41, ASM-P42  
 **Inputs:** 0 field(s) · **Validation:** Form choice needed: 'Choose standard or controlled'  
 **States:** Empty: 'No exam for this skill yet. Practice or a project can show it too.' Waiting time: 'You can take this again from 12 March'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Skill page, plan / checkout, ASM-S08, CRD-S11"]
- B --> C{Actor, role/capability, ownership, assignment and policy valid?}
- C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
- C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
+ A([Start]) --> B["Entry (screen inventory): SKL-S03, CAR-S04"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Record and service available?}
  F -->|No| G["Loading/timeout/offline/provider error; preserve safe draft and offer retry/status check"]
  G -->|Retry/status| E
  F -->|Yes| H["ASM-S13 — Exams"]
  H --> I["Action: ASM-P41, ASM-P42"]
- I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'No exam for this skill yet. Practice or a project can show it too.' Waiting time: 'You can take this again from 12 March'"]
+ I --> NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; record actor, evidence provenance and permitted scope"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S08, CRD-S11"]
+ M --> O["Next, depending on the action (screen inventory): PAY-S02, ASM-S08, CRD-S11, ASM-S22"]
  H --> P["Back/cancel to prior safe context"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S13; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'No exam for this skill yet. Practice or a project can show it too.' Waiting time: 'You can take this again from 12 March'"]
 ```
 
 ### FLOW-ASM-S14 — ASM-S14: Integrity review
@@ -805,14 +839,14 @@ flowchart TD
 **Source:** [ASM-S14 specification](../screens/skills-assessment-credentials.md#asm-s14-integrity-review)  
 **Purpose:** Decide fairly on what was noticed  
 **Access:** assessment.integrity.read, assessment.integrity.decide; appeals assessment.appeal.decide  
-**Entry / exits:** Notification / next case  
+**Entry / exits:** PLT-S01 / [next] next case; ASM-S15 asks the test taker for an explanation  
 **Route:** /o/{orgHandle}/assessments/integrity, /{reviewId}; staff /cases/{caseId} · **Features:** ASM-F09 · **Actions:** ASM-P43, ASM-P44, ASM-P45  
 **Inputs:** 3 field(s) · **Validation:** Field constraints in source.  
 **States:** Own grading: 'You graded this attempt, so another person must review it'. Empty: 'No open reviews.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notification / next case"]
+ A([Start]) --> B["Entry (screen inventory): PLT-S01"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -825,14 +859,15 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Own grading: 'You graded this attempt, so another person must review it'. Empty: 'No open reviews.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [next] next case; ASM-S15 asks the test taker for an explanation"]
  H --> P["Back/cancel to prior safe context"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S14; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Own grading: 'You graded this attempt, so another person must review it'. Empty: 'No open reviews.'"]
 ```
 
 ### FLOW-ASM-S15 — ASM-S15: Your explanation
@@ -847,7 +882,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notice, ASM-S10 / ASM-S10"]
+ A([Start]) --> B["Entry (screen inventory): Notice, ASM-S10"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -857,10 +892,11 @@ flowchart TD
  F -->|Yes| H["ASM-S15 — Your explanation"]
  H --> I["Action: ASM-P48, ASM-P46, ASM-P47"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Opening text: 'We noticed something we would like to understand. This is not a finding against you.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S10"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S10"]
  H --> P["Back/cancel: ASM-S10"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Opening text: 'We noticed something we would like to understand. This is not a finding against you.'"]
 ```
 
 ### FLOW-ASM-S16 — ASM-S16: Case and design exercise
@@ -875,7 +911,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S05 / ASM-S10"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S05"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -885,10 +921,11 @@ flowchart TD
  F -->|Yes| H["ASM-S16 — Case and design exercise"]
  H --> I["Action: Save ASM-P31 or ASM-P15; submit ASM-P16 or ASM-P33"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty canvas: 'Add a box or start with the outline.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S10"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S10"]
  H --> P["Back/cancel: ASM-S05"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty canvas: 'Add a box or start with the outline.'"]
 ```
 
 ### FLOW-ASM-S17 — ASM-S17: Mock interviews
@@ -903,7 +940,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S05, interview preparation / ASM-S18, mentor booking"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S05, interview preparation"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -916,10 +953,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Practise once before it counts. Nobody else can see that you did.' No match: 'Nobody is free at these times yet. Add two more times "]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S18"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S18, mentor booking"]
  H --> P["Back/cancel: ASM-S05"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Practise once before it counts. Nobody else can see that you did.' No match: 'Nobody is free at these times yet. Add two more times or start with the simulator.'"]
 ```
 
 ### FLOW-ASM-S18 — ASM-S18: Mock room
@@ -934,7 +972,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S17 / ASM-S17"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S17"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -944,10 +982,11 @@ flowchart TD
  F -->|Yes| H["ASM-S18 — Mock room"]
  H --> I["Action: ASM-P55, ASM-P56"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Partner missing: 'Your partner is not here yet. After 15 minutes you can use the simulator.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S17"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S17"]
  H --> P["Back/cancel: ASM-S17"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Partner missing: 'Your partner is not here yet. After 15 minutes you can use the simulator.'"]
 ```
 
 ### FLOW-ASM-S19 — ASM-S19: Live interview room
@@ -955,14 +994,14 @@ flowchart TD
 **Source:** [ASM-S19 specification](../screens/skills-assessment-credentials.md#asm-s19-live-interview-room)  
 **Purpose:** Hold a technical interview in one place  
 **Access:** Named participants; host assessment.interview_room.host  
-**Entry / exits:** Interview page / scorecard in REC  
+**Entry / exits:** REC-S08 for the candidate, REC-S09 for the interviewer / REC-S09 scorecard  
 **Route:** /interviews/{interviewId}/room; interviewer /o/{orgHandle}/interviews/{interviewId}/room · **Features:** ASM-F12 · **Actions:** ASM-P57, ASM-P58, ASM-P59, ASM-P60, ASM-P10  
 **Inputs:** 0 field(s) · **Validation:** Notes up to 10,000 characters  
 **States:** Waiting: 'The interviewer will let you in.' Reconnecting: 'Your code is saved.' Video lost: phone details
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Interview page / scorecard in REC"]
+ A([Start]) --> B["Entry (screen inventory): REC-S08 for the candidate, REC-S09 for the interviewer"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -972,10 +1011,11 @@ flowchart TD
  F -->|Yes| H["ASM-S19 — Live interview room"]
  H --> I["Action: ASM-P57, ASM-P58, ASM-P59, ASM-P60, ASM-P10"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Waiting: 'The interviewer will let you in.' Reconnecting: 'Your code is saved.' Video lost: phone details"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): REC-S09 scorecard"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Waiting: 'The interviewer will let you in.' Reconnecting: 'Your code is saved.' Video lost: phone details"]
 ```
 
 ### FLOW-ASM-S20 — ASM-S20: My tests
@@ -983,14 +1023,14 @@ flowchart TD
 **Source:** [ASM-S20 specification](../screens/skills-assessment-credentials.md#asm-s20-my-tests)  
 **Purpose:** See what is due, waiting and finished  
 **Access:** Signed-in person  
-**Entry / exits:** Learn, home / ASM-S08, ASM-S10, ASM-S13, ASM-S22  
+**Entry / exits:** [rail] Learn, Tests; PLT-S03 / ASM-S08, ASM-S10, ASM-S13, ASM-S22  
 **Route:** /tests · **Features:** ASM-F13, ASM-F06 · **Actions:** ASM-P27, ASM-P61  
 **Inputs:** 0 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'Tests you are asked to take, or choose to take, appear here.' Action 'Browse exams'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Learn, home / ASM-S08, ASM-S10, ASM-S13, ASM-S22"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Learn, Tests; PLT-S03"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1000,14 +1040,15 @@ flowchart TD
  F -->|Yes| H["ASM-S20 — My tests"]
  H --> I["Action: ASM-P27, ASM-P61"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Tests you are asked to take, or choose to take, appear here.' Action 'Browse exams'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S08, ASM-S10, ASM-S13, ASM-S22"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S08, ASM-S10, ASM-S13, ASM-S22"]
  H --> P["Back/cancel to prior safe context"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S20; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Tests you are asked to take, or choose to take, appear here.' Action 'Browse exams'"]
 ```
 
 ### FLOW-ASM-S21 — ASM-S21: Test analytics
@@ -1022,7 +1063,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S06 / ASM-S02"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S06"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1032,14 +1073,15 @@ flowchart TD
  F -->|Yes| H["ASM-S21 — Test analytics"]
  H --> I["Action: ASM-P62"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Under the floor: 'Figures appear after 30 attempts. There are 12 so far.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): ASM-S02"]
+ M --> O["Next, depending on the action (screen inventory): ASM-S02"]
  H --> P["Back/cancel: ASM-S06"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to ASM-S21; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Under the floor: 'Figures appear after 30 attempts. There are 12 so far.'"]
 ```
 
 ### FLOW-ASM-S22 — ASM-S22: Adjustments
@@ -1047,14 +1089,14 @@ flowchart TD
 **Source:** [ASM-S22 specification](../screens/skills-assessment-credentials.md#asm-s22-adjustments)  
 **Purpose:** Ask for what the person needs, in confidence  
 **Access:** The person. Decisions: staff /verifications/adjustments; institutions /o/{orgHandle}/assessments/adjustments, assessment.adjustment.manage  
-**Entry / exits:** ASM-S08, ASM-S13, ASM-S20 / same  
+**Entry / exits:** ASM-S08, ASM-S13, ASM-S20 / [return] the screen that opened it  
 **Route:** /tests/adjustments · **Features:** ASM-F06 · **Actions:** ASM-P49, ASM-P50; decide ASM-P51, ASM-P52  
 **Inputs:** 6 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'Need more time, breaks or another format? Extra time of 25% or 50% is given at once.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: ASM-S08, ASM-S13, ASM-S20 / same"]
+ A([Start]) --> B["Entry (screen inventory): ASM-S08, ASM-S13, ASM-S20"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1067,10 +1109,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Need more time, breaks or another format? Extra time of 25% or 50% is given at once.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [return] the screen that opened it"]
  H --> P["Back/cancel: ASM-S08, ASM-S13, ASM-S20"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Need more time, breaks or another format? Extra time of 25% or 50% is given at once.'"]
 ```
 
 ### FLOW-ASM-S23 — ASM-S23: Runtimes
@@ -1078,14 +1121,14 @@ flowchart TD
 **Source:** [ASM-S23 specification](../screens/skills-assessment-credentials.md#asm-s23-runtimes)  
 **Purpose:** Keep languages and the sandbox healthy  
 **Access:** assessment.execution.manage  
-**Entry / exits:** Configuration / audit  
+**Entry / exits:** TRS-S16 / TRS-S15  
 **Route:** Staff host /config/runtimes · **Features:** ASM-F03 · **Actions:** ASM-P63, ASM-P64  
 **Inputs:** 6 field(s) · **Validation:** Field constraints in source.  
 **States:** Shared states; specific outcomes not stated.
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Configuration / audit"]
+ A([Start]) --> B["Entry (screen inventory): TRS-S16"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1098,9 +1141,9 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Shared states; specific outcomes not stated."]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): TRS-S15"]
  H --> P["Back/cancel to prior safe context"]
 ```
 
@@ -1109,14 +1152,14 @@ flowchart TD
 **Source:** [CRD-S01 specification](../screens/skills-assessment-credentials.md#crd-s01-credentials)  
 **Purpose:** Everything a person has earned or can prove  
 **Access:** Owner  
-**Entry / exits:** Me, notices / CRD-S02, CRD-S03, CRD-S08  
+**Entry / exits:** [rail] Me, Credentials; PLT-S01 notices / CRD-S02, CRD-S03, CRD-S08  
 **Route:** /credentials · **Features:** CRD-F01, CRD-F04 · **Actions:** CRD-P01, CRD-P26; claim one sent by email CRD-P20  
 **Inputs:** 0 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'Certificates, badges and verified jobs or degrees appear here. Only you see them until you share.' Action 'Verify a job or degree'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Me, notices / CRD-S02, CRD-S03, CRD-S08"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Me, Credentials; PLT-S01 notices"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1126,14 +1169,15 @@ flowchart TD
  F -->|Yes| H["CRD-S01 — Credentials"]
  H --> I["Action: CRD-P01, CRD-P26; claim one sent by email CRD-P20"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Certificates, badges and verified jobs or degrees appear here. Only you see them until you share.' Action 'Verify a job or degree'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S02, CRD-S03, CRD-S08"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S02, CRD-S03, CRD-S08"]
  H --> P["Back/cancel to prior safe context"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to CRD-S01; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Certificates, badges and verified jobs or degrees appear here. Only you see them until you share.' Action 'Verify a job or degree'"]
 ```
 
 ### FLOW-CRD-S02 — CRD-S02: Credential
@@ -1141,14 +1185,14 @@ flowchart TD
 **Source:** [CRD-S02 specification](../screens/skills-assessment-credentials.md#crd-s02-credential)  
 **Purpose:** Understand, show, share and export one credential  
 **Access:** Holder  
-**Entry / exits:** CRD-S01 / CRD-S07, CRD-S12, profile  
+**Entry / exits:** CRD-S01 / CRD-S07, CRD-S12, PRO-S02 profile, SOC-S06  
 **Route:** /credentials/{credentialId} · **Features:** CRD-F01, CRD-F02, CRD-F07 · **Actions:** CRD-P02, CRD-P04, CRD-P05, CRD-P06, CRD-P07, CRD-P08, CRD-P09, CRD-P45  
 **Inputs:** 4 field(s) · **Validation:** Field constraints in source.  
 **States:** Name not confirmed: 'Check how your name should appear. It can't be changed after signing without a new certificate.' Revoked: reason, date, 'Contest this'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: CRD-S01 / CRD-S07, CRD-S12, profile"]
+ A([Start]) --> B["Entry (screen inventory): CRD-S01"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1161,14 +1205,15 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Name not confirmed: 'Check how your name should appear. It can't be changed after signing without a new certificate.' Revoked: reason, date,"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S07, CRD-S12"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S07, CRD-S12, PRO-S02 profile, SOC-S06"]
  H --> P["Back/cancel: CRD-S01"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to CRD-S02; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Name not confirmed: 'Check how your name should appear. It can't be changed after signing without a new certificate.' Revoked: reason, date, 'Contest this'"]
 ```
 
 ### FLOW-CRD-S03 — CRD-S03: Add a credential
@@ -1176,14 +1221,14 @@ flowchart TD
 **Source:** [CRD-S03 specification](../screens/skills-assessment-credentials.md#crd-s03-add-a-credential)  
 **Purpose:** Bring in proof from elsewhere and label it honestly  
 **Access:** Signed-in person  
-**Entry / exits:** CRD-S01 / CRD-S02  
+**Entry / exits:** CRD-S01 / CRD-S02; [external] a wallet or issuer the holder connects (INT-54)  
 **Route:** /credentials/new · **Features:** CRD-F01, CRD-F07 · **Actions:** CRD-P03, CRD-P46  
 **Inputs:** 7 field(s) · **Validation:** Field constraints in source.  
 **States:** Partly passed: 'The signature is valid, but we don't know this issuer.' In R1 to R3 only the uploaded kind is offered
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: CRD-S01 / CRD-S02"]
+ A([Start]) --> B["Entry (screen inventory): CRD-S01"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1196,14 +1241,15 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Partly passed: 'The signature is valid, but we don't know this issuer.' In R1 to R3 only the uploaded kind is offered"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S02"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S02; [external] a wallet or issuer the holder connects (INT-54)"]
  H --> P["Back/cancel: CRD-S01"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to CRD-S03; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Partly passed: 'The signature is valid, but we don't know this issuer.' In R1 to R3 only the uploaded kind is offered"]
 ```
 
 ### FLOW-CRD-S04 — CRD-S04: Templates
@@ -1211,14 +1257,14 @@ flowchart TD
 **Source:** [CRD-S04 specification](../screens/skills-assessment-credentials.md#crd-s04-templates)  
 **Purpose:** Define what a certificate or badge means  
 **Access:** credentials.template.read, credentials.template.manage  
-**Entry / exits:** Certificates / CRD-S05  
+**Entry / exits:** [rail] Learning, Certificates / CRD-S05  
 **Route:** /o/{orgHandle}/credentials/templates, /{templateId} · **Features:** CRD-F02 · **Actions:** CRD-P10, CRD-P11, CRD-P12, CRD-P13  
 **Inputs:** 9 field(s) · **Validation:** Field constraints in source.  
 **States:** Unverified organization: 'Verify your organization before you publish a template.' Empty: 'Say what people must do to earn it. That text appears on every certificate.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Certificates / CRD-S05"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Learning, Certificates"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1231,10 +1277,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Unverified organization: 'Verify your organization before you publish a template.' Empty: 'Say what people must do to earn it. That text app"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S05"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S05"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Unverified organization: 'Verify your organization before you publish a template.' Empty: 'Say what people must do to earn it. That text appears on every certificate.'"]
 ```
 
 ### FLOW-CRD-S05 — CRD-S05: Issue
@@ -1249,7 +1296,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: CRD-S04 / CRD-S06"]
+ A([Start]) --> B["Entry (screen inventory): CRD-S04"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1262,10 +1309,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Partly refused: '95 issued, 5 need attention' with a download"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S06"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S06"]
  H --> P["Back/cancel: CRD-S04"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Partly refused: '95 issued, 5 need attention' with a download"]
 ```
 
 ### FLOW-CRD-S06 — CRD-S06: Issued register
@@ -1273,14 +1321,14 @@ flowchart TD
 **Source:** [CRD-S06 specification](../screens/skills-assessment-credentials.md#crd-s06-issued-register)  
 **Purpose:** Find, correct, suspend and revoke  
 **Access:** credentials.credential.read; change credentials.credential.revoke  
-**Entry / exits:** Certificates / CRD-S13  
+**Entry / exits:** [rail] Learning, Certificates / CRD-S13  
 **Route:** /o/{orgHandle}/credentials, /{credentialId} · **Features:** CRD-F06 · **Actions:** CRD-P15, CRD-P16, CRD-P17, CRD-P18, CRD-P19  
 **Inputs:** 6 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'Nothing issued yet.' Over 50: 'A second person must confirm this.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Certificates / CRD-S13"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Learning, Certificates"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1293,10 +1341,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Nothing issued yet.' Over 50: 'A second person must confirm this.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S13"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S13"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Nothing issued yet.' Over 50: 'A second person must confirm this.'"]
 ```
 
 ### FLOW-CRD-S07 — CRD-S07: Public check
@@ -1304,27 +1353,26 @@ flowchart TD
 **Source:** [CRD-S07 specification](../screens/skills-assessment-credentials.md#crd-s07-public-check)  
 **Purpose:** Answer 'is this valid today?' to anyone  
 **Access:** Public, not indexed  
-**Entry / exits:** QR code, link, footer / CRD-S02 for the holder  
+**Entry / exits:** [link] QR code or link, [footer] / CRD-S02 for the holder, ORG-S10  
 **Route:** /verify, /verify/{code} · **Features:** CRD-F03 · **Actions:** CRD-P21, CRD-P24; keys for outside checkers CRD-P22, CRD-P23  
 **Inputs:** 0 field(s) · **Validation:** Code 26 letters or digits; spaces, hyphens and case ignored. Report text up to 1,000 characters  
 **States:** Valid, 'Was valid until', 'On hold', 'Revoked on', 'Replaced', 'The holder has ended this link', 'We don't know this code. Check for typing mistakes.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: QR code, link, footer / CRD-S02 for the holder"]
- B --> C{Actor, role/capability, ownership, assignment and policy valid?}
- C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
- C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
+ A([Start]) --> B["Entry (screen inventory): [link] QR code or link, [footer]"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Record and service available?}
  F -->|No| G["Loading/timeout/offline/provider error; preserve safe draft and offer retry/status check"]
  G -->|Retry/status| E
  F -->|Yes| H["CRD-S07 — Public check"]
  H --> I["Action: CRD-P21, CRD-P24; keys for outside checkers CRD-P22, CRD-P23"]
  I --> L["Perform action; record actor, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Valid, 'Was valid until', 'On hold', 'Revoked on', 'Replaced', 'The holder has ended this link', 'We don't know this code. Check for typing "]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S02"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S02 for the holder, ORG-S10"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Valid, 'Was valid until', 'On hold', 'Revoked on', 'Replaced', 'The holder has ended this link', 'We don't know this code. Check for typing mistakes.'"]
 ```
 
 ### FLOW-CRD-S08 — CRD-S08: Ask for verification
@@ -1335,11 +1383,11 @@ flowchart TD
 **Entry / exits:** Claim on the profile, CRD-S01 / CRD-S01, CRD-S12  
 **Route:** /credentials/verify, /credentials/verify/{requestId} · **Features:** CRD-F04 · **Actions:** CRD-P25, CRD-P26, CRD-P27, CRD-P28  
 **Inputs:** 6 field(s) · **Validation:** Field constraints in source.  
-**States:** No reply: 'Example Ltd did not answer in 14 days. This happens often and says nothing about you. Others see only 'Not verified'.' with next steps. Changes: both versions and 'Use these dates' or 'Contest'
+**States:** No reply: 'Example Ltd did not answer in 14 days. This happens often and says nothing about you. Others see only 'Not verified'.' with next steps. Contact refused: 'This contact can't be used' with another route. Changes: both versions and 'Use these dates' or 'Contest'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Claim on the profile, CRD-S01 / CRD-S01, CRD-S12"]
+ A([Start]) --> B["Entry (screen inventory): Claim on the profile, CRD-S01"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1352,10 +1400,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: No reply: 'Example Ltd did not answer in 14 days. This happens often and says nothing about you. Others see only 'Not verified'.' with next "]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S01, CRD-S12"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S01, CRD-S12"]
  H --> P["Back/cancel: CRD-S01"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: No reply: 'Example Ltd did not answer in 14 days. This happens often and says nothing about you. Others see only 'Not verified'.' with next steps. Contact refused: 'This contact can't be used' with another route. Changes: both versions and 'Use these dates' or 'Contest'"]
 ```
 
 ### FLOW-CRD-S09 — CRD-S09: Verification inbox
@@ -1363,14 +1412,14 @@ flowchart TD
 **Source:** [CRD-S09 specification](../screens/skills-assessment-credentials.md#crd-s09-verification-inbox)  
 **Purpose:** Answer claims quickly and only on facts  
 **Access:** credentials.verification.respond  
-**Entry / exits:** Notice, home / next request  
+**Entry / exits:** PLT-S01, PLT-S03 / [next] next request, or the empty inbox when none waits  
 **Route:** /o/{orgHandle}/verifications · **Features:** CRD-F04 · **Actions:** CRD-P29, CRD-P30  
-**Inputs:** 4 field(s) · **Validation:** Field constraints in source.  
+**Inputs:** 5 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'No requests. When someone names your organization on a job or degree, they can ask you to confirm it here.' Own claim: 'You can't answer a request about yourself'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notice, home / next request"]
+ A([Start]) --> B["Entry (screen inventory): PLT-S01, PLT-S03"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1383,10 +1432,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'No requests. When someone names your organization on a job or degree, they can ask you to confirm it here.' Own claim: 'You can't an"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [next] next request, or the empty inbox when none waits"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'No requests. When someone names your organization on a job or degree, they can ask you to confirm it here.' Own claim: 'You can't answer a request about yourself'"]
 ```
 
 ### FLOW-CRD-S10 — CRD-S10: Answer by link
@@ -1394,17 +1444,17 @@ flowchart TD
 **Source:** [CRD-S10 specification](../screens/skills-assessment-credentials.md#crd-s10-answer-by-link)  
 **Purpose:** Let an organization without an account answer  
 **Access:** Holder of a single-use link  
-**Entry / exits:** Email / thank-you page, organization sign-up  
+**Entry / exits:** [email] single-use link / [stay] thank-you state; ORG-S01 for organization sign-up  
 **Route:** /verify/answer/{token} · **Features:** CRD-F04 · **Actions:** CRD-P31, CRD-P32  
 **Inputs:** 2 field(s) · **Validation:** CRD-S09 fields plus the two below  
 **States:** Ended: 'This link has been used or has ended. No action is needed.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Email / thank-you page, organization sign-up"]
- B --> C{Actor, role/capability, ownership, assignment and policy valid?}
- C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
- C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
+ A([Start]) --> B["Entry (screen inventory): [email] single-use link"]
+ B --> C{"Is it true that the single-use link is still valid?"}
+ C -->|No| D["Show not found or unavailable; disclose nothing"]
+ C -->|Yes| E["Load public content; sign-in required only for protected actions"]
  E --> F{Record and service available?}
  F -->|No| G["Loading/timeout/offline/provider error; preserve safe draft and offer retry/status check"]
  G -->|Retry/status| E
@@ -1414,10 +1464,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Ended: 'This link has been used or has ended. No action is needed.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [stay] thank-you state; ORG-S01 for organization sign-up"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Ended: 'This link has been used or has ended. No action is needed.'"]
 ```
 
 ### FLOW-CRD-S11 — CRD-S11: Identity check
@@ -1425,14 +1476,14 @@ flowchart TD
 **Source:** [CRD-S11 specification](../screens/skills-assessment-credentials.md#crd-s11-identity-check)  
 **Purpose:** Confirm a real person with the least data  
 **Access:** Adults, own account  
-**Entry / exits:** Mentor or seller set-up, ASM-S08, settings / provider, then back  
+**Entry / exits:** MNT-S01, PAY-S10, ASM-S08, IDN-S09 settings / [external] the identity provider, then [return] the screen that opened it  
 **Route:** /settings/account/identity · **Features:** CRD-F05 · **Actions:** CRD-P35, CRD-P36  
 **Inputs:** 4 field(s) · **Validation:** Field constraints in source.  
 **States:** Failed: 'The check could not be completed. This does not affect your account. Try again or ask for a manual check.' Waiting: 'Usually minutes, at most 2 working days for a manual check'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Mentor or seller set-up, ASM-S08, settings / provider, then back"]
+ A([Start]) --> B["Entry (screen inventory): MNT-S01, PAY-S10, ASM-S08, IDN-S09 settings"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1445,14 +1496,15 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Failed: 'The check could not be completed. This does not affect your account. Try again or ask for a manual check.' Waiting: 'Usually minute"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [external] the identity provider, then [return] the screen that opened it"]
  H --> P["Back/cancel: ASM-S08"]
  H --> Q{Attempt/review/identity/consent state still valid?}
  Q -->|No| R["Stop sensitive action; explain changed state; reload or use appeal/support route"]
  R -->|Resolved| S["Return to CRD-S11; reconcile current status before retry"]
  R -->|Not resolved| T([End / action blocked])
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Failed: 'The check could not be completed. This does not affect your account. Try again or ask for a manual check.' Waiting: 'Usually minutes, at most 2 working days for a manual check'"]
 ```
 
 ### FLOW-CRD-S12 — CRD-S12: Dispute
@@ -1460,14 +1512,14 @@ flowchart TD
 **Source:** [CRD-S12 specification](../screens/skills-assessment-credentials.md#crd-s12-dispute)  
 **Purpose:** Contest a wrong credential, revocation or answer  
 **Access:** The person concerned  
-**Entry / exits:** CRD-S02, CRD-S08, SKL-S02 / same  
+**Entry / exits:** CRD-S02, CRD-S08, SKL-S02 / [stay] the dispute and its state on this screen  
 **Route:** /credentials/disputes/new, /credentials/disputes/{disputeId} · **Features:** CRD-F06 · **Actions:** CRD-P39, CRD-P40, CRD-P43  
 **Inputs:** 3 field(s) · **Validation:** Field constraints in source.  
 **States:** Sent: 'Example Institute has until 14 March. If they don't answer, we decide.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: CRD-S02, CRD-S08, SKL-S02 / same"]
+ A([Start]) --> B["Entry (screen inventory): CRD-S02, CRD-S08, SKL-S02"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1480,10 +1532,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Sent: 'Example Institute has until 14 March. If they don't answer, we decide.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [stay] the dispute and its state on this screen"]
  H --> P["Back/cancel: CRD-S02, CRD-S08, SKL-S02"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Sent: 'Example Institute has until 14 March. If they don't answer, we decide.'"]
 ```
 
 ### FLOW-CRD-S13 — CRD-S13: Dispute handling
@@ -1498,7 +1551,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notice, CRD-S06 / CRD-S06"]
+ A([Start]) --> B["Entry (screen inventory): Notice, CRD-S06"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1511,10 +1564,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Late: 'The platform is deciding this now.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Next screen(s): CRD-S06"]
+ M --> O["Next, depending on the action (screen inventory): CRD-S06"]
  H --> P["Back/cancel: CRD-S06"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Late: 'The platform is deciding this now.'"]
 ```
 
 ### FLOW-CRD-S14 — CRD-S14: Verification desk
@@ -1522,14 +1576,14 @@ flowchart TD
 **Source:** [CRD-S14 specification](../screens/skills-assessment-credentials.md#crd-s14-verification-desk)  
 **Purpose:** Check contacts, documents and identity exceptions  
 **Access:** credentials.verification.review, credentials.identity_check.review; keys credentials.signing_key.rotate  
-**Entry / exits:** Console home / next item  
+**Entry / exits:** TRS-S21 / [next] next item, or the desk when none waits  
 **Route:** Staff host /verifications/claims, /verifications/identity; keys at /config/issuer-keys · **Features:** CRD-F04, CRD-F05, CRD-F06 · **Actions:** CRD-P33, CRD-P34, CRD-P38, CRD-P47  
 **Inputs:** 3 field(s) · **Validation:** Field constraints in source.  
 **States:** Empty: 'Nothing to check.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Console home / next item"]
+ A([Start]) --> B["Entry (screen inventory): TRS-S21"]
  B --> C{Actor, role/capability, ownership, assignment and policy valid?}
  C -->|No| D["Deny safely; do not expose another person's evidence, answers or identity data"]
  C -->|Yes| E["Load current skill/evidence/assessment/credential state and permissions"]
@@ -1542,10 +1596,11 @@ flowchart TD
  J -->|No| K["Show source validation; preserve entries; no state advancement"]
  K --> H
  J -->|Yes| L["Perform action; record actor, decision, evidence provenance and permitted scope"]
- L -->|Success| M["Show source-defined result/state: Empty: 'Nothing to check.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure accurately; do not invent a result, grade, credential or verification"]
- M --> O["Destination not explicit; mark OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [next] next item, or the desk when none waits"]
  H --> P["Back/cancel to prior safe context"]
+ H -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Empty: 'Nothing to check.'"]
 ```
 
 ## Batch notes

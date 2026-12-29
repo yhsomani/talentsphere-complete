@@ -101,6 +101,8 @@ POST /v1/me/portfolios/0193a1c0-3333-7000-8000-000000000001/links
   "has_passcode": true, "url": "https://app.talentsphere.example/portfolio-links/mV3k…" }
 ```
 
+### PRJ events
+
 | ID | Event | Trigger | data fields | Consumer processing | Particular rule |
 | --- | --- | --- | --- | --- | --- |
 | PRJ-V01 | `projects.project.published` | PRJ-P05, or a published project's skills, assets or links change | `project_id, owner_account_id, visibility, skill_ids, has_asset, has_link, has_checked_source, version` | SKL: E1 for the skills when `has_asset` or `has_link`. PLT: index by visibility. SOC: offers sharing, posts nothing by itself. CAR (added consumer): completes linked plan items | Consumers read the visibility again before showing |
@@ -202,6 +204,8 @@ POST /v1/me/offer-comparisons
     "ratings": { "Learning": 4, "Travel": 2 } } ],
   "notice": "before_tax_not_advice", "version": 1 }
 ```
+
+### CAR events
 
 | ID | Event | Trigger | data fields | Consumer processing | Particular rule |
 | --- | --- | --- | --- | --- | --- |
@@ -308,6 +312,8 @@ Example, MNT-P37, one match:
   "reasons": ["Both chose Data analysis", "Both speak Hindi", "3 shared free hours a week"],
   "open_points": ["Mentor asked for mentees in their final year; year is not given"] }
 ```
+
+### MNT events
 
 | ID | Event | Trigger | data fields | Consumer processing | Particular rule |
 | --- | --- | --- | --- | --- | --- |

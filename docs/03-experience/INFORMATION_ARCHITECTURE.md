@@ -200,14 +200,14 @@ The console has its own host, its own sign-in with step-up, and no link from the
 | --- | --- | --- | --- | --- |
 | Home | `/` | all, by role | TRS-F09 | R1 |
 | Cases | `/cases`, `/cases/{caseId}` | `staff_moderator`, `staff_trust_analyst` | TRS-F02, TRS-F04 | R1 |
-| Appeals | `/appeals` | `staff_moderator` who did not decide the case | TRS-F03 | R1 |
+| Appeals | `/appeals` | `staff_moderator`, `staff_trust_analyst`; never the person who decided the case | TRS-F03 | R1 |
 | Verification | `/verifications` | `staff_verification` | ORG-F05, CRD-F05 | R1 |
 | Course review | `/course-reviews` | `staff_content_reviewer` | LRN-F12 | R2 |
 | Support | `/support`, `/support/{ticketId}` | `staff_support` | TRS-F05 | R1 |
 | People and organizations | `/accounts`, `/organizations` | `staff_support`, `staff_trust_analyst` | TRS-F08 | R1 |
 | Finance | `/finance` opens the finance section of the staff home (TRS-S21); `/finance/reconciliation`, `/finance/payouts`, `/finance/refunds` and the other PAY-S14 to PAY-S19 lists | `staff_finance` | PAY-F01, PAY-F06, PAY-F08, PAY-F10 | R2 |
 | Privacy | `/privacy`, `/privacy/holds`, `/privacy/grievances` | `staff_privacy` | TRS-F10 | R1 |
-| Configuration | `/config`, `/config/flags`, `/config/taxonomy`, `/config/policies` | `staff_platform_admin` | TRS-F07, SKL-F01 | R0 |
+| Configuration | `/config`, `/config/flags`, `/config/taxonomy`, `/config/policies` | `staff_platform_admin` (settings and flags; `staff_security` also flags); taxonomy: `staff_content_reviewer`; policies: `staff_privacy` | TRS-F07, SKL-F01 | R0 |
 | Access and audit | `/access`, `/audit` | `staff_security`, `staff_auditor` | TRS-F06 | R0 |
 
 ### 2.7 Features without a destination of their own
@@ -345,7 +345,7 @@ This file owns the first-level destinations and the second level shown in the ta
 | `/bookings/{bookingId}` | Sessions | One mentoring booking and its review | MNT-F03, MNT-F07 |
 | `/instructors/{handle}` | Course | Who teaches | LRN-F13 |
 | `/newsletters/{newsletterSlug}` | Article, message | Subscribe, confirm, leave | SOC-F07 |
-| `/library/{itemId}`, `/leaderboards/{leaderboardId}` | Community, event | One resource; one ranking | COM-F04, EVT-F06 |
+| `/library/{itemId}`, `/leaderboards/{leaderboardId}` | Community, event | One resource; one ranking | COM-F04, EVT-F08 |
 | `/files/{fileId}/captions`, `/meet/{roomId}`, `/authorize` | The owning screen, or an outside app | Captions; meeting room; permission for an outside app | PLT-F06, PLT-F11, PLT-F10 |
 | `/o/{orgHandle}/messages`, `/o/{orgHandle}/mentoring`, `/o/{orgHandle}/ventures/{programmeId}` | Hiring, People, Presence | Shared inbox; mentoring programme; incubator programme | MSG-F01, MNT-F05, VEN-F03 |
 | Staff: `/operations`, `/course-aid`, `/mentor-reviews` | Console home | Messages, search and events in operation; course aid; mentor checks | PLT-F01, LRN-F20, MNT-F01 |

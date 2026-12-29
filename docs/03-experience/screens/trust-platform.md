@@ -896,7 +896,7 @@ flowchart LR
 | PLT-S12.model_class | Model class | Radio | Yes | Fast | Fast, strong | — | |
 | PLT-S12.fallback_required | Needs a second provider | Switch | Yes | Off | — | — | |
 | PLT-S12.output_schema | Output form | Code area | Yes | — | Valid JSON schema | The schema is not valid | |
-| PLT-S12.limits | Limits | Number and money group | Yes | 30 a day for each person | 1 or more | Enter 1 or more | |
+| PLT-S12.limits | Validation and limits | Number and money group | Yes | 30 a day for each person | 1 or more | Enter 1 or more | |
 | PLT-S12.regions | Countries | Multi-select | Yes | India | At least one | Choose a country | |
 | PLT-S12.min_age | Youngest age | Number | Yes | 18 | 13 to 99 | Enter 13 or more | |
 | PLT-S12.label | Label | Text | Yes | Made with AI | 3 to 60 | Enter a label | By language |

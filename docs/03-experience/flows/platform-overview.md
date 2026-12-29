@@ -18,20 +18,28 @@ flowchart TD
   JOIN --> ELIGIBLE{Age, region and account policy permit access?}
   ELIGIBLE -->|No| SAFE["Safe refusal / public information / support"]
   ELIGIBLE -->|Yes| CONTACT["Contact verification and required consent gates"]
-  CONTACT --> HOME
+  CONTACT --> GUARD{Aged 13 to 17 and guardian agreement needed?}
+  GUARD -->|No| HOME
+  GUARD -->|Yes| WAIT["Waiting for guardian (IDN-S19): nothing except this process is available"]
+  WAIT --> AGREE{Guardian proves adulthood and agrees?}
+  AGREE -->|Yes| HOME
+  AGREE -->|No| SAFE
   LOGIN --> AUTH{Credentials and required step-up valid?}
   AUTH -->|No| RECOVER["Recovery, locked or expired-session path"]
   RECOVER --> LOGIN
   AUTH -->|Yes| HOME["Resolve active account, capability and permitted context"]
-  INVITE --> INVACC{Invitation valid, unexpired and accepted?}
+  INVITE --> INVACC{Invitation valid and unexpired?}
   INVACC -->|No| SAFE
-  INVACC -->|Yes| HOME
+  INVACC -->|Yes| INVSIGN{Signed in with the invited address?}
+  INVSIGN -->|No account| JOIN
+  INVSIGN -->|Not signed in| LOGIN
+  INVSIGN -->|Yes, and accepts| HOME
   HOME --> CONTEXT{Choose or continue one active context}
   CONTEXT --> PERSONAL["Personal context: Home / Learn / Work / Network / Me"]
   CONTEXT --> PROFESSIONAL["Professional space: Teach / Mentor / Freelance / Create / Ventures / Guardian"]
   CONTEXT --> ORG["Organization context: company / institution / agency / training provider / body / incubator"]
   CONTEXT --> STAFF["Staff console on separate staff host"]
-  PERSONAL --> DOMAINS["Personal modules: IDN, PRO, SKL, ASM, CRD, LRN, SOC, MSG, COM, EVT, JOB, CAR, PRJ, MNT, PLT"]
+  PERSONAL --> DOMAINS["Personal modules: IDN, PRO, SKL, ASM, CRD, LRN, SOC, MSG, COM, EVT, JOB, CAR, PRJ, MNT, CAM, PAY, TRS, PLT"]
   PROFESSIONAL --> SELLER["Capability-specific modules and own-resource scope"]
   ORG --> ORGMOD["Organization modules: ORG, JOB, REC, LRN, ASM, CRD, PAY, SOC, COM, EVT, CAM, PLT"]
   STAFF --> STAFFMOD["Least-privilege staff modules: TRS, verification, content review, finance, privacy, security, audit, platform operations"]

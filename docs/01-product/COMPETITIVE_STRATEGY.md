@@ -493,7 +493,7 @@ Exact measures are in the [BRD](BRD.md#14-success-measures).
 | Unstop or Superset adds a record that students keep after college | Medium | "Lifetime profile" offers | Import with the student's consent; keep strength levels, dispute and employer use ahead |
 | LinkedIn extends checks from identity and workplace to skills | Medium | Skill badges tied to outside issuers | Export in open standards so that our evidence can be shown there; keep focus on small Indian employers |
 | Naukri sells checked shortlists for new graduates | High | DoSelect results shown in the résumé database | Compete on price clarity, response record and candidate ownership. Avoid a contest on volume |
-| Incumbents make early-career posting free | High | Longer free offers | Posting is already free within limits. Charge for work saved, not for access |
+| Incumbents make early-career posting free | High | Longer free offers | Posting is free within limits in the planned model. Charge for work saved, not for access |
 | A large AI vendor lets employers screen applicants with a general assistant | High | Assistants that read any profile | Make evidence readable by machines with consent. Checked facts gain value when text is cheap to produce |
 | Government systems add job matching | Medium | New services beside DigiLocker or academic credit | Connect. Position as the layer for work evidence |
 | A rival claims our evidence is unreliable | Medium | Public cases of false proof | Publish definitions, error and revocation counts; correct in public |

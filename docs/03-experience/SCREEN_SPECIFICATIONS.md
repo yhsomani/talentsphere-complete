@@ -84,7 +84,7 @@ WCAG 2.2 level AA is the target ([accessibility](ACCESSIBILITY.md)). Each screen
 
 Each screen has one navigation row, written `Reached from / leads to`, `From / to` or `Path`. The first half names every entry, the second half every exit. Each half names exact screen IDs, one of the tags below, or both. A half that says only "back", "settings" or "the queue" is a defect.
 
-An edge is named on both sides: when a screen names another as its exit, the other names it as an entry, or uses a tag that covers it. The [transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) gives each screen-to-screen edge its number.
+Every screen that an entry half names must name this screen in its exit half, or reach it through a tag or the notification rule. An entry names the main ways in, so not every exit is repeated in the destination's entry. The [transition catalogue](MASTER_SCREEN_TRANSITION_CATALOGUE.md) gives each screen-to-screen edge its number.
 
 ### Destination and entry tags
 

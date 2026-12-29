@@ -31,7 +31,7 @@ An individual may hold multiple capabilities and multiple organization membershi
 flowchart TD
     A["Public entry: search, landing, referral, invitation, credential link"] --> B{"Is the requested resource public?"}
     B -- "Yes" --> C["Public discovery: learn, skills, roles, jobs, organizations, events, credentials"]
-    B -- "No / action requires identity" --> D["Identity gate: sign in, join, invitation acceptance or account recovery"]
+    B -- "No / action requires identity" --> D["Identity gate: sign in, join (age and country gate first, IDN-F01), invitation acceptance or account recovery"]
     C --> E{"What is the visitor trying to do?"}
     E -- "Explore / compare" --> C
     E -- "Save / apply / enroll / transact" --> D
@@ -161,7 +161,7 @@ Each child flow has a bounded start, end conditions, parent relationship, primar
 | FLOW-GF-008 | Employer recruitment and hiring | Employer verified, requisition needed or job opened | Hired, rejected, withdrawn, expired, cancelled or closed with outcomes recorded | Employer owner, recruiter, hiring manager, interviewer, candidate, system | ORG-S01…ORG-S10, JOB-S12+, REC-S01…REC-S12, ASM-S19 |
 | FLOW-GF-009 | Institution, cohort and workforce development | Programme approved, learner cohort created or workforce gap identified | Programme completed, placement, internal move, withdrawal or closure | Institution leader, placement officer, faculty, learner, employer, L&D, manager | ORG-S12+, CAM screens, LRN programme screens, REC screens |
 | FLOW-GF-010 | Mentorship, review and expert services | Mentor approval, booking request, review assignment or service request | Session/review delivered, cancelled, disputed, refunded or closed | Mentee, mentor, reviewer, client, support, finance | MNT screens, PRJ-S09, PAY-S02…PAY-S12 |
-| FLOW-GF-011 | Subscription, payment, refund and payout | Plan selection, paid action, renewal, cancellation or dispute | Entitled, fulfilled, refunded, disputed, expired, paid out or reconciled | Buyer, seller, finance, provider adapter, risk | PAY-S01…PAY-S18; Commerce feature and finance operating policy |
+| FLOW-GF-011 | Subscription, payment, refund and payout | Plan selection, paid action, renewal, cancellation or dispute | Entitled, fulfilled, refunded, disputed, expired, paid out or reconciled | Buyer, seller, finance, provider adapter, risk | PAY-S01…PAY-S19; Commerce feature and finance operating policy |
 | FLOW-GF-012 | Community, communication and events | Community discovery, invitation, post, message or event | Published, attended, cancelled, reported, moderated, appealed or closed | Member, owner, organizer, moderator, system | SOC, MSG, COM and EVT screen groups |
 | FLOW-GF-013 | Support, trust, moderation and appeals | User report, support request, risk signal or automated alert | Resolved, referred, contained, restricted, appealed, reversed or closed | User, support agent, moderator, investigator, appeal reviewer | TRS-S01…TRS-S20; Trust and Platform feature |
 | FLOW-GF-014 | Data rights, account restriction and closure | Access/correction/export/deletion request, account restriction or closure | Request fulfilled, held, narrowed, denied with reasons, account closed or reactivated | Data subject, privacy ops, legal, system processors | IDN-S14…IDN-S24, TRS support screens; Identity and Privacy features |
@@ -178,7 +178,9 @@ flowchart TD
     E -- "No" --> Z["Return, save link or exit"]
     E -- "Yes" --> D
     D --> F{"Account exists and can authenticate?"}
-    F -- "No" --> G["Join and verify contact"]
+    F -- "No" --> AG{"Birth date and country accepted? (IDN-F01)"}
+    AG -- "No" --> RF["Refuse; store no personal data"]
+    AG -- "Yes" --> G["Join and verify contact"]
     F -- "Yes" --> H["Sign in and evaluate risk"]
     G --> I{"Contact / identity verification succeeds?"}
     H --> J{"Authentication and step-up succeed?"}
@@ -186,17 +188,16 @@ flowchart TD
     J -- "No" --> R
     R --> G
     R --> H
-    I -- "Yes" --> K["Create/activate eligible account"]
+    I -- "Yes" --> K["Activate account; ages 13 to 17, where open, wait for a guardian (IDN-F09)"]
     J -- "Yes" --> L["Restore authorized session"]
     K --> M["Onboarding: profile, goals, preferences, privacy and accessibility"]
     L --> N["Resolve account state, capabilities, memberships and grants"]
     M --> N
-    N --> O{"Account or requested capability restricted/pending?"}
-    O -- "Yes" --> P["Show allowed own-data, status, request, appeal and support options"]
+    N --> O{"Account restricted or suspended?"}
+    O -- "Yes" --> P["Restricted workspace: reason, own data, request, appeal and support"]
     O -- "No" --> Q["Choose personal or organization context"]
-    P --> Q
     Q --> S["Re-evaluate scope, role, consent, policy and entitlement"]
-    S --> T["Role-aware dashboard and task inbox"]
+    S --> T["Role-aware dashboard and task inbox; a pending capability shows its status"]
     T --> U["Continue to intended destination only after action-level recheck"]
 ```
 
@@ -287,12 +288,16 @@ sequenceDiagram
     R->>S: Prepare offer, authorized approver signs/sends
     S-->>C: Secure offer and expiry details
     C->>S: Accept, decline, negotiate or allow expiry
-    S->>S: Close role, update other candidates and record outcome
+    alt Accepted
+        S->>S: Record the hire and fill the requisition when accepted offers equal its openings
+    else Declined or expired
+        S->>S: Record the outcome and keep the requisition open
+    end
     S-->>E: Hiring and process analytics within approved purpose
     S-->>C: Outcome receipt and permitted feedback/appeal route
 ```
 
-**Guardrails:** employer verification is not a guarantee that every vacancy is safe; each job and recruiter mandate is independently reviewed. Candidate evidence is disclosed only for the selected purpose and recipient. Interviewers see only the assigned packet. Hiring decisions remain attributable to a named human; a model score or recommendation is never the sole adverse decision. Every candidate receives a defined status, withdrawal path and communication outcome.
+**Guardrails:** employer verification is not a guarantee that every vacancy is safe; the first 3 posts (config) of an organization and every post with a hold finding wait for a staff decision (JOB-B07). Candidate evidence is disclosed only for the selected purpose and recipient. Interviewers see only the assigned packet. Hiring decisions remain attributable to a named human; a model score or recommendation is never the sole adverse decision. Every candidate receives a defined status, withdrawal path and communication outcome.
 
 ## 9. Instructor, mentor and reviewer flows
 
@@ -445,7 +450,7 @@ Additional relations: `GAP` affects all relevant nodes; `DOC` has one owner; `SE
 | `NAV-GF-####` | Candidate/detailed screen transition in the flow-first catalogue | One source-to-destination candidate edge; each actionable branch gets its own contract |
 | `ACT-GF-####` | Cross-cutting action contract | One meaningful operation, not one visual control by default |
 | `DEC-GF-####` | Product decision branch | Conditions and outcomes must be exhaustive for the stated scope |
-| `STATE-GF-####` | Lifecycle state definition | Object-specific; do not collapse independent lifecycles |
+| `STATE-GF-####` | Lifecycle audit item | One state and recovery audit work item; not a domain state code |
 | `GAP-GF-####` | Flow defect or missing product definition | Cannot close without synchronized docs and verification |
 | `TC-GF-####` | Proposed test scenario identifier | A scenario definition is not evidence that a test was run |
 

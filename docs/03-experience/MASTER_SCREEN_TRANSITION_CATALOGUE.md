@@ -1024,7 +1024,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 
 ## 5. Critical-path transition contracts
 
-The 90 contracts below carry every §3 field and are joined to canonical requirement, acceptance, test and rule IDs where the sources have them: §5.1 sign-in and payment (24), §5.2 assessment, hiring and support (23), §5.3 learning and organizations (11), §5.4 privacy requests (14), §5.5 profile (18), all written on 27 December 2026. They replace the 26 shorter contracts of 26 December 2026, which lacked those IDs. Every other edge in §4 (837) is still `EDGE-IDENTIFIED`.
+The 90 contracts below carry every §3 field and are joined to canonical requirement, acceptance, test and rule IDs where the sources have them: §5.1 sign-in and payment (24), §5.2 assessment, hiring and support (23), §5.3 learning and organizations (11), §5.4 privacy requests (14), §5.5 profile (18), all written on 27 December 2026. They replace the 26 shorter contracts of 26 December 2026, which lacked those IDs. A field the sources do not settle says OPEN. Every other edge in §4 (837) is still `EDGE-IDENTIFIED`.
 
 ### 5.1 Sign-in and payment path contracts
 
@@ -1674,7 +1674,7 @@ Shared facts for the assessment contracts: the server sets the deadline (ASM-F06
 |---|---|
 | Trigger and action | Accept with step-up, decline, ask for a change, or go back; REC-P38 |
 | Actor and context | Candidate in their own session |
-| Permission and preconditions | `recruitment.offer.accept`; only the open version; a recruiter session gets 404 (REC-F07.A5) |
+| Permission and preconditions | `recruitment.offer.accept`; only the open version; a recruiter session gets 404 (REC-F07.A5). While the employer is restricted the candidate can decline but not accept (JOB-F06.R9) |
 | Data | Version number and answer |
 | Validation and rules | REC-B17–B21; campus one-offer policy (INT-24) |
 | System behaviour | Exactly one of accept, decline, withdraw, expire or replace succeeds for a version (REC-F07.R4); REC-V04 published once on acceptance |
@@ -1773,7 +1773,7 @@ Shared facts for the learning contracts: one enrolment per person and course, wi
 | Permission and preconditions | Public; personal reasons only when signed in with consent for recommendations (LRN-F01 permissions); course `published` |
 | Data | Course ID and slug |
 | Validation and rules | LRN-B02–B05, LRN-B37 |
-| System behaviour | Navigation; a withdrawn course leaves the results within 60 seconds (LRN-F01.R7) |
+| System behaviour | Navigation; a withdrawn course leaves the results within 10 seconds (LRN-F01.R7) |
 | Success | LRN-S03 with outcomes, requirements, outline, graded items, completion rule, evidence level, price, access length, refund terms, last update, completion rate and reviews (LRN-F02.R1) |
 | Failure and recovery | Withdrawn since listing: "This course is no longer offered" with similar courses (LRN-F01.A5). Paused: "This course is not taking new learners now." Search down: list by skill with a notice (LRN-F01.A6) |
 | Back, deep link, session | OPEN: restoring filters and position on Back is not specified |
@@ -2357,7 +2357,7 @@ Shared facts: every profile write needs an `active` account and acts only on the
 | Validation and rules | OPEN: MSG contact-rule feature not joined in this increment |
 | System behaviour | Contact permission is checked before the form opens |
 | Success | MSG-S04 with the recipient, then MSG-S02 |
-| Failure and recovery | OPEN: the message when writing is not allowed is not specified on these screens |
+| Failure and recovery | MSG-S04: "This person does not take message requests." Request limit used: "You can send more requests tomorrow" |
 | Back, deep link, session | Back to PRO-S10 |
 | Requirements and tests | OPEN: join to the MSG feature's acceptance criteria |
 

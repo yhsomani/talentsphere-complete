@@ -46,19 +46,19 @@ Additional relationships include:
 2. Every product requirement has a reason to exist, one accountable owner, a status and acceptance criteria.
 3. Every product requirement traces to a business objective and stakeholder requirement, or names its mandatory operational, legal, security or quality source.
 4. Every user type has one or more lifecycle journeys.
-2. Every role has a scope, permission set, purpose boundary and tests.
-3. Every journey step maps to a screen or a named system/actor operation.
-4. Every screen maps to at least one journey and has an explicit entry and exit.
-5. Every actionable control has a stable action/operation reference and an expected result; do not invent an unregistered ID family.
-6. Every functional requirement has acceptance criteria and one or more TC references; each criterion resolves to a real test.
-7. Every business rule has one canonical definition and tests at each relevant enforcement boundary. Exact duplicate IDs are errors; identical/similar prose is a human-review candidate, not an auto-merge.
-8. Every protected action maps to a permission and negative authorization test.
-9. Every data entity has owner, sensitivity, retention, deletion and audit rules.
-10. Every integration has contract, data purpose, failure/retry, security and exit behavior.
-11. Every notification has event, recipient, channel, preference, privacy and delivery semantics.
-12. Every metric has a definition, owner, purpose and allowed use.
-13. Every critical/high gap maps to affected artifacts and a closure test.
-14. Every release has go/no-go evidence and unresolved risk acceptance.
+5. Every role has a scope, permission set, purpose boundary and tests.
+6. Every journey step maps to a screen or a named system/actor operation.
+7. Every screen maps to at least one journey and has an explicit entry and exit.
+8. Every actionable control has a stable action/operation reference and an expected result; do not invent an unregistered ID family.
+9. Every functional requirement has acceptance criteria and one or more TC references; each criterion resolves to a real test.
+10. Every business rule has one canonical definition and tests at each relevant enforcement boundary. Exact duplicate IDs are errors; identical/similar prose is a human-review candidate, not an auto-merge.
+11. Every protected action maps to a permission and negative authorization test.
+12. Every data entity has owner, sensitivity, retention, deletion and audit rules.
+13. Every integration has contract, data purpose, failure/retry, security and exit behavior.
+14. Every notification has event, recipient, channel, preference, privacy and delivery semantics.
+15. Every metric has a definition, owner, purpose and allowed use.
+16. Every critical/high gap maps to affected artifacts and a closure test.
+17. Every release has go/no-go evidence and unresolved risk acceptance.
 
 ## 4. Coverage status vocabulary
 

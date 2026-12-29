@@ -129,7 +129,7 @@ Every journey links to preceding and following journeys. Examples:
 
 The traceability chain is:
 
-@@USER → PERSONA → ACCOUNT → ROLE/CONTEXT → JOURNEY → SCREEN → ACTION → FEATURE → FR/NFR → BR → PERMISSION → DATA → INT/EVT → ANALYTIC → TC → RELEASE@@
+`USER → PERSONA → ACCOUNT → ROLE/CONTEXT → JOURNEY → SCREEN → ACTION → FEATURE → FR/NFR → BR → PERMISSION → DATA → INT/EVT → ANALYTIC → TC → RELEASE`
 
 Not every link is one-to-one. The matrix must preserve explicit many-to-many relationships without copying requirements into multiple authoritative files.
 

@@ -298,7 +298,7 @@ Assign training (ORG-P54):
 2. Insert into `ProviderMessage`. If `(provider, provider_event_id)` exists, answer 200 and stop.
 3. Answer 200. A worker takes the message and locks the attempt, refund, payout, dispute or held fund that it names.
 4. Compare with the current state. A fact that would move the state backwards, or is older than `state_at`, becomes `ignored`. A fact that depends on a missing one (a refund before the payment) asks the partner for the current state; if that does not settle it, the message is `waiting` and tried again after 1, 5 and 30 minutes and then daily, with an alert on the first day.
-5. Apply state, ledger entry, entitlement and outbox event in one transaction. The ledger's unique key on the event stops a second posting even if step 2 failed.
+5. Before money or status changes, read the object back from the partner (CTL-19). Apply state, ledger entry, entitlement and outbox event in one transaction. The ledger's unique key on the event stops a second posting even if step 2 failed.
 6. A message is a hint about the world, not the only source: PAY-E06 `next_check_at` and the daily run find what was never sent.
 
 ### Examples

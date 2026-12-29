@@ -790,7 +790,7 @@ flowchart LR
 | Sections and components | "Answer by" with zone; what changed since the last version and since the post; "Accept", "Ask for a change", "Decline" with equal weight; confirmation with step-up (PAT-16); legal name, asked with acceptance |
 | Data | REC-E09 |
 | Actions | REC-P37, REC-P38 |
-| Loading, empty, error, success | Accepted: "You accepted on 25 January. A copy is in your files." Replaced: "The employer sent a new version. This one is no longer valid." |
+| Loading, empty, error, success | Accepted: "You accepted on 25 January. A copy is in your files." Replaced: "The employer sent a new version. This one is no longer valid." Employer restricted: the application is paused; the candidate can withdraw or decline but cannot accept (CF-72, JOB-F06.R9) |
 | Accessibility extras | No countdown; pay table with headers |
 | Analytics events | `offer_opened`, `offer_answered` (never with terms) |
 | Features | REC-F07 |

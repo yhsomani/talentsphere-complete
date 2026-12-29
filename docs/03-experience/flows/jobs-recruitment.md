@@ -125,24 +125,28 @@ flowchart TD
 **Source:** [JOB-S01 screen specification](../screens/jobs-recruitment.md#job-s01-job-search)  
 **Purpose:** Find open jobs that meet hard needs  
 **Access:** Everyone; UJ-02, UJ-03, UJ-04, UJ-27  
-**Entry / exits:** Navigation, search, links / JOB-S02, JOB-S03  
+**Entry / exits:** [rail] Work, Jobs; PLT-S04, [link] links / JOB-S02, JOB-S03, CAM-S01, JOB-S07, PRO-S12  
 **Route:** /jobs · **Features:** JOB-F02, JOB-F04, JOB-F10 · **Actions:** Search and filter JOB-P12; save or hide JOB-P15; create alert JOB-P18; open  
 **Input fields:** 0 · **Validation:** 'Pay at least' needs an amount and a currency; a radius needs a city  
 **States:** Empty: 'No open jobs match all your filters. 'Within 25 km' removes the most. Widen it, or get an alert when a job appears.' Search down: 'Search is limited at the moment. These are the newest jobs.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Navigation, search, links / JOB-S02, JOB-S03"]
- B --> E["Load public content; require sign-in only for protected actions"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Work, Jobs; PLT-S04, [link] links"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Data and dependent services available?}
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["JOB-S01 — Job search"]
  H --> I["User interaction: Search and filter JOB-P12; save or hide JOB-P15; create alert JOB-P18; open"]
- I --> L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'No open jobs match all your filters. 'Within 25 km' removes the most. Widen it, or get an alert when a job appears.' Search down: 'Search is l"]
+ I --> NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; re-check current access and resource state"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S02, JOB-S03"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S02, JOB-S03, CAM-S01, JOB-S07, PRO-S12"]
  H --> P["Back/cancel to previous safe navigation context"]
 ```
 
@@ -151,31 +155,29 @@ flowchart TD
 **Source:** [JOB-S02 screen specification](../screens/jobs-recruitment.md#job-s02-job-page)  
 **Purpose:** Decide whether to apply  
 **Access:** Everyone; fit for signed-in adults  
-**Entry / exits:** JOB-S01, JOB-S03, JOB-S07, links / JOB-S04, JOB-S08, JOB-S10, JOB-S11  
+**Entry / exits:** JOB-S01, JOB-S03, JOB-S07, links / JOB-S04, JOB-S08, JOB-S10, JOB-S11, ORG-S10  
 **Route:** /jobs/{jobId}/{slug} · **Features:** JOB-F03, JOB-F11 · **Actions:** Read JOB-P13; fit JOB-P14; save JOB-P15; apply JOB-P22; ask for a referral JOB-P43; report (CMP-48)  
 **Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
 **States:** No profile data: 'Add your skills to see what you already meet.' Closed: 'This job closed on 9 February 2027. Here are open jobs like it.' Fit error: 'We could not compare your profile now. You can still apply.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S01, JOB-S03, JOB-S07, links / JOB-S04, JOB-S08, JOB-S10, JOB-S11"]
- B --> C{Authenticated, active and authorized in correct context?}
- C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
- C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S01, JOB-S03, JOB-S07, links"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Data and dependent services available?}
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["JOB-S02 — Job page"]
  H --> I["User interaction: Read JOB-P13; fit JOB-P14; save JOB-P15; apply JOB-P22; ask for a referral JOB-P43; report (CMP-48)"]
- I --> L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: No profile data: 'Add your skills to see what you already meet.' Closed: 'This job closed on 9 February 2027. Here are open jobs like it.' Fit error: "]
+ I --> NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; re-check current access and resource state"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S04, JOB-S08, JOB-S10, JOB-S11"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S04, JOB-S08, JOB-S10, JOB-S11, ORG-S10"]
  H --> P["Back/cancel: JOB-S01, JOB-S03, JOB-S07"]
- H --> Q{Session valid through action?}
- Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
- R -->|Success| S["Return to JOB-S02; read action status before retry"]
- R -->|Failure| T([End / signed out])
 ```
 
 ### FLOW-JOB-S03 — JOB-S03: Saved jobs and alerts
@@ -190,7 +192,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S01, digests / JOB-S02"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S01, digests"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -203,9 +205,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Saved: 'Save a job to compare it later. We remind you before it closes.' Alerts: 'Turn a search into an alert and we tell you about new jobs.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S02"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S02"]
  H --> P["Back/cancel: JOB-S01"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -218,14 +220,14 @@ flowchart TD
 **Source:** [JOB-S04 screen specification](../screens/jobs-recruitment.md#job-s04-apply)  
 **Purpose:** Send one complete application that the person has checked  
 **Access:** Signed-in adults  
-**Entry / exits:** JOB-S02, JOB-S11, REC-S20 / JOB-S06  
+**Entry / exits:** JOB-S02, JOB-S11, REC-S20 / JOB-S06, PRO-S06  
 **Route:** /jobs/{jobId}/{slug}/apply · **Features:** JOB-F05 · **Actions:** JOB-P22, JOB-P25, JOB-P26, JOB-P27, JOB-P29  
 **Input fields:** 10 · **Validation:** On each step and before the preview  
 **States:** No evidence: 'You have no evidence for these skills yet. You can apply without it.' Post changed: 'The employer changed this job on 12 January: city, start date.' Sent: 'Your application was sent. Example Foods plans to answer by 26 January.' Preview, before 'Submit': what a later withdrawal can and cannot undo, and what stays in the employer's record. File: remove other people's personal data first.
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S02, JOB-S11, REC-S20 / JOB-S06"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S02, JOB-S11, REC-S20"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -238,9 +240,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: No evidence: 'You have no evidence for these skills yet. You can apply without it.' Post changed: 'The employer changed this job on 12 January: city, "]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S06"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S06, PRO-S06"]
  H --> P["Back/cancel: JOB-S02, JOB-S11, REC-S20"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -253,14 +255,14 @@ flowchart TD
 **Source:** [JOB-S05 screen specification](../screens/jobs-recruitment.md#job-s05-my-applications)  
 **Purpose:** See what needs action and what is waiting  
 **Access:** Signed-in adults, own data  
-**Entry / exits:** Navigation, notifications / JOB-S06, REC-S08, REC-S12  
+**Entry / exits:** [rail] Work, Applications; PLT-S01 / JOB-S06, REC-S08, REC-S12, CAR-S10  
 **Route:** /applications · **Features:** JOB-F06 · **Actions:** JOB-P23, JOB-P29  
 **Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
 **States:** Empty: 'Your applications appear here with their real status. Find a job to start.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Navigation, notifications / JOB-S06, REC-S08, REC-S12"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Work, Applications; PLT-S01"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -270,9 +272,9 @@ flowchart TD
  F -->|Yes| H["JOB-S05 — My applications"]
  H --> I["User interaction: JOB-P23, JOB-P29"]
  I --> L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'Your applications appear here with their real status. Find a job to start.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S06, REC-S08, REC-S12"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S06, REC-S08, REC-S12, CAR-S10"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -285,14 +287,14 @@ flowchart TD
 **Source:** [JOB-S06 screen specification](../screens/jobs-recruitment.md#job-s06-application-detail)  
 **Purpose:** Understand the status and act  
 **Access:** The candidate  
-**Entry / exits:** JOB-S05, notifications / REC-S08, REC-S12, test in ASM, messages  
+**Entry / exits:** JOB-S05, notifications / REC-S08, REC-S12, ASM-S08 for a test, MSG-S02 for messages, CAR-S09, PLT-S20, PRJ-S03  
 **Route:** /applications/{applicationId} · **Features:** JOB-F06, REC-F05, REC-F12 · **Actions:** JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application)  
 **Input fields:** 7 · **Validation:** Reminder only 3 days after the reply date  
 **States:** Late: 'The employer planned to answer by 26 January. That date has passed.' Withdrawn: 'You withdrew. The employer can no longer open your résumé.' Organization restricted: 'This employer is under review. Do not pay or send documents.' Ended by the platform: 'This application closed without a decision.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S05, notifications / REC-S08, REC-S12, test in ASM, messages"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S05, notifications"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -305,9 +307,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Late: 'The employer planned to answer by 26 January. That date has passed.' Withdrawn: 'You withdrew. The employer can no longer open your résumé.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S08, REC-S12"]
+ M --> O["Next, depending on the action (screen inventory): REC-S08, REC-S12, ASM-S08 for a test, MSG-S02 for messages, CAR-S09, PLT-S20, PRJ-S03"]
  H --> P["Back/cancel: JOB-S05"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -327,7 +329,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Home, JOB-S01 / JOB-S02"]
+ A([Start]) --> B["Entry (screen inventory): Home, JOB-S01"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -337,9 +339,9 @@ flowchart TD
  F -->|Yes| H["JOB-S07 — Suggested jobs"]
  H --> I["User interaction: JOB-P30, JOB-P31, JOB-P15"]
  I --> L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: No consent: 'These jobs are not personalized. Turn on suggestions to use your goal and skills.' Empty: 'Add a goal or three skills to get suggestions."]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S02"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S02"]
  H --> P["Back/cancel: JOB-S01"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -359,8 +361,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Organization page, JOB-S02 / JOB-S09"]
- B --> E["Load public content; require sign-in only for protected actions"]
+ A([Start]) --> B["Entry (screen inventory): Organization page, JOB-S02"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Data and dependent services available?}
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
@@ -369,10 +371,14 @@ flowchart TD
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
- J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'No reviews yet. People who worked or interviewed here can write one.' Under the floor: 'Averages appear from 10 reviews.'"]
+ J -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; re-check current access and resource state"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S09"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S09"]
  H --> P["Back/cancel: JOB-S02"]
 ```
 
@@ -388,7 +394,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S08, prompt / JOB-S08"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S08, prompt"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -401,9 +407,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Not eligible: 'To review this employer, verify that you worked there or interviewed through TalentSphere.' Sent: 'We check your review within 3 workin"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S08"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S08"]
  H --> P["Back/cancel: JOB-S08"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -423,8 +429,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S02, JOB-S13, offer comparison / JOB-S01"]
- B --> E["Load public content; require sign-in only for protected actions"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S02, JOB-S13, offer comparison"]
+ B --> E["Load public content; sign-in required only for protected actions"]
  E --> F{Data and dependent services available?}
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
@@ -433,10 +439,14 @@ flowchart TD
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
- J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Suppressed: 'Too few people contributed for Pune. Figures for Maharashtra are available.'"]
+ J -->|Yes| NEED{"Does this action need sign-in, a permission or a link the viewer lacks?"}
+ NEED -->|No| L["Perform action; re-check current access and resource state"]
+ NEED -->|Sign-in needed| SIGNIN["Sign in (IDN-S03), return to the same place and continue"]
+ SIGNIN --> NEED
+ NEED -->|Not permitted| NOTALLOWED["Refuse without disclosing protected data"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S01"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S01"]
  H --> P["Back/cancel: JOB-S02, JOB-S13"]
 ```
 
@@ -452,7 +462,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S02, notifications / JOB-S04"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S02, notifications"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -465,9 +475,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Asked: 'Ask someone who knows your work at a company you want to join.' Declined: 'Not able to refer you.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S04"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S04"]
  H --> P["Back/cancel: JOB-S02"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -480,14 +490,14 @@ flowchart TD
 **Source:** [JOB-S12 screen specification](../screens/jobs-recruitment.md#job-s12-job-posts)  
 **Purpose:** See all posts, what is late and what needs attention  
 **Access:** jobs.posting.read  
-**Entry / exits:** Navigation / JOB-S13, JOB-S14, REC-S03  
+**Entry / exits:** [rail] Hiring, Jobs / JOB-S13, JOB-S14, REC-S03, JOB-S16  
 **Route:** /o/{orgHandle}/jobs · **Features:** JOB-F01 · **Actions:** JOB-P02, JOB-P01, JOB-P08, JOB-P11  
 **Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
 **States:** Empty: 'Post your first job. You can prepare it before your organization is verified.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Navigation / JOB-S13, JOB-S14, REC-S03"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Hiring, Jobs"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -497,9 +507,9 @@ flowchart TD
  F -->|Yes| H["JOB-S12 — Job posts"]
  H --> I["User interaction: JOB-P02, JOB-P01, JOB-P08, JOB-P11"]
  I --> L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'Post your first job. You can prepare it before your organization is verified.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S13, JOB-S14, REC-S03"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S13, JOB-S14, REC-S03, JOB-S16"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -512,14 +522,14 @@ flowchart TD
 **Source:** [JOB-S13 screen specification](../screens/jobs-recruitment.md#job-s13-post-editor)  
 **Purpose:** Write, check and publish a post, or change a live one  
 **Access:** jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish  
-**Entry / exits:** JOB-S12, REC-S02 / JOB-S14, REC-S03  
+**Entry / exits:** JOB-S12, REC-S02 / JOB-S14, REC-S03, ASM-S06, CAM-S03, JOB-S10, SKL-S06  
 **Route:** /o/{orgHandle}/jobs/{jobId}/edit · **Features:** JOB-F01, REC-F03 · **Actions:** JOB-P01, JOB-P03, JOB-P04, JOB-P05, JOB-P06  
 **Input fields:** 43 · **Validation:** Drafts save incomplete; publishing checks everything  
 **States:** Held: 'Our team checks this post by 13 January, 18:00. Reason: it mentions a deposit.' Published: 'Your job is live.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S12, REC-S02 / JOB-S14, REC-S03"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S12, REC-S02"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -532,9 +542,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Held: 'Our team checks this post by 13 January, 18:00. Reason: it mentions a deposit.' Published: 'Your job is live.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S14, REC-S03"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S14, REC-S03, ASM-S06, CAM-S03, JOB-S10, SKL-S06"]
  H --> P["Back/cancel: JOB-S12, REC-S02"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -554,7 +564,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S12, JOB-S13 / JOB-S15, REC-S03, REC-S13"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S12, JOB-S13"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -567,9 +577,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Close dialog: '12 people have no answer yet. Closing does not reject them.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S15, REC-S03, REC-S13"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S15, REC-S03, REC-S13"]
  H --> P["Back/cancel: JOB-S12, JOB-S13"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -582,14 +592,14 @@ flowchart TD
 **Source:** [JOB-S15 screen specification](../screens/jobs-recruitment.md#job-s15-promote-a-job)  
 **Purpose:** Buy labelled visibility and read its results  
 **Access:** jobs.promotion.manage  
-**Entry / exits:** JOB-S14 / checkout of PAY  
+**Entry / exits:** JOB-S14 / PAY-S02; [return] JOB-S14 with the results tab  
 **Route:** /o/{orgHandle}/jobs/{jobId}/promote · **Features:** JOB-F10 · **Actions:** JOB-P40, JOB-P41, JOB-P42  
 **Input fields:** 3 · **Validation:** Field constraints in source screen spec.  
 **States:** 'Promotion starts when your payment is confirmed.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S14 / checkout of PAY"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S14"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -602,9 +612,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: 'Promotion starts when your payment is confirmed.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Destination mapping not explicit; record OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): PAY-S02; [return] JOB-S14 with the results tab"]
  H --> P["Back/cancel: JOB-S14"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -617,14 +627,14 @@ flowchart TD
 **Source:** [JOB-S16 screen specification](../screens/jobs-recruitment.md#job-s16-channels-and-import)  
 **Purpose:** Connect channels and feeds, map fields, solve problems  
 **Access:** jobs.distribution.manage with step-up  
-**Entry / exits:** Settings, JOB-S12 / JOB-S13  
+**Entry / exits:** ORG-S07 settings, JOB-S12 / JOB-S13; [external] the hiring system or board account the organization connects (INT-53)  
 **Route:** /o/{orgHandle}/settings/connections/jobs · **Features:** JOB-F12 · **Actions:** JOB-P47, JOB-P48, JOB-P50  
 **Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
 **States:** Empty: 'Connect a hiring system to bring your jobs here without retyping.' Stopped run: 'This run would close 14 jobs. Check the feed before you continue.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Settings, JOB-S12 / JOB-S13"]
+ A([Start]) --> B["Entry (screen inventory): ORG-S07 settings, JOB-S12"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -637,9 +647,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'Connect a hiring system to bring your jobs here without retyping.' Stopped run: 'This run would close 14 jobs. Check the feed before you conti"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S13"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S13; [external] the hiring system or board account the organization connects (INT-53)"]
  H --> P["Back/cancel: JOB-S12"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -652,14 +662,14 @@ flowchart TD
 **Source:** [JOB-S17 screen specification](../screens/jobs-recruitment.md#job-s17-post-review-staff)  
 **Purpose:** Decide a held post quickly and with the rule named  
 **Access:** jobs.posting.review with step-up; UJ-23  
-**Entry / exits:** Cases queue / next case  
+**Entry / exits:** TRS-S04 / [next] next case in TRS-S04, or TRS-S04 when none waits; JOB-S14 shows the decision to the employer  
 **Route:** Staff host /cases/{caseId} with a job post as subject · **Features:** JOB-F01 · **Actions:** JOB-P51  
 **Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
 **States:** Empty queue: 'No posts are waiting.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Cases queue / next case"]
+ A([Start]) --> B["Entry (screen inventory): TRS-S04"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -672,9 +682,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty queue: 'No posts are waiting.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Destination mapping not explicit; record OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [next] next case in TRS-S04, or TRS-S04 when none waits; JOB-S14 shows the decision to the employer"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -687,14 +697,14 @@ flowchart TD
 **Source:** [REC-S01 screen specification](../screens/jobs-recruitment.md#rec-s01-hiring-home)  
 **Purpose:** Show what to do first today  
 **Access:** recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work  
-**Entry / exits:** Context switcher / REC-S03, REC-S09, REC-S11, REC-S13  
+**Entry / exits:** IDN-S09 context switcher, IDN-S03 sign-in / REC-S03, REC-S09, REC-S11, REC-S13, CAM-S27, FRL-S19  
 **Route:** /o/{orgHandle} for people with a hiring role · **Features:** REC-F02, REC-F08 · **Actions:** REC-P02, REC-P20, REC-P42  
 **Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
 **States:** Empty: 'Nothing is waiting for you. Your open jobs are below.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Context switcher / REC-S03, REC-S09, REC-S11, REC-S13"]
+ A([Start]) --> B["Entry (screen inventory): IDN-S09 context switcher, IDN-S03 sign-in"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -704,9 +714,9 @@ flowchart TD
  F -->|Yes| H["REC-S01 — Hiring home"]
  H --> I["User interaction: REC-P02, REC-P20, REC-P42"]
  I --> L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'Nothing is waiting for you. Your open jobs are below.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S03, REC-S09, REC-S11, REC-S13"]
+ M --> O["Next, depending on the action (screen inventory): REC-S03, REC-S09, REC-S11, REC-S13, CAM-S27, FRL-S19"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -719,14 +729,14 @@ flowchart TD
 **Source:** [REC-S02 screen specification](../screens/jobs-recruitment.md#rec-s02-requisition)  
 **Purpose:** Agree need, pay band and team; approve  
 **Access:** recruitment.requisition.read; edit, approve and team by permission; UJ-15  
-**Entry / exits:** Navigation, approval notice / JOB-S13  
+**Entry / exits:** [rail] Hiring, Requisitions; PLT-S01 approval notice / JOB-S13  
 **Route:** /o/{orgHandle}/requisitions, /o/{orgHandle}/requisitions/{requisitionId} · **Features:** REC-F01 · **Actions:** REC-P01, REC-P02, REC-P03, REC-P04, REC-P05, REC-P06, REC-P07  
 **Input fields:** 15 · **Validation:** Field constraints in source screen spec.  
 **States:** Empty: 'Ask for a role here. After approval you can post it without retyping.' Own request: 'You asked for this role, so someone else must approve it.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Navigation, approval notice / JOB-S13"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Hiring, Requisitions; PLT-S01 approval notice"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -739,9 +749,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'Ask for a role here. After approval you can post it without retyping.' Own request: 'You asked for this role, so someone else must approve it."]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S13"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S13"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -754,14 +764,14 @@ flowchart TD
 **Source:** [REC-S03 screen specification](../screens/jobs-recruitment.md#rec-s03-pipeline)  
 **Purpose:** See and move candidates of one job  
 **Access:** Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16  
-**Entry / exits:** JOB-S12, REC-S01 / REC-S04, REC-S05, REC-S13  
+**Entry / exits:** JOB-S12, REC-S01 / REC-S04, REC-S05, REC-S13, REC-S06, REC-S14  
 **Route:** /o/{orgHandle}/jobs/{jobId} (views Board and List) · **Features:** REC-F02, REC-F03 · **Actions:** REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67, REC-P07  
 **Input fields:** 8 · **Validation:** Bulk at most 100; a preview is always shown  
 **States:** Empty: 'No applications yet. The job has been open for 2 days.' Conflict: 'Asha moved this candidate to Interview at 10:42. Your move was not made.' Bulk: '58 of 60 will be rejected. 2 were never opened.' Organization restricted: applications are paused. Paused by the candidate: moves, decisions and messages are off.
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: JOB-S12, REC-S01 / REC-S04, REC-S05, REC-S13"]
+ A([Start]) --> B["Entry (screen inventory): JOB-S12, REC-S01"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -774,9 +784,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'No applications yet. The job has been open for 2 days.' Conflict: 'Asha moved this candidate to Interview at 10:42. Your move was not made.' B"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S04, REC-S05, REC-S13"]
+ M --> O["Next, depending on the action (screen inventory): REC-S04, REC-S05, REC-S13, REC-S06, REC-S14"]
  H --> P["Back/cancel: JOB-S12, REC-S01"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -796,7 +806,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S03, REC-S05, REC-S13 / REC-S06, REC-S07, REC-S10, REC-S11"]
+ A([Start]) --> B["Entry (screen inventory): REC-S03, REC-S05, REC-S13"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -809,9 +819,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Withdrawn: 'This person withdrew on 14 January. Their résumé and contact details are closed.' Test under review: 'Result under review.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S06, REC-S07, REC-S10, REC-S11"]
+ M --> O["Next, depending on the action (screen inventory): REC-S06, REC-S07, REC-S10, REC-S11"]
  H --> P["Back/cancel: REC-S03, REC-S05, REC-S13"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -831,7 +841,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S03 / REC-S04, REC-S10"]
+ A([Start]) --> B["Entry (screen inventory): REC-S03"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -844,9 +854,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'No answers need a check.' After confirmation: 'A rejection draft is ready. Nothing has been sent.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S04, REC-S10"]
+ M --> O["Next, depending on the action (screen inventory): REC-S04, REC-S10"]
  H --> P["Back/cancel: REC-S03"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -866,7 +876,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S03, REC-S04 / REC-S04"]
+ A([Start]) --> B["Entry (screen inventory): REC-S03, REC-S04"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -879,9 +889,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'No published test covers a required skill of this job.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S04"]
+ M --> O["Next, depending on the action (screen inventory): REC-S04"]
  H --> P["Back/cancel: REC-S03, REC-S04"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -901,7 +911,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S04 / REC-S04, REC-S09"]
+ A([Start]) --> B["Entry (screen inventory): REC-S04"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -914,9 +924,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: No common time: 'No time suits all three. Remove a person or widen the dates.' Sent: 'Times sent. We hold them until Friday, 18:00.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S04, REC-S09"]
+ M --> O["Next, depending on the action (screen inventory): REC-S04, REC-S09"]
  H --> P["Back/cancel: REC-S04"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -929,14 +939,14 @@ flowchart TD
 **Source:** [REC-S08 screen specification](../screens/jobs-recruitment.md#rec-s08-choose-interview-time)  
 **Purpose:** Candidate chooses, moves, cancels and joins  
 **Access:** The candidate  
-**Entry / exits:** Notification, JOB-S06 / meeting room  
+**Entry / exits:** PLT-S01, JOB-S06 / PLT-S21, or ASM-S19 for a technical interview; [return] JOB-S06, PLT-S20  
 **Route:** /interviews/{interviewId} · **Features:** REC-F05 · **Actions:** REC-P24, REC-P25, REC-P17  
 **Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
 **States:** Booked: 'Thursday 21 January, 15:00 to 15:45, India Standard Time. We added it to your calendar.' Taken: 'That time was just taken. These are still free.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notification, JOB-S06 / meeting room"]
+ A([Start]) --> B["Entry (screen inventory): PLT-S01, JOB-S06"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -949,9 +959,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Booked: 'Thursday 21 January, 15:00 to 15:45, India Standard Time. We added it to your calendar.' Taken: 'That time was just taken. These are still fr"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Destination mapping not explicit; record OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): PLT-S21, or ASM-S19 for a technical interview; [return] JOB-S06, PLT-S20"]
  H --> P["Back/cancel: JOB-S06"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -964,14 +974,14 @@ flowchart TD
 **Source:** [REC-S09 screen specification](../screens/jobs-recruitment.md#rec-s09-interviews-and-scorecard)  
 **Purpose:** Prepare, hold and record an interview  
 **Access:** recruitment.interview.conduct, recruitment.scorecard.submit; assigned people  
-**Entry / exits:** REC-S01, calendar / REC-S10  
+**Entry / exits:** REC-S01, calendar / REC-S10, ASM-S19  
 **Route:** /o/{orgHandle}/interviews, /o/{orgHandle}/interviews/{interviewId} · **Features:** REC-F05, REC-F06 · **Actions:** REC-P20, REC-P23, REC-P26, REC-P27, REC-P28  
 **Input fields:** 8 · **Validation:** Every assigned topic rated or 'Not assessed'  
 **States:** Empty: 'You have no interviews planned.' Hidden: 'Submit your own scorecard first. This keeps feedback independent. 1 of 2 is submitted.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S01, calendar / REC-S10"]
+ A([Start]) --> B["Entry (screen inventory): REC-S01, calendar"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -984,9 +994,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'You have no interviews planned.' Hidden: 'Submit your own scorecard first. This keeps feedback independent. 1 of 2 is submitted.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S10"]
+ M --> O["Next, depending on the action (screen inventory): REC-S10, ASM-S19"]
  H --> P["Back/cancel: REC-S01"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1006,7 +1016,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S04, REC-S05, REC-S09 / REC-S11, REC-S13"]
+ A([Start]) --> B["Entry (screen inventory): REC-S04, REC-S05, REC-S09"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1019,9 +1029,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: After: 'You rejected this application. It is sent at 11:10. Undo.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S11, REC-S13"]
+ M --> O["Next, depending on the action (screen inventory): REC-S11, REC-S13"]
  H --> P["Back/cancel: REC-S04, REC-S05, REC-S09"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1041,7 +1051,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S10, REC-S01 / REC-S12, REC-S21"]
+ A([Start]) --> B["Entry (screen inventory): REC-S10, REC-S01"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1054,9 +1064,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'Offers appear here after a decision.' Own offer: 'You prepared this offer, so someone else must approve it.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S12, REC-S21"]
+ M --> O["Next, depending on the action (screen inventory): REC-S12, REC-S21"]
  H --> P["Back/cancel: REC-S10, REC-S01"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1069,14 +1079,14 @@ flowchart TD
 **Source:** [REC-S12 screen specification](../screens/jobs-recruitment.md#rec-s12-offer-to-the-candidate)  
 **Purpose:** Read all terms and answer without pressure  
 **Access:** The candidate  
-**Entry / exits:** Notification, JOB-S06 / JOB-S06, offer comparison  
+**Entry / exits:** Notification, JOB-S06 / JOB-S06, CAR-S10 offer comparison  
 **Route:** /offers/{offerId} · **Features:** REC-F07 · **Actions:** REC-P37, REC-P38  
 **Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
 **States:** Accepted: 'You accepted on 25 January. A copy is in your files.' Replaced: 'The employer sent a new version. This one is no longer valid.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notification, JOB-S06 / JOB-S06, offer comparison"]
+ A([Start]) --> B["Entry (screen inventory): Notification, JOB-S06"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1089,9 +1099,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Accepted: 'You accepted on 25 January. A copy is in your files.' Replaced: 'The employer sent a new version. This one is no longer valid.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S06"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S06, CAR-S10 offer comparison"]
  H --> P["Back/cancel: JOB-S06"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1111,7 +1121,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S01, JOB-S14 / REC-S04, REC-S10"]
+ A([Start]) --> B["Entry (screen inventory): REC-S01, JOB-S14"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1124,9 +1134,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'Everyone has an answer.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S04, REC-S10"]
+ M --> O["Next, depending on the action (screen inventory): REC-S04, REC-S10"]
  H --> P["Back/cancel: REC-S01, JOB-S14"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1146,7 +1156,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Navigation, REC-S03 / REC-S15"]
+ A([Start]) --> B["Entry (screen inventory): Navigation, REC-S03"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1159,9 +1169,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: First: 'Search by skill or role. You see only people who chose to be found.' Empty: 'Nobody matches all filters. 'At least E3 in SQL' removes the most"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S15"]
+ M --> O["Next, depending on the action (screen inventory): REC-S15"]
  H --> P["Back/cancel: REC-S03"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1181,7 +1191,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S14 / messages, REC-S04"]
+ A([Start]) --> B["Entry (screen inventory): REC-S14"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1194,9 +1204,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'A pool holds people who agreed to hear from you.' Refused: 'This person cannot be contacted now.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S04"]
+ M --> O["Next, depending on the action (screen inventory): messages, REC-S04"]
  H --> P["Back/cancel: REC-S14"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1209,14 +1219,14 @@ flowchart TD
 **Source:** [REC-S16 screen specification](../screens/jobs-recruitment.md#rec-s16-employer-contact)  
 **Purpose:** A person answers first messages and controls pools  
 **Access:** Signed-in adults, own data  
-**Entry / exits:** Notification, settings / messages, JOB-S02, REC-S20  
+**Entry / exits:** PLT-S01, [person menu] settings / MSG-S01, JOB-S02, REC-S20  
 **Route:** /settings/employer-contact · **Features:** REC-F09, REC-F10 · **Actions:** REC-P49, REC-P50, REC-P51, REC-P68  
 **Input fields:** 1 · **Validation:** Field constraints in source screen spec.  
 **States:** Empty: 'No employer has written to you.' Declined: 'This employer cannot write to you for 12 months.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notification, settings / messages, JOB-S02, REC-S20"]
+ A([Start]) --> B["Entry (screen inventory): PLT-S01, [person menu] settings"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1229,9 +1239,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'No employer has written to you.' Declined: 'This employer cannot write to you for 12 months.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S02, REC-S20"]
+ M --> O["Next, depending on the action (screen inventory): MSG-S01, JOB-S02, REC-S20"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1244,14 +1254,14 @@ flowchart TD
 **Source:** [REC-S17 screen specification](../screens/jobs-recruitment.md#rec-s17-hiring-settings)  
 **Purpose:** Shape the process within the fairness rules  
 **Access:** recruitment.workflow.manage; messages with recruitment.template.manage  
-**Entry / exits:** Settings / REC-S03  
+**Entry / exits:** ORG-S07 / REC-S03  
 **Route:** /o/{orgHandle}/settings/hiring (Process, Scorecards, Messages, Approval) · **Features:** REC-F11, REC-F08 · **Actions:** REC-P40, REC-P41, REC-P52, REC-P53, REC-P54  
 **Input fields:** 11 · **Validation:** REC-F11 validation; problems block publishing  
 **States:** Refused automation: 'A rule cannot reject people. You can remind a recruiter instead.' Published: 'New jobs use version 3. 4 running jobs stay on version 2.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Settings / REC-S03"]
+ A([Start]) --> B["Entry (screen inventory): ORG-S07"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1264,9 +1274,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Refused automation: 'A rule cannot reject people. You can remind a recruiter instead.' Published: 'New jobs use version 3. 4 running jobs stay on vers"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S03"]
+ M --> O["Next, depending on the action (screen inventory): REC-S03"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1279,14 +1289,14 @@ flowchart TD
 **Source:** [REC-S18 screen specification](../screens/jobs-recruitment.md#rec-s18-hiring-reports)  
 **Purpose:** See speed, losses, sources and differences between groups  
 **Access:** recruitment.analytics.read  
-**Entry / exits:** Navigation / REC-S13, JOB-S12  
+**Entry / exits:** [rail] Reports / REC-S13, JOB-S12  
 **Route:** /o/{orgHandle}/reports/hiring · **Features:** REC-F12 · **Actions:** REC-P55, REC-P56  
 **Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
 **States:** Suppressed: 'Not shown, fewer than 10 people.' Empty: 'Figures appear after your first 10 applications.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Navigation / REC-S13, JOB-S12"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Reports"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1296,9 +1306,9 @@ flowchart TD
  F -->|Yes| H["REC-S18 — Hiring reports"]
  H --> I["User interaction: REC-P55, REC-P56"]
  I --> L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Suppressed: 'Not shown, fewer than 10 people.' Empty: 'Figures appear after your first 10 applications.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S13, JOB-S12"]
+ M --> O["Next, depending on the action (screen inventory): REC-S13, JOB-S12"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1311,14 +1321,14 @@ flowchart TD
 **Source:** [REC-S19 screen specification](../screens/jobs-recruitment.md#rec-s19-clients-and-submissions)  
 **Purpose:** Agencies and clients manage engagements, submissions and ownership  
 **Access:** recruitment.client.manage, recruitment.submission.create; UJ-16  
-**Entry / exits:** Navigation / REC-S03, JOB-S13  
+**Entry / exits:** [rail] Hiring, Clients / REC-S03, JOB-S13  
 **Route:** /o/{orgHandle}/clients, /o/{orgHandle}/clients/{engagementId} · **Features:** REC-F13 · **Actions:** REC-P58, REC-P59, REC-P60, REC-P61, REC-P62  
 **Input fields:** 9 · **Validation:** Field constraints in source screen spec.  
 **States:** Empty: 'Add a client to work on its jobs.' Refused: 'Not available for submission.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Navigation / REC-S03, JOB-S13"]
+ A([Start]) --> B["Entry (screen inventory): [rail] Hiring, Clients"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1331,9 +1341,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Empty: 'Add a client to work on its jobs.' Refused: 'Not available for submission.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): REC-S03, JOB-S13"]
+ M --> O["Next, depending on the action (screen inventory): REC-S03, JOB-S13"]
  H --> P["Back/cancel to previous safe navigation context"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1353,7 +1363,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: Notification, email invitation, REC-S16 / JOB-S04"]
+ A([Start]) --> B["Entry (screen inventory): Notification, email invitation, REC-S16"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1363,9 +1373,9 @@ flowchart TD
  F -->|Yes| H["REC-S20 — Confirm submission"]
  H --> I["User interaction: REC-P63"]
  I --> L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Declined: 'Nothing was sent to the client.' Expired: 'This request ended on 20 January.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Next destination(s): JOB-S04"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S04"]
  H --> P["Back/cancel: REC-S16"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]
@@ -1378,14 +1388,14 @@ flowchart TD
 **Source:** [REC-S21 screen specification](../screens/jobs-recruitment.md#rec-s21-hire-handover)  
 **Purpose:** Check and send a hire once  
 **Access:** recruitment.handover.send  
-**Entry / exits:** REC-S11 / onboarding in ORG  
+**Entry / exits:** REC-S11 / [stay] sent state on this screen; [external] the receiving HR system through INT-51; REC-S04  
 **Route:** /o/{orgHandle}/candidates/{candidateId}/handover · **Features:** REC-F14 · **Actions:** REC-P64, REC-P65, REC-P66, REC-P32 (mark conditions)  
 **Input fields:** 7 · **Validation:** Field constraints in source screen spec.  
 **States:** Unknown: 'We are checking whether it arrived. Do not send it again.' Confirmed: 'The HR system has the hire. Employee number 10432.'
 
 ```mermaid
 flowchart TD
- A([Start]) --> B["Entry: REC-S11 / onboarding in ORG"]
+ A([Start]) --> B["Entry (screen inventory): REC-S11"]
  B --> C{Authenticated, active and authorized in correct context?}
  C -->|No| D["Deny safely; no protected record disclosure; use identity/support recovery"]
  C -->|Yes| E["Load screen data, relationships, permissions and release availability"]
@@ -1398,9 +1408,9 @@ flowchart TD
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
  J -->|Yes| L["Perform action; re-check current access and resource state"]
- L -->|Success| M["Confirm source-defined result: Unknown: 'We are checking whether it arrived. Do not send it again.' Confirmed: 'The HR system has the hire. Employee number 10432.'"]
+ L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/timeout| N["Show failure honestly; no false sent/paid/decision state; safe retry or status check"]
- M --> O["Destination mapping not explicit; record OPEN or return to parent"]
+ M --> O["Next, depending on the action (screen inventory): [stay] sent state on this screen; [external] the receiving HR system through INT-51; REC-S04"]
  H --> P["Back/cancel: REC-S11"]
  H --> Q{Session valid through action?}
  Q -->|No| R["Re-authenticate via IDN-S03; do not replay action"]

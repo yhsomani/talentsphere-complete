@@ -187,9 +187,12 @@ flowchart TD
   P1["Authorize payment or validate entitlement"]
   P2["Settle, refund or hold amount by dispute state"]
  end
- M2 --> S1 --> S2 --> P1 --> E1
- E1 -- "Accept" --> S3 --> M6 --> E2 --> S4 --> M7 --> P2
- E1 -- "Decline" --> S2
+ M2 --> S1 --> S2
+ S2 -- "By request" --> E1
+ S2 -- "Instant booking" --> P1
+ E1 -- "Accept" --> P1
+ E1 -- "Decline" --> S5["Release the slot; nothing is charged"]
+ P1 --> S3 --> M6 --> E2 --> S4 --> M7 --> P2
 ```
 
 **Handoff contract:** Mentee controls booking request and selected purpose; platform manages slot/booking state; mentor accepts only within declared expertise and policy; payment provider supplies payment truth; support/appeal handles contested conduct or refund separately.
@@ -237,7 +240,7 @@ flowchart TD
 ### XRF-006 — Candidate application, recruiter review and offer
 
 **Parent flows:** FLOW-GF-007, FLOW-GF-008, FLOW-GF-013  
-**Screens:** JOB-S01…JOB-S06, REC-S01…REC-S13, ASM/ interview, offer screens  
+**Screens:** JOB-S01…JOB-S06, REC-S01…REC-S13, interview screens (REC-S07…REC-S09, ASM-S19), offer screens (REC-S11, REC-S12)  
 **Start:** Candidate applies to an active role after reviewing employer, job terms and evidence use.  
 **End:** Candidate hired, rejected, withdrew or expired; all applicants receive a recorded outcome.
 
@@ -269,7 +272,9 @@ flowchart TD
   E2["Return result/availability status"]
  end
  C3 --> S1 --> S2 --> S3 --> R1 --> R2 --> S4
- S4 -- "Advance" --> E1 --> E2 --> C7 --> H1 --> H2 --> R3 --> H3 --> C8
+ S4 -- "Advance" --> E1 --> E2 --> C7 --> H1 --> H2
+ H2 -- "Selected" --> R3 --> H3 --> C8
+ H2 -- "Not selected" --> S5
  S4 -- "Reject / withdraw / expire" --> S5
  C8 --> S5
 ```
@@ -306,13 +311,15 @@ flowchart TD
   C1["See published job and report it if needed"]
  end
  E1 --> S1 --> E2 --> S2 --> V1 --> V2 --> S3
- S3 -- "Verified / limited" --> S4 --> V3 --> S5
- S3 -- "Rejected / more evidence" --> E2
+ S3 -- "Verified" --> S4
+ S4 -- "First 3 posts (config), hold finding or other required staff check" --> V3 --> S5
+ S4 -- "Otherwise" --> S5
+ S3 -- "Limited / rejected / more evidence: drafts only" --> E2
  S5 -- "Published" --> C1
  S5 -- "Returned / rejected / paused" --> E2
 ```
 
-**Handoff contract:** Owner attests representative authority; verification analyst makes an independent organization decision; moderator reviews each job; platform records exact decision and scope; candidates see status disclosures and have a report route.
+**Handoff contract:** Owner attests representative authority; verification analyst makes an independent organization decision; moderator reviews the first 3 posts (config) of an organization and every post with a hold finding (JOB-B07); platform records exact decision and scope; candidates see status disclosures and have a report route.
 
 **Exceptions:** Incomplete evidence, beneficial-owner/representative mismatch, organization false positive, changed legal entity, fake job signal, missing pay/terms, prohibited criteria, appeal or suspension. Organization verification never guarantees a job is safe.
 
@@ -343,7 +350,7 @@ flowchart TD
   E1["Publish approved opportunity"] --> E2["Review only candidates who applied"]
   E3["Confirm placement / decision"]
  end
- I1 --> I2 --> S1 --> F1 --> S2 --> F2 --> F3 --> S3 --> E1 --> E2 --> E3 --> S4 --> I6
+ I1 --> I2 --> S1 --> F1 --> E1 --> S2 --> F2 --> F3 --> S3 --> E2 --> E3 --> S4 --> I6
 ```
 
 **Handoff contract:** Institution controls programme/roster authority; learner chooses whether to participate and where evidence is shared; recruiter receives only a specific application packet; faculty supports readiness but does not make employer selection; platform records consent and placement outcome.
@@ -385,7 +392,10 @@ flowchart TD
  A2 -- "Requires specialist authority" --> O1 --> O2 --> S5
  A2 -- "Resolved by support" --> S5
  O2 --> U2
- U2 -- "Appeal" --> P1 --> P2 --> S5
+ U2 -- "Appeal" --> P1 --> P2
+ P2 -- "Uphold" --> S5
+ P2 -- "Vary / reverse" --> S6["Apply the changed outcome"] --> S5
+ P2 -- "Remit" --> O1
 ```
 
 **Handoff contract:** Support is intake/triage and communication; only specialist roles decide trust/finance/privacy/identity mutations; appeal is independent; the requester receives permitted status/reason/remedy information; the platform records case access and action audit.
@@ -441,7 +451,7 @@ flowchart TD
  subgraph SYS["Platform"]
   S1["Triage, prioritize and preserve evidence"]
   S2["Check investigator assignment and conflicts"]
-  S3["Apply only pre-authorized interim containment"]
+  S3["Apply only pre-authorized interim containment, where needed"]
   S4["Notify subject where safe and required"]
  end
  subgraph INV["Investigator / moderator"]
@@ -455,7 +465,11 @@ flowchart TD
   A1["Review fresh and original evidence"]
   A2["Uphold, vary, reverse or remit"]
  end
- R1 --> S1 --> S2 --> I1 --> I2 --> S3 --> S4 --> U1 --> A1 --> A2
+ R1 --> S1 --> S2 --> S3 --> I1 --> I2 --> S4 --> U1
+ U1 -- "Appeal" --> A1 --> A2
+ A2 -- "Uphold" --> S5["Record and notify the final outcome"]
+ A2 -- "Vary / reverse" --> S6["Apply the changed outcome"] --> S5
+ A2 -- "Remit" --> I1
 ```
 
 **Handoff contract:** A report is a signal, not proof; investigator is accountable for case outcome; containment must be proportionate and time-limited; subject retains permitted data/support/appeal rights; appeal reviewer cannot be the original decision maker.
@@ -490,7 +504,9 @@ flowchart TD
   L1["Review hold, exception or regulator request"]
  end
  D1 --> P1 --> P2
- P2 -- "Yes / unclear" --> L1 --> D5
+ P2 -- "Yes / unclear" --> L1
+ L1 -- "Data not held or excepted" --> P3
+ L1 -- "Held or excepted data" --> D5
  P2 -- "No" --> P3 --> S1 --> S2 --> S3 --> P4 --> D5
 ```
 
@@ -509,7 +525,7 @@ flowchart TD
 | BP-05 | Credential lifecycle | XRF-005 | FLOW-GF-001,006,013,014 | DRAFT; issuer/source and status callbacks OPEN |
 | BP-06 | Placement season | XRF-008 | FLOW-GF-004,006,008,009 | DRAFT; student consent and roster authority OPEN |
 | BP-07 | Mentorship transaction | XRF-004 | FLOW-GF-010,011,013 | DRAFT; safeguarding/cancellation states OPEN |
-| BP-08 | Freelance contract | XRF-004, XRF-010 | FLOW-GF-007,010,011,013 | PARTIAL; contract acceptance and IP/dispute branches OPEN |
+| BP-08 | Freelance contract | XRF-010 (refunds and disputes only); no freelance contract swimlane yet | FLOW-GF-007,010,011,013 | PARTIAL; contract acceptance and IP/dispute branches OPEN |
 | BP-09 | Moderation and appeal | XRF-011 | FLOW-GF-013,014 | DRAFT; policy, proportionality and appeal SLA OPEN |
 | BP-10 | Refund and payment dispute | XRF-010 | FLOW-GF-011,013 | DRAFT; provider/ledger reconciliation OPEN |
 | BP-11 | Month-end close | XRF-010 plus finance operating flow | FLOW-GF-011,015 | PARTIAL; full close/withholding/tax reconciliation not detailed here |

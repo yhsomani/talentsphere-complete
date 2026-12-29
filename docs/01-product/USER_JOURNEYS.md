@@ -162,7 +162,7 @@ flowchart LR
 | 6 | Saves three roles and prints a one-page summary for her school adviser | Creates the page without public sharing | CAR-F01, CAM-F10 | A useful talk with an adult she trusts |
 
 **Main alternative.** She is not invited by a school. She can join with guardian consent alone; the school parts are absent.
-**Failure and recovery.** The guardian does not answer. After 3 days and again after 7 days (config) the guardian gets one reminder. Meera sees "Waiting for your guardian", can correct the contact, and can read public pages meanwhile. After 14 days (config) the unfinished account and its data are removed.
+**Failure and recovery.** The guardian does not answer. After 3 days and again after 7 days (config) the guardian gets one reminder. Meera sees "Waiting for your guardian", can correct the contact, and can use only the waiting page and help meanwhile. After 14 days (config) the unfinished account and its data are removed.
 **End state.** A private account, three saved roles, one completed lesson, one summary.
 **Evidence of success.** Share of invited students who receive guardian consent; share who save at least one role in the first two sessions; adviser rating of the summary. No behavioural analytics are collected for this age group; counts come from operational records only.
 **Releases.** R3: steps 1, 2, 4, 5 with consent. R4: steps 3 and 6 with the school explorer.
@@ -225,7 +225,7 @@ flowchart LR
 **Failure and recovery.** The employer stops answering. After the promised response time the application shows "Example Ltd has not replied by the date it gave". The recruiter is reminded. She can withdraw, keep the application open, or report a suspicious post (TRS-F01). If the post is found to be fake, all applicants are told what was shared and what to do next (TRS-F04).
 **End state.** Accepted offer; verified employment entry; evidence that stays with her.
 **Evidence of success.** Time from joining to first evidence; interviews per application with and without evidence; share of applications with a final answer; accepted offers; share still in the job at the first check-in, asked and never assumed.
-**Releases.** R1: all steps except 7 in full (goal only). R2: gap view, exams, projects confirmed by others. R3: check-ins and interview preparation.
+**Releases.** R1: all steps except 7 in full (goal only). R2: gap view and exams. R3: check-ins and interview preparation.
 
 ## UJ-04 Career switcher
 
@@ -619,7 +619,7 @@ flowchart LR
 | 8 | Charges for a small premium group | Shows what stays free; handles payment and cancellation | COM-F07, PAY-F04 | Members do not feel sold |
 
 **Main alternative.** A private community for one institution, with membership from its records (ORG-F07, COM-F06).
-**Failure and recovery.** Imran must stop. He passes ownership to a named person who accepts. If no owner answers for 60 days (config), moderators are offered ownership and then members are asked; if nobody takes over, the community becomes read-only rather than being deleted (COM-B04).
+**Failure and recovery.** Imran must stop. He passes ownership to a named person who accepts. If no owner answers for 60 days (config), moderators are offered ownership and then members are asked; if nobody takes over, the community is archived read-only rather than being deleted (COM-B04).
 **End state.** Active members, reusable answers, fair rules.
 **Evidence of success.** Share of questions with an accepted answer; time to first answer; returning members; removed posts upheld on appeal.
 **Releases.** R3: steps 1 to 7. R5: step 8.
@@ -779,7 +779,7 @@ flowchart LR
 **Failure and recovery.** The connection drops while sending. The application stays on the phone as "not sent yet", is sent once when the connection returns, and then confirmed (PLT-F08, JOB-F05). Before R2 the form keeps the draft and she sends it again.
 **End state.** A better job nearby; experience confirmed by people who saw it.
 **Evidence of success.** Profile completion on phones; people outside technology with at least one confirmed evidence item; interviews by occupation group; application completion on weak connections.
-**Releases.** R1: steps 1 to 3, 6 to 8 and employment verification. R2: tests, contribution confirmation, offline sending. R3: written references.
+**Releases.** R1: steps 1 to 3, 6 to 8, employment verification and contribution confirmation. R2: tests, offline sending. R3: written references.
 
 ---
 

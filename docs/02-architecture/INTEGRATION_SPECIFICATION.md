@@ -92,21 +92,21 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | IDN | | INT-01 | | | | | | | | | |
 | PRO | | | | | INT-02 | | | | | | |
-| SKL | | | | | | | | | | INT-15 | |
+| SKL | | INT-13 | | | | | | | INT-13, INT-15 | |
 | ASM | | | INT-07 | | INT-08 | INT-10 | | | | | |
-| CRD | | INT-12 | INT-02, INT-13 | | | | INT-12 | | | | INT-55 |
+| CRD | | INT-02, INT-12 | INT-02, INT-13 | | | | INT-12 | | | | INT-55 |
 | LRN | | | INT-05 | | INT-04 | | | | INT-06 | | |
 | SOC | | | | | | | | INT-34 | | | |
 | COM | | | INT-44 | | | | | | | | |
 | EVT | | | INT-33 | | INT-33 | | | | | | |
 | JOB | | | | | | | | | | INT-15 | |
-| REC | | INT-22 | | | | | | INT-21 | | INT-23 | |
-| CAM | | | INT-26 | | INT-26 | | | | | | |
+| REC | | INT-22 | | INT-09 | INT-22 | | | INT-21 | | INT-23 | |
+| CAM | | INT-26 | INT-26 | | INT-26 | | | | | | |
 | FRL | | | INT-32 | | INT-32 | | | | INT-32 | | |
 | VEN | | INT-45 | | | | | | | | | INT-45 |
 | PRJ | | | INT-14 | | | | | | | | |
 | CAR | | | | | | INT-16 | | | | | INT-18 |
-| ORG | INT-38 | | | | | INT-27 | | | | | |
+| ORG | INT-38 | | | | INT-59 | INT-25, INT-27, INT-59 | | | | | |
 | PAY | | | | | | INT-28 | | | | | INT-29 |
 | Outside | INT-48, INT-62 | | | | INT-54, INT-55 | INT-52 | | | INT-47 | | |
 
@@ -115,19 +115,21 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | From \ to | EVT | JOB | REC | CAM | FRL | ORG | PAY | PLT | Outside |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | PRO | | | | | | | | INT-03 | |
+| SKL | | INT-13 | INT-13 | | | | | INT-13 | |
 | ASM | INT-11 | | INT-09 | | | | | | |
 | CRD | | | | | | INT-55 | INT-55 | | INT-54 |
 | LRN | | | | | | INT-27 | INT-28 | | INT-52 |
 | EVT | | | | | | | INT-30 | | |
-| JOB | | | INT-19 | | | INT-46 | INT-56 | | INT-53 |
+| JOB | | | INT-19, INT-58 | | | INT-46 | INT-56 | | INT-53 |
 | REC | | INT-20, INT-58 | | INT-24 | | INT-22 | | INT-21 | INT-51 |
-| CAM | | | INT-24 | | | | | | |
+| CAM | | | INT-24 | | | INT-26 | | | |
+| COM | | | | | | | INT-57 | | |
 | FRL | | | | | | | INT-31 | | |
 | VEN | | INT-45 | | | | | | | |
 | CAR | | INT-17 | | | | | | | |
 | MNT | | | | | | | INT-29 | | |
-| ORG | | INT-46 | | INT-25 | | | | | |
-| PAY | INT-30 | | | | INT-31 | | | | INT-49 |
+| ORG | | INT-46, INT-59 | INT-59 | INT-25 | | | INT-59 | | |
+| PAY | INT-30 | INT-56 | | | INT-31 | | | | INT-49 |
 | PLT | | | | | | | | | INT-50 |
 | Outside | | INT-53 | | | | INT-48 | INT-49 | INT-50 | |
 
@@ -143,6 +145,8 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | INT-41 | Every searchable domain → PLT | PRO, LRN, SOC, COM, EVT, JOB, REC, CAM, FRL, VEN, PRJ, MNT, ORG, SKL, PLT help |
 | INT-42 | Every domain that uses AI → PLT | PRO, ASM, LRN, SOC, JOB, REC, CAR, TRS, PLT |
 | INT-43 | SKL → every user of the taxonomy | PRO, ASM, CRD, LRN, SOC, COM, EVT, JOB, REC, CAM, FRL, VEN, PRJ, CAR, MNT, ORG, PLT |
+| INT-60 | TRS → all domains | All 21 other domains |
+| INT-61 | TRS → all domains | All 21 other domains |
 
 ## 3. Person, evidence and learning
 
@@ -874,7 +878,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | Call to TRS, "create report", from any surface; SOC-V02, MSG-V01, ASM-V04, FRL-V04, IDN-V07 as signals; then TRS-V01 and TRS-V02 |
 | Business objective | One decision is obeyed on every surface, with a reason and a way to appeal |
 | Data owner | TRS owns report, case and action; the content domain owns the content and its restricted state |
-| Data contract | Report: `subject_type` enum · `subject_id` uuid · `subject_version` int · `category` enum · `note`? text(1000) · `context_ref`? uuid. TRS-V01: `action_id` uuid · `case_id` uuid · `subject_type` · `subject_id` · `subject_owner_id` uuid · `action` enum(label, limit_reach, hide, remove, suspend_feature, restrict_account, restrict_organization, withdraw_verification, hold_payout) · `reason_code` enum · `starts_at` · `ends_at`? · `appeal_until` timestamptz. TRS-V02: `action_id`, `case_id`, `subject_type`, `subject_id`, `cause` enum(appeal, expiry, correction), `reversed_at` |
+| Data contract | Report: `subject_type` enum · `subject_id` uuid · `subject_version` int · `category` enum · `note`? text(1000) · `context_ref`? uuid. TRS-V01: `action_id` uuid · `case_id` uuid · `subject_type` · `subject_id` · `subject_owner_id` uuid · `action` enum(label, limit_reach, hide, remove, suspend_feature, restrict_account, restrict_organization) · `reason_code` enum · `starts_at` · `ends_at`? · `appeal_until` timestamptz. TRS-V02: `action_id`, `case_id`, `subject_type`, `subject_id`, `cause` enum(appeal, expiry, correction), `reversed_at` |
 | Permissions | Only TRS creates actions. A community moderator acts inside the community and can pass a case on |
 | Consent | The reporter's identity is never shown to the reported person |
 | Expected behaviour | 1. TRS asks the content domain for a frozen copy of the subject as evidence, at the reported version.<br>2. The domain carries out the action and confirms with a call, "action applied".<br>3. PLT removes the subject from search and suggestions.<br>4. The owner gets the reason, the rule, the duration and the appeal link; the reporter gets the result in general words.<br>5. TRS-V02 restores the earlier state, not merely "visible".<br>6. For the highest risk categories the domain hides content first and TRS reviews it afterwards |
@@ -1392,7 +1396,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Initiating event or call | A person joins a paid plan (COM-F07); PAY-V01, PAY-V02 and PAY-V03 report the result |
 | Business objective | Community owners earn from their work, and members can leave as easily as they joined |
 | Data owner | COM owns membership and what the plan contains; PAY owns subscription, commission and payout |
-| Data contract | Call: `community_id`, `plan_id`, `account_id`, `period` enum(month, year), `idempotency_key`. PAY-V03: `account_id`, `scope` community, `scope_id`, `state` enum(active, ended), `ends_at` |
+| Data contract | Call: `community_id`, `plan_id`, `account_id`, `period` enum(month, year), `idempotency_key`. PAY-V03: the fields of the [PAY event](api/organizations-commerce.md#pay-events), with `holder_type` account |
 | Permissions | `community.plan.manage` for the plan; the member's own account for the purchase |
 | Consent | The member confirms price, renewal and cancellation terms before paying |
 | Expected behaviour | 1. Access opens at PAY-V01.<br>2. Cancelling keeps access until the paid period ends.<br>3. The member's own posts stay theirs after leaving.<br>4. If the owner closes the community, the unused part of each period is refunded |
@@ -1441,7 +1445,7 @@ Each outside system has one adapter in one domain. A provider can be replaced wi
 | Recovery | Each domain asks ORG again before a right is used, so a late event does not leave a right open |
 | Retry | RY-E |
 | Audit | `organizations.organization.restrict` by the acting staff member |
-| INT-59.T1 | Given a restriction, then posting, outreach, issuing, sales and payouts are refused within 60 seconds |
+| INT-59.T1 | Given a restriction, then posting, outreach, issuing, sales and payouts are refused within 10 seconds |
 | INT-59.T2 | Given a lifted restriction, then a post whose closing date has passed stays closed |
 
 The full sequence of a restriction is in [section 8.6](#86-organization-restriction).
@@ -1524,7 +1528,7 @@ A hand-off is a moment where a person leaves a TalentSphere screen for an outsid
 | INT-48 | IDN-S23 (person), IDN-S21 and IDN-S22 (set-up) | The organization's identity provider | A sign-in request to that provider | Verified organization, proven domain, test sign-in before enforcement; a personal account links only after its owner signs in and agrees | ORG-S02 for the organization context; IDN-S06 to add a personal way to sign in | IDN-S23: "Your organization's sign-in didn't work. Contact your administrator and give this reference." Open sessions continue during an outage | Enforcement switched off in IDN-S21; members set a personal way in by a code |
 | INT-49 | PAY-S02, PAY-S03 | Licensed payment partner | Order ID, amount, currency, split, return address; card data is entered only in the partner's form | Partner licence checked by finance and counsel; every partner message is signed, and PAY reads the payment back before an order counts as paid | PAY-S03, which never marks an order paid from the browser return alone | PAY-S02: "Payments are not available now. You have not been charged"; the price is held for 30 minutes. PAY-S03 shows "Checking" until the partner answers | Not applicable to a single payment; refunds go through the same partner for 12 months after a partner change |
 | INT-49 | PAY-S10 | Payment partner's seller onboarding | Seller details the partner needs for its own checks | The partner runs its seller checks; PAY stores only the seller status | PAY-S11 once the partner answers; PAY-S09 for billing details | PAY-S10: "The payment partner is checking your details." Missing items from the partner are listed in plain words with one link each | Not specified on these screens; open payouts follow INT-49 |
-| INT-55 | CRD-S11, opened from MNT-S01, PAY-S10, ASM-S08 or IDN-S09 | Identity-check provider (none chosen yet) | The person goes to the provider; CRD receives outcome, name match, adult flag and method, never the document | Purpose `verification`, asked for this check with the provider named | The screen that opened CRD-S11 | State stays pending; a second provider or a manual staff check is offered | The result is valid until its `valid_until` date |
+| INT-55 | CRD-S11, opened from MNT-S01, PAY-S10, ASM-S08 or IDN-S09 | Identity-check provider (none chosen yet) | The person goes to the provider; CRD receives outcome, name match, adult flag and method, never the document | Purpose `verification`, asked for this check with the provider named | The screen that opened CRD-S11 | State stays pending; a second provider or a manual check with the provider is offered (CRD-B15) | The result is valid until its `valid_until` date |
 | INT-47 | PRJ-S06; connection listed in PLT-S15 | Code hosting service | A read request for repositories the person selects; no source code is stored | OAuth with the smallest read scope; private repositories off by default | PRJ-S02 | PRJ-S06: "We could not check this today. The last check was on {date}." Signals are removed after 90 days without a check | Disconnect in PLT-S15; the person keeps or removes stored signals |
 | INT-50 | PLT-S15, PLT-S19 | Calendar service | Free/busy read; entries written to one calendar the person chooses, titled neutrally | Separate choices for "check my free time" and "add entries"; outside titles and guests are never read | PLT-S15 | Slots show "Calendar not checked" until the next comparison; the person is asked to connect again | Disconnect in PLT-S15; calendar files keep working |
 | PLT-F10 | PLT-S18; apps listed in PLT-S15 | Partner app of a verified organization | Only the scopes the person allows on PLT-S18 | Verified organization; each data item previewed with an end date; "Allow" and "Refuse" have equal weight | The partner app's callback with the grant or the refusal | PLT-S18: "This app sent a request we cannot accept. Nothing was shared." | Remove in PLT-S15 |
@@ -1582,7 +1586,7 @@ sequenceDiagram
 | Candidate record missing after JOB-V03 | Hourly comparison creates it | System | Candidate: "Received" throughout |
 | Posting is closed while tests are open | Tests end; no scores are passed | REC | Candidate: "Closed" with the employer's message |
 | Offer accepted on an old version | Refused with 409; the present version is shown | REC | Candidate: "The offer was changed. Please read version 2" |
-| Offer withdrawn after sending, before acceptance | State `withdrawn` with a reason; approvals stay on record | Recruiter with `recruitment.offer.approve` | Candidate: a personal message, not only a status |
+| Offer withdrawn after sending, before acceptance | State `withdrawn` with a reason; approvals stay on record | Recruiter with `recruitment.offer.withdraw` | Candidate: a personal message, not only a status |
 | Candidate declines after accepting | Outcome corrected; invitation and draft entry closed; the opening is free again | REC, ORG | Team: "Declined after acceptance" |
 | Person did not start | INT-22 recovery; handover cancelled (INT-51) | Recruiter | Candidate: application "Closed" |
 | Handover to the HR system fails | Offer stays valid; handover is repeated or a file is used | Recruiter | Candidate: nothing |

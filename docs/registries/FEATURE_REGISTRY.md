@@ -1,6 +1,6 @@
 # TalentSphere — FEATURE_REGISTRY.md v6.0
 
-> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text.
+> **Test input, not product documentation.** Automated tests read this file by its path. It predates the blueprint and has no authority; [SSOT.md](../../SSOT.md) says what is intended. Remove it when those tests no longer read it. Links to removed documents are shown as plain text. Section references (SSOT §, PRD §8, OPERATIONS, TESTING) and statements of ownership below belong to that removed document set.
 
 ## Authority
 

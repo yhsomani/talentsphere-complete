@@ -1,4 +1,4 @@
-# Learning data
+# Data: learning
 
 Entities of the LRN domain. Inherited attributes, type names, privacy, retention and deletion codes are in the [data dictionary](../DATA_DICTIONARY.md). Behaviour is in the [feature part](../../01-product/features/learning.md). `org_id` is present on course, path, cohort, programme, aid and tool records that belong to an organization, and empty for an independent instructor's course.
 
@@ -34,6 +34,8 @@ erDiagram
 ```
 
 LRN-E21 to LRN-E24 are additions to the entity register.
+
+## LRN — Learning
 
 ### LRN-E01 Course
 

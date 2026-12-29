@@ -737,7 +737,7 @@ One mentee's seat in one session.
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (session_id, mentee_account_id) for open bookings; order_line_id |
+| Unique | (session_id, mentee_account_id) for open bookings (status waitlisted, held, requested, awaiting_payment or confirmed); order_line_id |
 | Relationships | Belongs to MNT-E02, MNT-E04 or MNT-E07 |
 | Indexes | (mentor_account_id, starts_at), (mentee_account_id, starts_at), (hold_expires_at) where held |
 | Life cycle | See the feature file. Overlap is prevented by a PLT slot reservation and an exclusion rule on (mentor_account_id, time range) for one-to-one bookings from `held` to `confirmed` |

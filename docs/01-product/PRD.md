@@ -57,7 +57,7 @@ Personas are in the [BRD](BRD.md), and their journeys in [user journeys](USER_JO
 
 | Audience | Needs from the product | Main domains |
 | --- | --- | --- |
-| School students aged 13 to 17 (R3 only; disabled until legal, guardian-consent, staffed safeguarding, and independent-review gates pass) | Explore safely, without being recruited, profiled, or exposed to adult networking | CAR, LRN, CAM |
+| School students aged 13 to 17 (from R3; disabled until legal, guardian-consent, staffed safeguarding, and independent-review gates pass) | Explore safely, without being recruited, profiled, or exposed to adult networking | CAR, LRN, CAM |
 | College and university students | Practical proof, internships, placement | LRN, ASM, PRJ, CAM |
 | Fresh graduates and job seekers | Be seen on ability, know their status | PRO, SKL, JOB |
 | Working professionals | Stay current, move up, keep proof when leaving an employer | PRO, LRN, CAR, SOC |
@@ -150,7 +150,7 @@ Product measurement needs consent where law or our principles require it, never 
 
 ## 7. How the domains work as one
 
-The [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md) holds 61 contracts. Four loops carry the product:
+The [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md) holds 62 contracts. Four loops carry the product:
 
 | Loop | Path | What the person notices |
 | --- | --- | --- |

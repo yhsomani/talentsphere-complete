@@ -523,7 +523,7 @@ The five levels are owned by the [domain architecture](../02-architecture/DOMAIN
 | Aspect | Specification |
 | --- | --- |
 | Purpose | Structured feedback on job-related criteria (REC-F06) |
-| Anatomy | Criterion with its description; answers "Strong evidence", "Some evidence", "No evidence", "Not covered"; notes for each; overall recommendation with a required reason |
+| Anatomy | Criterion with its description; a 4-step rating (not shown, partly, shown, strongly shown) or "Not assessed", as in REC-E07; an observation for each rated topic; optional summary; advice "Continue", "Do not continue" or "Unsure", which is not a decision |
 | States | Draft, submitted (locked), corrected (with history), others hidden until own is submitted |
 | Behaviour | Autosave. Total and average are not computed. A reminder about unlawful or unrelated subjects stands above the notes |
 | Keyboard and access | One radio group for each criterion; notes joined to their criterion |
@@ -536,7 +536,7 @@ The five levels are owned by the [domain architecture](../02-architecture/DOMAIN
 | Purpose | Shows a certificate, badge or verified claim and its state |
 | Anatomy | Name, holder, issuer with verification word, issue and end date, evidence mark, status, criteria link, check link and code |
 | Variants | Card, full page, public check result, printable |
-| States | Valid, expired, revoked, replaced, in dispute, claimed (scan without issuer) |
+| States | Valid, suspended, expired, revoked, replaced, in dispute, claimed (scan without issuer) |
 | Behaviour | Check, share, hide, download. A QR code is always accompanied by the address and code in text |
 | Keyboard and access | The status is the first thing read on the check page: "Valid. Checked now, 2027-03-04, 10:12" |
 | Content rules | Says what the credential proves and what it does not: "Shows that the course was completed. It is not a test of skill" for E1 |

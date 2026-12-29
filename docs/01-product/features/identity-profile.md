@@ -571,7 +571,7 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | Rules (IDs) | IDN-B02, IDN-B04, IDN-B10, IDN-B34, IDN-B35, IDN-B36, IDN-B37, IDN-B38, IDN-B39 |
 | Input | Guardian contact, relationship, adult-check result, consent decisions, settings |
 | Output | Link state, dashboard, notices |
-| Permissions | `identity.guardian_link.manage` for the linked teen only. The teen for their own link. `identity.guardian_link.review` for staff exceptions |
+| Permissions | `identity.guardian_link.manage`, held by the guardian, for the linked teen only. The teen reads the own link and holds no permission to give or withdraw consent. `identity.guardian_link.review` for staff exceptions |
 | Validation | Guardian and teen are different accounts and the contacts differ. Guardian age confirmed |
 | Errors (user-visible outcome) | Adult check failed: "We couldn't confirm that you are an adult. You can try another way." The teen sees only "Your guardian hasn't finished yet" |
 | Edge cases | Guardians disagree: the stricter setting applies. A teen reports the guardian or feels unsafe: the report goes to trust staff and is not shown to the guardian. A school asks for many students: each still needs a guardian; the school's list never replaces consent. Guardian deletes their account: treated as withdrawal, with 30 days to replace. Teen moves to a country where teen accounts are off: restricted, export offered |

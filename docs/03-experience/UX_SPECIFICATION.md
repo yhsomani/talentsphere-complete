@@ -121,7 +121,7 @@ The title is the question, the text is the result, the buttons repeat the verb. 
 | Clash | Says which entry it clashes with, and only to the owner of that entry |
 | Taken slot | "Someone took 10:00 just now. The next free times are…" and keeps everything else typed |
 | Change | Move and cancel from the message, the calendar entry and the page, with the rule and deadline shown |
-| Reminders | 24 hours and 1 hour before (config), with the join link and who will be there |
+| Reminders | 24 hours before, and again 15 minutes before a session or event or 1 hour before an interview (config), with the join link and who will be there |
 
 ### PAT-13 Comparison
 
@@ -154,7 +154,7 @@ Used before changes to security, payout details, data export, deletion, and for 
 | Before | Item, seller, full price with tax and fees, currency, refund rule, and for a subscription the renewal date, amount and how to cancel, all next to the button |
 | Button | States the amount: "Pay ₹1,499" |
 | During | "Confirming your payment. Don't pay again." The page can be closed safely |
-| Unknown result | "Your bank hasn't confirmed yet. We'll tell you within 30 minutes (config). You won't be charged twice." |
+| Unknown result | "Your bank hasn't confirmed yet. We're checking and will tell you the result. You won't be charged twice." |
 | Failure | Reason in plain words if the provider gives one, everything kept, another way to pay |
 | After | What was bought, where to find it, receipt, refund rule |
 | Never | Items added by the system, countdowns, fees revealed at the last step |
@@ -358,7 +358,7 @@ These Hindi texts are proposals for the native editor to confirm. A new language
 | --- | --- |
 | Start with the task | A person who came to apply, enrol or accept an invitation does that first. Set-up questions come afterwards |
 | Ask little | Name, sign-in method, date of birth, language, agreement to the terms. Everything else later, when it is used |
-| One question about intent | "What would you like to do first?" Find work · Learn something · Show my skills · Hire people · Teach or guide others · Just look around. Several answers allowed, change at any time, "Skip" is visible |
+| One question about intent | "What would you like to do first?" Find work · Learn something · Show my skills · Hire people · Teach or guide others · Just look around. Up to 2 answers (PRO-F01), change at any time, "Skip" is visible |
 | First useful result | Within the first session: a profile from a résumé, a goal with its requirements, a started lesson, a saved alert or a drafted job |
 | No percentage of completeness | The profile shows the one next addition that would help most and why. It is never a condition for applying |
 | No tours over the page | Help appears beside the thing, once, when the person first meets it (PLT-F13) |
@@ -370,17 +370,18 @@ These Hindi texts are proposals for the native editor to confirm. A new language
 flowchart TD
   A["Arrives"] --> B{"Has a task?"}
   B -->|"yes: job, course, invitation"| C["Short join form"]
-  B -->|"no"| D["Public page"] --> C
-  C --> E{"Under 18?"}
-  E -->|"before R3"| X["Kind refusal, no data kept"]
-  E -->|"13 to 17, from R3"| G["Guardian consent"]
-  E -->|"no"| F["Return to the task"]
+  B -->|"no"| D["Public page"]
+  D -->|"wants to act"| C
+  C --> E{"Birth date and country accepted?"}
+  E -->|"no: under the minimum, or under 18 before teen accounts"| X["Kind refusal, no data kept"]
+  E -->|"13 to 17, where teen accounts are on (from R3)"| G["Guardian consent"]
+  E -->|"18 or over"| F["Return to the task"]
   F --> H["Task done"]
   H --> I["One question about intent, can be skipped"]
   I --> J["Home with one next step"]
 ```
 
-Birth date and country are asked first (IDN-B03). The refusal reads: "We can't open an account for you at the moment. We haven't kept what you entered." It does not name the accepted age, because that would invite a second try. The policy page states the age for everyone. To prevent repeated attempts with other dates, the device keeps only the fact that the check was failed, for 24 hours (config).
+Birth date and country are asked first (IDN-B03). The refusal reads: "You can't create an account right now.", with a link to the age policy (IDN-F01). It does not name the accepted age, because that would invite a second try. The policy page states the age for everyone. To prevent repeated attempts with other dates, the device keeps only the fact that the check was failed, for 24 hours (config).
 
 ## 6. Personalization
 
@@ -467,7 +468,7 @@ These rules forbid designs that work against the person. They also help to meet 
 | ED-06 | Ask again and again | A refused optional request is not repeated for 90 days (config), unless the person starts it |
 | ED-07 | Dress an advertisement as content | PAT-19 |
 | ED-08 | Give two choices unequal weight when one benefits us | Equal buttons for consent, sharing and upgrades |
-| ED-09 | Start a paid plan silently after a trial | Reminder 7 days before (config) with a cancel link. No payment method is asked for a free trial unless the page says why |
+| ED-09 | Start a paid plan silently after a trial | A trial ends on the free plan unless the buyer chose to continue, with reminders 3 days and 1 day before (PAY-F04.R6). No payment method is asked for a trial (PAY-B09) |
 | ED-10 | Use streaks, loss or public comparison to create anxiety | Own progress only. Rankings are opted into (EVT-F08) |
 | ED-11 | Measure or reward time spent | Measure tasks done |
 | ED-12 | Tell a person that others viewed or applied in order to press them | Facts that help a decision, on request, with the privacy floor |
@@ -587,7 +588,7 @@ Targets are assumptions until a first baseline exists.
 | Find out the real status of an application | UJ-03 | 95% | Under 30 seconds |
 | Hide the profile from an employer and check it | UJ-05 | 90% | — |
 | Publish a first job | UJ-14 | 85% | Median under 15 minutes, without verification time |
-| Compare five candidates and record a decision with a reason | UJ-14 | 85% | — |
+| Compare four candidates and record a decision with a reason | UJ-14 | 85% | — |
 | Start, lose connection and finish a test | UJ-06 | 95% | No lost answer |
 | Book and move a mentor session | UJ-10 | 90% | Correct time understood by all |
 | Buy a course and state the refund rule | UJ-08 | 90% | — |

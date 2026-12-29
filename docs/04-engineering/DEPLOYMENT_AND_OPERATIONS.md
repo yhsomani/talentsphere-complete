@@ -61,6 +61,7 @@ flowchart LR
   M --> N["100%"]
   L -.->|"limits broken"| R["Automatic return"]
   M -.->|"limits broken"| R
+  N -.->|"limits broken"| R
 ```
 
 | Stage | Must be true to continue |
@@ -95,7 +96,7 @@ A release contains few changes. More than one release a day is normal.
 
 - A flag has a type, owner, purpose, default, end date and the features it touches (TRS-E10). Types: release (at most 90 days), operation (a permanent switch for degradation), permission by region or age, and plan limit, which belongs to PAY.
 - The code default is the safe state. If configuration cannot be read, the last known value applies, then the default.
-- Changing a flag in production is a change: it is logged and needs approval by a second person when it touches money, privacy, permissions, minors or safety.
+- Changing a flag in production is a change and is logged. Switching on or widening a flag needs a second person; switching off needs none (TRS-B21).
 - A flag never replaces a permission check.
 - A release flag past its end date fails the pipeline of the team that owns it.
 - Operation switches exist from the first release of the part for: AI, recommendations, code runs, uploads, live rooms, new registrations, publishing of posts and jobs, outgoing messages by channel, checkout, payouts, and read-only mode.
@@ -210,7 +211,7 @@ An alert that nobody acknowledges within the first-answer time of its level goes
 
 Each runbook lives here in short form. It names no person, only a role. The person on call may do every step unless a step names another role.
 
-| ID | Runbook | Used for |
+| ID | Runbook | Used for, or short steps |
 | --- | --- | --- |
 | RB-01 | Core service failing | Errors or unavailability of web or API |
 | RB-02 | Return to the previous release | Fault after a release |

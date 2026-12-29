@@ -1,6 +1,6 @@
 # System architecture
 
-This file owns the shape of the system: its deployable parts, the modules inside them, how they talk, the technology chosen for each layer and the conditions that would change a choice. Everything here is target design; the current R1 codebase runs `apps/api` (including `admin-routes.ts`), `apps/worker`, and `apps/web` rather than the separate `staffapi`, `stream`, `relay`, and `sched` roles below.
+This file owns the shape of the system: its deployable parts, the modules inside them, how they talk, the technology chosen for each layer and the conditions that would change a choice. Everything here is target design; it does not describe what is built ([SSOT](../../SSOT.md), rules for these documents).
 
 Related owners: domain boundaries, entities and events are in the [domain architecture](DOMAIN_ARCHITECTURE.md); storage, tenancy and data life cycle in the [data architecture](DATA_ARCHITECTURE.md); contracts in the [API specification](API_SPECIFICATION.md) and the [integration specification](INTEGRATION_SPECIFICATION.md); threats and controls in the [security specification](SECURITY_SPECIFICATION.md); numeric service targets in the [non-functional requirements](../01-product/NFR.md); operation in [deployment and operations](../04-engineering/DEPLOYMENT_AND_OPERATIONS.md).
 
@@ -273,6 +273,9 @@ Rules for calls between modules:
 | PRO | ORG, SKL, CRD (request a verification) |
 | ASM | ORG, SKL |
 | SKL, ORG, PAY, TRS, IDN | Only the shared set in the first row |
+| COM | PAY (entitlement and checkout, INT-57) |
+| MSG | SOC (relation between two people, INT-34) |
+| VEN | PRJ (milestones) |
 | PLT | IDN and TRS only |
 
    Sometimes a lower module needs an answer from a higher one. PLT needs the searchable fields of a changed record; CRD needs the display name for a certificate; IDN needs to know what blocks an erasure. The higher module then **registers a function** with the lower one when the application starts. The lower module owns the interface and never imports the higher module.
@@ -348,7 +351,8 @@ Times are stored in UTC and computed from the person's or organization's time zo
 | What | Where | Lifetime (config) | Removed by |
 | --- | --- | --- | --- |
 | Static assets with a content hash in the name | Edge and browser | 1 year | New name |
-| Public pages and `/v1/public` reads | Edge | 10 minutes | Purge by record tag on publish, visibility, restriction or erasure event |
+| Public pages and `/v1/public` reads, except search | Edge | 10 minutes | Purge by record tag on publish, visibility, restriction or erasure event |
+| Public search results and search reads | Edge | 10 seconds, so that a removed or hidden item leaves in time (CF-83) | Expiry |
 | Permission set of a person in a context | Application memory, shared cache | 60 seconds | IDN-V06 and ORG-V03; a changed grant version makes the old entry invalid at once |
 | Configuration and flags | Application memory | 30 seconds | TRS-V03 |
 | Taxonomy release | Application memory | Until a new release | SKL-V04 |

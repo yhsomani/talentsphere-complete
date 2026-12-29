@@ -40,7 +40,7 @@ Values marked (config) are starting assumptions that `TRS-F07` can change withou
 | LRN-B18 | Every quiz and course test is an ASM assessment. LRN stores only the reference, the weight and the last result | One engine for items, timing, scoring and integrity |
 | LRN-B19 | A quiz is ungraded, with unlimited attempts and no weight. A course test is graded, with 3 attempts and 8 hours between them (config). The best score counts unless the course states "latest" or "average" before enrolment | Practice should be free of fear; graded items should not be guessed through |
 | LRN-B20 | Late work follows the assignment's stated rule: no deadline; accepted until closing with no penalty; or 10 percentage points less for each started day, for at most 5 days (config). A 15-minute grace period (config) always applies. In self-paced courses the default is no deadline | Clear, bounded and the same for everyone |
-| LRN-B21 | An extension is given by a named person, or automatically once for each assignment when the learner asks at least 24 hours before the deadline (3 days, config). An accommodation extension shows graders only the new date | Private reasons stay private |
+| LRN-B21 | An extension is given by a named person, or automatically, once for each assignment, for 3 days (config) when the learner asks at least 24 hours before the deadline. An accommodation extension shows graders only the new date | Private reasons stay private |
 | LRN-B22 | Peer review is double-blind. Each submission gets 3 reviews and each author gives 3 (config). Names stay hidden from both sides for good. Instructors see both | Reduces favour and retaliation |
 | LRN-B23 | Before the first real review of an assignment a person scores 2 calibration samples. If both total scores are within 15 percentage points of the reference (config) their reviews carry weight 1, otherwise 0.5, and they see an explanation and may try again once | Makes reviewers comparable |
 | LRN-B24 | The peer score is the weighted median for each rubric criterion. If the reviews of a criterion differ by more than 40 points of 100 (config), the submission goes to a named grader | One harsh or generous review should not decide |
@@ -49,7 +49,7 @@ Values marked (config) are starting assumptions that `TRS-F07` can change withou
 | LRN-B27 | A guided project belongs to the learner. It becomes a private draft in PRJ, and only the learner publishes it. The course is always named. Supplied material is marked, and material that the course may not share is left out | Learners must not present a template as their own design |
 | LRN-B28 | A prerequisite is advice by default. A path may enforce one only with a stated reason, and always accepts E3 or E4 evidence of the same skill or an approved exemption instead | Do not make people relearn what they can prove |
 | LRN-B29 | A path credential needs every required step and the capstone. Capstones are graded by a named person and are never `accepted_ungraded` | The capstone is the proof |
-| LRN-B30 | A cohort has a minimum and a maximum size. If the minimum is not met 3 days before the start (config), the organizer moves the date or cancels. Learners choose between the new date, self-paced access and a refund request | Fair handling of cancellations |
+| LRN-B30 | A cohort has a minimum and a maximum size. If the minimum is not met 3 days before the start (config), the organizer starts anyway, moves the date or cancels. On a move or cancellation, learners choose between the new date, self-paced access and a refund request | Fair handling of cancellations |
 | LRN-B31 | Attendance needs presence for 75% (config) of the held time. The host may correct a record with a reason for 7 days (config). Watching a recording is recorded separately as "watched later", and counts only if the course said so before enrolment | Attendance means something only if it is defined |
 | LRN-B32 | A session may be recorded only if this was announced on its page before it began. Everyone sees a notice before joining and an indicator while recording. A person who does not agree joins with camera and microphone off, under a neutral name, and is left out of the published chat. Sessions with anyone aged 13 to 17 are not recorded. Recordings are removed 90 days after the cohort ends (config) | Consent has to be real, so refusing must not exclude |
 | LRN-B33 | Notes are visible to nobody but the learner. Instructors, organizations and staff cannot open them; support access under TRS-F06 excludes them | People think freely only in private |
@@ -151,7 +151,7 @@ stateDiagram-v2
   state "Cohort" as CO {
     [*] --> planned
     planned --> open: enrolment opens
-    open --> running: start date and minimum met
+    open --> running: start date, and minimum met or organizer starts anyway
     open --> cancelled
     planned --> cancelled
     running --> cancelled: stopped with a reason

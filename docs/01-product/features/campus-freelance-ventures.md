@@ -400,7 +400,7 @@ An apprenticeship is a training contract under law, not a long internship. The g
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let employers hire apprentices, prepare a complete contract and follow training to the final assessment |
-| Users | Apprentices aged 18 or older; `recruiter`, `people_admin`; supervisors |
+| Users | Apprentices aged 18 or older; `people_admin`; supervisors |
 | User story | **CAM-F04.U1** As an employer, I want the statutory fields checked before I submit to the portal, so that it is not returned.<br>**CAM-F04.U2** As an apprentice, I want to see my registration number, stipend and rights.<br>**CAM-F04.U3** As a supervisor, I want basic training and on-the-job hours in one place |
 | Preconditions | Verified organization; an accepted offer on a post of work type "apprenticeship"; a rule set for the country exists |
 | Trigger | The offer is accepted (REC-V04) |
@@ -735,7 +735,7 @@ FRL lets a person or a small team sell a clear piece of work to a client, and le
 | FRL-B13 | Freelancer late by more than 3 days (config): the client may agree on a new date, accept part of the work, or cancel the milestone with its money returned in full. With part of the work delivered, the return needs agreement or a dispute decision | Lateness has a known result |
 | FRL-B14 | Client late with money by 5 days (config), or with agreed input by its date: the freelancer may pause without blame. Due dates move by the days lost | The freelancer must not pay for the client's delay |
 | FRL-B15 | Secured money can be released in full, returned in full, or split. A split needs the signed agreement of both parties or a dispute decision, and its parts must add up to the held amount | No one-sided reduction |
-| FRL-B16 | A dispute can be opened while money is held, from the delivery or a missed date until release, also after acceptance. Opening it stops automatic acceptance and release. When no money is held, no payment is in progress and no delivery waits for an answer, either party may end the contract alone after 14 days (config) without an answer to an end request; no dispute arises | After release the platform has no money to decide on |
+| FRL-B16 | A dispute can be opened while money is held, from the delivery, a missed date or an end request not agreed within 14 days (config) until release, also after acceptance. Opening it stops automatic acceptance and release. When no money is held, no payment is in progress and no delivery waits for an answer, either party may end the contract alone after 14 days (config) without an answer to an end request; no dispute arises | After release the platform has no money to decide on |
 | FRL-B17 | Dispute deadlines: answer 5 days, talks 7 days, staff decision 10 working days, request for a review 7 days (all config). A missed answer does not decide the case; staff decide on the evidence present | Clear times without a win by silence |
 | FRL-B18 | A dispute is decided by a trust analyst with written reasons. A second staff member approves it when the amount is above INR 50,000 (config), and a different person handles a review | Two pairs of eyes on money |
 | FRL-B19 | Reviews are revealed together: when both are in, or 14 days (config) after the contract ends. A party may answer once. A review is never traded for money or for a dispute result | Honest feedback |
@@ -834,7 +834,7 @@ stateDiagram-v2
   accepted --> settled: bank dispute lost
   disputed --> funded: withdrawn, work goes on
   disputed --> settled: decision carried out
-  funded --> settled: agreed split or return
+  funded --> settled: agreed split or return, or cancelled for lateness (FRL-B13)
   submitted --> settled: agreed split
   changes_requested --> settled: agreed split
   planned --> cancelled
@@ -1379,7 +1379,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | VEN-F01.R1 | refuse the state `testing` without a test, a measure and a limit |
 | VEN-F01.R2 | order open assumptions by risk times uncertainty, each rated 1 to 5, and show both ratings |
 | VEN-F01.R3 | keep every result and decision with date and author, without silent change |
-| VEN-F01.R4 | show a checklist topic as agreed only when every active member marked it, and show the notice of VEN-B07 on the page and every export |
+| VEN-F01.R4 | show a checklist topic as discussed only when every active member marked it so, and show the notice of VEN-B07 on the page and every export |
 | VEN-F01.R5 | end a member's access within 1 minute after leaving or removal and publish VEN-V02 |
 | VEN-F01.R6 | give no one outside the venture any sign that it exists until it is shared |
 | VEN-F01.R7 | let any active member export the workspace |
@@ -1387,7 +1387,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | VEN-F01.A1 | Given an assumption without a limit, when testing is started, then it is refused and the field is named | VEN-F01.T1 | API |
-| VEN-F01.A2 | Given three members and two have marked "Leaving", when the list is shown, then the topic is not agreed and the third member is named to the team | VEN-F01.T2 | unit |
+| VEN-F01.A2 | Given three members and two have marked the topic "what happens when someone leaves" as discussed, when the list is shown, then the topic is not shown as discussed and the third member is named to the team | VEN-F01.T2 | unit |
 | VEN-F01.A3 | Given a removed member with an open page, when they save, then 404 is returned | VEN-F01.T3 | security |
 | VEN-F01.A4 | Given a student venture, when the university's admin searches, then nothing shows it | VEN-F01.T4 | security |
 | VEN-F01.A5 | Given a new founder, when they create a venture, add an assumption, test it and record a decision, then the history shows all four steps | VEN-F01.T5 | E2E |
@@ -1437,7 +1437,7 @@ A prefix such as `v_` only keeps state names apart in a diagram; the stored valu
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let incubators and universities run an intake, a cohort and mentor hours in one place |
-| Users | `event_organizer` at an incubator or university, `analyst`, founders, mentors |
+| Users | `org_owner` or `event_organizer` at an incubator or university, founders, mentors |
 | User story | **VEN-F03.U1** As a programme lead, I want comparable applications and clear decisions.<br>**VEN-F03.U2** As a founder, I want to know fee, equity and duties before I apply.<br>**VEN-F03.U3** As a founder in the cohort, I want sessions and mentor hours in my calendar |
 | Preconditions | Verified organization |
 | Trigger | The lead chooses "New programme" |

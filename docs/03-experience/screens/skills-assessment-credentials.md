@@ -34,7 +34,7 @@ flowchart LR
 | Analytics | `skill_added`, `skill_removed`, `remap_chosen` |
 | Features | SKL-F02, SKL-F05, SKL-F01 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | SKL-S01.skill_id | Skill | Skill picker | Yes | — | From the taxonomy, not yet listed | "You already have this skill" | "Propose this term" if not found |
 | SKL-S01.claimed_level | Your level | Radio with descriptors | Yes | — | 1 to 4 | "Choose the level that fits best" | Full descriptor text visible |
@@ -116,7 +116,7 @@ flowchart LR
 | Analytics | `endorsement_requested`, `endorsement_given`, `endorsement_accepted` |
 | Features | SKL-F04 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | SKL-S05.endorser_ids | Whom do you ask? | Person picker | Yes, ask | — | 1 to 5 connections | "Choose up to 5 people" | |
 | SKL-S05.skill_id | Skill | Select of own skills | Yes | From the page | Listed | "Choose a skill" | |
@@ -144,7 +144,7 @@ flowchart LR
 | Analytics | `role_profile_saved`, `requirement_suggested` |
 | Features | SKL-F06 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | SKL-S06.name | Role name | Text | Yes | — | 2 to 100 | "Enter a role name" | |
 | SKL-S06.description | Description | Text area | No | — | Up to 2,000 | — | |
@@ -189,7 +189,7 @@ flowchart LR
 | Accessibility | Relation loops described in words |
 | Features | SKL-F01 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | SKL-S08.change_type | Change | Select | Yes | Add | Nine types | — | |
 | SKL-S08.preferred_name | Name | Text per language | Yes, add and rename | — | 2 to 80, unique | "Another active skill already has this name" | English and Hindi |
@@ -275,7 +275,7 @@ flowchart LR
 | Analytics | `question_submitted` |
 | Features | ASM-F01 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | ASM-S02.type | Question type | Select | Yes | Single choice | Thirteen types | — | Fixed after saving |
 | ASM-S02.pool | Use | Radio | Yes | Private | Private, practice, validation | "This question was public, so it can't be used in exams" | |
@@ -290,7 +290,7 @@ flowchart LR
 | ASM-S02.starter_code | Starter code | Code editor | No | — | 256 KB | — | Per language |
 | ASM-S02.solution | Reference solution | Code editor | Code, SQL | — | Passes all tests within half the limit | "The solution fails test 4 (time limit)" | |
 | ASM-S02.tests | Tests | Row list | Code, SQL | 1 visible | 1 to 100 with category, weight, visible or hidden | "Add at least one hidden test" | |
-| ASM-S02.limits | Limits | Number fields | No | Contract defaults | Up to contract maximum | "The most is 10 seconds" | |
+| ASM-S02.limits | Validation and limits | Number fields | No | Contract defaults | Up to contract maximum | "The most is 10 seconds" | |
 | ASM-S02.dataset | Dataset | File | SQL | — | 16 MB | "The file is too large" | |
 | ASM-S02.written_alternative | Written alternative | Rich text | Spoken | — | 10 to 10,000 | "Add a written way to answer" | |
 | ASM-S02.skills | Skills and level | Skill picker | Yes | — | 1 to 5 | "Link at least one skill" | |
@@ -372,7 +372,7 @@ flowchart LR
 | Analytics | `test_published`, `test_trial_started` |
 | Features | ASM-F05 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | ASM-S06.purpose | What is it for? | Radio | Yes | By context | Allowed for the organization | — | Fixed after publishing |
 | ASM-S06.title | Title | Text | Yes | — | 5 to 120 | "Enter a title of at least 5 characters" | |
@@ -409,7 +409,7 @@ flowchart LR
 | Analytics | `test_assigned`, `result_released` |
 | Features | ASM-F05, ASM-F07 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | ASM-S07.people | People or group | Picker | Yes | — | Up to 500 people | "Choose at least one person" | Doubles joined |
 | ASM-S07.opens_at | Opens | Date and time | Yes | Now | Before closing | "Opening must be before closing" | Zone shown |
@@ -508,7 +508,7 @@ flowchart LR
 | Analytics | `answer_graded` |
 | Features | ASM-F07, ASM-F10 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | ASM-S12.criterion_points | Points per criterion | Number or level | Yes | — | 0 to maximum | "Criterion 3 needs a score" | |
 | ASM-S12.comment | Comment | Text area | Under 50% | — | Up to 4,000 | "Explain a score under half" | Seen by the person |
@@ -552,7 +552,7 @@ flowchart LR
 | Accessibility | Timeline is a table for screen readers |
 | Features | ASM-F09 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | ASM-S14.action | Decision | Radio | Yes | — | Ask, no action, clear, uphold, offer retake | "Choose a decision" | Uphold only after asking |
 | ASM-S14.points | Points relied on | Checkboxes | Ask, uphold | — | At least one | "Name what you rely on" | Plain-language text shown |
@@ -612,7 +612,7 @@ flowchart LR
 | Analytics | `mock_requested`, `mock_completed` |
 | Features | ASM-F11 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | ASM-S17.kind | Practise with | Radio | Yes | — | 3 values | "Choose a partner" | |
 | ASM-S17.topic | Topic or role | Combobox | Yes | From goal | Up to 120 | "Choose a topic" | |
@@ -709,7 +709,7 @@ flowchart LR
 | Accessibility | Highest care: tested with people who use the feature |
 | Features | ASM-F06 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | ASM-S22.kind | What would help? | Checkboxes | Yes | — | Eight kinds | "Choose at least one" | |
 | ASM-S22.scope | For | Radio | Yes | All tests | 2 values | — | |
@@ -733,7 +733,7 @@ flowchart LR
 | Small screen | Read and pause |
 | Features | ASM-F03 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | ASM-S23.language | Language | Text | Yes | — | 1 to 40 | "Enter a language" | |
 | ASM-S23.version | Version | Text | Yes | — | 1 to 40 | "Enter the exact version" | |
@@ -793,7 +793,7 @@ flowchart LR
 | Analytics | `credential_shared`, `credential_exported`, `share_stopped` |
 | Features | CRD-F01, CRD-F02, CRD-F07 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S02.printed_name | Name on the credential | Text | Before signing | Profile name | 1 to 160 | "Enter the name to print" | |
 | CRD-S02.share_note | Who is this link for? | Text | No | — | Up to 80 | — | Only the holder sees it |
@@ -818,7 +818,7 @@ flowchart LR
 | Analytics | `credential_added` with check result |
 | Features | CRD-F01, CRD-F07 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S03.file | File | File | File or link | — | PDF, PNG, JPEG 10 MB; badge file 1 MB | "Choose a PDF, PNG or JPEG up to 10 MB" | |
 | CRD-S03.url | Link | URL | File or link | — | `https` | "Enter a link that starts with https" | |
@@ -846,7 +846,7 @@ flowchart LR
 | Analytics | `template_published` |
 | Features | CRD-F02 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S04.kind | Kind | Radio | Yes | Certificate | 4 kinds | — | |
 | CRD-S04.title | Title | Text | Yes | — | 5 to 120 | "Enter a title of at least 5 characters" | |
@@ -876,7 +876,7 @@ flowchart LR
 | Analytics | `credentials_issued` with count class |
 | Features | CRD-F02 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S05.template_id | Template | Select | Yes | — | Published | "Choose a template" | |
 | CRD-S05.recipient | Person or email | Picker | One of | — | Valid address | "Enter a valid email" | |
@@ -900,7 +900,7 @@ flowchart LR
 | Analytics | `credential_status_changed` |
 | Features | CRD-F02, CRD-F06 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S06.action | Action | Radio | Yes | — | Correct, suspend, end suspension, revoke | "Choose an action" | |
 | CRD-S06.reason_class | Reason | Select | Yes | — | List of CRD-B08 | "Choose a reason" | |
@@ -945,7 +945,7 @@ flowchart LR
 | Analytics | `verification_requested`, `verification_route_changed` |
 | Features | CRD-F04 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S08.claim_id | Job or degree | Select | Yes | From the page | Organization, title and dates filled | "Add the dates to this job first" | |
 | CRD-S08.route | How | Radio | Yes | Organization | Routes open for this claim | "Choose a way" | |
@@ -972,7 +972,7 @@ flowchart LR
 | Analytics | `verification_answered` with outcome |
 | Features | CRD-F04 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S09.outcome | Your answer | Radio | Yes | — | Confirm, confirm with changes, not right, unable to answer | "Choose an answer" | |
 | CRD-S09.changed_fields | Correct values | Same as the claim | With changes | Claimed values | At least one changed | "Change at least one field" | Title or degree, dates |
@@ -997,7 +997,7 @@ flowchart LR
 | Accessibility | No account, no challenge puzzle |
 | Features | CRD-F04 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S10.answerer_name | Your name | Text | Yes | — | 2 to 160 | "Enter your name" | Kept in the audit record |
 | CRD-S10.answerer_role | Your role | Text | Yes | — | 2 to 80 | "Enter your role" | Shown to the person |
@@ -1020,7 +1020,7 @@ flowchart LR
 | Analytics | `identity_check_started`, `identity_check_ended` without the result |
 | Features | CRD-F05 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S11.country | Country of your document | Select | Yes | Account country | Open countries | "Choose a country" | |
 | CRD-S11.method | How | Radio | Yes | Automatic | Listed for the country | "Choose a way" | At least 2 document types |
@@ -1043,7 +1043,7 @@ flowchart LR
 | Analytics | `dispute_opened` |
 | Features | CRD-F06 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S12.wrong_part | What is wrong? | Radio | Yes | — | Name, dates, title, status, answer, not mine | "Choose what is wrong" | |
 | CRD-S12.statement | Tell us what is right | Text area | Yes | — | 30 to 3,000 | "Write at least 30 characters" | The issuer reads it |
@@ -1064,7 +1064,7 @@ flowchart LR
 | States | Late: "The platform is deciding this now." |
 | Features | CRD-F06 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S13.answer | Answer | Radio | Yes | — | Issuer: correct or refuse. Staff: corrected, upheld, rejected | "Choose an answer" | |
 | CRD-S13.corrected_fields | Corrected values | Name, dates, title | If correcting | Present | As CRD-S06 | "Change at least one field" | |
@@ -1086,7 +1086,7 @@ flowchart LR
 | Small screen | Not supported; states it |
 | Features | CRD-F04, CRD-F05, CRD-F06 |
 
-| ID | Label | Type | Req. | Default | Limits | Error message | Notes |
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
 | CRD-S14.decision | Decision | Radio | Yes | — | By item kind | "Choose a decision" | |
 | CRD-S14.source_checked | Where did you check the domain? | Text | Contact | — | 5 to 500 | "Name an independent source" | Not a source from the claimant |

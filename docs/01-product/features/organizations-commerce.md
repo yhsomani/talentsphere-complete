@@ -108,7 +108,7 @@ stateDiagram-v2
   pending --> accepted: creates the membership
   pending --> declined
   pending --> revoked
-  pending --> expired: 14 days
+  pending --> expired: 14 days, or 7 for an ownership transfer
 ```
 
 Membership:
@@ -168,6 +168,7 @@ stateDiagram-v2
   started --> waived
   assigned --> ended: person left
   started --> ended: person left
+  waiting_seat --> ended: person left
 ```
 
 Internal opportunity:
@@ -867,6 +868,7 @@ stateDiagram-v2
   processing --> succeeded
   processing --> failed
   failed --> processing: retried or other account
+  succeeded --> failed: partner reports failure
 ```
 
 ```mermaid
@@ -930,7 +932,7 @@ stateDiagram-v2
 | Preconditions | Staff session with step-up; tax category approved |
 | Trigger | "New product" or "New price"; opening `/pricing` |
 | Main flow | 1. Staff drafts a product: kind, name, what it grants, tax category, refund rule<br>2. Staff drafts a price: amount, currency, country group, billing period, start date, who it applies to<br>3. System shows a comparison with the current price and the number of affected subscribers<br>4. A second person approves<br>5. On the start date the new price becomes active and the old one is retired<br>6. The pricing page shows it |
-| Alternative flows | **Renewal at a new price:** existing subscribers keep the old price until they were told at least 30 days before (config) and the next period starts. **Withdraw:** a scheduled price can be withdrawn; an active one can only be replaced or retired. **Seller prices:** course and session prices are set by the seller in the owning domain and become prices of kind `seller` without staff approval, inside the limits set by finance |
+| Alternative flows | **Renewal at a new price:** existing subscribers keep the old price until they were told at least 30 days before (config) and the next period starts. **Withdraw:** a scheduled price can be withdrawn; an active one can only be replaced or retired. **Seller prices:** course, session, event ticket and paid community prices are set by the seller in the owning domain and become prices of kind `seller` without staff approval, inside the limits set by finance |
 | Result | Dated price versions; PAY-V03 when an entitlement definition changes |
 | Rules | PAY-B01, PAY-B02, PAY-B08, PAY-B34, PAY-B37 |
 | Input | Product, entitlement values, price fields |

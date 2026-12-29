@@ -743,7 +743,7 @@ PLT carries data and does not decide what it means. A domain asks PLT to notify,
 | ID | Rule | Reason or source of the value |
 | --- | --- | --- |
 | PLT-B01 | Only PLT-F01 sends a message to a person outside the app. A domain names type, recipient and subject, never a channel | One place for consent, timing and duplicates |
-| PLT-B02 | Categories `security` and `transaction` cannot be switched off. Every other category can be switched off for each channel. `marketing` is off until the person opts in | People control their attention; necessary notices still arrive |
+| PLT-B02 | Categories `security` and `transaction` cannot be switched off, except the part of a type that its row under "All notification types" marks as switchable. Every other category can be switched off for each channel. `marketing` is off until the person opts in | People control their attention; necessary notices still arrive |
 | PLT-B03 | Quiet hours are 21:00 to 08:00 in the person's time zone (config) and can be changed. They delay push, SMS and email, not the app. Security notices and an appointment that starts within 12 hours ignore them | Respect for rest |
 | PLT-B04 | One fact causes one message for each person and channel. Messages with the same collapse key within 15 minutes become one | No floods |
 | PLT-B05 | At most 5 push messages a day outside `security` and `transaction`, and at most 2 marketing emails in 30 days (config). The rest goes to the app and the digest | Frequency limit |
@@ -1009,7 +1009,7 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | ID | The system must |
 | --- | --- |
 | PLT-F01.R1 | Create an in-app item within 5 seconds of the event and hand a security message to a provider within 10 seconds (95th percentile targets) |
-| PLT-F01.R2 | Refuse to switch off `security` and `transaction`, and explain why beside the locked switch |
+| PLT-F01.R2 | Refuse to switch off `security` and `transaction`, except a part that a type's row marks as switchable, and explain why beside the locked switch |
 | PLT-F01.R3 | Hold messages in quiet hours and send them at the end, joined where possible, or drop them if expired |
 | PLT-F01.R4 | Send one message for one source event, recipient and channel, even when the event arrives several times |
 | PLT-F01.R5 | Check visibility of the subject at the moment of sending and drop the message if it is lost |
@@ -1150,7 +1150,7 @@ A domain states a fact and a recipient. PLT decides whether, when, where and in 
 | `held_fund_released` | PAY-V06 | Freelancer, client | App, email | No | transaction |
 | `held_fund_bank_dispute` | Call, PAY-F07, when a bank dispute opens or ends | Freelancer, client | App, email | No | transaction |
 | `report_received` | Call, TRS-F01 | Reporter | App, email if no account | No | transaction |
-| `report_decided` | Call, TRS-F02 | Reporter | App | No | transaction |
+| `report_decided` | Call, TRS-F02 | Reporter | App, email if no account | No | transaction |
 | `moderation_decision` | TRS-V01, and call for `warn` and `educate` | Person or organization affected | App, email | No | security |
 | `moderation_reversed` | TRS-V02 | Person or organization affected | App, email | No | security |
 | `appeal_update` | Call, TRS-F03 | Person who appealed | App, email | No | transaction |
@@ -1358,7 +1358,7 @@ The block content for each context is listed in the [information architecture](.
 | Learning package | ZIP in a supported standard | 500 MB | Runs only on the isolated content domain |
 | Captions | VTT, SRT | 2 MB | One track for each language |
 | Import | CSV, XLSX | 50 MB, 100,000 rows | Removed after 30 days |
-| Identity or verification document | PDF, JPEG, PNG | 10 MB | Class P4, own encryption key, never downloaded by staff, removed 30 days after the decision (config) |
+| Verification document (never a personal identity document, CRD-B15, CF-63) | PDF, JPEG, PNG | 10 MB | Class P4, own encryption key, never downloaded by staff, removed 30 days after the decision (config) |
 
 Storage limits (config): person 2 GB, instructor 100 GB, organization by plan, starting at 50 GB.
 
@@ -1394,7 +1394,7 @@ Storage limits (config): person 2 GB, instructor 100 GB, organization by plan, s
 | PLT-F06.R7 | Block publication of a video without the captions that PLT-B23 asks for, and say which video |
 | PLT-F06.R8 | Erase original, renditions, extracted text and caches within 24 hours of deletion, and files without a reference after 30 days |
 | PLT-F06.R9 | Show used and available storage and warn at 80% and 100% |
-| PLT-F06.R10 | after an upheld privacy report, replace the file in every application snapshot that holds it by "Removed for privacy", refuse to open it, and leave the application's stage unchanged (pending counsel confirmation) |
+| PLT-F06.R10 | After an upheld privacy report, replace the file in every application snapshot that holds it by "Removed for privacy", refuse to open it, and leave the application's stage unchanged (pending counsel confirmation) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
