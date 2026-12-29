@@ -382,7 +382,7 @@ The principal product invariant is that a person-controlled evidence record can 
 | DOM-ANA | Analytics and experimentation | Metric definition, experiment, governed aggregate and insight | Source record mutation or individual worth score |
 | DOM-AI | AI governance and execution | AI feature registry, model/prompt version, evaluation, invocation and human review artifact | Final high-impact decision or original source fact |
 
-This is a logical grouping. Physical ownership is set by the [domain architecture](#domain-architecture), where IDN owns consent records and PLT owns notification preferences.
+This is a logical grouping. Physical ownership is set by the [entity ownership register](#4-entity-ownership-register), where IDN owns consent records and PLT owns notification preferences.
 | DOM-PLT | Platform policy and operations | Platform configuration, audit policy, incident and release record | Customer business decision |
 | DOM-LOC | Localization and accessibility operations | Locale content, language quality, accessibility pattern and accommodation workflow | User's sensitive disability/health record except minimum approved data |
 

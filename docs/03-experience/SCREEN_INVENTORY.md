@@ -692,11 +692,11 @@ Merged from `GREENFIELD_SCREEN_DISCOVERY_REGISTER.md` on 2026-12-29; the status 
 **Document ID:** DOC-SCREEN-DISC-002  
 **Status:** OPEN — candidate screen discovery, not approved inventory  
 **Owner:** Principal UX Architecture  
-**Related:** [Current screen specifications](SCREEN_SPECIFICATIONS.md), [existing screen inventory](#talentsphere--complete-screen-inventory), [journey architecture](../01-product/ECOSYSTEM_JOURNEY_ARCHITECTURE.md)
+**Related:** [Current screen specifications](SCREEN_SPECIFICATIONS.md), the screen register above, [journey architecture](../01-product/ECOSYSTEM_JOURNEY_ARCHITECTURE.md)
 
 ### 1.1 Scope and method
 
-Existing screen specifications are retained as source context, not treated as a ceiling or proof that every greenfield journey is covered. This register identifies candidate screen families implied by the newly proposed ecosystem journeys.
+Existing screen specifications are retained as source context, not treated as a ceiling or proof that every greenfield journey is covered. This section identifies candidate screen families implied by the newly proposed ecosystem journeys.
 
 The identifiers use a temporary GSCR namespace. They are discovery IDs, not replacements for the canonical SCR namespace. They must be reconciled with the existing screen inventory before adoption. A candidate becomes canonical only when it has a stable purpose, distinct user task/state model, journey mapping, permission contract, screen specification, acceptance criteria and test scenarios.
 
@@ -797,4 +797,4 @@ For each overlay specify focus handling/restoration, Escape/outside-click behavi
 
 A screen is SPECIFIED only when all applicable fields in [Experience Navigation and Context](INFORMATION_ARCHITECTURE.md#16-experience-navigation-and-context-architecture-proposed) are complete and it is traceable to canonical journeys, actor/context/permission/purpose, requirement and business-rule IDs, data owner and external dependencies, per-control action IDs, acceptance criteria and tests, accessibility/localization evidence, and failure/denied/pending/recovery/terminal states.
 
-This register does not assert that all candidate surfaces are necessary, that the count is final, or that the existing screen corpus covers these journeys. Discovery and owner scope review determine the canonical inventory.
+This section does not assert that all candidate surfaces are necessary, that the count is final, or that the existing screen corpus covers these journeys. Discovery and owner scope review determine the canonical inventory.

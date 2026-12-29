@@ -490,7 +490,7 @@ Merged from `TRACEABILITY_AND_COVERAGE_FRAMEWORK.md` on 2026-12-29; the status l
 
 ### 9.1 Purpose
 
-Establish a traceability method that links users and outcomes to implementation-independent product requirements and their verification. This file does not replace existing canonical feature matrices or declare coverage counts. It defines the additional relationships needed to make the greenfield blueprint auditable.
+Establish a traceability method that links users and outcomes to implementation-independent product requirements and their verification. This section does not replace existing canonical feature matrices or declare coverage counts. It defines the additional relationships needed to make the greenfield blueprint auditable.
 
 ### 9.2 Required traceability chain
 

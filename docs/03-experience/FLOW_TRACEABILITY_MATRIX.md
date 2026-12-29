@@ -1,6 +1,6 @@
 # TalentSphere — UX Flow Traceability Matrix
 
-**Status:** Generated documentation crosswalk · DRAFT, not a requirements approval.  
+**Status:** Generated documentation crosswalk · DRAFT, not a requirements approval. This line and the authority line below cover sections 1–6; section 7 is maintained by hand and carries its own status.  
 **Authority:** [Requirements Traceability](../05-project-management/REQUIREMENTS_TRACEABILITY.md) owns objectives, stakeholder requirements, functional requirement ranges, acceptance criteria/tests, entities, operations, integrations and tasks. [Screen Inventory](SCREEN_INVENTORY.md) owns the screen-to-feature index. [User Journeys](../01-product/USER_JOURNEYS.md) and [BRD](../01-product/BRD.md) own journey/process narrative. This file adds the flow-diagram relationship without copying their content.
 
 ## 1. Coverage counts

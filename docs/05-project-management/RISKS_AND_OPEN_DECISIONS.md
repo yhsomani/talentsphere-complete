@@ -88,6 +88,17 @@ Legal entries here are planning notes, not legal advice or compliance findings. 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | RSK-35 | Numeric NFR targets are treated as approved service objectives without explicit ratification | The greenfield blueprint contains detailed numeric thresholds (including NFR-PERF-01–22, NFR-SCAL-01–07, NFR-REL-01–08, NFR-AVL-01–06 and NFR-REC-01–06) before real workload, team capacity, budget and service ownership are measured and approved | Overbuilt or underbuilt capacity, release gates that cannot be met, or misleading external service commitments | Medium | High | Treat values as proposed product targets; approve a release-specific workload profile, target set, capacity, cost and operating cover under OD-44; validate assumptions in NFR §16; do not describe targets as measured SLOs or contractual SLAs | A plan, vendor quote, sales claim or customer contract cites an NFR target as an approved SLO/SLA without a recorded decision | Owner and CTO, with Finance |
 
+### 2.9 Elevated risks from owner scope decisions
+
+Merged from `RISK_REGISTER.md` on 2026-12-29; the status lines below apply to this section only.
+
+Canonical summary of elevated governance risks. Formal owner decisions are recorded only in the [Decision Register](../00-governance/DECISION_REGISTER.md).
+
+Recorded on `2026-12-25`:
+
+- **R-SCOPE-01 (`OD-A01`):** Keeping `R1`–`R5` as committed scope increases maintenance, staffing, and coordination risk across 22 domains and 214 features. *Mitigation:* Enforce domain/surface tiering in documentation and gate each release on verifiable evidence.
+- **R-WEDGE-01 (`OD-A02`):** Broad Indian final-year student + startup launch without a concierge evidence bundle increases cold-start and thin-liquidity churn risk. *Mitigation:* Track employer response rates and candidate conversion weekly; trigger pivot if `AS-B01` fails.
+
 ## 3. Dependency register
 
 | ID | Dependency | Needed for | Needed before | If it is late or fails | Owner role |
@@ -113,17 +124,6 @@ Legal entries here are planning notes, not legal advice or compliance findings. 
 | DPN-19 | Connections to hiring, HR and identity systems | INT-48, INT-51, INT-53 | R4 | Files exchanged by hand | Chief Technology Officer |
 | DPN-20 | Lawful arrangement for held money | FRL-F05, PAY-F07 | R5 build | No protected payment, therefore no freelance contracts | Head of Finance |
 | DPN-21 | Local counsel, tax, payment and moderation for each country | INI-22 | Opening in that country | The country stays closed | Founder |
-
-### 2.9 Elevated risks from owner scope decisions
-
-Merged from `RISK_REGISTER.md` on 2026-12-29; the status lines below apply to this section only.
-
-Canonical summary of elevated governance risks. The complete current risk, dependency, decision, and conflict register is [Risks and Open Decisions](#2-risk-register). Formal owner decisions are recorded only in the [Decision Register](../00-governance/DECISION_REGISTER.md).
-
-#### 2.9.1 Elevated Risks from Owner Scope Decisions (`2026-12-25`)
-
-- **R-SCOPE-01 (`OD-A01`):** Keeping `R1`–`R5` as committed scope increases maintenance, staffing, and coordination risk across 22 domains and 214 features. *Mitigation:* Enforce domain/surface tiering in documentation and gate each release on verifiable evidence.
-- **R-WEDGE-01 (`OD-A02`):** Broad Indian final-year student + startup launch without a concierge evidence bundle increases cold-start and thin-liquidity churn risk. *Mitigation:* Track employer response rates and candidate conversion weekly; trigger pivot if `AS-B01` fails.
 
 ## 4. Open decisions
 

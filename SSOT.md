@@ -55,7 +55,6 @@ The Spec Kit platform specification is a cross-domain layer. The canonical docum
 | --- | --- |
 | [Documentation entry point](docs/README.md) | Deterministic reading order and architecture of the documentation ecosystem; no product authority |
 | [Decision register](docs/00-governance/DECISION_REGISTER.md) | Recorded owner and counsel decisions (`OD-A*`) |
-| [Risk register](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md#29-elevated-risks-from-owner-scope-decisions) | Top-level governance risks and mitigations |
 | [Values register](docs/00-governance/VALUES_REGISTER.md) | Thresholds, limits and safety values that several documents use, each with its status |
 | [Documentation governance](docs/governance/GOVERNANCE.md) | Authority, deduplication, change control and hand-authoring rules |
 | [Document registry](docs/00-governance/DOCUMENT_REGISTRY.md) | Canonical document owner, authority, status, update trigger and compatibility lifecycle |
@@ -114,7 +113,7 @@ The Spec Kit platform specification is a cross-domain layer. The canonical docum
 | --- | --- |
 | [Roadmap](docs/05-project-management/IMPLEMENTATION_ROADMAP.md) | Initiatives, order, exit conditions; tasks in nine [backlog](docs/05-project-management/backlog/) files |
 | [Traceability](docs/05-project-management/REQUIREMENTS_TRACEABILITY.md) | Links from objective to task for every feature |
-| [Risks and open decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md) | Risks, assumptions to test, questions only the owner, counsel or finance can answer |
+| [Risks and open decisions](docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md) | Risks and top-level mitigations, assumptions to test, questions only the owner, counsel or finance can answer |
 | [Glossary](docs/GLOSSARY.md) | The meaning of terms |
 
 ## How to read it
