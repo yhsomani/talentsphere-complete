@@ -805,7 +805,25 @@ Official source links:
 6. Partner and integration feasibility research.
 7. Longitudinal evidence of whether proof changes hiring or career outcomes.
 8. Independent validation of assessment reliability, fairness and accessibility.
+9. Cost and time to produce and verify an evidence bundle repeatedly.
+10. Which entry segment and role, location and employer cluster gives enough supply and demand.
+11. Which learning and assessment mechanisms give credible proof without excluding people with less time, equipment or bandwidth.
+12. Which data-processing, recruitment, education, payment and platform rules apply at each release.
 
 ### 13.6 Confidence statement
 
 **Confidence: Medium for the broad competitive categories; low-to-medium for comparative product quality and commercial conclusions.** The scan uses current official product pages but does not use products, interview customers, measure market shares or independently verify vendor outcome claims.
+
+### 13.7 Rules for new external claims
+
+Every external claim added to the [BRD](BRD.md) or this document carries:
+
+- a primary source where one exists, with its owner and publication or effective date;
+- the date it was retrieved and checked;
+- the exact population, geography, period and unit;
+- the method and calculation for any derived market or money figure;
+- confidence, limitations and any contrary evidence;
+- a named owner who rechecks it.
+
+Vendor marketing, search snippets, secondary summaries and community posts may be leads, never the
+only evidence for a business, legal or security claim that matters.

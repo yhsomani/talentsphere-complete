@@ -377,7 +377,7 @@ Merged from `DATA_INTEROPERABILITY_AND_PRIVACY_BLUEPRINT.md` on 2026-12-29; the 
 **Document ID:** DOC-DATA-BLUEPRINT-001  
 **Status:** PROPOSED — conceptual and policy-level design  
 **Owner:** Data Architecture + Privacy  
-**Related:** [Logical Product Architecture](DOMAIN_ARCHITECTURE.md#9-logical-product-architecture-proposed), [Conceptual Data Model](../../specs/001-talent-sphere-platform/data-model.md)
+**Related:** [Logical Product Architecture](DOMAIN_ARCHITECTURE.md#9-logical-product-architecture-proposed), [Data dictionary](DATA_DICTIONARY.md)
 
 ### 19.1 Data design principles
 

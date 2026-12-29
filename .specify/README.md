@@ -16,17 +16,9 @@ TalentSphere uses [GitHub Spec Kit](https://github.com/github/spec-kit) and its 
     └── checklist-template.md
 
 specs/
-└── 001-talent-sphere-platform/
-    ├── spec.md
-    ├── plan.md
-    ├── tasks.md
-    ├── research.md
-    ├── data-model.md
-    ├── quickstart.md
-    ├── contracts/
-    │   └── README.md
-    └── checklists/
-        └── requirements.md
+├── 001-talent-sphere-platform/
+│   └── spec.md
+└── 002-greenfield-ecosystem-blueprint/   (proposal, not accepted)
 ```
 
 ## Authority boundary
@@ -68,6 +60,16 @@ For each bounded feature, run the commands separately and review each artifact b
 ```
 
 The exact invocation syntax depends on the selected integration. GitHub Copilot's skills mode commonly uses `/speckit-*`; other agents may use a different prefix. Consult the [official command reference](https://github.github.io/spec-kit/reference/agentic-sdd.html).
+
+A feature folder may add its own contract file only when it has a lasting consumer and a clear owner, and the canonical owner document links to it. One contract is never kept in two places.
+
+### Status words
+
+- **Draft:** content exists but has not passed review.
+- **Needs clarification:** material behaviour or a decision is unknown.
+- **Ready for plan:** requirements are testable enough to design.
+- **Approved:** the named decision-maker accepted the stated scope.
+- **Implemented, verified, released:** each needs its own implementation, test or deployment evidence; no specification grants them.
 
 ## TalentSphere-specific operating rules
 

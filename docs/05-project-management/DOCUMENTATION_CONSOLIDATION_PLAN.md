@@ -42,8 +42,8 @@ The owner asked the agent to decide where possible. Each can be reversed.
 | 3 | Write the six [core maps](../core/PRODUCT.md) | Done |
 | 4 | Split each `SPEC.md`: shared rules stay, one file per feature in `spec/` | Done |
 | 5 | Retire the repeated parts of `FLOWS.md` after keeping every branch that the screen text does not state | Done |
-| 6 | Fold unique items from `specs/` into their owners, then remove the old planning files | Waits for the owner: `specs/` is named in SSOT.md as an owner |
-| 7 | Generate the screen inventory and traceability tables by script | Waits for the owner decision on generated indexes (`OD-A11`) |
+| 6 | Fold unique items from `specs/` into their owners, then remove the old planning files | Done |
+| 7 | Generate the screen inventory and traceability tables by script | Next |
 
 ## 5. Open findings
 
