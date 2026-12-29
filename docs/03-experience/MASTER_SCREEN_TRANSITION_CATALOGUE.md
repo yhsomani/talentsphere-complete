@@ -1740,7 +1740,7 @@ Shared facts for the assessment contracts: the server sets the deadline (ASM-F06
 | System behaviour | Each read of P3 or P4 data is logged with the ticket reference (TRS-F06.R7); the audit entry is written in the same transaction as any change (TRS-F06.R1) |
 | Success | TRS-S12 with actions allowed by policy |
 | Failure and recovery | No grant: only ticket-safe fields return and the attempt is logged (TRS-F05.A1). Name-only search: refused with the second detail needed (TRS-F08.A5). No result: "No account matches. Check the spelling or use the account ID." |
-| Back, deep link, session | Staff sessions end after 30 minutes without activity and after 8 hours (TRS-F06.R8) |
+| Back, deep link, session | Staff sessions end after 15 minutes without activity and after 8 hours (TRS-F06.R8) |
 | Requirements and tests | TRS-F05.R2, A1/T1; TRS-F06.R1, R7, R8; TRS-F08.R1, R7; TRS-F08.A5/T5, A6/T6 |
 
 ### 5.3 Learning and organization path contracts

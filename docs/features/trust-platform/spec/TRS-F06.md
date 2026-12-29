@@ -32,7 +32,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | TRS-F06.R5 | Refuse an approval by the requester, by a person without the listed role, after 24 hours, or when the target has changed |
 | TRS-F06.R6 | Run an approved action exactly once |
 | TRS-F06.R7 | Log each read of P3 or P4 personal data by staff, with ticket or case reference |
-| TRS-F06.R8 | End staff sessions after 30 minutes without activity and after 8 hours in all cases (config) |
+| TRS-F06.R8 | End staff sessions after 15 minutes without activity and after 8 hours in all cases (config) |
 | TRS-F06.R9 | Let an organization's owners read the audit entries about their own organization for 24 months, with staff shown only as "Platform staff" |
 
 | ID | Given / When / Then | Test ID | Test level |

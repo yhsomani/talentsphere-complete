@@ -189,7 +189,7 @@ flowchart TD
 | ORG-S07.domain | Domain | Text | To add one | Empty | Domain name | Enter a domain such as example.com | — |
 | ORG-S07.domain_code | Code from the email | Digits | For the mailbox way | Empty | 6 digits | That code is not right | Not stored |
 | ORG-S07.require_second_factor | Everyone needs a second factor | Switch | — | Off; always on for owners and billing | — | — | — |
-| ORG-S07.session_max_hours | Sign in again after | Number, hours | Yes | 12 | 1–24 | Enter 1 to 24 | — |
+| ORG-S07.session_max_hours | Sign in again after | Number, hours | Yes | 12 | 1–12 | Enter 1 to 12 | — |
 | ORG-S07.allowed_email_domains | Only these email domains (optional) | List | No | Empty | Up to 20 | Enter a domain such as example.com | Applies to new invitations |
 | ORG-S07.reapply_wait_days | Waiting time before applying again | Number, days | Yes | 0 | 0–180 (JOB-B14) | Enter 0 to 180 | Shown on posts |
 | ORG-S07.offer_approvers_min | People who approve an offer | Number | Yes | 1 | 1–5 | Enter 1 to 5 | — |
