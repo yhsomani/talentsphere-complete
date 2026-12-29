@@ -165,7 +165,7 @@ The product should provide distinct but connected surfaces:
 7. Restricted platform operations console.
 8. Partner/developer integration surface.
 
-Navigation must make the acting context, organization, scope and permissions visible. Switching context is explicit and must not merge privileges. The screen universe is derived from journeys, not from the current screen count. The experience contract is in [EXPERIENCE_NAVIGATION_AND_CONTEXT.md](../../docs/03-experience/EXPERIENCE_NAVIGATION_AND_CONTEXT.md).
+Navigation must make the acting context, organization, scope and permissions visible. Switching context is explicit and must not merge privileges. The screen universe is derived from journeys, not from the current screen count. The experience contract is in [Information Architecture, experience and context section](../../docs/03-experience/INFORMATION_ARCHITECTURE.md#16-experience-navigation-and-context-architecture-proposed).
 
 ## 9. Critical end-to-end lifecycle coverage
 
