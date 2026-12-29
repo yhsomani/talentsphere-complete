@@ -2,6 +2,10 @@
 
 Start with the [documentation entry point](README.md) for the deterministic reading order and architecture. [SSOT.md](../SSOT.md) owns product intent, precedence and the subject-owner map. This page is the complete navigation index; it does not own document status. The [Document Registry](00-governance/DOCUMENT_REGISTRY.md) owns document authority class, lifecycle, ownership and update triggers.
 
+## Core maps
+
+Start with the map for your task: [Product](core/PRODUCT.md), [Requirements](core/REQUIREMENTS.md), [Experience](core/EXPERIENCE.md), [Architecture](core/ARCHITECTURE.md), [Quality](core/QUALITY.md), [Roadmap](core/ROADMAP.md).
+
 ## Blueprint
 
 | Area | Documents |
