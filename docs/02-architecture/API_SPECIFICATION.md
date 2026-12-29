@@ -110,7 +110,7 @@ Limits are configuration. The values are starting assumptions to be tuned with r
 
 | Class | Applies to | Starting limit |
 | --- | --- | --- |
-| RL-AUTH | Sign-in, codes, recovery | 10 per minute per IP address and 5 per 15 minutes per account |
+| RL-AUTH | Sign-in, codes, recovery | 10 per minute per IP address and 5 failed password or code proofs per 15 minutes per account; a valid passkey is never blocked |
 | RL-READ | Reads | 300 per minute per person, 60 per minute per IP address for public reads |
 | RL-WRITE | Ordinary writes | 60 per minute per person |
 | RL-SEARCH | Search and suggestions | 60 per minute per person |

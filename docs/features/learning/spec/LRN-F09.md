@@ -27,7 +27,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | --- | --- |
 | LRN-F09.R1 | Compute presence as joined time within the held time, merged over devices and reconnects, and mark `attended` from 75% (config) |
 | LRN-F09.R2 | Show planned recording on the session page, in the reminder and in the lobby, with the choice to join unrecorded |
-| LRN-F09.R3 | Refuse to start a recording that was not announced or while a participant is under 18 |
+| LRN-F09.R3 | Refuse to start a recording that was not announced or while a participant is under 18, and stop a running recording before a person under 18 is admitted |
 | LRN-F09.R4 | Publish a recording only when captions exist and the host has confirmed them; target 48 hours (config) after the end |
 | LRN-F09.R5 | Let the host correct attendance with a reason for 7 days (config) and let a learner ask for a correction |
 | LRN-F09.R6 | Delete recordings and chat files 90 days (config) after the cohort ends, or after the session if it has no cohort, and show that date beside them |

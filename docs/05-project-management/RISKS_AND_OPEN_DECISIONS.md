@@ -206,12 +206,8 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 
 | ID | Conflict or gap | Where | Decides |
 | --- | --- | --- | --- |
-| CF-05 | Which roles must use a second factor Note: CTL-02 was aligned to IDN-B10 on 2026-12-29, adding guardians and holders of an active payout account, before this was decided; confirm or restore | CTL-02 and NFR-SEC-05; IDN-B10 | Owner with security lead |
-| CF-06 | The sign-in limit counts passkey attempts, or never blocks passkeys | Rate class RL-AUTH; IDN-F02.R3 | Security lead |
-| CF-07 | Private file link: 5 minutes, or 15 for exports | PLT-B21; IDN-P56 | Security lead |
 | CF-08 | Hidden data is removed from images only, or also from documents and video | System architecture §12; PLT-B22 | Security lead |
 | CF-09 | The converter has no network, or a route to two buckets | CTL-15; system architecture §12 | Architect |
-| CF-10 | An infected file is removed (no time stated), or erased after 24 hours | Security §8.5; PLT-F06 | Security lead |
 | CF-11 | Permissions may be 60 seconds old, or a change must apply sooner: at the next request, or within 5 seconds on cached decisions | System architecture §11 and §24; access control; NFR-SEC-04 | Architect |
 | CF-12 | Retries inside a request: once, or at most 3 | System architecture §23; engineering standards §4 | Architect |
 | CF-13 | A 15-second whole request against a 30-second AI answer and the rule that a limit is shorter than the caller's | System architecture §23; engineering standards §4 | Architect |
@@ -232,7 +228,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-29 | Learning packages run active content on an isolated content domain that no architecture or control defines, while the file domain runs no script | PLT-F06; CTL-64 | Architect |
 | CF-30 | An unsubscribe link stops working after 90 days, while every marketing message needs a working unsubscribe | PLT-P05; launch list | Owner with counsel |
 | CF-31 | Consent is required by channel for marketing and separately for model training, but the record holds one marketing purpose and only external training | Security §8.15; GEN-B57; IDN-E10 | Product owner with counsel |
-| CF-32 | A person with only a password or code cannot add a first second factor, export or delete the account, because each needs step-up | IDN-B09, IDN-P16; IDN-S04 | Product owner with security lead |
 | CF-33 | A candidate can ask for a review of a rejection on JOB-S06, but no candidate operation sends the request | JOB-S06; REC-P30 | Product owner |
 | CF-34 | A guardian is offered export and deletion for a child, but the only operation acts on the caller's own account | IDN-S18; IDN-P54 | Product owner with counsel |
 | CF-35 | An approver or hiring manager with a tie to a candidate may not decide, but has no way to declare the tie | REC-B15; REC-S08 | Product owner |
@@ -275,12 +270,8 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-94 | No result is defined when both parties stay silent until the payment partner's holding limit. Proposal, not approved: staff decide | FRL feature specification | Owner with finance |
 | CF-95 | A booking by request made under 24 hours ahead expires at once. Proposal, not approved: refuse such requests | MNT feature specification | Product owner |
 | CF-96 | Mentoring money is released after 3 days, the same as the 72-hour window to report a problem. Proposal, not approved: release after the window closes | MNT feature specification | Product owner with finance |
-| CF-97 | The 72-hour limit on an automatic hold could expose child-safety or intimate-image content again. Proposal, not approved: add an exception | TRS-B01 | Owner with child-safety lead |
 | CF-98 | Two access-grant life cycles differ, including emergency approval, ticket confirmation and co-browsing. Proposal, not approved: access control governs | Trust feature specification; access control; trust data model | Security lead |
-| CF-99 | A rollback may be approved after the fact, while TRS-B20 requires approval for every change. Proposal, not approved: state the exception in TRS-B20 | TRS-B20 | Product owner |
-| CF-100 | Two contact codes may give immediate account recovery without the waiting time. Proposal, not approved: require one proof that is not a contact | IDN-F04 | Security lead |
 | CF-101 | The audiences for people under 18 differ between documents, and "connections" cannot be used. Proposal, not approved: use the access control set | PRO-B04; SOC-B29; access control; data dictionary | Owner with child-safety lead |
-| CF-102 | "Open to work" shown to all signed-in people lets the person's employer see it, and recruiter consent does not cover that audience. Proposal, not approved: remove that audience | PRO feature specification | Product owner with counsel |
 | CF-103 | Pay expectation is shown to recruiters in one place and never returned in another. Proposal, not approved: state that the second rule covers search only | IDN-F and JOB feature specifications | Product owner |
 | CF-104 | A deletion blocked by an open payout, dispute or hold can exceed the 30-day erasure limit. Proposal, not approved: erase the rest by day 30 | IDN-F08; TRS-F07; NFR-PRIV-03 | Counsel |
 | CF-105 | Deletion is carried out at day 30 in one rule and only scheduled then, with 14 days of grace, in another. Proposal, not approved: erase at day 30 | Identity feature specification | Product owner with counsel |
@@ -288,7 +279,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-107 | Using accepted-offer pay for pay insights needs a consent purpose that does not exist. Proposal, not approved: add the purpose | JOB feature specification; IDN-E10 | Product owner with counsel |
 | CF-108 | An application lapses after 30 days even with a live offer or a booked interview. Proposal, not approved: exclude those | JOB feature specification | Product owner |
 | CF-109 | Search orders results by the number of required skills, against the rule of no merit order. Proposal, not approved: remove that order | JOB feature specification; REC-B03 | Product owner |
-| CF-110 | No rule covers a minor who joins a session that is already being recorded. Proposal, not approved: stop recording | LRN feature specification | Owner with child-safety lead |
 | CF-111 | No retention or owner duties are set for the archive of a community without an owner. Proposal, not approved: set both | COM-B04 | Product owner with counsel |
 | CF-112 | Booking needs an adult mentee, while MNT-B19 allows minors in programmes. Proposal, not approved: add the programme exception once the under-18 gates pass | MNT-B19; MNT feature specification | Owner with child-safety lead |
 | CF-113 | No grading deadline applies when two reviews disagree. Proposal, not approved: reuse the two 7-day limits | LRN feature specification | Product owner |
@@ -309,11 +299,7 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-129 | Audience values differ between access control, the data model, the API and INT-03. Proposal, not approved: use the access control set | Access control; data dictionary; INT-03 | Architect |
 | CF-130 | A report may carry at most 20 messages in one place and 50 in another. Proposal, not approved: 20 | TRS-P01; MSG-B13; MSG-S07 | Product owner |
 | CF-131 | The path /v1/me/connections is used by two domains. Proposal, not approved: rename the platform one | API specification | Architect |
-| CF-132 | Signed links last 5 minutes by rule, 15 minutes for resumes and 4 hours for course media (beyond CF-07). Proposal, not approved: name the exceptions | Security specification; identity and learning API | Security lead |
-| CF-133 | Export links are valid for 7 days in one place and 24 hours in others. Proposal, not approved: 7 days is the maximum | Security specification; API specifications | Security lead |
 | CF-134 | A room token lasts 2 minutes or 10 minutes. Proposal, not approved: allow a shorter time for each domain | Learning API; PLT-F11.R6; system architecture | Architect |
-| CF-135 | A cached public profile may show older content for 60 seconds, while narrowing takes effect at once. Proposal, not approved: no edge cache for profiles | System architecture; PRO-B09 | Security lead with architect |
-| CF-136 | The block on retrying the age check has no mechanism. Proposal, not approved: a signed marker in the browser | Security specification; IDN-P02 | Security lead |
 | CF-137 | Some staff actions are served on the public host. Proposal, not approved: staff host only | Security specification | Security lead |
 | CF-138 | A self-arranged supervisor has no way to confirm with a placement link. Proposal, not approved: a single-use confirmation operation | Campus API | Architect |
 | CF-139 | The operation that excuses an absence names no round. Proposal, not approved: add the round | Campus API | Architect |
@@ -322,7 +308,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-142 | Community moderation records, course appeals and licence claims have nowhere to be stored. Proposal, not approved: extend the entities | Trust and skills data dictionaries | Architect |
 | CF-143 | The search freshness alert is 5 minutes against a target of 60 seconds. Proposal, not approved: keep it and label it as the alert threshold | Observability; NFR-PERF-08 | Architect |
 | CF-144 | Switches meant to be permanent meet a 180-day flag expiry. Proposal, not approved: renew each time | Deployment and operations; TRS-B21 | Product owner |
-| CF-145 | Emergency accounts are reviewed the next day, while CF-66 set two people, 30 minutes and 2 days. Proposal, not approved: CF-66 covers them | Deployment and operations; CF-66 | Security lead |
 | CF-146 | AI use cases have no risk tier, and the AI governance file is not in the Document Registry. Proposal, not approved: assign tiers and register the file | AI governance; Document Registry | Owner |
 | CF-147 | An R0 task depends on TRS-F08, which is an R1 feature. Proposal, not approved: move account joining to R1 | Identity backlog; TRS-F08 | Product owner |
 | CF-148 | The roadmap starts from an empty start although a codebase exists. Proposal, not approved: say that the plan is greenfield by intent | Implementation roadmap; system architecture | Owner |
@@ -340,9 +325,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-160 | The private list of adjustment needs has no data entity. Proposal, not approved: drop it for now | Accessibility; data dictionary | Product owner |
 | CF-161 | A restricted employer's drives "continue as agreed", while running applications are paused. Proposal, not approved: say that applications are paused | Campus screens; TRS-B26 | Product owner |
 | CF-162 | The promised staff check, when nobody else can decide, has no action or trigger. Proposal, not approved: refer automatically | CAM-S18; CAM-B30 | Product owner |
-| CF-163 | A staff role may end after 12 months on the screen and 6 months in access control. Proposal, not approved: 6 months | Trust screens; access control | Security lead |
-| CF-164 | People Admin can approve an offer above the band without permission to see pay. Proposal, not approved: require that permission to approve | Jobs screens; access control | Security lead |
-| CF-165 | The mentor search needs age 18 but is listed as a public page. Proposal, not approved: remove it from public pages until a safeguarding decision | Information architecture; MNT screens | Owner with child-safety lead |
 | CF-166 | The time zone is edited on two screens. Proposal, not approved: platform settings owns it | IDN-S09; PLT-S22 | UX lead |
 | CF-167 | Learning paths and academic programmes use one address. Proposal, not approved: one list with a type filter | LRN-S12; screen specifications | UX lead |
 | CF-168 | No rule says where other participants go after a meeting. Proposal, not approved: back to the page they came from | PLT-S21 | UX lead |

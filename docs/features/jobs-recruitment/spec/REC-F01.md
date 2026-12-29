@@ -10,7 +10,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Preconditions | Organization policy "Approval before posting" is on; units exist |
 | Trigger | "New requisition", or a leaver replaced |
 | Main flow | 1. The manager enters role, unit, openings, reason, pay band, target date and team.<br>2. They submit; the approval chain is shown with names.<br>3. Approvers decide in order.<br>4. After the last approval the recruiter creates the post from it.<br>5. The requisition fills when accepted offers equal openings |
-| Alternative flows | Sent back: returns to draft with the question.<br>Refused: ends with the reason and can be copied.<br>Approver absent: a delegate under IDN-F06, or a reminder after 3 working days and the next level after 7 (config).<br>Post above the approved band: new approval of the difference |
+| Alternative flows | Sent back: returns to draft with the question.<br>Refused: ends with the reason and can be copied.<br>Approver absent: a delegate under IDN-F06, or a reminder after 3 working days and the next level after 7 (config).<br>Post above the approved band: new approval of the difference, by an approver who has permission to see pay |
 | Result | An approved need that limits openings and pay of post and offers |
 | Rules | REC-B01, REC-B15 |
 | Input | Form REC-S02 |

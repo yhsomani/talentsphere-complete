@@ -28,7 +28,7 @@ Recovery is slow on purpose when proof is thin. A proof is one of: control of a 
 | ID | The system must |
 | --- | --- |
 | IDN-F04.R1 | Give the same answer whether or not the contact matches an account |
-| IDN-F04.R2 | Allow recovery at once only with two proofs of different kinds |
+| IDN-F04.R2 | Allow recovery at once only with two proofs of different kinds, at least one of which is not a contact |
 | IDN-F04.R3 | With one proof, wait 72 hours, or 7 days for an `org_owner` or a person with an active payout account |
 | IDN-F04.R4 | Notify every proved contact at the start, midway and at the end of a wait, each time with a one-step cancel link |
 | IDN-F04.R5 | End all sessions and remove the password and any factor the person marks as lost when recovery completes |

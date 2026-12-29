@@ -28,7 +28,7 @@ Each environment has its own cloud account, network, keys, database, provider ac
 
 - No permanent administrator access. A person asks for a role with a reason and a ticket, a second person approves, and the access ends after at most 4 hours (config). Every command is logged.
 - Read access to the production database follows the same path, uses a read-only role and is limited by the staff access rules of TRS-F06.
-- Two sealed emergency accounts with hardware keys exist. Use triggers an alert and a review the next working day. They are tested every quarter.
+- Two sealed emergency accounts with hardware keys exist. Use needs two people, lasts 30 minutes, raises an alert and is reviewed within 2 working days (CF-66, access control). They are tested every quarter.
 - A manual change made during an incident is written into the infrastructure code within one working day. A daily comparison reports any difference between code and reality.
 
 ## 3. Infrastructure as code

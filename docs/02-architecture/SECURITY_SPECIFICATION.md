@@ -322,7 +322,7 @@ Access control is a file of its own. Two rules matter most here. An operation wi
 
 The upload path is described in the [system architecture](SYSTEM_ARCHITECTURE.md#12-files-and-media). Added requirements:
 
-- Until a file is clean, only its owner sees it, as "Being checked". An infected file is removed, the person is told, and the event reaches `staff_security`.
+- Until a file is clean, only its owner sees it, as "Being checked". An infected file is removed at once, the person is told, and the event reaches `staff_security`.
 - Document previews are images and text made by the converter. The original is opened by the receiver only on purpose, as a download.
 - Identity documents go straight to the identity provider and the platform never stores one (CRD-B15). In the manual way the document is shown live in a video call with the provider and is not uploaded, copied or recorded. No file purpose accepts an identity document (pending counsel confirmation).
 
