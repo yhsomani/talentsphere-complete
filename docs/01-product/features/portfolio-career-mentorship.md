@@ -569,6 +569,8 @@ stateDiagram-v2
 
 ### CAR-F01 Career goals
 
+> **Proposed, not approved:** GAP-520 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let a person state a direction, or state that they have none yet, and get useful help either way. |
@@ -697,6 +699,8 @@ stateDiagram-v2
 
 ### CAR-F04 Career path explorer
 
+> **Proposed, not approved:** GAP-495 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Show routes other people took, or that editors describe, without claiming to predict. |
@@ -772,6 +776,8 @@ stateDiagram-v2
 | CAR-F05.A5 | Given any readiness result, also one with every line `needs_work`, when the view opens, then the sentence that the person may apply at any time is shown | CAR-F05.T5 | UI |
 
 ### CAR-F06 Interview preparation
+
+> **Proposed, not approved:** GAP-522 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1074,6 +1080,8 @@ stateDiagram-v2
 
 ### MNT-F01 Mentor profile and onboarding
 
+> **Proposed, not approved:** GAP-501 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let a suitable person become bookable with clear limits, and keep others out with a reason. |
@@ -1153,6 +1161,8 @@ stateDiagram-v2
 | MNT-F02.A4 | Given 20,000 mentors and three filters, when searched, then the target in MNT-F02.R5 is met. | MNT-F02.T4 | performance |
 
 ### MNT-F03 Availability and booking
+
+> **Proposed, not approved:** GAP-506, GAP-513 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |

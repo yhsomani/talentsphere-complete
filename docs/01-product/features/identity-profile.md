@@ -266,6 +266,8 @@ The age question comes first because the platform then holds no contact detail o
 
 ### IDN-F03 Account security
 
+> **Proposed, not approved:** GAP-448, GAP-453 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Make a stolen password insufficient, ask for fresh proof before harmful actions, and tell the owner when something unusual happens |
@@ -359,6 +361,8 @@ Recovery is slow on purpose when proof is thin. A proof is one of: control of a 
 
 ### IDN-F05 Capabilities and context switching
 
+> **Proposed, not approved:** GAP-455 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 A capability is something a person does for themselves, such as teaching. A membership is something they do for an organization. Both appear in one switcher as contexts: Personal, each professional capability with its own workspace, and each organization.
 
 | Aspect | Specification |
@@ -450,6 +454,8 @@ Every domain asks this service the same question: may this account, in this cont
 
 ### IDN-F07 Consent and preference centre
 
+> **Proposed, not approved:** GAP-452 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 The starting purposes are below. Each has its own switch. The list is data in a policy document (TRS-E11), so that counsel can add or change purposes without a release.
 
 | Purpose key | Asked when | What stops on withdrawal |
@@ -510,6 +516,8 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 
 ### IDN-F08 Data export, correction and account deletion
 
+> **Proposed, not approved:** GAP-505 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let people take, correct and remove their data themselves, and be able to prove that it was done |
@@ -561,6 +569,8 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 ### IDN-F09 Guardian-linked accounts
 
 > **Proposed, not approved:** GAP-442 adds teen confirmation and cancellation, and a "This isn't me" answer. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
+>
+> **Proposed, not approved:** GAP-502, GAP-512, GAP-524 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 The teen starts the process, or a guardian sends the teen a link. In both cases both sides must act, so that neither is signed up by the other. The platform checks that the guardian is an identifiable adult. It records the stated relationship and does not claim to prove parenthood.
 
@@ -610,6 +620,8 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | IDN-F09.A8 | Given two active guardians, when one withdraws, then the account stays `active` and the other guardian is told | IDN-F09.T8 | integration |
 
 ### IDN-F10 Enterprise sign-in and provisioning
+
+> **Proposed, not approved:** GAP-454 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 An organization controls membership and how its context is opened. It never controls the person's account. A person who joins through an identity system therefore has two sides: an organization identity owned by the employer, and a personal sign-in owned by them.
 
@@ -800,6 +812,8 @@ The first session must give something useful before it asks for much. The person
 
 ### PRO-F02 Profile core and sections
 
+> **Proposed, not approved:** GAP-459 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Hold professional facts once, in a structure that applications, résumés and evidence can use |
@@ -844,6 +858,8 @@ The first session must give something useful before it asks for much. The person
 | PRO-F02.A7 | Given the account was erased, when the profile is requested by ID or handle, then the answer is 404 and no entry remains in the store | PRO-F02.T7 | integration |
 
 ### PRO-F03 Résumé import
+
+> **Proposed, not approved:** GAP-529 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1061,6 +1077,8 @@ People think in terms of readers, not of flags. The control therefore names read
 | PRO-F07.A6 | Given a new current job at a linked company, when it is saved, then recruiters of that company cannot find the person even before the question is answered | PRO-F07.T6 | integration |
 
 ### PRO-F08 Recommendations and references
+
+> **Proposed, not approved:** GAP-456 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |

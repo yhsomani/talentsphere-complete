@@ -156,6 +156,8 @@ stateDiagram-v2
 
 ### SOC-F02 Feed
 
+> **Proposed, not approved:** GAP-523 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 The feed is a bounded reading list. It favours items a person can act on, and it ends. Ranking happens in three open steps: collect posts no older than 14 days (config) from connections, follows, followed topics and communities; order them by the allowed signals; then apply limits (at most 2 items in a row and 3 in 20 from one author, at most 20% from outside the person's own choices).
 
 | Aspect | Specification |
@@ -436,6 +438,8 @@ This feature gives a verified result reach. The card is read live from its owner
 
 ### SOC-F09 Organization pages and updates
 
+> **Proposed, not approved:** GAP-530 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 ORG-F06 owns the page and its facts. This feature adds the organization's posts, its followers and the desk where editors prepare updates.
 
 | Aspect | Specification |
@@ -666,6 +670,8 @@ A message moves `held` → `sent` → `deleted`; a held message can also end as 
 | MSG-F01.A6 | Given a sent message, when logs and event payloads are inspected, then no message text is present | MSG-F01.T6 | security |
 
 ### MSG-F02 Message requests and contact rules
+
+> **Proposed, not approved:** GAP-511 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -916,6 +922,8 @@ stateDiagram-v2
 A thread is `open`, `locked`, `hidden` or `deleted`. A question also has an answer state: `unanswered`, `answered` or `accepted`. A local action is `active`, `under_appeal`, `upheld`, `reversed` or `ended`.
 
 ### COM-F01 Community creation and membership
+
+> **Proposed, not approved:** GAP-500 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1306,6 +1314,8 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 
 ### EVT-F01 Event creation and pages
 
+> **Proposed, not approved:** GAP-493 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Publish an event that a person can judge and plan for |
@@ -1347,6 +1357,8 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F01.A7 | Given an event postponed 90 days ago with no new date, when the timer runs, then it is cancelled, every paid attendee is refunded in full and each is told once | EVT-F01.T7 | integration |
 
 ### EVT-F02 Registration and ticketing
+
+> **Proposed, not approved:** GAP-494, GAP-498 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1469,6 +1481,8 @@ A judgement moves `assigned` → `in_progress` → `locked`, or ends as `recused
 | EVT-F04.A4 | Given a screen reader user, when they open the room, then they can ask a question and hear that it was answered | EVT-F04.T4 | accessibility |
 
 ### EVT-F05 Hackathons
+
+> **Proposed, not approved:** GAP-504 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |

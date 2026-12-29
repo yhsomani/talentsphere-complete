@@ -377,6 +377,8 @@ Fit answers "what do I meet, what do I not meet, and what does nobody know yet?"
 
 ### JOB-F05 Application
 
+> **Proposed, not approved:** GAP-466 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | A person applies once, with proof they chose, and knows exactly what was sent |
@@ -516,6 +518,8 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 
 ### JOB-F08 Employer reviews
 
+> **Proposed, not approved:** GAP-475 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | People learn what work and interviews are like from those who were there |
@@ -593,6 +597,8 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 
 ### JOB-F10 Job promotion
 
+> **Proposed, not approved:** GAP-477 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | An employer can buy visibility without harming the quality of search |
@@ -667,6 +673,8 @@ For "Ranges in job posts" the floor counts posts instead of people: at least 10 
 | JOB-F11.A3 | Given a declined request / When the candidate opens it / Then no reason and no other activity of the employee is shown | JOB-F11.T3 | security |
 
 ### JOB-F12 External job distribution and import
+
+> **Proposed, not approved:** GAP-469 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -875,6 +883,8 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 
 ### REC-F01 Requisitions and approval
 
+> **Proposed, not approved:** GAP-463 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Headcount, pay band and team are agreed before candidates invest time |
@@ -998,6 +1008,8 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 
 ### REC-F04 Candidate assessment
 
+> **Proposed, not approved:** GAP-467 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | See relevant skill under fair conditions, with no more effort than needed |
@@ -1077,6 +1089,8 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 
 ### REC-F06 Scorecards and hiring decision
 
+> **Proposed, not approved:** GAP-462 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Decide on job-related evidence that was written down independently |
@@ -1119,6 +1133,8 @@ Every stage has one type: `new`, `screening`, `assessment`, `interview`, `decisi
 | REC-F06.A6 | Given an organization with one member / When a candidate contests a rejection / Then a staff task exists with the normal due date and the first decider cannot answer it | REC-F06.T6 | integration |
 
 ### REC-F07 Offers and acceptance
+
+> **Proposed, not approved:** GAP-464, GAP-465, GAP-473 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1166,6 +1182,8 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F07.A7 | Given an organization with one member and an accepted offer / When the owner ends it with step-up / Then nothing changes for 24 hours, then the offer ends, the record says "No second person" and the candidate is told | REC-F07.T7 | integration |
 
 ### REC-F08 Candidate communication
+
+> **Proposed, not approved:** GAP-472 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1357,6 +1375,8 @@ A selection rate of a group below 80% of the highest group's rate (config) is ma
 | REC-F12.A4 | Given an export / When it is compared with the page / Then the same figures are hidden | REC-F12.T4 | integration |
 
 ### REC-F13 Agency recruiting
+
+> **Proposed, not approved:** GAP-507 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |

@@ -300,6 +300,8 @@ The catalogue competes with sites where every course claims to be the best. Its 
 
 ### LRN-F03 Learning player
 
+> **Proposed, not approved:** GAP-489 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let a person learn on any device and connection, and record progress that means something |
@@ -389,6 +391,8 @@ A quiz (ungraded) and a course test (graded) are normal ASM assessments with a s
 | LRN-F04.A5 | Given a failed course test with attempts left, when feedback is shown, then explanations of weak areas appear without the correct options | LRN-F04.T5 | UI |
 
 ### LRN-F05 Assignments and peer review
+
+> **Proposed, not approved:** GAP-491 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 Peer review makes graded work possible at low prices, and fails when peers disappear. The fallback in LRN-B25 is therefore part of the feature and not an operational detail.
 
@@ -562,6 +566,8 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 
 ### LRN-F09 Live sessions
 
+> **Proposed, not approved:** GAP-526 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Add live teaching with honest attendance and a real choice about recording |
@@ -640,6 +646,8 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 
 ### LRN-F11 Course authoring studio
 
+> **Proposed, not approved:** GAP-488 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Make it easier to build a good course than a poor one |
@@ -683,6 +691,8 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F11.A6 | Given a person who is no author, when they open a draft address, then they get "not found" | LRN-F11.T6 | security |
 
 ### LRN-F12 Course quality review and publishing
+
+> **Proposed, not approved:** GAP-486 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -740,6 +750,8 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F12.A6 | Given a claimed review, when the author takes the version back, then the version is `draft`, the review is `cancelled` and the reviewer is told | LRN-F12.T6 | integration |
 
 ### LRN-F13 Instructor profile and dashboard
+
+> **Proposed, not approved:** GAP-487 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |

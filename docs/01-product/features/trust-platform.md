@@ -291,6 +291,8 @@ stateDiagram-v2
 
 ### TRS-F01 Reporting and blocking
 
+> **Proposed, not approved:** GAP-519 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 Reporting must take less than a minute and must not ask the reporter to know the policy. The form shows three to eight reasons that fit the subject, in plain words, and maps them to the reason codes above.
 
 | Aspect | Specification |
@@ -338,6 +340,8 @@ Reporting must take less than a minute and must not ask the reporter to know the
 ### TRS-F02 Moderation cases
 
 > **Proposed, not approved:** GAP-443 adds child-safety and emergency disclosure, and GAP-445 rights under a restriction. See the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour). The requirements below are unchanged.
+>
+> **Proposed, not approved:** GAP-449, GAP-450, GAP-460 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -384,6 +388,8 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F02.A7 | Given a suspension for 7 days, when it ends, then full use returns and a notice is sent without staff work | TRS-F02.T7 | integration |
 
 ### TRS-F03 Appeals
+
+> **Proposed, not approved:** GAP-451, GAP-471 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -693,6 +699,8 @@ Configuration replaces constants in code for anything the business, counsel or f
 
 ### TRS-F10 Privacy and legal operations
 
+> **Proposed, not approved:** GAP-518 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Meet people's data rights and legal duties on time, with proof |
@@ -977,6 +985,8 @@ An outbox event moves `pending → relayed`, or `pending → dead`, and `dead �
 
 ### PLT-F01 Notifications
 
+> **Proposed, not approved:** GAP-447, GAP-485 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 A domain states a fact and a recipient. PLT decides whether, when, where and in which language the person hears it. Appointments, contracts and money use the category `transaction` because missing them causes harm.
 
 | Channel | Used for | Default rule |
@@ -1185,6 +1195,8 @@ Three `transaction` types have a part that can be switched off, as their row say
 
 ### PLT-F02 Role-aware home
 
+> **Proposed, not approved:** GAP-457 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 The block content for each context is listed in the [information architecture](../../03-experience/INFORMATION_ARCHITECTURE.md). This feature owns how items reach the home, their order and their life.
 
 | Aspect | Specification |
@@ -1226,6 +1238,8 @@ The block content for each context is listed in the [information architecture](.
 | PLT-F02.A5 | Given a new account, when the home opens for the first time, then one first step is shown and no empty block | PLT-F02.T5 | UI |
 
 ### PLT-F03 Search
+
+> **Proposed, not approved:** GAP-527 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1312,6 +1326,8 @@ The block content for each context is listed in the [information architecture](.
 | PLT-F04.A5 | Given a new signal that reads message text, when it is registered, then registration is refused | PLT-F04.T5 | unit |
 
 ### PLT-F05 Command menu and quick actions
+
+> **Proposed, not approved:** GAP-528 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |

@@ -437,6 +437,8 @@ An apprenticeship is a training contract under law, not a long internship. The g
 
 ### CAM-F05 Campus placement drives
 
+> **Proposed, not approved:** GAP-492, GAP-497, GAP-509 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 With a verified employer, a drive wraps the employer's own posting and pipeline, so employer and institution never keep two lists. With an employer that is not on the platform, the institution runs the same drive itself and records results.
 
 | Aspect | Specification |
@@ -502,6 +504,8 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.A9 | Given a student whose participation is restored in an employer pipeline / When the employer opens the drive / Then the student is listed once, with who reopened the application | CAM-F05.T9 | integration |
 
 ### CAM-F06 Student placement workspace
+
+> **Proposed, not approved:** GAP-496 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -673,6 +677,8 @@ Published placement rates are easy to inflate: by calling weak students "not eli
 | CAM-F09.A3 | Given a supervisor whose membership ends, when the owner opens the programme, then the trainee appears under "No supervisor" | CAM-F09.T3 | integration |
 
 ### CAM-F10 School explorer
+
+> **Proposed, not approved:** GAP-510 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1352,6 +1358,8 @@ stateDiagram-v2
 A prefix such as `v_` only keeps state names apart in a diagram; the stored value has no prefix.
 
 ### VEN-F01 Venture workspace
+
+> **Proposed, not approved:** GAP-499 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |

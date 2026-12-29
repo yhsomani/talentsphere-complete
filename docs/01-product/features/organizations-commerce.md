@@ -197,6 +197,8 @@ stateDiagram-v2
 
 ### ORG-F01 Organization creation
 
+> **Proposed, not approved:** GAP-503 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 Creation is short on purpose: a name, a type and a country are enough to start setting up in private. Proof comes later, in ORG-F05, before anything public.
 
 | Aspect | Specification |
@@ -474,6 +476,8 @@ Policy keys. A key appears with the release of the feature that uses it:
 
 ### ORG-F07 Institution administration
 
+> **Proposed, not approved:** GAP-474 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 An institution's file is often a spreadsheet with mistakes in it. The import therefore treats the file as a proposal: check, show, confirm, and allow a way back.
 
 | Aspect | Specification |
@@ -521,6 +525,8 @@ An institution's file is often a spreadsheet with mistakes in it. The import the
 | ORG-F07.A7 | Given a cell with `=HYPERLINK(...)`, when the error file is opened, then the cell is plain text | ORG-F07.T7 | security |
 
 ### ORG-F08 Corporate learning
+
+> **Proposed, not approved:** GAP-468, GAP-515, GAP-521 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 Employees learn on one account for life. The design question is what the employer may see. The answer is fixed in ORG-B18 and ORG-B19, shown to the person before they start, and cannot be widened by a contract.
 
@@ -607,6 +613,8 @@ Employees learn on one account for life. The design question is what the employe
 
 ### ORG-F10 Internal mobility
 
+> **Proposed, not approved:** GAP-476 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | People can move inside the organization without risk, and leaders can plan for key roles |
@@ -645,6 +653,8 @@ Employees learn on one account for life. The design question is what the employe
 | ORG-F10.A4 | Given a succession list, when an `org_owner` who is not a viewer opens it, then the answer is 404 | ORG-F10.T4 | security |
 
 ### ORG-F11 Organization analytics
+
+> **Proposed, not approved:** GAP-470 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -926,6 +936,8 @@ stateDiagram-v2
 
 ### PAY-F01 Product and price catalogue
 
+> **Proposed, not approved:** GAP-508 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Finance can change what is sold and for how much without a release, and every past price stays explainable |
@@ -1052,6 +1064,8 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F03.A4 | Given 11 wrong codes in an hour, when the next is tried, then the answer is 429 | PAY-F03.T4 | security |
 
 ### PAY-F04 Subscriptions and entitlements
+
+> **Proposed, not approved:** GAP-461 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1279,6 +1293,8 @@ FRL decides when work is accepted or a dispute is settled. PAY only carries out 
 | PAY-F08.A7 | Given a staff member who created an exception refund above the limit, when they approve it, then it is refused | PAY-F08.T7 | security |
 
 ### PAY-F09 Invoices and tax documents
+
+> **Proposed, not approved:** GAP-478 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |

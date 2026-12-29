@@ -120,6 +120,8 @@ stateDiagram-v2
 
 ### SKL-F01 Skill taxonomy
 
+> **Proposed, not approved:** GAP-490 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 A taxonomy that cannot change becomes wrong; one that changes without care breaks profiles, posts and tests. The answer is releases with an impact report and explicit remapping.
 
 | Aspect | Specification |
@@ -254,6 +256,8 @@ The ledger is what makes the platform different, so it accepts facts only from t
 | SKL-F03.A7 | Given a person without permission guesses an evidence ID, when they request it, then the answer is 404 | SKL-F03.T7 | security |
 
 ### SKL-F04 Skill endorsement by qualified peers
+
+> **Proposed, not approved:** GAP-525 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -848,6 +852,8 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 
 ### ASM-F06 Assessment delivery
 
+> **Proposed, not approved:** GAP-480, GAP-483, GAP-484 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Let a person take a test calmly, with correct time and no lost work, on weak connections too |
@@ -894,6 +900,8 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 
 ### ASM-F07 Evaluation and grading
 
+> **Proposed, not approved:** GAP-481 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
+
 | Aspect | Specification |
 | --- | --- |
 | Objective | Turn answers into a score that can be explained, with a human decision where judgement is needed |
@@ -937,6 +945,8 @@ In R2 "discussion" means a written solution, reviewed hints and a way to report 
 | ASM-F07.A6 | Given ASM-V02 for evaluation 2 arrives before evaluation 1, when consumers process both, then evaluation 2 stays current | ASM-F07.T6 | integration |
 
 ### ASM-F08 Skill validation exams
+
+> **Proposed, not approved:** GAP-479 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
@@ -1311,6 +1321,8 @@ stateDiagram-v2
 | CRD-F01.A5 | Given an issued credential, when the holder tries to delete it, then only hiding is offered and the status record stays | CRD-F01.T5 | UI |
 
 ### CRD-F02 Credential issuing
+
+> **Proposed, not approved:** GAP-482 in the [gap register](../GAP_REGISTER.md#51-major-and-minor-review-findings). The requirements below are unchanged.
 
 | Aspect | Specification |
 | --- | --- |
