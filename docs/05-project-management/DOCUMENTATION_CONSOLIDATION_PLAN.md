@@ -38,8 +38,8 @@ The owner asked the agent to decide where possible. Each can be reversed.
 | Batch | Work | State |
 | --- | --- | --- |
 | 1 | One folder per module; links and validator follow; stale traceability ranges repaired | Done |
-| 2 | Restore the `ADR-nnn` decisions that code and documents still cite, from `git show 044f6bbd^:docs/engineering/DECISIONS.md`, marking which are superseded | Next |
-| 3 | Write the six core maps | Planned |
+| 2 | Restore the `ADR-nnn` decisions that code and documents still cite, from `git show 044f6bbd^:docs/engineering/DECISIONS.md`, [history file](../governance/DECISIONS.md) | Done |
+| 3 | Write the six core maps | Next |
 | 4 | Split each `SPEC.md` into shared rules and one file per feature | Planned; needs the integrity script to accept a module index |
 | 5 | Retire the repeated parts of `FLOWS.md` after keeping every branch that the screen text does not state | Planned |
 | 6 | Fold unique items from `specs/` into their owners, then remove the old planning files | Planned |
