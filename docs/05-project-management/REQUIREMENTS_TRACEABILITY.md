@@ -486,7 +486,7 @@ Merged from `TRACEABILITY_AND_COVERAGE_FRAMEWORK.md` on 2026-12-29; the status l
 **Document ID:** DOC-TRACE-002  
 **Status:** PROPOSED — cross-artifact contract and audit method  
 **Owner:** Product Operations / Requirements Architecture  
-**Related:** [Existing requirements traceability](), [journey architecture](../01-product/ECOSYSTEM_JOURNEY_ARCHITECTURE.md)
+**Related:** the matrix above in this file, [journey architecture](../01-product/ECOSYSTEM_JOURNEY_ARCHITECTURE.md)
 
 ### 9.1 Purpose
 

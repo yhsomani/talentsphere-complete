@@ -136,4 +136,4 @@ Use the formal [Decision Register](../00-governance/DECISION_REGISTER.md) for st
 
 ### 7.2 Completion policy
 
-An item can be closed only with a source citation, the owning document updated, affected screen/flow links refreshed, and a verification result recorded in [FLOW_COVERAGE_REGISTER.md](). A text-only route being “understood” informally is not closure evidence.
+An item can be closed only with a source citation, the owning document updated, affected screen/flow links refreshed, and a verification result recorded in this register. A text-only route being “understood” informally is not closure evidence.
