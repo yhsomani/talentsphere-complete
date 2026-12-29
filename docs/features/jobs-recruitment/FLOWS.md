@@ -122,13 +122,7 @@ flowchart TD
 
 ### FLOW-JOB-S01 — JOB-S01: Job search
 
-**Source:** [JOB-S01 screen specification](SCREENS.md#job-s01-job-search)  
-**Purpose:** Find open jobs that meet hard needs  
-**Access:** Everyone; UJ-02, UJ-03, UJ-04, UJ-27  
-**Entry / exits:** [rail] Work, Jobs; PLT-S04, [link] links / JOB-S02, JOB-S03, CAM-S01, JOB-S07, PRO-S12  
-**Route:** /jobs · **Features:** JOB-F02, JOB-F04, JOB-F10 · **Actions:** Search and filter JOB-P12; save or hide JOB-P15; create alert JOB-P18; open  
-**Input fields:** 0 · **Validation:** 'Pay at least' needs an amount and a currency; a radius needs a city  
-**States:** Empty: 'No open jobs match all your filters. 'Within 25 km' removes the most. Widen it, or get an alert when a job appears.' Search down: 'Search is limited at the moment. These are the newest jobs.'
+**Source:** [JOB-S01 screen specification](SCREENS.md#job-s01-job-search)
 
 ```mermaid
 flowchart TD
@@ -152,13 +146,7 @@ flowchart TD
 
 ### FLOW-JOB-S02 — JOB-S02: Job page
 
-**Source:** [JOB-S02 screen specification](SCREENS.md#job-s02-job-page)  
-**Purpose:** Decide whether to apply  
-**Access:** Everyone; fit for signed-in adults  
-**Entry / exits:** JOB-S01, JOB-S03, JOB-S07, links / JOB-S04, JOB-S08, JOB-S10, JOB-S11, ORG-S10  
-**Route:** /jobs/{jobId}/{slug} · **Features:** JOB-F03, JOB-F11 · **Actions:** Read JOB-P13; fit JOB-P14; save JOB-P15; apply JOB-P22; ask for a referral JOB-P43; report (CMP-48)  
-**Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
-**States:** No profile data: 'Add your skills to see what you already meet.' Closed: 'This job closed on 9 February 2027. Here are open jobs like it.' Fit error: 'We could not compare your profile now. You can still apply.'
+**Source:** [JOB-S02 screen specification](SCREENS.md#job-s02-job-page)
 
 ```mermaid
 flowchart TD
@@ -182,13 +170,7 @@ flowchart TD
 
 ### FLOW-JOB-S03 — JOB-S03: Saved jobs and alerts
 
-**Source:** [JOB-S03 screen specification](SCREENS.md#job-s03-saved-jobs-and-alerts)  
-**Purpose:** Return to jobs and control alerts  
-**Access:** Signed-in adults, own data  
-**Entry / exits:** JOB-S01, digests / JOB-S02  
-**Route:** /jobs/saved (tabs Saved, Alerts, Hidden) · **Features:** JOB-F04 · **Actions:** JOB-P16, JOB-P17, JOB-P18, JOB-P19, JOB-P20, JOB-P21, JOB-P15 (note)  
-**Input fields:** 5 · **Validation:** Field constraints in source screen spec.  
-**States:** Saved: 'Save a job to compare it later. We remind you before it closes.' Alerts: 'Turn a search into an alert and we tell you about new jobs.'
+**Source:** [JOB-S03 screen specification](SCREENS.md#job-s03-saved-jobs-and-alerts)
 
 ```mermaid
 flowchart TD
@@ -217,12 +199,7 @@ flowchart TD
 
 ### FLOW-JOB-S04 — JOB-S04: Apply
 
-**Source:** [JOB-S04 screen specification](SCREENS.md#job-s04-apply)  
-**Purpose:** Send one complete application that the person has checked  
-**Access:** Signed-in adults  
-**Entry / exits:** JOB-S02, JOB-S11, REC-S20 / JOB-S06, PRO-S06  
-**Route:** /jobs/{jobId}/{slug}/apply · **Features:** JOB-F05 · **Actions:** JOB-P22, JOB-P25, JOB-P26, JOB-P27, JOB-P29  
-**Input fields:** 10 · **Validation:** On each step and before the preview  
+**Source:** [JOB-S04 screen specification](SCREENS.md#job-s04-apply)
 **States:** No evidence: 'You have no evidence for these skills yet. You can apply without it.' Post changed: 'The employer changed this job on 12 January: city, start date.' Sent: 'Your application was sent. Example Foods plans to answer by 26 January.' Preview, before 'Submit': what a later withdrawal can and cannot undo, and what stays in the employer's record. File: remove other people's personal data first.
 
 ```mermaid
@@ -252,13 +229,7 @@ flowchart TD
 
 ### FLOW-JOB-S05 — JOB-S05: My applications
 
-**Source:** [JOB-S05 screen specification](SCREENS.md#job-s05-my-applications)  
-**Purpose:** See what needs action and what is waiting  
-**Access:** Signed-in adults, own data  
-**Entry / exits:** [rail] Work, Applications; PLT-S01 / JOB-S06, REC-S08, REC-S12, CAR-S10  
-**Route:** /applications · **Features:** JOB-F06 · **Actions:** JOB-P23, JOB-P29  
-**Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'Your applications appear here with their real status. Find a job to start.'
+**Source:** [JOB-S05 screen specification](SCREENS.md#job-s05-my-applications)
 
 ```mermaid
 flowchart TD
@@ -284,13 +255,7 @@ flowchart TD
 
 ### FLOW-JOB-S06 — JOB-S06: Application detail
 
-**Source:** [JOB-S06 screen specification](SCREENS.md#job-s06-application-detail)  
-**Purpose:** Understand the status and act  
-**Access:** The candidate  
-**Entry / exits:** JOB-S05, notifications / REC-S08, REC-S12, ASM-S08 for a test, MSG-S02 for messages, CAR-S09, PLT-S20, PRJ-S03  
-**Route:** /applications/{applicationId} · **Features:** JOB-F06, REC-F05, REC-F12 · **Actions:** JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application)  
-**Input fields:** 7 · **Validation:** Reminder only 3 days after the reply date  
-**States:** Late: 'The employer planned to answer by 26 January. That date has passed.' Withdrawn: 'You withdrew. The employer can no longer open your résumé.' Organization restricted: 'This employer is under review. Do not pay or send documents.' Ended by the platform: 'This application closed without a decision.'
+**Source:** [JOB-S06 screen specification](SCREENS.md#job-s06-application-detail)
 
 ```mermaid
 flowchart TD
@@ -319,13 +284,7 @@ flowchart TD
 
 ### FLOW-JOB-S07 — JOB-S07: Suggested jobs
 
-**Source:** [JOB-S07 screen specification](SCREENS.md#job-s07-suggested-jobs)  
-**Purpose:** See a few jobs with reasons, and correct them  
-**Access:** Signed-in adults  
-**Entry / exits:** Home, JOB-S01 / JOB-S02  
-**Route:** /jobs/suggested · **Features:** JOB-F07 · **Actions:** JOB-P30, JOB-P31, JOB-P15  
-**Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
-**States:** No consent: 'These jobs are not personalized. Turn on suggestions to use your goal and skills.' Empty: 'Add a goal or three skills to get suggestions.'
+**Source:** [JOB-S07 screen specification](SCREENS.md#job-s07-suggested-jobs)
 
 ```mermaid
 flowchart TD
@@ -351,13 +310,7 @@ flowchart TD
 
 ### FLOW-JOB-S08 — JOB-S08: Employer reviews
 
-**Source:** [JOB-S08 screen specification](SCREENS.md#job-s08-employer-reviews)  
-**Purpose:** Read confirmed experiences; for the employer, reply or report  
-**Access:** Everyone; reply with jobs.employer_review.respond  
-**Entry / exits:** Organization page, JOB-S02 / JOB-S09  
-**Route:** /organizations/{orgHandle}/reviews; employer view /o/{orgHandle}/page/reviews · **Features:** JOB-F08 · **Actions:** JOB-P32, JOB-P36  
-**Input fields:** 1 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'No reviews yet. People who worked or interviewed here can write one.' Under the floor: 'Averages appear from 10 reviews.'
+**Source:** [JOB-S08 screen specification](SCREENS.md#job-s08-employer-reviews)
 
 ```mermaid
 flowchart TD
@@ -384,13 +337,7 @@ flowchart TD
 
 ### FLOW-JOB-S09 — JOB-S09: Write a review
 
-**Source:** [JOB-S09 screen specification](SCREENS.md#job-s09-write-a-review)  
-**Purpose:** Share an experience without being exposed  
-**Access:** Signed-in, eligible people  
-**Entry / exits:** JOB-S08, prompt / JOB-S08  
-**Route:** /organizations/{orgHandle}/reviews/new · **Features:** JOB-F08 · **Actions:** JOB-P33, JOB-P34, JOB-P35  
-**Input fields:** 5 · **Validation:** Field constraints in source screen spec.  
-**States:** Not eligible: 'To review this employer, verify that you worked there or interviewed through TalentSphere.' Sent: 'We check your review within 3 working days. It is published without your name.'
+**Source:** [JOB-S09 screen specification](SCREENS.md#job-s09-write-a-review)
 
 ```mermaid
 flowchart TD
@@ -419,13 +366,7 @@ flowchart TD
 
 ### FLOW-JOB-S10 — JOB-S10: Pay insight
 
-**Source:** [JOB-S10 screen specification](SCREENS.md#job-s10-pay-insight)  
-**Purpose:** See pay figures and their limits  
-**Access:** Everyone; adding pay needs sign-in  
-**Entry / exits:** JOB-S02, JOB-S13, offer comparison / JOB-S01  
-**Route:** /pay · **Features:** JOB-F09 · **Actions:** JOB-P37, JOB-P38, JOB-P39  
-**Input fields:** 8 · **Validation:** Field constraints in source screen spec.  
-**States:** Suppressed: 'Too few people contributed for Pune. Figures for Maharashtra are available.'
+**Source:** [JOB-S10 screen specification](SCREENS.md#job-s10-pay-insight)
 
 ```mermaid
 flowchart TD
@@ -452,13 +393,7 @@ flowchart TD
 
 ### FLOW-JOB-S11 — JOB-S11: Referrals
 
-**Source:** [JOB-S11 screen specification](SCREENS.md#job-s11-referrals)  
-**Purpose:** Ask for and give accountable referrals  
-**Access:** Signed-in adults; giving needs membership of the employer  
-**Entry / exits:** JOB-S02, notifications / JOB-S04  
-**Route:** /referrals (tabs Asked, Received, Given) · **Features:** JOB-F11 · **Actions:** JOB-P43, JOB-P44, JOB-P45, JOB-P49  
-**Input fields:** 9 · **Validation:** Field constraints in source screen spec.  
-**States:** Asked: 'Ask someone who knows your work at a company you want to join.' Declined: 'Not able to refer you.'
+**Source:** [JOB-S11 screen specification](SCREENS.md#job-s11-referrals)
 
 ```mermaid
 flowchart TD
@@ -487,13 +422,7 @@ flowchart TD
 
 ### FLOW-JOB-S12 — JOB-S12: Job posts
 
-**Source:** [JOB-S12 screen specification](SCREENS.md#job-s12-job-posts)  
-**Purpose:** See all posts, what is late and what needs attention  
-**Access:** jobs.posting.read  
-**Entry / exits:** [rail] Hiring, Jobs / JOB-S13, JOB-S14, REC-S03, JOB-S16  
-**Route:** /o/{orgHandle}/jobs · **Features:** JOB-F01 · **Actions:** JOB-P02, JOB-P01, JOB-P08, JOB-P11  
-**Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'Post your first job. You can prepare it before your organization is verified.'
+**Source:** [JOB-S12 screen specification](SCREENS.md#job-s12-job-posts)
 
 ```mermaid
 flowchart TD
@@ -519,13 +448,7 @@ flowchart TD
 
 ### FLOW-JOB-S13 — JOB-S13: Post editor
 
-**Source:** [JOB-S13 screen specification](SCREENS.md#job-s13-post-editor)  
-**Purpose:** Write, check and publish a post, or change a live one  
-**Access:** jobs.posting.create, jobs.posting.update; publish with jobs.posting.publish  
-**Entry / exits:** JOB-S12, REC-S02 / JOB-S14, REC-S03, ASM-S06, CAM-S03, JOB-S10, SKL-S06  
-**Route:** /o/{orgHandle}/jobs/{jobId}/edit · **Features:** JOB-F01, REC-F03 · **Actions:** JOB-P01, JOB-P03, JOB-P04, JOB-P05, JOB-P06  
-**Input fields:** 43 · **Validation:** Drafts save incomplete; publishing checks everything  
-**States:** Held: 'Our team checks this post by 13 January, 18:00. Reason: it mentions a deposit.' Published: 'Your job is live.'
+**Source:** [JOB-S13 screen specification](SCREENS.md#job-s13-post-editor)
 
 ```mermaid
 flowchart TD
@@ -554,13 +477,7 @@ flowchart TD
 
 ### FLOW-JOB-S14 — JOB-S14: Post overview
 
-**Source:** [JOB-S14 screen specification](SCREENS.md#job-s14-post-overview)  
-**Purpose:** See versions, state and figures; pause, confirm or close  
-**Access:** jobs.posting.read; actions by permission  
-**Entry / exits:** JOB-S12, JOB-S13 / JOB-S15, REC-S03, REC-S13  
-**Route:** /o/{orgHandle}/jobs/{jobId}/post · **Features:** JOB-F01, JOB-F12 · **Actions:** JOB-P07, JOB-P08, JOB-P09, JOB-P10, JOB-P11, JOB-P46, JOB-P47, JOB-P50 (also cancels a schedule or discards a draft)  
-**Input fields:** 2 · **Validation:** Field constraints in source screen spec.  
-**States:** Close dialog: '12 people have no answer yet. Closing does not reject them.'
+**Source:** [JOB-S14 screen specification](SCREENS.md#job-s14-post-overview)
 
 ```mermaid
 flowchart TD
@@ -589,13 +506,7 @@ flowchart TD
 
 ### FLOW-JOB-S15 — JOB-S15: Promote a job
 
-**Source:** [JOB-S15 screen specification](SCREENS.md#job-s15-promote-a-job)  
-**Purpose:** Buy labelled visibility and read its results  
-**Access:** jobs.promotion.manage  
-**Entry / exits:** JOB-S14 / PAY-S02; [return] JOB-S14 with the results tab  
-**Route:** /o/{orgHandle}/jobs/{jobId}/promote · **Features:** JOB-F10 · **Actions:** JOB-P40, JOB-P41, JOB-P42  
-**Input fields:** 3 · **Validation:** Field constraints in source screen spec.  
-**States:** 'Promotion starts when your payment is confirmed.'
+**Source:** [JOB-S15 screen specification](SCREENS.md#job-s15-promote-a-job)
 
 ```mermaid
 flowchart TD
@@ -624,13 +535,7 @@ flowchart TD
 
 ### FLOW-JOB-S16 — JOB-S16: Channels and import
 
-**Source:** [JOB-S16 screen specification](SCREENS.md#job-s16-channels-and-import)  
-**Purpose:** Connect channels and feeds, map fields, solve problems  
-**Access:** jobs.distribution.manage with step-up  
-**Entry / exits:** ORG-S07 settings, JOB-S12 / JOB-S13; [external] the hiring system or board account the organization connects (INT-53)  
-**Route:** /o/{orgHandle}/settings/connections/jobs · **Features:** JOB-F12 · **Actions:** JOB-P47, JOB-P48, JOB-P50  
-**Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'Connect a hiring system to bring your jobs here without retyping.' Stopped run: 'This run would close 14 jobs. Check the feed before you continue.'
+**Source:** [JOB-S16 screen specification](SCREENS.md#job-s16-channels-and-import)
 
 ```mermaid
 flowchart TD
@@ -659,13 +564,7 @@ flowchart TD
 
 ### FLOW-JOB-S17 — JOB-S17: Post review (staff)
 
-**Source:** [JOB-S17 screen specification](SCREENS.md#job-s17-post-review-staff)  
-**Purpose:** Decide a held post quickly and with the rule named  
-**Access:** jobs.posting.review with step-up; UJ-23  
-**Entry / exits:** TRS-S04 / [next] next case in TRS-S04, or TRS-S04 when none waits; JOB-S14 shows the decision to the employer  
-**Route:** Staff host /cases/{caseId} with a job post as subject · **Features:** JOB-F01 · **Actions:** JOB-P51  
-**Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty queue: 'No posts are waiting.'
+**Source:** [JOB-S17 screen specification](SCREENS.md#job-s17-post-review-staff)
 
 ```mermaid
 flowchart TD
@@ -694,13 +593,7 @@ flowchart TD
 
 ### FLOW-REC-S01 — REC-S01: Hiring home
 
-**Source:** [REC-S01 screen specification](SCREENS.md#rec-s01-hiring-home)  
-**Purpose:** Show what to do first today  
-**Access:** recruiter, hiring_manager, interviewer, agency_recruiter; each sees own work  
-**Entry / exits:** IDN-S09 context switcher, IDN-S03 sign-in / REC-S03, REC-S09, REC-S11, REC-S13, CAM-S27, FRL-S19  
-**Route:** /o/{orgHandle} for people with a hiring role · **Features:** REC-F02, REC-F08 · **Actions:** REC-P02, REC-P20, REC-P42  
-**Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'Nothing is waiting for you. Your open jobs are below.'
+**Source:** [REC-S01 screen specification](SCREENS.md#rec-s01-hiring-home)
 
 ```mermaid
 flowchart TD
@@ -726,13 +619,7 @@ flowchart TD
 
 ### FLOW-REC-S02 — REC-S02: Requisition
 
-**Source:** [REC-S02 screen specification](SCREENS.md#rec-s02-requisition)  
-**Purpose:** Agree need, pay band and team; approve  
-**Access:** recruitment.requisition.read; edit, approve and team by permission; UJ-15  
-**Entry / exits:** [rail] Hiring, Requisitions; PLT-S01 approval notice / JOB-S13  
-**Route:** /o/{orgHandle}/requisitions, /o/{orgHandle}/requisitions/{requisitionId} · **Features:** REC-F01 · **Actions:** REC-P01, REC-P02, REC-P03, REC-P04, REC-P05, REC-P06, REC-P07  
-**Input fields:** 15 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'Ask for a role here. After approval you can post it without retyping.' Own request: 'You asked for this role, so someone else must approve it.'
+**Source:** [REC-S02 screen specification](SCREENS.md#rec-s02-requisition)
 
 ```mermaid
 flowchart TD
@@ -761,12 +648,7 @@ flowchart TD
 
 ### FLOW-REC-S03 — REC-S03: Pipeline
 
-**Source:** [REC-S03 screen specification](SCREENS.md#rec-s03-pipeline)  
-**Purpose:** See and move candidates of one job  
-**Access:** Hiring team with recruitment.candidate.read; UJ-14, UJ-15, UJ-16  
-**Entry / exits:** JOB-S12, REC-S01 / REC-S04, REC-S05, REC-S13, REC-S06, REC-S14  
-**Route:** /o/{orgHandle}/jobs/{jobId} (views Board and List) · **Features:** REC-F02, REC-F03 · **Actions:** REC-P08, REC-P10, REC-P11, REC-P13, REC-P61, REC-P67, REC-P07  
-**Input fields:** 8 · **Validation:** Bulk at most 100; a preview is always shown  
+**Source:** [REC-S03 screen specification](SCREENS.md#rec-s03-pipeline)
 **States:** Empty: 'No applications yet. The job has been open for 2 days.' Conflict: 'Asha moved this candidate to Interview at 10:42. Your move was not made.' Bulk: '58 of 60 will be rejected. 2 were never opened.' Organization restricted: applications are paused. Paused by the candidate: moves, decisions and messages are off.
 
 ```mermaid
@@ -796,13 +678,7 @@ flowchart TD
 
 ### FLOW-REC-S04 — REC-S04: Candidate
 
-**Source:** [REC-S04 screen specification](SCREENS.md#rec-s04-candidate)  
-**Purpose:** Read what the candidate sent and take the next step  
-**Access:** Hiring team; interviewers see the pack only  
-**Entry / exits:** REC-S03, REC-S05, REC-S13 / REC-S06, REC-S07, REC-S10, REC-S11  
-**Route:** /o/{orgHandle}/candidates/{candidateId} · **Features:** REC-F02, REC-F03, REC-F04, REC-F08 · **Actions:** REC-P09, REC-P10, REC-P12, REC-P13, REC-P14, REC-P16, REC-P18, REC-P39  
-**Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
-**States:** Withdrawn: 'This person withdrew on 14 January. Their résumé and contact details are closed.' Test under review: 'Result under review.'
+**Source:** [REC-S04 screen specification](SCREENS.md#rec-s04-candidate)
 
 ```mermaid
 flowchart TD
@@ -831,13 +707,7 @@ flowchart TD
 
 ### FLOW-REC-S05 — REC-S05: Screening checks
 
-**Source:** [REC-S05 screen specification](SCREENS.md#rec-s05-screening-checks)  
-**Purpose:** Resolve flagged answers one by one  
-**Access:** recruitment.candidate.move; rejecting needs recruitment.candidate.reject  
-**Entry / exits:** REC-S03 / REC-S04, REC-S10  
-**Route:** /o/{orgHandle}/jobs/{jobId}?view=checks · **Features:** REC-F03 · **Actions:** REC-P08, REC-P14, REC-P39  
-**Input fields:** 2 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'No answers need a check.' After confirmation: 'A rejection draft is ready. Nothing has been sent.'
+**Source:** [REC-S05 screen specification](SCREENS.md#rec-s05-screening-checks)
 
 ```mermaid
 flowchart TD
@@ -866,13 +736,7 @@ flowchart TD
 
 ### FLOW-REC-S06 — REC-S06: Send a test
 
-**Source:** [REC-S06 screen specification](SCREENS.md#rec-s06-send-a-test)  
-**Purpose:** Send a relevant test within the time limit  
-**Access:** recruitment.assessment.assign  
-**Entry / exits:** REC-S03, REC-S04 / REC-S04  
-**Route:** /o/{orgHandle}/candidates/{candidateId}/test; for a stage as a dialog in REC-S03 · **Features:** REC-F04 · **Actions:** REC-P15  
-**Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'No published test covers a required skill of this job.'
+**Source:** [REC-S06 screen specification](SCREENS.md#rec-s06-send-a-test)
 
 ```mermaid
 flowchart TD
@@ -901,13 +765,7 @@ flowchart TD
 
 ### FLOW-REC-S07 — REC-S07: Plan interview
 
-**Source:** [REC-S07 screen specification](SCREENS.md#rec-s07-plan-interview)  
-**Purpose:** Offer times that suit everyone, move or cancel  
-**Access:** recruitment.interview.schedule  
-**Entry / exits:** REC-S04 / REC-S04, REC-S09  
-**Route:** /o/{orgHandle}/candidates/{candidateId}/interviews/new, /o/{orgHandle}/interviews/{interviewId}/edit · **Features:** REC-F05 · **Actions:** REC-P19, REC-P21, REC-P22  
-**Input fields:** 11 · **Validation:** Warning outside 08:00 to 20:00 of any participant  
-**States:** No common time: 'No time suits all three. Remove a person or widen the dates.' Sent: 'Times sent. We hold them until Friday, 18:00.'
+**Source:** [REC-S07 screen specification](SCREENS.md#rec-s07-plan-interview)
 
 ```mermaid
 flowchart TD
@@ -936,13 +794,7 @@ flowchart TD
 
 ### FLOW-REC-S08 — REC-S08: Choose interview time
 
-**Source:** [REC-S08 screen specification](SCREENS.md#rec-s08-choose-interview-time)  
-**Purpose:** Candidate chooses, moves, cancels and joins  
-**Access:** The candidate  
-**Entry / exits:** PLT-S01, JOB-S06 / PLT-S21, or ASM-S19 for a technical interview; [return] JOB-S06, PLT-S20  
-**Route:** /interviews/{interviewId} · **Features:** REC-F05 · **Actions:** REC-P24, REC-P25, REC-P17  
-**Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
-**States:** Booked: 'Thursday 21 January, 15:00 to 15:45, India Standard Time. We added it to your calendar.' Taken: 'That time was just taken. These are still free.'
+**Source:** [REC-S08 screen specification](SCREENS.md#rec-s08-choose-interview-time)
 
 ```mermaid
 flowchart TD
@@ -971,13 +823,7 @@ flowchart TD
 
 ### FLOW-REC-S09 — REC-S09: Interviews and scorecard
 
-**Source:** [REC-S09 screen specification](SCREENS.md#rec-s09-interviews-and-scorecard)  
-**Purpose:** Prepare, hold and record an interview  
-**Access:** recruitment.interview.conduct, recruitment.scorecard.submit; assigned people  
-**Entry / exits:** REC-S01, calendar / REC-S10, ASM-S19  
-**Route:** /o/{orgHandle}/interviews, /o/{orgHandle}/interviews/{interviewId} · **Features:** REC-F05, REC-F06 · **Actions:** REC-P20, REC-P23, REC-P26, REC-P27, REC-P28  
-**Input fields:** 8 · **Validation:** Every assigned topic rated or 'Not assessed'  
-**States:** Empty: 'You have no interviews planned.' Hidden: 'Submit your own scorecard first. This keeps feedback independent. 1 of 2 is submitted.'
+**Source:** [REC-S09 screen specification](SCREENS.md#rec-s09-interviews-and-scorecard)
 
 ```mermaid
 flowchart TD
@@ -1006,13 +852,7 @@ flowchart TD
 
 ### FLOW-REC-S10 — REC-S10: Decision
 
-**Source:** [REC-S10 screen specification](SCREENS.md#rec-s10-decision)  
-**Purpose:** Compare evidence by topic and record a named decision  
-**Access:** recruitment.decision.record; reject with recruitment.candidate.reject  
-**Entry / exits:** REC-S04, REC-S05, REC-S09 / REC-S11, REC-S13  
-**Route:** /o/{orgHandle}/candidates/{candidateId}/decision · **Features:** REC-F06 · **Actions:** REC-P26, REC-P28, REC-P29, REC-P30  
-**Input fields:** 9 · **Validation:** REC-B04, REC-B15  
-**States:** After: 'You rejected this application. It is sent at 11:10. Undo.' One active member: a contest goes to platform staff.
+**Source:** [REC-S10 screen specification](SCREENS.md#rec-s10-decision)
 
 ```mermaid
 flowchart TD
@@ -1041,13 +881,7 @@ flowchart TD
 
 ### FLOW-REC-S11 — REC-S11: Offer
 
-**Source:** [REC-S11 screen specification](SCREENS.md#rec-s11-offer)  
-**Purpose:** Prepare, approve, send and follow offers  
-**Access:** recruitment.offer.read and recruitment.candidate.read_pay; prepare, approve, send and withdraw by permission  
-**Entry / exits:** REC-S10, REC-S01 / REC-S12, REC-S21  
-**Route:** /o/{orgHandle}/offers, /o/{orgHandle}/offers/{offerId} · **Features:** REC-F07 · **Actions:** REC-P31, REC-P32, REC-P33, REC-P34, REC-P35, REC-P36  
-**Input fields:** 19 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'Offers appear here after a decision.' Own offer: 'You prepared this offer, so someone else must approve it.'
+**Source:** [REC-S11 screen specification](SCREENS.md#rec-s11-offer)
 
 ```mermaid
 flowchart TD
@@ -1076,13 +910,7 @@ flowchart TD
 
 ### FLOW-REC-S12 — REC-S12: Offer to the candidate
 
-**Source:** [REC-S12 screen specification](SCREENS.md#rec-s12-offer-to-the-candidate)  
-**Purpose:** Read all terms and answer without pressure  
-**Access:** The candidate  
-**Entry / exits:** Notification, JOB-S06 / JOB-S06, CAR-S10 offer comparison  
-**Route:** /offers/{offerId} · **Features:** REC-F07 · **Actions:** REC-P37, REC-P38  
-**Input fields:** 4 · **Validation:** Field constraints in source screen spec.  
-**States:** Accepted: 'You accepted on 25 January. A copy is in your files.' Replaced: 'The employer sent a new version. This one is no longer valid.'
+**Source:** [REC-S12 screen specification](SCREENS.md#rec-s12-offer-to-the-candidate)
 
 ```mermaid
 flowchart TD
@@ -1111,13 +939,7 @@ flowchart TD
 
 ### FLOW-REC-S13 — REC-S13: Replies due
 
-**Source:** [REC-S13 screen specification](SCREENS.md#rec-s13-replies-due)  
-**Purpose:** Answer everybody who waits  
-**Access:** recruitment.candidate.read, recruitment.message.send  
-**Entry / exits:** REC-S01, JOB-S14 / REC-S04, REC-S10  
-**Route:** /o/{orgHandle}/jobs/replies · **Features:** REC-F08 · **Actions:** REC-P42, REC-P39, REC-P40, REC-P11  
-**Input fields:** 3 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'Everyone has an answer.'
+**Source:** [REC-S13 screen specification](SCREENS.md#rec-s13-replies-due)
 
 ```mermaid
 flowchart TD
@@ -1146,13 +968,7 @@ flowchart TD
 
 ### FLOW-REC-S14 — REC-S14: Find people
 
-**Source:** [REC-S14 screen specification](SCREENS.md#rec-s14-find-people)  
-**Purpose:** Find people who chose to be found  
-**Access:** recruitment.search.use, plan with search  
-**Entry / exits:** Navigation, REC-S03 / REC-S15  
-**Route:** /o/{orgHandle}/talent · **Features:** REC-F09 · **Actions:** REC-P43, REC-P46, REC-P48  
-**Input fields:** 8 · **Validation:** Field constraints in source screen spec.  
-**States:** First: 'Search by skill or role. You see only people who chose to be found.' Empty: 'Nobody matches all filters. 'At least E3 in SQL' removes the most.' No plan: 'Your plan does not include search.' with what it includes
+**Source:** [REC-S14 screen specification](SCREENS.md#rec-s14-find-people)
 
 ```mermaid
 flowchart TD
@@ -1181,13 +997,7 @@ flowchart TD
 
 ### FLOW-REC-S15 — REC-S15: Pools and outreach
 
-**Source:** [REC-S15 screen specification](SCREENS.md#rec-s15-pools-and-outreach)  
-**Purpose:** Keep consenting people and see first messages  
-**Access:** recruitment.pool.manage, recruitment.outreach.send  
-**Entry / exits:** REC-S14 / messages, REC-S04  
-**Route:** /o/{orgHandle}/talent/pools, /o/{orgHandle}/talent/pools/{poolId}, tab Messages · **Features:** REC-F10 · **Actions:** REC-P44, REC-P45, REC-P46, REC-P47, REC-P48  
-**Input fields:** 6 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'A pool holds people who agreed to hear from you.' Refused: 'This person cannot be contacted now.'
+**Source:** [REC-S15 screen specification](SCREENS.md#rec-s15-pools-and-outreach)
 
 ```mermaid
 flowchart TD
@@ -1216,13 +1026,7 @@ flowchart TD
 
 ### FLOW-REC-S16 — REC-S16: Employer contact
 
-**Source:** [REC-S16 screen specification](SCREENS.md#rec-s16-employer-contact)  
-**Purpose:** A person answers first messages and controls pools  
-**Access:** Signed-in adults, own data  
-**Entry / exits:** PLT-S01, [person menu] settings / MSG-S01, JOB-S02, REC-S20  
-**Route:** /settings/employer-contact · **Features:** REC-F09, REC-F10 · **Actions:** REC-P49, REC-P50, REC-P51, REC-P68  
-**Input fields:** 1 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'No employer has written to you.' Declined: 'This employer cannot write to you for 12 months.'
+**Source:** [REC-S16 screen specification](SCREENS.md#rec-s16-employer-contact)
 
 ```mermaid
 flowchart TD
@@ -1251,13 +1055,7 @@ flowchart TD
 
 ### FLOW-REC-S17 — REC-S17: Hiring settings
 
-**Source:** [REC-S17 screen specification](SCREENS.md#rec-s17-hiring-settings)  
-**Purpose:** Shape the process within the fairness rules  
-**Access:** recruitment.workflow.manage; messages with recruitment.template.manage  
-**Entry / exits:** ORG-S07 / REC-S03  
-**Route:** /o/{orgHandle}/settings/hiring (Process, Scorecards, Messages, Approval) · **Features:** REC-F11, REC-F08 · **Actions:** REC-P40, REC-P41, REC-P52, REC-P53, REC-P54  
-**Input fields:** 11 · **Validation:** REC-F11 validation; problems block publishing  
-**States:** Refused automation: 'A rule cannot reject people. You can remind a recruiter instead.' Published: 'New jobs use version 3. 4 running jobs stay on version 2.'
+**Source:** [REC-S17 screen specification](SCREENS.md#rec-s17-hiring-settings)
 
 ```mermaid
 flowchart TD
@@ -1286,13 +1084,7 @@ flowchart TD
 
 ### FLOW-REC-S18 — REC-S18: Hiring reports
 
-**Source:** [REC-S18 screen specification](SCREENS.md#rec-s18-hiring-reports)  
-**Purpose:** See speed, losses, sources and differences between groups  
-**Access:** recruitment.analytics.read  
-**Entry / exits:** [rail] Reports / REC-S13, JOB-S12  
-**Route:** /o/{orgHandle}/reports/hiring · **Features:** REC-F12 · **Actions:** REC-P55, REC-P56  
-**Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
-**States:** Suppressed: 'Not shown, fewer than 10 people.' Empty: 'Figures appear after your first 10 applications.'
+**Source:** [REC-S18 screen specification](SCREENS.md#rec-s18-hiring-reports)
 
 ```mermaid
 flowchart TD
@@ -1318,13 +1110,7 @@ flowchart TD
 
 ### FLOW-REC-S19 — REC-S19: Clients and submissions
 
-**Source:** [REC-S19 screen specification](SCREENS.md#rec-s19-clients-and-submissions)  
-**Purpose:** Agencies and clients manage engagements, submissions and ownership  
-**Access:** recruitment.client.manage, recruitment.submission.create; UJ-16  
-**Entry / exits:** [rail] Hiring, Clients / REC-S03, JOB-S13  
-**Route:** /o/{orgHandle}/clients, /o/{orgHandle}/clients/{engagementId} · **Features:** REC-F13 · **Actions:** REC-P58, REC-P59, REC-P60, REC-P61, REC-P62  
-**Input fields:** 9 · **Validation:** Field constraints in source screen spec.  
-**States:** Empty: 'Add a client to work on its jobs.' Refused: 'Not available for submission.'
+**Source:** [REC-S19 screen specification](SCREENS.md#rec-s19-clients-and-submissions)
 
 ```mermaid
 flowchart TD
@@ -1353,13 +1139,7 @@ flowchart TD
 
 ### FLOW-REC-S20 — REC-S20: Confirm submission
 
-**Source:** [REC-S20 screen specification](SCREENS.md#rec-s20-confirm-submission)  
-**Purpose:** The candidate decides before a client or employer gets any data  
-**Access:** The named person, 18 or over  
-**Entry / exits:** Notification, email invitation, REC-S16 / JOB-S04  
-**Route:** /submissions/{submissionId} · **Features:** REC-F13, REC-F02 · **Actions:** REC-P63  
-**Input fields:** 0 · **Validation:** Field constraints in source screen spec.  
-**States:** Declined: 'Nothing was sent to the client.' Expired: 'This request ended on 20 January.'
+**Source:** [REC-S20 screen specification](SCREENS.md#rec-s20-confirm-submission)
 
 ```mermaid
 flowchart TD
@@ -1385,13 +1165,7 @@ flowchart TD
 
 ### FLOW-REC-S21 — REC-S21: Hire handover
 
-**Source:** [REC-S21 screen specification](SCREENS.md#rec-s21-hire-handover)  
-**Purpose:** Check and send a hire once  
-**Access:** recruitment.handover.send  
-**Entry / exits:** REC-S11 / [stay] sent state on this screen; [external] the receiving HR system through INT-51; REC-S04  
-**Route:** /o/{orgHandle}/candidates/{candidateId}/handover · **Features:** REC-F14 · **Actions:** REC-P64, REC-P65, REC-P66, REC-P32 (mark conditions)  
-**Input fields:** 7 · **Validation:** Field constraints in source screen spec.  
-**States:** Unknown: 'We are checking whether it arrived. Do not send it again.' Confirmed: 'The HR system has the hire. Employee number 10432.'
+**Source:** [REC-S21 screen specification](SCREENS.md#rec-s21-hire-handover)
 
 ```mermaid
 flowchart TD
