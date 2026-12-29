@@ -26,7 +26,7 @@ SOURCES = {
 # definition (a heading or the first cell of a row), never a mention.
 FAMILIES = {
     "features": ("docs/01-product/FEATURE_CATALOG.md", r"^\| ([A-Z]{3}-F\d{2}) \|"),
-    "specifications": ("docs/features/*/SPEC.md", r"^### ([A-Z]{3}-F\d{2})\b"),
+    "specifications": ("docs/features/*/spec/*.md", r"^# ([A-Z]{3}-F\d{2})\b"),
     "domain_rules": ("docs/features/*/SPEC.md", r"^\| ([A-Z]{3}-B\d{2}) \|"),
     "general_rules": (SOURCES["general_rules"], r"^\| (GEN-B\d{2}) \|"),
     "entities": ("docs/features/*/DATA.md", r"^### ([A-Z]{3}-E\d{2})\b"),
@@ -162,7 +162,7 @@ def specified_dependencies(specifications: str) -> dict[str, set[str]]:
     specified: dict[str, set[str]] = {}
     feature = None
     for line in specifications.splitlines():
-        if heading := re.match(r"### ([A-Z]{3}-F\d{2}) ", line):
+        if heading := re.match(r"# ([A-Z]{3}-F\d{2}) ", line):
             feature = heading.group(1)
         elif feature and line.startswith("| Depends on |"):
             specified[feature] = set(re.findall(r"[A-Z]{3}-F\d{2}", line.split("|")[2])) - {feature}
@@ -280,8 +280,8 @@ def requirement_completeness(root: Path) -> dict[str, Any]:
     """Screen feature specs for a requirement, acceptance row and linked test per feature."""
     findings: list[dict[str, str]] = []
     totals = {"features": 0, "with_requirements": 0, "with_acceptance": 0, "with_test_links": 0}
-    heading = re.compile(r"^### ([A-Z]{3}-F\d{2})\b", re.M)
-    for path in sorted((root / "docs/features").glob("*/SPEC.md")):
+    heading = re.compile(r"^# ([A-Z]{3}-F\d{2})\b", re.M)
+    for path in sorted((root / "docs/features").glob("*/spec/*.md")):
         try:
             content = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):

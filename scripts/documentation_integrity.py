@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FORBIDDEN_DIAGRAM_SUFFIXES = {'.mmd', '.svg'}
 
 INDEX_PATH = Path("docs/INDEX.md")
+MODULE_SPEC = re.compile(r"docs/features/[^/]+/SPEC\.md")
 # Folders whose files are found through a page of their own, which the index links.
 UNLISTED_DOC_FOLDERS = ("docs/archive/", "docs/history/")
 LINK_PATTERN = re.compile(r"(?<!!)\[[^\]]+\]\((<[^>]+>|[^)]+)\)")
@@ -58,6 +59,9 @@ def markdown_files(root: Path) -> list[Path]:
 def unindexed_documents(root: Path, files: list[Path]) -> list[str]:
     """Documents under docs/ that docs/INDEX.md does not link to.
 
+    A module SPEC.md that the index links is itself the index of the feature
+    files in its spec/ folder.
+
     A reader starts at the index, so a document it leaves out cannot be found
     (GOVERNANCE.md section 2)."""
     index_file = root / INDEX_PATH
@@ -72,6 +76,14 @@ def unindexed_documents(root: Path, files: list[Path]) -> list[str]:
             linked.add((index_file.parent / target).resolve().relative_to(root.resolve()).as_posix())
         except ValueError:
             continue
+    for spec in [name for name in linked if MODULE_SPEC.fullmatch(name)]:
+        module = root / spec
+        if not module.is_file():
+            continue
+        for match in LINK_PATTERN.finditer(module.read_text(encoding="utf-8")):
+            target = match.group(1).strip().strip("<>").split("#", 1)[0]
+            if re.fullmatch(r"spec/[^/]+\.md", target):
+                linked.add(f"{spec.rsplit('/', 1)[0]}/{target}")
     names = (path.relative_to(root).as_posix() for path in files)
     return sorted(
         name for name in names

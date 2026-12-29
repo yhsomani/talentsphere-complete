@@ -126,17 +126,18 @@ class HelperTests(unittest.TestCase):
     def test_requirement_completeness_reports_missing_acceptance_test_links(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            feature_dir = root / "docs/features/sample"
+            feature_dir = root / "docs/features/sample/spec"
             feature_dir.mkdir(parents=True)
-            (feature_dir / "SPEC.md").write_text(
-                "### LRN-F01 Complete\n"
-                "| ID | Requirement |\n| --- | --- |\n| LRN-F01.R1 | Must work |\n"
-                "| LRN-F01.A1 | Given X, when Y, then Z | LRN-F01.T1 | unit |\n"
-                "### LRN-F02 Incomplete\n"
-                "| ID | Requirement |\n| --- | --- |\n| LRN-F02.R1 | Must work |\n"
-                "| LRN-F02.A1 | Given X, when Y, then Z | — | unit |\n",
-                encoding="utf-8",
-            )
+            for feature, title, test in (
+                ("LRN-F01", "Complete", "LRN-F01.T1"),
+                ("LRN-F02", "Incomplete", "—"),
+            ):
+                (feature_dir / f"{feature}.md").write_text(
+                    f"# {feature} {title}\n"
+                    f"| ID | Requirement |\n| --- | --- |\n| {feature}.R1 | Must work |\n"
+                    f"| {feature}.A1 | Given X, when Y, then Z | {test} | unit |\n",
+                    encoding="utf-8",
+                )
             report = requirement_completeness(root)
         self.assertEqual(report["counts"]["features"], 2)
         self.assertEqual(report["counts"]["with_requirements"], 2)
