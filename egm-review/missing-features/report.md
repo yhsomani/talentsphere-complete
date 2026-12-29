@@ -521,7 +521,7 @@ Result: 19 findings (1 Blocker, 12 Major, 6 Nit). Nothing was edited. None match
   **8. Selling course seats to a company has no owning requirement (UJ-18 step 9)**
   - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:572`
   - **Missing:** the seller-side setting that offers a course for organization purchase, and the definition of a course licence.
-  - **Evidence:** ORG-F08 preconditions assume "course licences" and "course allows organization purchase" (`/home/user/talentsphere-complete/docs/01-product/features/organizations-commerce.md:530`). Searching `docs/` for both terms and field-name variants finds that line only. PAY-F05 (`:1098-1119`) describes a buyer's "plan and seats". Partial plumbing exists: PAY-P08 has `quantity` and `beneficiary_account_id`, and the product data has kind `licence` and an `audience` field.
+  - **Evidence:** ORG-F08 preconditions assume "course licences" and "course allows organization purchase" (`/home/user/talentsphere-complete/docs/01-product/features/organizations-commerce.md:530`). Searching `docs/` for both terms and field-name variants finds that line only. PAY-F05 (lines 1098-1119) describes a buyer's "plan and seats". Partial plumbing exists: PAY-P08 has `quantity` and `beneficiary_account_id`, and the product data has kind `licence` and an `audience` field.
   - **Why it matters:** "corporate buyers" is the journey's stated goal.
   - **Add:** an LRN-F11 or PAY-F01 requirement for organization-purchasable courses with seat price and assignment.
 
