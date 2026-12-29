@@ -466,10 +466,10 @@ Result: 19 findings (1 Blocker, 12 Major, 6 Nit). Nothing was edited. None match
   - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:667`
   - **Missing:** a way for the recipient to say they are not the guardian, close the request, have their contact removed and tell the teen to check it.
   - **Evidence:**
-    - IDN-F09 (`/home/user/talentsphere-complete/docs/01-product/features/identity-profile.md:569`, `:576`) has only refuse or no answer.
+    - IDN-F09 (`/home/user/talentsphere-complete/docs/01-product/features/identity-profile.md:569`, line 576) has only refuse or no answer.
     - `/home/user/talentsphere-complete/docs/02-architecture/api/identity-profile.md:93` allows `decision enum(consent, renew, refuse)`, on a signed-in route.
     - `/home/user/talentsphere-complete/docs/03-experience/screens/identity-profile.md:427` says on refusal "The account will be removed".
-    - The same API file at `:92` shows the minor's first name to whoever holds the token, before sign-in.
+    - The same API file at line 92 shows the minor's first name to whoever holds the token, before sign-in.
     - Searching `docs/` for "isn't me", "not the guardian", "wrong contact" and "not my child" found no guardian equivalent outside the journey and its flow copy.
   - **Why it matters:** a stranger gets a child's name and has no way to have their own contact removed. Pressing "refuse" deletes the account instead of letting the teen correct the address.
   - **Add:** IDN-F09 requirement, acceptance test and no-account API action "This isn't me" that voids the invitation, erases the contact, keeps the teen waiting and asks for a new contact.
@@ -479,7 +479,7 @@ Result: 19 findings (1 Blocker, 12 Major, 6 Nit). Nothing was edited. None match
   **2. School permission request is unsupported (UJ-22 main alternative)**
   - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:666`
   - **Missing:** a request that names the school, separates school uses from platform uses, and lets the guardian refuse one without losing the other.
-  - **Evidence:** IDN-F09 starts only from the teen or guardian (`identity-profile.md:567-568` in `/home/user/talentsphere-complete/docs/01-product/features/`). Its only school text is an edge case at `:577`. The consent form (`/home/user/talentsphere-complete/docs/03-experience/screens/identity-profile.md:434-440`) has no school name or school-specific purposes.
+  - **Evidence:** IDN-F09 starts only from the teen or guardian (`identity-profile.md:567-568` in `/home/user/talentsphere-complete/docs/01-product/features/`). Its only school text is an edge case at line 577. The consent form (`/home/user/talentsphere-complete/docs/03-experience/screens/identity-profile.md:434-440`) has no school name or school-specific purposes.
   - **Why it matters:** consent for institutional use of a minor's data cannot be separated.
   - **Add:** a school-initiated consent flow in IDN-F09 or ORG-F07 with per-controller purposes.
 
@@ -493,12 +493,12 @@ Result: 19 findings (1 Blocker, 12 Major, 6 Nit). Nothing was edited. None match
   **4. Event sponsors have no feature (UJ-21 end state)**
   - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:646` ("sponsors with permitted contacts only")
   - **Missing:** a sponsor record on an event, participant consent per sponsor, and sponsor access to consented contacts.
-  - **Evidence:** EVT-F05 lists sponsors as users (`/home/user/talentsphere-complete/docs/01-product/features/social-community-events.md:1476`) and EVT-B18 mentions sponsors' staff (`:1221`). Searching for "sponsor" in the feature specs, architecture and experience docs found no EVT operation or data field. Consented contact sharing exists only for career fair booths (EVT-F07, R4), while UJ-21 is R3.
+  - **Evidence:** EVT-F05 lists sponsors as users (`/home/user/talentsphere-complete/docs/01-product/features/social-community-events.md:1476`) and EVT-B18 mentions sponsors' staff (line 1221). Searching for "sponsor" in the feature specs, architecture and experience docs found no EVT operation or data field. Consented contact sharing exists only for career fair booths (EVT-F07, R4), while UJ-21 is R3.
   - **Why it matters:** organizers would hand contacts to sponsors outside the product, without recorded consent.
   - **Add:** an EVT-F05 requirement for sponsor listing and opt-in contact sharing per sponsor, default off.
 
   **5. "Pause" does not exist (UJ-25)**
-  - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:732` and step 1 at `:724`
+  - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:732` and step 1 at line 724
   - **Missing:** a pause that hides the profile and stops messages with nothing deleted.
   - **Evidence:** IDN-F08 (`/home/user/talentsphere-complete/docs/01-product/features/identity-profile.md:507`) covers export, correction and deletion only, as does its catalogue row (`/home/user/talentsphere-complete/docs/01-product/FEATURE_CATALOG.md:61`). PRO-F05 "Hide everything" (`identity-profile.md:939`, R1) hides sections but does not stop messages. Searching `docs/` for "pause account", "pause profile", "deactivat" and "hibernat" found no personal pause.
   - **Why it matters:** the R0 journey promises three options and two exist, so people who want silence may delete.
@@ -507,7 +507,7 @@ Result: 19 findings (1 Blocker, 12 Major, 6 Nit). Nothing was edited. None match
   **6. A mentee cannot share a résumé or mock result with a mentor (UJ-10 step 5)**
   - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:382`
   - **Missing:** per-item sharing with a mentor, with access ending after the session.
-  - **Evidence:** MNT-F03 and MNT-F04 share only the question, the active plan and last actions (`/home/user/talentsphere-complete/docs/01-product/features/portfolio-career-mentorship.md:1164`, `:1212`). PRO-F05 has no mentor audience (`identity-profile.md:938`). ASM-F11 results are visible to participants only (`/home/user/talentsphere-complete/docs/01-product/features/skills-assessment-credentials.md:1075`). The booking API has only `share_plan`.
+  - **Evidence:** MNT-F03 and MNT-F04 share only the question, the active plan and last actions (`/home/user/talentsphere-complete/docs/01-product/features/portfolio-career-mentorship.md:1164`, line 1212). PRO-F05 has no mentor audience (`identity-profile.md:938`). ASM-F11 results are visible to participants only (`/home/user/talentsphere-complete/docs/01-product/features/skills-assessment-credentials.md:1075`). The booking API has only `share_plan`.
   - **Why it matters:** the features the journey cites (MNT-F04, PRO-F05, ASM-F11) do not deliver the step.
   - **Add:** an MNT-F03 requirement for a revocable per-booking grant on chosen résumé versions and mock results.
 
@@ -526,7 +526,7 @@ Result: 19 findings (1 Blocker, 12 Major, 6 Nit). Nothing was edited. None match
   - **Add:** an LRN-F11 or PAY-F01 requirement for organization-purchasable courses with seat price and assignment.
 
   **9. R3 employer invitations and contacts have no R3 feature (UJ-17 step 3)**
-  - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:542` and `:554`
+  - **Location:** `/home/user/talentsphere-complete/docs/01-product/USER_JOURNEYS.md:542` and line 554
   - **Missing:** the "basic employer contacts" promised for R3.
   - **Evidence:** the only cited feature, CAM-F07, is R4 (`/home/user/talentsphere-complete/docs/01-product/FEATURE_CATALOG.md:244`), and its screens CAM-S19 and CAM-S20 are R4. CAM-F05 (R3) is triggered when "an employer accepts a campus invitation" (`campus-freelance-ventures.md:448` in `/home/user/talentsphere-complete/docs/01-product/features/`), an invitation only CAM-F07 defines. Searching "employer contact" and "basic contact" found no R3 definition.
   - **Why it matters:** the R3 journey gate cannot pass as written for registered employers.
@@ -556,7 +556,7 @@ Result: 19 findings (1 Blocker, 12 Major, 6 Nit). Nothing was edited. None match
     - LRN-F01, F03, F04, F05, F06, F07, F08, F10, F11, F13, F14, F17
     - JOB-F01, F02, F03, F05, F06, F07, F08, F09, F11
     - CAM-F01, F02, F03, F04, F05, F06, F07, F09, F10
-    - Example: catalogue `:54` shows IDN-F01 with none, the spec (`identity-profile.md:193`) needs TRS-F07 and PLT-F01. Catalogue `:202` omits TRS-F04 and TRS-F07 for JOB-F01 (`jobs-recruitment.md:198`).
+    - Example: catalogue line 54 shows IDN-F01 with none, the spec (`identity-profile.md:193`) needs TRS-F07 and PLT-F01. Catalogue line 202 omits TRS-F04 and TRS-F07 for JOB-F01 (`jobs-recruitment.md:198`).
     - No hard dependency on a later release was found.
   - **Why it matters:** build order planned from the catalogue would be wrong.
   - **Add:** reconcile the column with the spec rows and add a consistency check.
