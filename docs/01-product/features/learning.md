@@ -335,6 +335,7 @@ Lesson types: `video`, `audio`, `reading`, `interactive`, `download`, `embedded`
 | LRN-F03.R8 | Allow lessons marked offline-capable to be stored on the device, encrypted for the app, and expire them 30 days (config) after the last connection |
 | LRN-F03.R9 | Run embedded and interactive content on a separate origin with no access to the session, camera, microphone or location |
 | LRN-F03.R10 | Give media addresses that work for one learner and for at most 4 hours (config) |
+| LRN-F03.R11 | Let a learner report a problem with a lesson, and show it to the course staff with the lesson version (GAP-489) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -345,6 +346,7 @@ Lesson types: `video`, `audio`, `reading`, `interactive`, `download`, `embedded`
 | LRN-F03.A5 | Given a lesson finished offline, when the device reconnects after 2 days, then the lesson is complete with the original date | LRN-F03.T5 | E2E |
 | LRN-F03.A6 | Given a person without access, when they request a paid lesson by its ID, then the answer is 404 and no media address is returned | LRN-F03.T6 | security |
 | LRN-F03.A7 | Given the keyboard only, when the learner plays, changes speed, opens captions and moves on, then each action works and focus stays visible | LRN-F03.T7 | accessibility |
+| LRN-F03.A8 | Given a lesson, when the learner reports a broken video, then the course staff see it with the lesson version | LRN-F03.T8 | E2E |
 
 ### LRN-F04 Quizzes and knowledge checks
 
@@ -426,6 +428,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F05.R9 | Present similarity as matched passages with sources and the sentence "This is an indicator, not a finding", and block a penalty until the learner has answered or 7 days have passed |
 | LRN-F05.R10 | Keep every grade change with grader, time and reason, and allow one regrade request within 14 days (config) |
 | LRN-F05.R11 | Accept a complete team submission when some members have not confirmed their part, mark those parts "not confirmed", and give evidence from it only to members who confirm before the end of 48 hours (config) after the deadline, or after submitting when the task has none |
+| LRN-F05.R12 | Let a person listed on a team submission decline or remove their name, and tell the submitter and the grader (GAP-491) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -441,6 +444,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F05.A10 | Given a capstone with no grade 17 days after submission, when the timer runs, then it is not `accepted_ungraded` and another grader named by the course staff has it | LRN-F05.T10 | integration |
 | LRN-F05.A11 | Given a course whose only instructor has been restricted for 14 days, when the timer runs, then it is withdrawn under LRN-B45 and each learner who can no longer finish is offered a refund | LRN-F05.T11 | integration |
 | LRN-F05.A12 | Given a team of 4 with one unconfirmed part, when the lead submits before the deadline, then the submission is received and that member gets no evidence until they confirm | LRN-F05.T12 | integration |
+| LRN-F05.A13 | Given a team submission that lists a person, when they say they did not take part, then their name is removed and both are told | LRN-F05.T13 | security |
 
 ### LRN-F06 Guided projects
 
@@ -591,6 +595,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F09.R4 | Publish a recording only when captions exist and the host has confirmed them; target 48 hours (config) after the end |
 | LRN-F09.R5 | Let the host correct attendance with a reason for 7 days (config) and let a learner ask for a correction |
 | LRN-F09.R6 | Delete recordings and chat files 90 days (config) after the cohort ends, or after the session if it has no cohort, and show that date beside them |
+| LRN-F09.R7 | Own the one definition of a live session (schedule, lobby, attendance, recording consent); courses, events and mentoring use it through adapters and add no second set of recording or attendance rules (GAP-526) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -599,6 +604,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F09.A3 | Given a learner who joined unrecorded, when the recording is published, then their name, voice, video and chat lines are absent | LRN-F09.T3 | manual |
 | LRN-F09.A4 | Given a person who is not a member, when they use a copied join address, then they are not admitted | LRN-F09.T4 | security |
 | LRN-F09.A5 | Given a scheduled session, when the host cancels it, then calendar entries are removed and members are told within 1 minute | LRN-F09.T5 | integration |
+| LRN-F09.A6 | Given an event session with recording, when it is created, then the recording consent rules of this feature apply | LRN-F09.T6 | integration |
 
 ### LRN-F10 Course questions and notes
 
@@ -672,6 +678,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F11.R7 | Block sale until every listed author has accepted a share and the shares add up to 100% |
 | LRN-F11.R8 | Restrict each draft to its authors, assigned reviewers and people with a preview link that expires after 14 days (config) |
 | LRN-F11.R9 | Run a readiness check that lists each problem with a link to its place |
+| LRN-F11.R10 | Let an author discard an unpublished course after every co-author is told, with a 30-day restore (config) (GAP-488) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -681,6 +688,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F11.A4 | Given shares of 60% and 30%, when the authors try to open sales, then the system refuses and shows the missing 10% | LRN-F11.T4 | API |
 | LRN-F11.A5 | Given the browser closes during typing, when the author returns, then at most the last 2 seconds of typing are lost | LRN-F11.T5 | E2E |
 | LRN-F11.A6 | Given a person who is no author, when they open a draft address, then they get "not found" | LRN-F11.T6 | security |
+| LRN-F11.A7 | Given a draft with a co-author, when the owner discards it, then the co-author is told and it can be restored for 30 days | LRN-F11.T7 | API |
 
 ### LRN-F12 Course quality review and publishing
 
@@ -729,6 +737,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F12.R5 | Publish approved versions atomically: page, new enrolments and offers to learners use the same version, and search follows within 60 seconds |
 | LRN-F12.R6 | Sample at least 5% (config) of minor versions within 14 days |
 | LRN-F12.R7 | Allow an appeal of a rejection to a different reviewer through TRS-F03 |
+| LRN-F12.R8 | Require a reason and show the count of affected learners before a sold course is paused or withdrawn, tell them, and keep their access or refund under LRN-B45 (GAP-486) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -738,6 +747,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F12.A4 | Given a harmful lesson confirmed by trust staff, when TRS-V01 arrives, then the lesson is hidden for all learners and completion does not require it | LRN-F12.T4 | integration |
 | LRN-F12.A5 | Given an instructor, when they call the decision operation, then it is refused | LRN-F12.T5 | security |
 | LRN-F12.A6 | Given a claimed review, when the author takes the version back, then the version is `draft`, the review is `cancelled` and the reviewer is told | LRN-F12.T6 | integration |
+| LRN-F12.A7 | Given a sold course, when the owner withdraws it, then learners are told and keep access or get a refund under LRN-B45 | LRN-F12.T7 | E2E |
 
 ### LRN-F13 Instructor profile and dashboard
 
@@ -769,6 +779,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F13.R3 | Show learners taught, average rating and median answer time only from 10 people or items, with definitions |
 | LRN-F13.R4 | Show each author only their own share of earnings, with gross, commission, refunds and net as reported by PAY |
 | LRN-F13.R5 | Keep courses, learners and money of different organizations and the personal context apart |
+| LRN-F13.R6 | Let learners switch off and report course announcements, let the author edit or retract one with a visible mark, and send none to people under 18 that promote a purchase (GAP-487) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -776,6 +787,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F13.A2 | Given an unverified degree, when the public page is shown, then it says "Stated by the instructor" | LRN-F13.T2 | UI |
 | LRN-F13.A3 | Given a submission due in 1 day and a question due in 2 days, when the list opens, then the submission comes first | LRN-F13.T3 | unit |
 | LRN-F13.A4 | Given PAY does not answer, when the dashboard opens, then all other parts load and the earnings card offers "Try again" | LRN-F13.T4 | integration |
+| LRN-F13.A5 | Given a course announcement, when the author retracts it, then learners see that it was retracted | LRN-F13.T5 | security |
 
 ### LRN-F14 Course reviews
 

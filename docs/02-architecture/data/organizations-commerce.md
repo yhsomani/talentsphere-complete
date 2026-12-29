@@ -36,7 +36,7 @@ The tenant. Every other organization record points to it.
 | --- | --- | --- |
 | `name` | text(120) | At least 2 characters |
 | `handle` | text(30) | 3 to 30 of a–z, 0–9 and hyphen. Reserved words refused. An old handle redirects for 12 months |
-| `type` | enum(company, startup, agency, institution, training_provider, nonprofit, community_body) | Change starts a new verification |
+| `type` | enum(company, startup, agency, institution, training_provider, nonprofit, community_body, incubator) | Change starts a new verification |
 | `legal_name`? | text(200) | Set from an approved verification |
 | `country`, `region`? | country, text(10) | |
 | `time_zone`, `language` | tz, lang | Defaults from the country |

@@ -726,7 +726,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0630 | PLT-S04 | SKL-S03 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0631 | PLT-S04 | SOC-S05 | PLT | R1 | PLT-F03 | Everyone; public results without sign-in | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0632 | PLT-S06 | IDN-S14 | PLT | R2 | PLT-F04 | Adults; for others the settings page explains why there are none | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0633 | PLT-S07 | PLT-S04 | PLT | R1 | PLT-F05 | Signed-in person; permitted actions only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0633 | PLT-S07 | PLT-S04 | PLT | R2 | PLT-F05 | Signed-in person; permitted actions only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0634 | PLT-S11 | IDN-S14 | PLT | R2 | PLT-F07 | Person; organization platform.ai_policy.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0635 | PLT-S14 | TRS-S21 | PLT | R1 | PLT-F09 | platform.analytics.read; platform.metric.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0636 | PLT-S15 | PLT-S16 | PLT | R1, R4 | PLT-F10, PLT-F11 | Person; organization platform.connector.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |

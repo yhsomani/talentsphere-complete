@@ -57,10 +57,10 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 | IDN-F04 | Account recovery | Regain access without giving attackers a shortcut | Everyone | R0 | M | IDN-F02 |
 | IDN-F05 | Capabilities and context switching | One person acts as learner, instructor, mentor, recruiter or freelancer without a second account | Everyone | R0 | M | IDN-F02 |
 | IDN-F06 | Permission and delegation service | Roles as editable bundles of permissions, scoped, time-limited and delegable | Org admins, staff | R0 | M | IDN-F05 |
-| IDN-F07 | Consent and preference centre | Record, show and withdraw every consent by purpose | Everyone | R0 | M | IDN-F01 |
-| IDN-F08 | Data export, correction and account deletion | Act on data rights without a support ticket | Everyone | R0 | M | IDN-F07 |
-| IDN-F09 | Guardian-linked accounts | People under 18 take part safely with verifiable guardian consent | Learners aged 13 to 17, guardians | R3 | M | IDN-F07, TRS-F02 |
-| IDN-F10 | Enterprise sign-in and provisioning | SAML and OpenID Connect sign-in, SCIM user sync | Enterprises, universities | R4 | M | IDN-F06, ORG-F03 |
+| IDN-F07 | Consent and preference centre | Record, show and withdraw every consent by purpose | Everyone | R0 | M | IDN-F01, TRS-F07 |
+| IDN-F08 | Data export, correction and account deletion | Act on data rights without a support ticket | Everyone | R0 | M | IDN-F07, PLT-F06 |
+| IDN-F09 | Guardian-linked accounts | People under 18 take part safely with verifiable guardian consent | Learners aged 13 to 17, guardians | R3 | M | IDN-F07, TRS-F02, CRD-F05 |
+| IDN-F10 | Enterprise sign-in and provisioning | SAML and OpenID Connect sign-in, SCIM user sync | Enterprises, universities | R4 | M | IDN-F06, ORG-F03, ORG-F05 |
 
 ## PRO — Professional profile
 
@@ -123,23 +123,23 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 
 | ID | Feature | Purpose | Primary users | Release | Priority | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| LRN-F01 | Course catalogue and discovery | Find, compare and judge courses honestly | Learners | R2 | M | PLT-F03 |
+| LRN-F01 | Course catalogue and discovery | Find, compare and judge courses honestly | Learners | R2 | M | PLT-F03, SKL-F01 |
 | LRN-F02 | Course page and enrolment | See outcomes, requirements, price and proof, then enrol | Learners | R2 | M | LRN-F01, PAY-F02 |
-| LRN-F03 | Learning player | Video, reading, interactive and downloadable lessons with progress | Learners | R2 | M | LRN-F02, PLT-F06 |
-| LRN-F04 | Quizzes and knowledge checks | Low-stakes checks with feedback | Learners | R2 | M | LRN-F03, ASM-F05 |
-| LRN-F05 | Assignments and peer review | Submit work, review peers blind, receive feedback | Learners, instructors | R2 | M | LRN-F03, ASM-F07 |
-| LRN-F06 | Guided projects | Step-by-step practical work that ends in a portfolio item | Learners | R2 | M | LRN-F03, PRJ-F01 |
-| LRN-F07 | Learning paths and specializations | Ordered programmes with prerequisites and a capstone | Learners, institutions | R2 | S | LRN-F02 |
-| LRN-F08 | Cohort learning | Dated groups with a schedule, facilitator and shared pace | Learners, instructors | R3 | S | LRN-F02, COM-F01 |
+| LRN-F03 | Learning player | Video, reading, interactive and downloadable lessons with progress | Learners | R2 | M | LRN-F02, PLT-F06, PLT-F08 |
+| LRN-F04 | Quizzes and knowledge checks | Low-stakes checks with feedback | Learners | R2 | M | LRN-F03, ASM-F05, ASM-F06, ASM-F07 |
+| LRN-F05 | Assignments and peer review | Submit work, review peers blind, receive feedback | Learners, instructors | R2 | M | LRN-F03, ASM-F07, PLT-F06 |
+| LRN-F06 | Guided projects | Step-by-step practical work that ends in a portfolio item | Learners | R2 | M | LRN-F03, PRJ-F01, ASM-F03 |
+| LRN-F07 | Learning paths and specializations | Ordered programmes with prerequisites and a capstone | Learners, institutions | R2 | S | LRN-F02, CRD-F02, SKL-F03 |
+| LRN-F08 | Cohort learning | Dated groups with a schedule, facilitator and shared pace | Learners, instructors | R3 | S | LRN-F02, COM-F01, PLT-F11 |
 | LRN-F09 | Live sessions | Scheduled classes with attendance, chat, polls and recording by consent | Learners, instructors | R3 | S | LRN-F03, PLT-F11 |
-| LRN-F10 | Course questions and notes | Questions tied to a lesson, instructor answers, private notes | Learners, instructors | R2 | S | LRN-F03 |
-| LRN-F11 | Course authoring studio | Build, preview, version and submit a course | Instructors | R2 | M | PLT-F06 |
+| LRN-F10 | Course questions and notes | Questions tied to a lesson, instructor answers, private notes | Learners, instructors | R2 | S | LRN-F03, TRS-F01 |
+| LRN-F11 | Course authoring studio | Build, preview, version and submit a course | Instructors | R2 | M | PLT-F06, ASM-F05, PAY-F06 |
 | LRN-F12 | Course quality review and publishing | Check before publishing and after change | Reviewers, instructors | R2 | M | LRN-F11, TRS-F02 |
-| LRN-F13 | Instructor profile and dashboard | Teaching reputation, learners, questions, earnings summary | Instructors | R2 | M | LRN-F11, PAY-F06 |
-| LRN-F14 | Course reviews | Ratings from people who did the work | Learners | R2 | S | LRN-F03 |
-| LRN-F15 | Completion and certificates | Clear completion rules that lead to a credential | Learners | R2 | M | LRN-F03, CRD-F02 |
+| LRN-F13 | Instructor profile and dashboard | Teaching reputation, learners, questions, earnings summary | Instructors | R2 | M | LRN-F11, PAY-F06, CRD-F04 |
+| LRN-F14 | Course reviews | Ratings from people who did the work | Learners | R2 | S | LRN-F03, TRS-F01 |
+| LRN-F15 | Completion and certificates | Clear completion rules that lead to a credential | Learners | R2 | M | LRN-F03, CRD-F02, SKL-F03 |
 | LRN-F16 | Learning analytics | Progress for the learner, early warning for the teacher | Learners, instructors, institutions | R2 | S | LRN-F03, PLT-F09 |
-| LRN-F17 | Academic programmes and credit | Terms, credit value, transcripts and partner recognition | Institutions | R4 | S | LRN-F07, ORG-F07 |
+| LRN-F17 | Academic programmes and credit | Terms, credit value, transcripts and partner recognition | Institutions | R4 | S | LRN-F07, ORG-F07, CRD-F02 |
 | LRN-F18 | Learning-tool interoperability | Import, export and launch through open standards | Institutions, enterprises | R4 | S | LRN-F11, PLT-F10 |
 | LRN-F19 | Review practice | Spaced practice built from what was learned | Learners | R3 | C | LRN-F04 |
 | LRN-F20 | Scholarships and financial aid | Funded access with clear criteria | Learners, sponsors | R3 | S | LRN-F02, PAY-F03 |
@@ -149,14 +149,14 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 | ID | Feature | Purpose | Primary users | Release | Priority | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
 | SOC-F01 | Connections and follows | Mutual connections, one-way follows, block and mute. Block and mute ship in R1, with messaging | All individuals | R3 | M | PRO-F06 |
-| SOC-F02 | Feed | Relevant posts with a reason for each and a chronological choice | All individuals | R3 | M | SOC-F01, SOC-F03 |
+| SOC-F02 | Feed | Relevant posts with a reason for each and a chronological choice | All individuals | R3 | S | SOC-F01, SOC-F03 |
 | SOC-F03 | Post composer | Text, image, video, document, link, poll and audience | All individuals | R3 | M | PLT-F06, TRS-F02 |
 | SOC-F04 | Reactions, comments and reposts | Respond, reply, quote and share | All individuals | R3 | M | SOC-F03 |
 | SOC-F05 | Achievement publishing | Share a verified result in one step, only when the person chooses | All individuals | R3 | M | SOC-F03, CRD-F01 |
 | SOC-F06 | Articles | Long-form writing with drafts and sources | Creators, experts | R3 | S | SOC-F03 |
 | SOC-F07 | Newsletters | Publish to subscribers on and off the platform | Creators, organizations | R4 | S | SOC-F06, PLT-F01 |
 | SOC-F08 | Topics, mentions and hashtags | Follow subjects and bring people in | All individuals | R3 | S | SOC-F03, SKL-F01 |
-| SOC-F09 | Organization pages and updates | An organization's public voice, with followers | Organizations | R3 | M | ORG-F05, SOC-F03 |
+| SOC-F09 | Organization updates and followers | An organization's public voice, with followers | Organizations | R3 | M | ORG-F05, SOC-F03 |
 | SOC-F10 | Creator tools | Scheduling, series, audience insight and earnings link | Creators | R4 | S | SOC-F06, PLT-F09 |
 | SOC-F11 | Warm introductions | Ask a shared contact for an introduction | Job seekers, founders | R4 | C | SOC-F01, MSG-F01 |
 
@@ -199,17 +199,17 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 
 | ID | Feature | Purpose | Primary users | Release | Priority | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| JOB-F01 | Job publishing | Structured posts with pay, skills, location and fairness checks | Recruiters | R1 | M | ORG-F05, SKL-F01 |
-| JOB-F02 | Job search and filters | Precise search by role, skill, pay, place, mode, eligibility | Job seekers | R1 | M | PLT-F03 |
-| JOB-F03 | Job page and explained fit | The full offer, and what does and does not match | Job seekers | R1 | M | JOB-F01, SKL-F06 |
+| JOB-F01 | Job publishing | Structured posts with pay, skills, location and fairness checks | Recruiters | R1 | M | ORG-F05, SKL-F01, TRS-F04, TRS-F07 |
+| JOB-F02 | Job search and filters | Precise search by role, skill, pay, place, mode, eligibility | Job seekers | R1 | M | PLT-F03, PLT-F12, SKL-F01 |
+| JOB-F03 | Job page and explained fit | The full offer, and what does and does not match | Job seekers | R1 | M | JOB-F01, SKL-F06, PRO-F07, SKL-F03 |
 | JOB-F04 | Saved jobs and alerts | Keep jobs and hear about new ones at a chosen pace | Job seekers | R1 | S | JOB-F02, PLT-F01 |
-| JOB-F05 | Application | Apply with a profile snapshot, résumé, evidence and answers | Job seekers | R1 | M | JOB-F01, PRO-F04 |
-| JOB-F06 | Application tracking | See the status, next step, messages and history | Job seekers | R1 | M | JOB-F05 |
-| JOB-F07 | Job recommendations | Suggestions with reasons and controls | Job seekers | R2 | S | JOB-F02, PLT-F04 |
-| JOB-F08 | Employer reviews | Reviews of work and interviews with moderation and right of reply | Job seekers, employers | R4 | S | CRD-F04, TRS-F02 |
-| JOB-F09 | Pay insight | Pay ranges with source, sample size and privacy floor | Job seekers, employers | R4 | S | JOB-F01, PLT-F09 |
+| JOB-F05 | Application | Apply with a profile snapshot, résumé, evidence and answers | Job seekers | R1 | M | JOB-F01, PRO-F04, PLT-F06, SKL-F03 |
+| JOB-F06 | Application tracking | See the status, next step, messages and history | Job seekers | R1 | M | JOB-F05, MSG-F03 |
+| JOB-F07 | Job recommendations | Suggestions with reasons and controls | Job seekers | R2 | S | JOB-F02, PLT-F04, CAR-F01 |
+| JOB-F08 | Employer reviews | Reviews of work and interviews with moderation and right of reply | Job seekers, employers | R4 | S | CRD-F04, TRS-F02, TRS-F03 |
+| JOB-F09 | Pay insight | Pay ranges with source, sample size and privacy floor | Job seekers, employers | R4 | S | JOB-F01, PLT-F09, IDN-F07 |
 | JOB-F10 | Job promotion | Clearly labelled paid visibility | Employers | R2 | S | JOB-F01, PAY-F02 |
-| JOB-F11 | Referrals | Ask for and give a referral with accountability | Job seekers, employees | R4 | S | SOC-F01, JOB-F05 |
+| JOB-F11 | Referrals | Ask for and give a referral with accountability | Job seekers, employees | R4 | S | SOC-F01, JOB-F05, ORG-F02 |
 | JOB-F12 | External job distribution and import | Send posts out and bring posts in, without duplicates | Employers | R4 | S | JOB-F01, PLT-F10 |
 
 ## REC — Recruitment
@@ -235,16 +235,16 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 
 | ID | Feature | Purpose | Primary users | Release | Priority | Depends on |
 | --- | --- | --- | --- | --- | --- | --- |
-| CAM-F01 | Internship marketplace | Internships with stipend, duration, mentor and learning goals | Students, employers | R2 | M | JOB-F01, JOB-F05 |
-| CAM-F02 | Internship agreement and tracking | Agreed goals, logs, check-ins and issues | Interns, supervisors, institutions | R3 | M | CAM-F01 |
-| CAM-F03 | Internship completion and evaluation | Two-way evaluation, completion record and evidence | Interns, supervisors | R3 | M | CAM-F02, CRD-F02 |
-| CAM-F04 | Apprenticeships | Contracted training on the job with statutory fields | Apprentices, employers | R4 | S | CAM-F02 |
-| CAM-F05 | Campus placement drives | Eligibility, rounds, slots, offers and one-offer rules | Placement officers, employers, students | R3 | M | ORG-F07, REC-F02 |
-| CAM-F06 | Student placement workspace | One place for drives, deadlines, documents and results | Students | R3 | M | CAM-F05 |
-| CAM-F07 | Employer and campus relations | Invitations, visit calendar, agreements and history | Placement officers, employers | R4 | S | CAM-F05 |
+| CAM-F01 | Internship marketplace | Internships with stipend, duration, mentor and learning goals | Students, employers | R2 | M | JOB-F01, JOB-F05, ORG-F05 |
+| CAM-F02 | Internship agreement and tracking | Agreed goals, logs, check-ins and issues | Interns, supervisors, institutions | R3 | M | CAM-F01, MSG-F03, PLT-F01, REC-F07 |
+| CAM-F03 | Internship completion and evaluation | Two-way evaluation, completion record and evidence | Interns, supervisors | R3 | M | CAM-F02, CRD-F02, SKL-F03 |
+| CAM-F04 | Apprenticeships | Contracted training on the job with statutory fields | Apprentices, employers | R4 | S | CAM-F02, REC-F07 |
+| CAM-F05 | Campus placement drives | Eligibility, rounds, slots, offers and one-offer rules | Placement officers, employers, students | R3 | M | ORG-F07, REC-F02, JOB-F05 |
+| CAM-F06 | Student placement workspace | One place for drives, deadlines, documents and results | Students | R3 | M | CAM-F05, PLT-F11, PRO-F04 |
+| CAM-F07 | Employer and campus relations | Invitations, visit calendar, agreements and history | Placement officers, employers | R4 | S | CAM-F05, ORG-F06 |
 | CAM-F08 | Placement reporting | Outcome reports with clear definitions | Institutions | R3 | S | CAM-F05, PLT-F09 |
-| CAM-F09 | Graduate and trainee programmes | Structured intakes with rotations | Employers, graduates | R4 | C | CAM-F01, REC-F11 |
-| CAM-F10 | School explorer | Career exploration for ages 13 to 17 without recruitment | School students, guardians, schools | R4 | S | IDN-F09, CAR-F01 |
+| CAM-F09 | Graduate and trainee programmes | Structured intakes with rotations | Employers, graduates | R4 | C | CAM-F01, REC-F11, CAM-F02 |
+| CAM-F10 | School explorer | Career exploration for ages 13 to 17 without recruitment | School students, guardians, schools | R4 | S | IDN-F09, CAR-F01, ORG-F07 |
 
 ## FRL — Freelance and services
 
@@ -317,7 +317,7 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 | ORG-F05 | Organization verification | Prove that an organization is real before it can hire or issue | Admins, trust team | R1 | M | ORG-F01, TRS-F02 |
 | ORG-F06 | Organization page | Public facts, people, jobs and programmes | Admins, visitors | R1 | M | ORG-F05 |
 | ORG-F07 | Institution administration | Programmes, batches, students and faculty, with bulk import | Institution admins | R3 | M | ORG-F02 |
-| ORG-F08 | Corporate learning | Assign, licence and report learning for staff | Learning leads | R4 | M | ORG-F03, LRN-F07, PAY-F05 |
+| ORG-F08 | Corporate learning | Assign, licence and report learning for staff | Learning leads | R4 | M | ORG-F03, LRN-F02, PAY-F05 |
 | ORG-F09 | Workforce directory and skills | Know what employees can do, with their agreement | HR, managers | R4 | S | ORG-F03, SKL-F03 |
 | ORG-F10 | Internal mobility | Internal roles, projects and succession | Employees, HR | R4 | S | ORG-F09, JOB-F01 |
 | ORG-F11 | Organization analytics | Use, outcomes and return, by permitted group size | Leaders | R4 | S | PLT-F09 |
@@ -360,7 +360,7 @@ Eight domains go beyond the original brief: SKL and CRD are separated from asses
 | PLT-F02 | Role-aware home | The next useful action for the current context | Everyone | R1 | M | IDN-F05 |
 | PLT-F03 | Search | One search across people, jobs, courses, organizations and content | Everyone | R1 | M | PRO-F05 |
 | PLT-F04 | Recommendations | Suggestions with reasons, controls and no sensitive inference | Everyone | R2 | S | PLT-F03, IDN-F07 |
-| PLT-F05 | Command menu and quick actions | Reach any page or action from the keyboard | Everyone | R1 | S | PLT-F02 |
+| PLT-F05 | Command menu and quick actions | Reach any page or action from the keyboard | Everyone | R2 | S | PLT-F02 |
 | PLT-F06 | Files and media | Safe upload, scan, convert, stream and expire | All domains | R0 | M | IDN-F06 |
 | PLT-F07 | AI service | One governed gateway for every AI use | All domains | R2 | M | IDN-F07, TRS-F07 |
 | PLT-F08 | Offline and low-bandwidth use | Keep working on weak connections | Learners, job seekers | R2 | S | PLT-F06 |

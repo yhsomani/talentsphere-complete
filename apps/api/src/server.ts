@@ -1864,6 +1864,7 @@ export async function buildApp(
   // Job Templates Endpoints (F-37, F-05, BR-01, BR-12, BR-144)
   // Routes: apps/api/src/job-template-routes.ts (ADR-022, plan TS-12).
   registerJobTemplateRoutes(app, {
+    storage,
     extractUser,
     memberMay,
     persist,

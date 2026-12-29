@@ -1,7 +1,7 @@
 /**
  * Job templates (F-37, F-05, BR-01, BR-12, BR-144). Moved out of server.ts
- * with no behaviour change (ADR-022, plan TS-12). The template Maps are read
- * only here, so this module owns them.
+ * with no behaviour change (ADR-022, plan TS-12). Templates live in the
+ * job_templates table (migration 00022) through storage.jobTemplates.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
@@ -23,9 +23,10 @@ import {
   SaveJobAsTemplateInputSchema,
   UpdateJobTemplateInputSchema,
 } from '@talentsphere/contracts';
-import type { CoreOp, StoredOrgMembership } from './storage/index.js';
+import type { CoreOp, Storage, StoredOrgMembership } from './storage/index.js';
 
 export interface JobTemplateRouteDeps {
+  storage: Pick<Storage, 'jobTemplates'>;
   extractUser(req: FastifyRequest): AuthPayload;
   memberMay(userId: string, orgId: string, action: OrgAction): boolean;
   persist(...ops: CoreOp[]): Promise<void>;
@@ -37,6 +38,7 @@ export interface JobTemplateRouteDeps {
 
 export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplateRouteDeps): void {
   const {
+    storage,
     extractUser,
     memberMay,
     persist,
@@ -45,9 +47,6 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
     skillsById,
     jobsById,
   } = deps;
-
-  const jobTemplatesById = new Map<string, JobTemplate>();
-  const jobTemplatesByOrgId = new Map<string, JobTemplate[]>();
 
   app.post('/api/v1/job-templates', async (req: FastifyRequest, reply: FastifyReply) => {
     const session = extractUser(req);
@@ -100,10 +99,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       },
     });
 
-    jobTemplatesById.set(template.id, template);
-    const list = jobTemplatesByOrgId.get(template.orgId) || [];
-    list.push(template);
-    jobTemplatesByOrgId.set(template.orgId, list);
+    await storage.jobTemplates.add(template);
 
     auditLogs.push({
       event: 'job_template.created',
@@ -136,16 +132,11 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
             'Access to templates is restricted to organization members (BR-12).'
           );
         }
-        templates = jobTemplatesByOrgId.get(orgId) || [];
+        templates = await storage.jobTemplates.list([orgId]);
       } else {
-        if (isAdmin) {
-          templates = Array.from(jobTemplatesById.values());
-        } else {
-          const allowedOrgIds = new Set(userMemberships.map((m) => m.orgId));
-          templates = Array.from(jobTemplatesById.values()).filter((t) =>
-            allowedOrgIds.has(t.orgId)
-          );
-        }
+        templates = await storage.jobTemplates.list(
+          isAdmin ? undefined : userMemberships.map((m) => m.orgId)
+        );
       }
 
       if (includeArchived !== 'true') {
@@ -162,7 +153,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       const session = extractUser(req);
       const { id } = req.params;
 
-      const template = jobTemplatesById.get(id);
+      const template = await storage.jobTemplates.get(id);
       if (!template) {
         throw new DomainError('NOT_FOUND', `Job template with ID ${id} not found.`);
       }
@@ -188,7 +179,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       const { id } = req.params;
       const input = UpdateJobTemplateInputSchema.parse(req.body);
 
-      const template = jobTemplatesById.get(id);
+      const template = await storage.jobTemplates.get(id);
       if (!template) {
         throw new DomainError('NOT_FOUND', `Job template with ID ${id} not found.`);
       }
@@ -245,10 +236,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
         },
       });
 
-      jobTemplatesById.set(updated.id, updated);
-      const orgList = jobTemplatesByOrgId.get(template.orgId) || [];
-      const idx = orgList.findIndex((t) => t.id === updated.id);
-      if (idx >= 0) orgList[idx] = updated;
+      await storage.jobTemplates.update(template, updated);
 
       auditLogs.push({
         event: 'job_template.updated',
@@ -270,7 +258,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       const session = extractUser(req);
       const { id } = req.params;
 
-      const template = jobTemplatesById.get(id);
+      const template = await storage.jobTemplates.get(id);
       if (!template) {
         throw new DomainError('NOT_FOUND', `Job template with ID ${id} not found.`);
       }
@@ -291,10 +279,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
         orgId: template.orgId,
       });
 
-      jobTemplatesById.set(archived.id, archived);
-      const orgList = jobTemplatesByOrgId.get(template.orgId) || [];
-      const idx = orgList.findIndex((t) => t.id === archived.id);
-      if (idx >= 0) orgList[idx] = archived;
+      await storage.jobTemplates.update(template, archived);
 
       auditLogs.push({
         event: 'job_template.archived',
@@ -317,7 +302,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
       const { id } = req.params;
       const input = InstantiateJobFromTemplateInputSchema.parse(req.body || {});
 
-      const template = jobTemplatesById.get(id);
+      const template = await storage.jobTemplates.get(id);
       if (!template) {
         throw new DomainError('NOT_FOUND', `Job template with ID ${id} not found.`);
       }
@@ -428,10 +413,7 @@ export function registerJobTemplateRoutes(app: FastifyInstance, deps: JobTemplat
         },
       });
 
-      jobTemplatesById.set(template.id, template);
-      const list = jobTemplatesByOrgId.get(template.orgId) || [];
-      list.push(template);
-      jobTemplatesByOrgId.set(template.orgId, list);
+      await storage.jobTemplates.add(template);
 
       auditLogs.push({
         event: 'job_template.saved_from_job',

@@ -4,6 +4,8 @@ This group covers who a person is on the platform, how they prove it, what they 
 
 Behaviour that a review proposes but the owner has not accepted is not in this file. It is listed in the [gap register](../GAP_REGISTER.md#5-proposed-product-behaviour).
 
+> Feature specifications state risks in [risks and open decisions](../../05-project-management/RISKS_AND_OPEN_DECISIONS.md) and alternatives in each "Alternative flows" row. The review template's separate alternatives and risks sections do not apply to these domain files.
+
 ## IDN Identity and access
 
 IDN gives each person one account that lasts through every job, course and organization. Its value is that people keep control when they change employer, that organizations can trust who acted, and that one place answers "may this person do this now?". IDN does not decide what a profile says (PRO), whether an organization is real (ORG), whether a government document is genuine (CRD with a provider) or how messages are delivered (PLT). It never stores identity documents.
@@ -71,6 +73,10 @@ stateDiagram-v2
   awaiting_guardian --> erased: no consent in 14 days
   active --> locked: owner reports theft
   locked --> active: recovery completed
+  restricted --> locked: owner reports theft
+  locked --> restricted: recovery completed, restriction remains
+  deletion_scheduled --> locked: owner reports theft
+  locked --> deletion_scheduled: recovery completed, deletion still wanted
   active --> restricted: sanction, guardian withdrawal or age review
   restricted --> active: reason removed
   active --> deletion_scheduled: owner confirms deletion
@@ -299,6 +305,8 @@ The age question comes first because the platform then holds no contact detail o
 | IDN-F03.R8 | Keep sign-in and security history visible to the owner for 180 days |
 | IDN-F03.R9 | Join two accounts only after both are proved in the same browser session within 10 minutes, and list what will move and what will close. Every join, empty accounts included, opens a support ticket, waits for a second staff member and can be undone for 30 days |
 | IDN-F03.R10 | Let an old contact reverse a contact change for 14 days by a link that locks the account and restores the old contact |
+| IDN-F03.R11 | Lock an account that is deletion_scheduled or restricted when its owner reports "This wasn't me", pause any deletion timer, and return it to the earlier state after recovery (GAP-448) |
+| IDN-F03.R12 | List remembered devices, let the person revoke one or all, and revoke all on password change, lock, recovery and factor removal (GAP-453) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -311,6 +319,8 @@ The age question comes first because the platform then holds no contact detail o
 | IDN-F03.A7 | Given one passkey and no other method, when its removal is tried, then it is refused and the passkey still works | IDN-F03.T7 | API |
 | IDN-F03.A8 | Given a non-staff person whose only second factor is SMS, when they step up for a sensitivity-4 action, then SMS is refused and they are asked to add a passkey or an authenticator app | IDN-F03.T8 | security |
 | IDN-F03.A9 | Given a second account that holds nothing, when the person proves both, then nothing moves until a second staff member approves, and the join can be undone for 30 days | IDN-F03.T9 | integration |
+| IDN-F03.A10 | Given an account scheduled for deletion, when the owner locks it and recovers it, then it is deletion_scheduled again with the remaining time | IDN-F03.T10 | integration |
+| IDN-F03.A11 | Given two remembered devices, when the password is changed, then both must pass the second factor again | IDN-F03.T11 | security |
 
 ### IDN-F04 Account recovery
 
@@ -391,6 +401,7 @@ A capability is something a person does for themselves, such as teaching. A memb
 | IDN-F05.R5 | Remember the last context per device and open it at sign-in only if its session rule is met |
 | IDN-F05.R6 | Grant `learner` at registration and `candidate` for every adult, and ask the owning domain before activating any other capability that has conditions |
 | IDN-F05.R7 | Keep the person's credentials and evidence unchanged when a capability ends |
+| IDN-F05.R8 | Let the owning domain refuse a requested capability with a reason, let the person withdraw the request, and state when it can be asked again (GAP-455) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -399,6 +410,7 @@ A capability is something a person does for themselves, such as teaching. A memb
 | IDN-F05.A3 | Given an unsaved form in Personal, when a link to a page of Beta is followed, then the person is asked first, and staying keeps the form and the context | IDN-F05.T3 | UI |
 | IDN-F05.A4 | Given membership in Acme ended 2 minutes ago, when an old tab submits a form, then it is refused and the typed text remains on the page | IDN-F05.T4 | E2E |
 | IDN-F05.A5 | Given a request for `mentor`, when MNT has not approved it, then the state is `requested` and no mentor action is allowed | IDN-F05.T5 | integration |
+| IDN-F05.A6 | Given a requested capability, when the owning domain refuses it, then the state is refused and the reason and next date are shown | IDN-F05.T6 | API |
 
 ### IDN-F06 Permission and delegation service
 
@@ -498,6 +510,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F07.R6 | Hide and refuse `analytics`, `recommendations`, `recruiter_discovery`, `talent_pool`, `marketing` and `external_ai_training` for people under 18 |
 | IDN-F07.R7 | List processing that needs no consent separately, with its reason |
 | IDN-F07.R8 | Accept a consent decision only from the person's own session, or from a linked guardian where IDN-F09 asks for the guardian's consent. No other adult account, staff member or helper can answer for a person |
+| IDN-F07.R9 | Let a person decline new terms: the account keeps sign-in, export, deletion, appeal, support and running paid obligations, and every other write waits for acceptance; for a teenager the guardian is asked and both are told the effect (GAP-452) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -507,6 +520,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F07.A4 | Given a teen account, when consent to `analytics` is sent to the API, then it is refused | IDN-F07.T4 | API |
 | IDN-F07.A5 | Given the event consumer was down for 1 hour, when it returns, then it applies the withdrawal before any other personal processing | IDN-F07.T5 | integration |
 | IDN-F07.A6 | Given a consent request, when another adult account tries to answer it, then it is refused | IDN-F07.T6 | security |
+| IDN-F07.A7 | Given new terms and a person with a running paid booking, when they decline, then the booking can be completed and export works, and new purchases are refused | IDN-F07.T7 | integration |
 
 ### IDN-F08 Data export, correction and account deletion
 
@@ -527,7 +541,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | Validation | One open export and one open deletion at a time. Confirmation text is exact |
 | Errors (user-visible outcome) | Duty open: "You are the only owner of Acme Ltd. Choose a new owner or close it first." with the action.<br>A domain fails to export: the file names the missing part and a new try follows |
 | Edge cases | Legal hold: held records stay, access is restricted, and the person is told unless the law forbids it. Active applications: the employer sees "Paused by the candidate" during the grace period, and they are withdrawn when it ends. Messages stay for the other people under "Former member". A new registration with the same contact after erasure is a new account. Erasure is applied again after any restore from a backup |
-| Depends on | IDN-F07, PLT-F06; staff work queue in TRS-F10 |
+| Depends on | IDN-F07, PLT-F06; from R1, the staff work queue in TRS-F10 |
 | Integrations (INT and event IDs) | INT-36, INT-40; produces IDN-V03, IDN-V04 |
 | Screens / Data / API (IDs) | IDN-S15, IDN-S16, IDN-S24 / IDN-E11 / IDN-P53, IDN-P54, IDN-P55, IDN-P56, IDN-P57, IDN-P58, IDN-P59 |
 
@@ -544,6 +558,8 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F08.R9 | Keep a record of the finished request without contact details for 24 months |
 | IDN-F08.R10 | Pass a correction request to the record's owner within 1 hour and show the person the answer and its reason |
 | IDN-F08.R11 | Store what each nominee may ask for (closing, export or both), accept the nominee's request without an account, act only after two staff members have checked the proof, refuse what was not allowed and offer what was, and give the nominee no sign-in and no message text (proof accepted: pending counsel confirmation) |
+| IDN-F08.R12 | Offer pause: hide the profile, stop new messages and invitations and optional notices, keep everything, keep running obligations, and resume on the next confirmed request (GAP-505) |
+| IDN-F08.R13 | At R0 handle deletion exceptions and referrals of IDN-F08.R8 through a support ticket to `staff_privacy`; the TRS-F10 queue extends this from R1 (GAP-518) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -557,6 +573,8 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F08.A8 | Given a wrong job title held by an employer, when the person asks for a correction and the employer refuses, then the person sees the reason and a way to take it to privacy staff | IDN-F08.T8 | integration |
 | IDN-F08.A9 | Given a nominee allowed only to close, when they ask for an export, then it is refused and closing is offered | IDN-F08.T9 | security |
 | IDN-F08.A10 | Given a payout dispute open for 30 days, when staff approve partial erasure, then only the named payment records stay and the person sees the reason and end date | IDN-F08.T10 | integration |
+| IDN-F08.A11 | Given an active account, when the person pauses it, then others cannot find or message it and resuming restores it | IDN-F08.T11 | E2E |
+| IDN-F08.A12 | Given an R0 deletion blocked for 30 days, when the daily job runs, then a support ticket with the duty named reaches staff_privacy | IDN-F08.T12 | integration |
 
 ### IDN-F09 Guardian-linked accounts
 
@@ -597,6 +615,9 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | IDN-F09.R8 | Keep every protective setting after the birthday until the person changes it, and open adult features only after the review in IDN-B38 |
 | IDN-F09.R9 | Refuse a birth-date change from under 18 to 18 or over without a passed age check |
 | IDN-F09.R10 | Store of the adult check only the result, provider, method and date |
+| IDN-F09.R11 | Let a school ask a guardian for permission in a request that names the school and separates school purposes from platform purposes, each accepted or refused on its own (GAP-502) |
+| IDN-F09.R12 | Remind the guardian of an open invitation once at day 7 (config), the single rule that journeys follow (GAP-512) |
+| IDN-F09.R13 | Keep the teen-account switch of every country off until CAM-F10 is released for it, in addition to the gates of IDN-B02 (GAP-524) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -608,6 +629,9 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | IDN-F09.A6 | Given a teen, when they change the birth date to an adult one, then nothing changes and an age check is offered | IDN-F09.T6 | API |
 | IDN-F09.A7 | Given an invitation 15 days old without consent, when the daily job runs, then the teen's account and data are gone | IDN-F09.T7 | integration |
 | IDN-F09.A8 | Given two active guardians, when one withdraws, then the account stays `active` and the other guardian is told | IDN-F09.T8 | integration |
+| IDN-F09.A9 | Given a school request, when the guardian refuses the school purpose, then the platform consent is unchanged | IDN-F09.T9 | security |
+| IDN-F09.A10 | Given an invitation 7 days old, when the daily job runs, then one reminder is sent | IDN-F09.T10 | integration |
+| IDN-F09.A11 | Given a country without CAM-F10, when a 15-year-old tries to register, then registration is refused as under IDN-B02 | IDN-F09.T11 | integration |
 
 ### IDN-F10 Enterprise sign-in and provisioning
 
@@ -646,6 +670,7 @@ An organization controls membership and how its context is opened. It never cont
 | IDN-F10.R8 | Require at least 2 owners with a passkey as emergency way in before "required" can be turned on, and stop a directory change that removes more than 20% of members and more than 10 people until an owner agrees |
 | IDN-F10.R9 | Apply a repeated SCIM request without creating a second user |
 | IDN-F10.R10 | Show each provisioning change with time, action, result and error for 180 days |
+| IDN-F10.R11 | When enterprise sign-in is switched off or the plan ends, give members 30 days notice (config) where the change is planned, offer a personal sign-in by each proved contact, and keep the claim path for provisioned accounts (GAP-454) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -656,6 +681,7 @@ An organization controls membership and how its context is opened. It never cont
 | IDN-F10.A5 | Given the identity system sends the same create request twice, when both run, then one membership exists and both answers name it | IDN-F10.T5 | API |
 | IDN-F10.A6 | Given a removed member whose only contact is the work email, when recovery is tried with that mailbox, then no code is sent | IDN-F10.T6 | security |
 | IDN-F10.A7 | Given only one owner with a passkey, when "required" is turned on, then it is refused with the reason | IDN-F10.T7 | API |
+| IDN-F10.A8 | Given a provisioned person without a personal sign-in, when the plan ends, then they can claim the account by a proved contact | IDN-F10.T8 | integration |
 
 ## PRO Professional profile
 
@@ -832,6 +858,7 @@ The first session must give something useful before it asks for much. The person
 | PRO-F02.R7 | Never ask for birth date, gender, marital status, religion, caste or identity numbers in a profile field |
 | PRO-F02.R8 | Refuse a change made from an outdated copy and show both versions |
 | PRO-F02.R9 | Keep the person's own spelling of an organization beside the linked organization |
+| PRO-F02.R10 | Let the person add and remove a profile photo with its own audience, "only me" by default for people under 18, scanned before use, and shown publicly only when the audience is public (GAP-459) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -842,6 +869,7 @@ The first session must give something useful before it asks for much. The person
 | PRO-F02.A5 | Given two tabs on one entry, when both save, then the second gets a conflict with both versions | PRO-F02.T5 | API |
 | PRO-F02.A6 | Given another member, when they send a change to this person's entry, then the answer is 404 and nothing changes | PRO-F02.T6 | security |
 | PRO-F02.A7 | Given the account was erased, when the profile is requested by ID or handle, then the answer is 404 and no entry remains in the store | PRO-F02.T7 | integration |
+| PRO-F02.A8 | Given a profile photo with audience "only me", when another person opens the profile, then no photo is returned | PRO-F02.T8 | security |
 
 ### PRO-F03 Résumé import
 
@@ -861,7 +889,7 @@ The first session must give something useful before it asks for much. The person
 | Permissions | `profile.resume.manage` on own data |
 | Validation | File type is checked by content, not by name. A ZIP is limited to 1,000 files and 200 MB unpacked |
 | Errors (user-visible outcome) | Password-protected: "Remove the password and upload again."<br>Scan failed: "This file could not be checked, so it was not opened."<br>Unsafe: "This file is not safe and was deleted." |
-| Edge cases | Image-only PDF: text recognition is tried and every item is marked "Please check". Two-column layout: order may be wrong, so source text is shown. Hindi or mixed text: supported for reading; unknown languages keep the raw text. File holds other people's contacts (referees): skipped. Import started twice: the second waits |
+| Edge cases | Image-only PDF: from the release that adds text recognition, it is tried and every item is marked "Please check"; at R1 see PRO-F03.R9. Two-column layout: order may be wrong, so source text is shown. Hindi or mixed text: supported for reading; unknown languages keep the raw text. File holds other people's contacts (referees): skipped. Import started twice: the second waits |
 | Depends on | PRO-F02, PLT-F06; PLT-F07 for the AI option |
 | Integrations (INT and event IDs) | INT-42; consumes PLT-V01; produces PRO-V01, PRO-V03 |
 | Screens / Data / API (IDs) | PRO-S04, PRO-S05 / PRO-E11 / PRO-P15, PRO-P16, PRO-P17, PRO-P18, PRO-P19 |
@@ -876,6 +904,7 @@ The first session must give something useful before it asks for much. The person
 | PRO-F03.R6 | Delete the file and the read text at the times in PRO-B17, also when the import failed |
 | PRO-F03.R7 | Save all accepted items or none, and make a repeated save add nothing twice |
 | PRO-F03.R8 | Treat text inside a file as data and never as an instruction, including for AI reading |
+| PRO-F03.R9 | At R1 import text PDF and DOCX files only; archive exports and text recognition of images come in a later release (GAP-529) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -885,6 +914,7 @@ The first session must give something useful before it asks for much. The person
 | PRO-F03.A4 | Given a ZIP that unpacks to more than 200 MB, when it is uploaded, then it is refused and deleted | PRO-F03.T4 | security |
 | PRO-F03.A5 | Given the save is sent twice with the same key, when both run, then each item exists once | PRO-F03.T5 | API |
 | PRO-F03.A6 | Given an import finished 25 hours ago, when storage is checked, then file and read text are gone | PRO-F03.T6 | integration |
+| PRO-F03.A7 | Given an image-only PDF at R1, when the person imports it, then they are told it cannot be read and can type or keep the file | PRO-F03.T7 | integration |
 
 ### PRO-F04 Résumé builder and variants
 
@@ -1091,6 +1121,7 @@ People think in terms of readers, not of flags. The control therefore names read
 | PRO-F08.R4 | Label recommendations given both ways within 90 days |
 | PRO-F08.R5 | Show a reference only inside the application it was shared with, and log each opening for the person |
 | PRO-F08.R6 | Never create evidence or change a skill level from a recommendation |
+| PRO-F08.R7 | Let the person revoke a shared reference and cancel an open request; the employer loses access to a revoked reference at its next read (GAP-456) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -1099,6 +1130,7 @@ People think in terms of readers, not of flags. The control therefore names read
 | PRO-F08.A3 | Given a reference shared with application A, when a recruiter of employer B opens the profile, then no sign of it exists | PRO-F08.T3 | security |
 | PRO-F08.A4 | Given two members recommend each other 10 days apart, when either is shown, then the label "Recommended each other" is present | PRO-F08.T4 | integration |
 | PRO-F08.A5 | Given a writer who submits twice in two tabs, when both run, then one recommendation exists | PRO-F08.T5 | API |
+| PRO-F08.A6 | Given a reference shared with an application, when the person revokes it, then the employer's next read does not return it | PRO-F08.T6 | security |
 
 ### PRO-F09 Profile analytics
 

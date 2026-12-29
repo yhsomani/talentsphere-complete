@@ -157,6 +157,55 @@ def release_inversions(rows: list[dict[str, Any]]) -> list[tuple[str, str]]:
 
 
 
+def specified_dependencies(specifications: str) -> dict[str, set[str]]:
+    """The "Depends on" row of each feature specification."""
+    specified: dict[str, set[str]] = {}
+    feature = None
+    for line in specifications.splitlines():
+        if heading := re.match(r"### ([A-Z]{3}-F\d{2}) ", line):
+            feature = heading.group(1)
+        elif feature and line.startswith("| Depends on |"):
+            specified[feature] = set(re.findall(r"[A-Z]{3}-F\d{2}", line.split("|")[2])) - {feature}
+    return specified
+
+
+def dependency_mismatches(
+    rows: list[dict[str, Any]], specified: dict[str, set[str]]
+) -> list[tuple[str, str]]:
+    """Dependencies on which the catalogue and a specification disagree.
+
+    Every catalogue dependency must be named by the specification. The
+    catalogue may leave out a specified one only when it ships later or would
+    close a cycle.
+    """
+    by_id = {row["id"]: row for row in rows}
+
+    def reaches(start: str, goal: str) -> bool:
+        seen, todo = set(), [start]
+        while todo:
+            node = todo.pop()
+            if node == goal:
+                return True
+            if node not in seen and node in by_id:
+                seen.add(node)
+                todo.extend(by_id[node]["dependencies"])
+        return False
+
+    found = []
+    for feature, deps in specified.items():
+        if feature not in by_id:
+            continue
+        row, listed = by_id[feature], set(by_id[feature]["dependencies"])
+        found += [(feature, dep) for dep in listed - deps]
+        for dep in deps - listed:
+            release = by_id.get(dep, {}).get("release")
+            if row["release"] is None or release is None or release > row["release"]:
+                continue
+            if not reaches(dep, feature):
+                found.append((feature, dep))
+    return sorted(found)
+
+
 def glossary_terms(markdown: str) -> list[str]:
     """Read only canonical terms from the glossary's Term / Meaning table."""
     terms: list[str] = []
@@ -368,6 +417,10 @@ def audit(root: Path) -> dict[str, Any]:
 
     rows = feature_rows(docs["catalogue"])
     unknown = unknown_dependencies(rows)
+    if mismatched := dependency_mismatches(
+        rows, specified_dependencies(read_family(root, FAMILIES["specifications"][0]))
+    ):
+        errors.append(f"catalogue dependencies differ from specifications: {mismatched}")
     cycles = dependency_cycles(rows)
     inversions = release_inversions(rows)
     unreleased = [row["id"] for row in rows if row["release"] is None and not row["dropped"]]

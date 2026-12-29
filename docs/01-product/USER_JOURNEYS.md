@@ -272,7 +272,7 @@ flowchart LR
 **Failure and recovery.** Her manager's agency finds her profile. She blocks the organization in one step (PRO-F05, TRS-F01), and the help page explains what could and could not have been seen.
 **End state.** A current, well-evidenced profile; a promotion, a move or a considered refusal.
 **Evidence of success.** Evidence items added a quarter from work; accepted share of recruiter requests; share of people who change visibility and later return to change it; reports that an employer found out, which must be zero.
-**Releases.** R1: steps 2, 3, 4 and part of 5. R2: steps 1, 7. R3: steps 6, 8, endorsements. R4: employer features.
+**Releases.** R1: steps 1, 2 and 3, the goal in step 4, and part of 5. R2: the gap view in step 4, and step 7. R3: steps 6 and 8, and endorsements. R4: employer features.
 
 ## UJ-06 Developer proves skill
 

@@ -18,8 +18,9 @@ This is the sole canonical record of formal project-owner decisions. It records 
 | OD-A02 | Entry wedge | Keep a broad Indian final-year student + startup launch without a concierge bundle. This does not settle the exact ICP, languages, operating cover, or launch slice. | 2026-12-25 | Project owner |
 | OD-A03 | Monetization validation | Include a real payment test in the R1 pilot and select one primary revenue stream for that test. This does not approve payment custody, provider, tax, pricing, or PCI scope. | 2026-12-25 | Project owner |
 | OD-A16 | Proposals and contradictions of 28 December 2026 | Apply GAP-401 to GAP-440 to the specifications. Settle CF-62 to CF-83 with the agent's recommendation, taking the stricter side where a value protects people. Items that need counsel, a tax adviser or finance are written but stay unconfirmed. | 2026-12-28 | Project owner |
+| OD-A17 | Major and minor review findings of 29 December 2026 | Apply all of GAP-447 to GAP-530, including rows that touch law, children, money and security. No legal, tax or finance advice has been taken; those values stay unconfirmed. GAP-441 to GAP-446 are not part of this decision. | 2026-12-29 | Project owner |
 
-These and OD-A16 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
+These, OD-A16 and OD-A17 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
 
 ## How OD-A16 was applied
 
@@ -53,6 +54,23 @@ The owner delegated the choices below and has not reviewed them one by one. "To 
 Proposals that need a further confirmation: GAP-401 (counsel, finance), 405 to 407 (counsel), 410 (finance, counsel), 411 (child-safety lead, counsel), 412, 414, 416 (finance), 421, 422, 424, 425 (counsel), 426 (finance, counsel), 427 (finance), 428 (tax adviser, OD-14).
 
 Still open from this round: CF-84 to CF-86 in [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md).
+
+## How OD-A17 was applied
+
+The owner approved the rows as a set and had not reviewed them one by one. Where a row offered a choice, the agent chose as below. "To confirm" names who must still agree before release.
+
+| GAP | Choice written into the specifications | To confirm |
+|---|---|---|
+| 449 | A banned person's proved contacts are kept in a disclosed block record for 24 months | Counsel |
+| 458 | The review template's alternatives and risks sections do not apply to domain specifications | — |
+| 478 | Unmatched bank money is resolved within 10 working days | Finance |
+| 502, 524 | Under-18 access stays in R3 as designed, but no country switches it on before CAM-F10 is released there | Counsel and independent safeguarding reviewer (OD-A14) |
+| 514, 516 | Journey notes corrected; the lifecycle feature column is a navigation aid, not coverage | — |
+| 517 | The catalogue lists only dependencies that the specification names. It may leave out a later-release one or one that would close a loop; the validator checks this | — |
+| 520 | CAR-F01 stays in R1 and stores only the goal there | — |
+| 521 | ORG-F08 depends on LRN-F02; paths are optional | — |
+| 522 | Interview experiences are published only by JOB-F08 | — |
+| 523, 528 | The feed is a should-have; the command menu moves to R2 and search offers actions in R1 | — |
 
 ## Pending owner decisions
 

@@ -23,7 +23,7 @@ Do not scan the repository indiscriminately. The Index and Registry narrow retri
 - Implementation, migrations, tests and exact-run deployment records describe what exists. They must not silently override intended product requirements. Quarantined legacy test fixtures are not product sources.
 - Missing facts, taxonomy conflicts, legal/financial dependencies and unvalidated flows remain visible in the owning gap, risk or decision register; do not invent an answer.
 
-The current blueprint is mixed-maturity: OD-A01 through OD-A03 and OD-A16 are recorded as approved; OD-A04 through OD-A15 and numbered open decisions remain pending. The full blueprint is not approved for delivery merely because the SSOT or a subject document exists. Check the [SSOT acceptance record](../SSOT.md#authority-precedence-and-acceptance-record) and [Decision Register](00-governance/DECISION_REGISTER.md).
+The current blueprint is mixed-maturity: OD-A01 through OD-A03, OD-A16 and OD-A17 are recorded as approved; OD-A04 through OD-A15 and numbered open decisions remain pending. The full blueprint is not approved for delivery merely because the SSOT or a subject document exists. Check the [SSOT acceptance record](../SSOT.md#authority-precedence-and-acceptance-record) and [Decision Register](00-governance/DECISION_REGISTER.md).
 
 ## Existing documentation hierarchy
 
