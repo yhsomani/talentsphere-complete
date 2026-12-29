@@ -48,20 +48,20 @@ This is desk research based primarily on official product/vendor and standards p
 
 ## 4. Research hypotheses and evidence gates
 
-| Hypothesis ID | Question                                                                                                 | Required evidence                                                        | Decision unlocked                    |
-| ------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
-| HYP-001       | Do candidates and employers trust source-labelled, differentiated evidence more than an ordinary résumé? | Moderated tests, employer decision tasks and candidate interviews        | Evidence UX and MVP value            |
-| HYP-002       | Does evidence change shortlist/interview decisions without creating unfair exclusion?                    | Blind/controlled workflow research, subgroup analysis and human review   | Employer value proposition           |
-| HYP-003       | Which single role/location/employer segment creates sufficient repeated demand?                          | Segment-specific interviews, real job inventory and employer commitments | Initial ICP and launch wedge         |
-| HYP-004       | Which external learning/assessment systems do users already rely on?                                     | User workflow interviews and integration inventories                     | Build vs partner decisions           |
-| HYP-005       | Will organizations pay for a recruiting outcome, workflow savings or capability development?             | Pricing interviews and paid pilot evidence                               | Primary revenue stream               |
-| HYP-006       | What evidence types do employers recognize and how do they interpret uncertainty?                        | Structured review with hiring managers and domain experts                | Evidence taxonomy and UX             |
-| HYP-007       | Does a project/simulation produce better evidence than a timed test for the target role?                 | Role-based validation and bias/accessibility study                       | Assessment portfolio                 |
-| HYP-008       | Can learners progress under low-bandwidth, mobile-first and multilingual constraints?                    | Field research on target devices, networks and languages                 | Delivery and content strategy        |
-| HYP-009       | Which data can institutions lawfully and operationally share?                                            | Counsel review, institution interviews and data mapping                  | Institution product scope            |
-| HYP-010       | What support and trust-and-safety staffing is required at each launch volume?                            | Abuse-case modelling, pilot incident data and staffing model             | Go/no-go and service coverage        |
-| HYP-011       | Can a marketplace generate balanced supply and demand without paid visibility?                           | Cohort liquidity tests and seller economics                              | Expert/freelance marketplace scope   |
-| HYP-012       | What evidence can be portable across borders and systems?                                                | Issuer/verifier interviews and standards conformance review              | Credential interoperability strategy |
+| Question ID | Question                                                                                                 | Required evidence                                                        | Decision unlocked                    |
+| ----------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
+| RQ-001      | Do candidates and employers trust source-labelled, differentiated evidence more than an ordinary résumé? | Moderated tests, employer decision tasks and candidate interviews        | Evidence UX and MVP value            |
+| RQ-002      | Does evidence change shortlist/interview decisions without creating unfair exclusion?                    | Blind/controlled workflow research, subgroup analysis and human review   | Employer value proposition           |
+| RQ-003      | Which single role/location/employer segment creates sufficient repeated demand?                          | Segment-specific interviews, real job inventory and employer commitments | Initial ICP and launch wedge         |
+| RQ-004      | Which external learning/assessment systems do users already rely on?                                     | User workflow interviews and integration inventories                     | Build vs partner decisions           |
+| RQ-005      | Will organizations pay for a recruiting outcome, workflow savings or capability development?             | Pricing interviews and paid pilot evidence                               | Primary revenue stream               |
+| RQ-006      | What evidence types do employers recognize and how do they interpret uncertainty?                        | Structured review with hiring managers and domain experts                | Evidence taxonomy and UX             |
+| RQ-007      | Does a project/simulation produce better evidence than a timed test for the target role?                 | Role-based validation and bias/accessibility study                       | Assessment portfolio                 |
+| RQ-008      | Can learners progress under low-bandwidth, mobile-first and multilingual constraints?                    | Field research on target devices, networks and languages                 | Delivery and content strategy        |
+| RQ-009      | Which data can institutions lawfully and operationally share?                                            | Counsel review, institution interviews and data mapping                  | Institution product scope            |
+| RQ-010      | What support and trust-and-safety staffing is required at each launch volume?                            | Abuse-case modelling, pilot incident data and staffing model             | Go/no-go and service coverage        |
+| RQ-011      | Can a marketplace generate balanced supply and demand without paid visibility?                           | Cohort liquidity tests and seller economics                              | Expert/freelance marketplace scope   |
+| RQ-012      | What evidence can be portable across borders and systems?                                                | Issuer/verifier interviews and standards conformance review              | Credential interoperability strategy |
 
 ## 5. Required primary research
 

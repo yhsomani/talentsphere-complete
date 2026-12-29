@@ -206,10 +206,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 
 | ID | Conflict or gap | Where | Decides |
 | --- | --- | --- | --- |
-| CF-01 | Shortest password: 10 or 12 characters | CTL-01; IDN-B06 | Owner with security lead |
-| CF-02 | A personal session ends after 90 or 180 days in total | CTL-06; IDN-B08 | Security lead |
-| CF-03 | Staff session: 15 minutes idle and 8 hours, 30 minutes and 10 hours, or 30 minutes and 8 hours | CTL-06; IDN-B08; TRS-F06.R8 | Security lead |
-| CF-04 | Organization session: 12 hours idle, or 12 hours of age | CTL-06; IDN-B08 | Security lead |
 | CF-05 | Which roles must use a second factor Note: CTL-02 was aligned to IDN-B10 on 2026-12-29, adding guardians and holders of an active payout account, before this was decided; confirm or restore | CTL-02 and NFR-SEC-05; IDN-B10 | Owner with security lead |
 | CF-06 | The sign-in limit counts passkey attempts, or never blocks passkeys | Rate class RL-AUTH; IDN-F02.R3 | Security lead |
 | CF-07 | Private file link: 5 minutes, or 15 for exports | PLT-B21; IDN-P56 | Security lead |
@@ -300,7 +296,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-115 | The automatic deadline extension after an outage has no trigger and no decider. Proposal, not approved: a declared incident, decided by the incident lead | FRD | Product owner |
 | CF-116 | No rule says whether the second group of home blocks can be hidden. Proposal, not approved: it cannot | PRD; FRD | Product owner |
 | CF-117 | Readiness outcomes "unknown" and "needs work" can both apply. Proposal, not approved: "Unknown" wins | CAR feature specification | Product owner |
-| CF-118 | The database recovery point is 5 minutes and the file recovery point 24 hours, so references can break. Proposal, not approved: accept and reconcile until R4 | NFR | Architect |
 | CF-119 | Release gates require whole journeys that finish in later releases. Proposal, not approved: gate on the steps of that release | PRD | Product owner |
 | CF-120 | The launch pivot is triggered by a test that runs before the build. Proposal, not approved: use the measure taken after launch | Risk register | Owner |
 | CF-121 | Evidence levels are not agreed for controlled tests, contests, hackathons, published projects, endorsements and former-manager confirmations. Proposal, not approved: one derivation table in the skills specification | SKL feature specification; integration specification | Product owner |
