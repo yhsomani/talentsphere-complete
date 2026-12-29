@@ -39,8 +39,8 @@ The owner asked the agent to decide where possible. Each can be reversed.
 | --- | --- | --- |
 | 1 | One folder per module; links and validator follow; stale traceability ranges repaired | Done |
 | 2 | Restore the `ADR-nnn` decisions that code and documents still cite, from `git show 044f6bbd^:docs/engineering/DECISIONS.md`, [history file](../governance/DECISIONS.md) | Done |
-| 3 | Write the six core maps | Next |
-| 4 | Split each `SPEC.md` into shared rules and one file per feature | Planned; needs the integrity script to accept a module index |
+| 3 | Write the six [core maps](../core/PRODUCT.md) | Done |
+| 4 | Split each `SPEC.md` into shared rules and one file per feature | Next; needs the integrity script to accept a module index |
 | 5 | Retire the repeated parts of `FLOWS.md` after keeping every branch that the screen text does not state | Planned |
 | 6 | Fold unique items from `specs/` into their owners, then remove the old planning files | Planned |
 | 7 | Generate the screen inventory and traceability tables by script | Waits for the owner decision on generated indexes (`OD-A11`) |
@@ -50,7 +50,7 @@ The owner asked the agent to decide where possible. Each can be reversed.
 | Finding | Needs |
 | --- | --- |
 | `HYP-001` onwards means different things in two files under `specs/002-greenfield-ecosystem-blueprint/` | Owner: which numbering stays |
-| Code cites `GAP-nnn` numbers of the removed register, and the current gap register reuses numbers with other meanings | A mapping in batch 2 |
+| Code cites `GAP-nnn` numbers of the removed register, and the current gap register reuses numbers with other meanings | A mapping, not done in batch 2 |
 | Session and password design differ between the specifications and the code | A security decision; the specifications stay the target |
 | Recovery point objective appears as 5 minutes and as 24 hours | Owner: which applies to which stage |
 | Different risk class scales and merge wording exist across governance files | Reconcile with `AGENTS.md`, which wins |

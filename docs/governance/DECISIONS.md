@@ -21,7 +21,7 @@ recorded in the Decision Register, not here.
 
 ## Early decisions, ADR-001 to ADR-013
 
-> **Two early series share the numbers 001 to 013. Both are closed: no number is reused or renumbered.** Always write "SSOT ADR-009" or "ARCHITECTURE ADR-010". A bare ADR-001 to ADR-013 is an error in new text. ADR-014 was never assigned. From ADR-015 on, one series lives in this file; the next free number is ADR-054.
+> **Two early series share the numbers 001 to 013. Both are closed: no number is reused or renumbered.** Always write "SSOT ADR-009" or "ARCHITECTURE ADR-010". A bare ADR-001 to ADR-013 is an error in new text. ADR-014 was never assigned. From ADR-015 on, one series lives in this file; the next free number is ADR-054 (as written at the time; later records run to ADR-057).
 
 | No. | SSOT decision (intent) | Status now | ARCHITECTURE decision (as built) | Status now |
 | --- | --- | --- | --- | --- |
