@@ -85,6 +85,5 @@ The following are target-design directions recorded in the canonical architectur
 ## Related registers
 
 - [Risks, dependencies, open decisions, and document conflicts](../05-project-management/RISKS_AND_OPEN_DECISIONS.md)
-- [Risk summary](RISK_REGISTER.md)
 - [Values and thresholds](VALUES_REGISTER.md)
 - [Product and document authority](../../SSOT.md)

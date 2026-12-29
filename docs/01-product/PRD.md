@@ -217,6 +217,6 @@ The PRD remains authoritative for product outcomes, target audiences, scope, fea
 - [Complete screen inventory](../03-experience/SCREEN_INVENTORY.md)
 - [Accounts, capabilities and roles](../02-architecture/ACCESS_CONTROL.md) · [people and organizations](USER_TYPE_AND_ROLE_CATALOG.md)
 - [Feature / journey / screen / flow traceability](../03-experience/FLOW_TRACEABILITY_MATRIX.md)
-- [Coverage and open UX-flow gaps](../03-experience/FLOW_COVERAGE_REGISTER.md) · [open items](../03-experience/FLOW_OPEN_ITEMS.md)
+- [Coverage and open UX-flow gaps](../03-experience/FLOW_COVERAGE_REGISTER.md) · [open items](../03-experience/FLOW_COVERAGE_REGISTER.md#7-flow-open-items)
 
 Release availability remains controlled by the PRD and approved owner decisions. A screen or flow labelled for a later release is target-product documentation, not a statement that the capability is available in the public launch slice.

@@ -29,7 +29,7 @@ The current blueprint is mixed-maturity: OD-A01 through OD-A03 and OD-A16 are re
 
 | Location | Canonical purpose |
 | --- | --- |
-| [00-governance/](00-governance/) | Formal decisions, document ownership/status, risk summary, shared thresholds and blueprint decision process. |
+| [00-governance/](00-governance/) | Formal decisions, document ownership/status, shared thresholds and blueprint decision process. |
 | [01-product/](01-product/) | Business case, product requirements, feature catalogue, cross-domain business rules, FRD/NFR, journeys and actor taxonomy. Nine files in [features/](01-product/features/) own detailed domain feature specifications. |
 | [02-architecture/](02-architecture/) | System/domain architecture, data ownership, API/event contracts, integrations, access control and security. Domain slices are in [api/](02-architecture/api/) and [data/](02-architecture/data/). |
 | [03-experience/](03-experience/) | Navigation, UX, design system, accessibility, screen inventory/specifications, flows, transitions and state/recovery records. |
@@ -64,4 +64,4 @@ The corpus is extensive but is not uniformly delivery-ready or independently val
 - Flow traceability maps relationships but does not prove every exact requirement/rule/data/API/test join.
 - Release workload, SLO, legal/privacy, payment custody, pricing, safeguarding and vendor decisions remain gated by their named owner or professional reviews.
 
-Use [GAP_REGISTER.md](01-product/GAP_REGISTER.md), [FLOW_OPEN_ITEMS.md](03-experience/FLOW_OPEN_ITEMS.md), [FLOW_COVERAGE_REGISTER.md](03-experience/FLOW_COVERAGE_REGISTER.md), [RISKS_AND_OPEN_DECISIONS.md](05-project-management/RISKS_AND_OPEN_DECISIONS.md) and the [Decision Register](00-governance/DECISION_REGISTER.md) for item-level status. Do not duplicate their changing counts here.
+Use [GAP_REGISTER.md](01-product/GAP_REGISTER.md), [flow open items](03-experience/FLOW_COVERAGE_REGISTER.md#7-flow-open-items), [FLOW_COVERAGE_REGISTER.md](03-experience/FLOW_COVERAGE_REGISTER.md), [RISKS_AND_OPEN_DECISIONS.md](05-project-management/RISKS_AND_OPEN_DECISIONS.md) and the [Decision Register](00-governance/DECISION_REGISTER.md) for item-level status. Do not duplicate their changing counts here.
