@@ -159,8 +159,8 @@ A change between online and offline is announced once. "Use less data" never rem
 | Tests | States and answers as in ASM. A refusal has a written reason, another offer and an appeal |
 | Interviews | The candidate may tell the recruiter or ask through the platform. The interviewer sees what to arrange, not why |
 | Answer time | Within 2 working days (config); before the deadline of the test or event in every case. If the answer is late, the deadline moves |
-| Reuse | A person can keep a private list of needs and choose, each time, whether to send it |
-| Privacy | Class P4. Never in the application snapshot, scorecards, reports, analytics, AI requests or results. Kept for the event and an appeal period, then removed, unless the person keeps the private list |
+| Reuse | A person can ask for an adjustment for all tests; it then stays valid for 24 months (config) and can be ended at any time. Otherwise it covers that event only |
+| Privacy | Class P4. Never in the application snapshot, scorecards, reports, analytics, AI requests or results. Kept for the event and an appeal period, then removed; a request for all tests is kept until it ends |
 | Organizations | See the arrangement needed for their event only. The number of requests is reported to them only at 10 or more |
 | Failure | "My adjustment didn't work" during a test or session is a priority request; the attempt is not counted until it is settled |
 

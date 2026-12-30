@@ -207,7 +207,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Route | `/settings/security/join-accounts` |
 | Purpose | End up with one account, with nothing lost by surprise |
 | Access | Signed-in adult or minor with step-up |
-| From / to | IDN-S06 when a contact is in use, help / IDN-S06 |
+| From / to | IDN-S06 when a contact is in use, help / IDN-S06; after a join request, TRS-S20 shows its progress |
 | Layout | LT-FOCUS, steps: prove the other, choose, review, confirm |
 | Components | Two account cards CMP-24, table "Moves", "Closes", "Needs our staff" (every join) CMP-26 |
 | Data | IDN-E11, IDN-E02 |
@@ -227,7 +227,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Aspect | Specification |
 |---|---|
 | Route | Switcher CMP-46 in the header; page `/settings/account` |
-| Purpose | Change for whom one acts; add or end capabilities; edit account basics |
+| Purpose | Change for whom one acts; add or end capabilities; edit account basics (the time zone is set on PLT-S22) |
 | Access | Signed-in person |
 | From / to | [header] context switcher, [person menu] / PLT-S03 for the chosen context (REC-S01, LRN-S27, MNT-S10, FRL-S17, VEN-S01, SOC-S14 or IDN-S18 for a space); adding a capability [stay] lists its duties on this screen, then opens that space home, or MNT-S01 where MNT checks conditions first; ORG-S01 to create an organization, ORG-S02 for an organization context, CRD-S11 when a capability needs an identity check |
 | Layout | Menu CMP-19, on the page LT-SETTINGS |
@@ -245,7 +245,6 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | IDN-S09.account_name | Your name | Text | Yes | Stored | 1–120 | Enter your name | For messages from us; the public name is in the profile |
 | IDN-S09.birth_date | Date of birth | Date | Yes | Stored | One free correction between adult dates | We need an age check for this change | Step-up |
 | IDN-S09.country | Country | Select | Yes | Stored | Listed | Choose your country | Effects are shown before saving |
-| IDN-S09.time_zone | Time zone | Select | Yes | Stored | IANA name | Choose a time zone | — |
 | IDN-S09.language | Language | Select | Yes | Stored | Offered | Choose a language | — |
 | IDN-S09.confirm_open_duties | I know what happens to my open work | Checkbox | When duties are listed | Unticked | Ticked | Read the list and confirm | When a capability is ended |
 

@@ -663,7 +663,7 @@ A confidential adjustment for tests. Added to the register because it has its ow
 | need_statement? | text(1000) | What would help; no diagnosis asked |
 | document_refs | ref(PLT-E07)[] | Only if asked; deleted after the decision |
 | decided_by?, decision_reason? | ref(IDN-E01), text(1000) | Empty for the standard extra time |
-| valid_until? | date | Default 24 months |
+| valid_until? | date | For scope all_tests: default 24 months |
 | status | enum(requested, more_information, granted, declined, ended) | |
 | org_id? | ref(ORG-E01) | The institution that decides; empty for staff |
 | questions | json[] | `text`, `asked_by`, `asked_at`, `answer`?, `answered_at`? |
