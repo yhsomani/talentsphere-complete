@@ -78,6 +78,8 @@ describe('Core-loop notifications', () => {
       title: 'Platform Engineer',
       description: 'Own the deployment platform.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     jobId = job.body.job.id;
     await call(app, 'PATCH', `/api/v1/jobs/${jobId}/status`, owner.token, { status: 'published' });

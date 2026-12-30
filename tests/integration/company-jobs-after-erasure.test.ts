@@ -69,6 +69,8 @@ describe('Company jobs after an owner or admin deletes their account (GAP-313)',
       title: 'Backend engineer',
       description: 'A role used to check what happens after an erasure.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     expect(res.status).toBe(201);
     for (const status of statuses) {

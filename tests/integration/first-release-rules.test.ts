@@ -110,6 +110,8 @@ describe('First-release rules', () => {
         title: 'Rules Job',
         description: 'A long enough description.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       })
     ).body.job;
     expect((await call('GET', '/api/v1/jobs')).body.jobs.map((j: any) => j.id)).not.toContain(
@@ -290,6 +292,8 @@ describe('First-release rules', () => {
         title: 'Zyxwv Secret Role',
         description: 'A long enough description.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       })
     ).body.job;
     const seen = async () =>
@@ -390,6 +394,8 @@ describe('First-release rules', () => {
           title: 'Some Role',
           description: 'A long enough description.',
           location: 'Remote',
+          salaryMinMinor: 5_000_000,
+          salaryMaxMinor: 7_000_000,
           requiredSkillIds: ['99999999-9999-4999-a999-999999999999'],
         })
       ).status
@@ -424,6 +430,8 @@ describe('First-release rules', () => {
         title: 'Withdrawn Role',
         description: 'A long enough description.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       })
     ).body.job;
     await call('PATCH', `/api/v1/jobs/${job.id}/status`, r.token, { status: 'published' });

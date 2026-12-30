@@ -195,6 +195,15 @@ export function transitionJobStatus(
     );
   }
 
+  // Pay is stated before a job first becomes public. Resuming a paused job is
+  // exempt: it was public already and a posted job cannot be edited.
+  if (targetStatus === 'published' && job.status !== 'paused' && !job.salaryRange) {
+    throw new DomainError(
+      'VALIDATION_FAILED',
+      'A job needs a pay range before it can be published. Create the posting again with one.'
+    );
+  }
+
   const now = new Date().toISOString();
   return {
     ...job,

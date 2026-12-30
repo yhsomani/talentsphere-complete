@@ -90,6 +90,8 @@ test.describe('E2E: Referral Request System (F-142, S-11, BR-233..BR-240, P-02)'
         title: 'Principal Cloud Architect',
         description: 'Lead multi-region multi-cloud architectures',
         location: 'San Francisco, CA',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         workMode: 'hybrid',
         jobType: 'full_time',
       },

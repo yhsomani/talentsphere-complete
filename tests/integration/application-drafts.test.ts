@@ -85,6 +85,8 @@ describe('Integration: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 
         title: 'Senior Distributed Storage Engineer',
         description: 'Design distributed LSM-tree based storage engines.',
         location: 'Remote, US',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         workMode: 'remote',
         jobType: 'full_time',
       },
@@ -255,6 +257,8 @@ describe('Integration: Application Draft Autosave & Recovery (F-36, BR-18, SSOT 
         title: 'Frontend Performance Architect',
         description: 'Build hyper-fast reactive UI.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       },
     });
     expect(job2Res.statusCode).toBe(201);

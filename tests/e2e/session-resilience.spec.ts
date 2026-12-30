@@ -80,6 +80,8 @@ test('a failed check on reconnect leaves an open form and its text alone', async
   await page.getByTestId('post-job-btn').click();
   await page.getByTestId('job-title').fill('Night shift lead');
   await page.getByTestId('job-description').fill('A long text about the role.');
+  await page.locator('#job-salary-min').fill('50000');
+  await page.locator('#job-salary-max').fill('70000');
 
   let checks = 0;
   await page.route('**/api/v1/auth/session', async (route) => {

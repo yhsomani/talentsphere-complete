@@ -28,6 +28,8 @@ test('a recruiter states the experience a job needs, and candidates filter by ty
       title: `Staff Data Engineer ${run}`,
       description: 'Lead the warehouse and mentor the data team.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       workMode: 'remote',
       jobType: 'full_time',
       experienceLevel: 'senior',
@@ -51,6 +53,8 @@ test('a recruiter states the experience a job needs, and candidates filter by ty
   await recruiterPage
     .getByTestId('job-description')
     .fill('Learn data engineering on real pipelines with a mentor.');
+  await recruiterPage.locator('#job-salary-min').fill('50000');
+  await recruiterPage.locator('#job-salary-max').fill('70000');
   await recruiterPage.getByTestId('job-submit').click();
   await expect(
     recruiterPage.getByTestId('hiring-jobs').locator('li', { hasText: `Data Intern ${run}` })

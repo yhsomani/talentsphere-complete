@@ -60,6 +60,8 @@ describe('Offer response and durable account-security audit (GAP-050, GAP-005)',
       title: `Backend Engineer ${slug}`,
       description: 'Build and run the hiring API for a growing team.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       requiredSkillIds: [],
     });
     const jobId = JSON.parse(job.body).job.id;
@@ -133,6 +135,8 @@ describe('Offer response and durable account-security audit (GAP-050, GAP-005)',
       title: 'Backend Engineer early',
       description: 'Build and run the hiring API for a growing team.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       requiredSkillIds: [],
     });
     const jobId = JSON.parse(job.body).job.id;
@@ -166,6 +170,8 @@ describe('Offer response and durable account-security audit (GAP-050, GAP-005)',
       title: 'Backend Engineer plain',
       description: 'Build and run the hiring API for a growing team.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       requiredSkillIds: [],
     });
     const jobId = JSON.parse(job.body).job.id;

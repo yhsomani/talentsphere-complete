@@ -16,6 +16,8 @@ const job = (n: number) => ({
   title: `${n % 2 ? 'Designer' : 'Engineer'} ${n}`,
   description: 'Build things.',
   location: 'Pune',
+  salaryMinMinor: 5_000_000,
+  salaryMaxMinor: 7_000_000,
   status: 'published',
   createdAt: at(n),
   updatedAt: at(n),

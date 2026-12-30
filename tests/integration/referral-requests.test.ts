@@ -117,6 +117,8 @@ describe('Integration: Referral Request System (F-142, S-11, BR-233..BR-240)', (
         title: 'Senior Distributed Systems Engineer',
         description: 'Building high throughput event brokers',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         workMode: 'remote',
         jobType: 'full_time',
       },

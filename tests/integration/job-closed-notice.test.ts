@@ -69,6 +69,8 @@ describe('Notices about a job that closes, and about an offer', () => {
         title: 'Platform Engineer',
         description: 'Own the deployment platform.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       })
     ).job.id;
     await setStatus('published');

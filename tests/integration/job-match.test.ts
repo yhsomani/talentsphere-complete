@@ -76,6 +76,8 @@ describe('Explained job match (TS-13)', () => {
       title: 'Data Engineer',
       description: 'Build the reporting warehouse.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       requiredSkillIds: [SQL, TS, OTHER],
     });
     expect(job.status).toBe(201);
@@ -86,6 +88,8 @@ describe('Explained job match (TS-13)', () => {
       title: 'Hidden draft',
       description: 'Not published.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     draftId = draft.body.job.id;
   });

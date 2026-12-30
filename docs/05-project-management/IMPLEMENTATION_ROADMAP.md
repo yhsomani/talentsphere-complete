@@ -286,7 +286,7 @@ The current R1–R5 release catalogue is an existing owner-approved scope direct
 | --- | --- | --- |
 | Silence after applying | The candidate sees the status and, after a week without change, the number of days | No date by which the employer must answer. A rejection feedback API exists but is a parked route with no screen |
 | Stale listings | Shows when a job was created and, separately, when it was edited | A job has no closing date |
-| Pay not shown | Says "Pay not stated" | A pay range is optional |
+| Pay not shown | A new job needs a pay range before it is published; an older one without it says "Pay not stated" | The specification also allows a listed reason instead of pay (CF-171) |
 | Fake listings and scams | A signed-in person can report a job or a conversation, and a moderator decides | No employer verification step was found before publishing |
 | No way to contest a decision | The affected person sees the decision and can appeal it until the date shown | No time limit for deciding an appeal was found |
 | Skills and certificates that prove little | A submitted challenge solution is labelled unverified | Submitted code is not run or scored |

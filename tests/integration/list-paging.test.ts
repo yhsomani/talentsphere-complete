@@ -53,6 +53,8 @@ describe('Paging the job list and the user list (GAP-357)', () => {
         title: `Paged role ${n}`,
         description: n === 2 ? 'Look after the lighthouse.' : 'Build and run services.',
         location: 'Pune',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         workMode: n % 2 ? 'remote' : 'onsite',
         jobType: n === 5 ? 'internship' : 'full_time',
         experienceLevel: n === 5 ? 'fresher' : 'senior',

@@ -62,6 +62,8 @@ test.describe('E2E: Unified Multi-Entity Search & Autocomplete Discovery (F-147)
         title: 'Lead Distributed Systems Architect',
         description: 'Build planet-scale distributed key-value storage in Go and Rust',
         location: 'Zurich, Switzerland',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         workMode: 'hybrid',
         jobType: 'full_time',
       },

@@ -77,6 +77,8 @@ describe('J-02 authorization: apply, review, talk, offer, hire', () => {
           title: 'Platform Engineer',
           description: 'Run the deployment platform.',
           location: 'Remote',
+          salaryMinMinor: 5_000_000,
+          salaryMaxMinor: 7_000_000,
         })
       ).job.id;
     ids.org = await newOrg('recruiter', 'journey-labs');

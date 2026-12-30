@@ -47,6 +47,8 @@ describe('A follow-up that fails after the change is saved', () => {
       title: 'Follow-up engineer',
       description: 'A role used to check what happens when a follow-up fails.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     expect(res.status).toBe(201);
     return res.body.job.id as string;

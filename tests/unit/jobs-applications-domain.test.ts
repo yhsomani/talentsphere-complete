@@ -44,6 +44,20 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
       expect(job.orgId).toBe(orgId);
     });
 
+    it('refuses to publish a new job that states no pay range', () => {
+      const draft = createJobPosting({
+        orgId,
+        title: 'Junior Analyst',
+        description: 'Prepare weekly reports for the finance team.',
+        location: 'Pune',
+        actor: recruiterActor,
+      });
+      expect(() => transitionJobStatus(draft, 'published', recruiterActor)).toThrow(/pay range/);
+      // A job that was already public can be resumed: it cannot be edited to add pay.
+      const paused: Job = { ...draft, status: 'paused' };
+      expect(transitionJobStatus(paused, 'published', recruiterActor).status).toBe('published');
+    });
+
     it('rejects job creation from candidate or recruiter of another org (BR-01, BR-12)', () => {
       // Candidate cannot post job
       expect(() => {
@@ -87,6 +101,7 @@ describe('Job Marketplace & ATS Domain Model (F-04, F-05, F-06, BR-01..41)', () 
         title: 'Cloud Security Architect',
         description: 'Lead zero-trust cloud infrastructure security.',
         location: 'San Francisco, CA',
+        salaryRange: { minMinor: 5_000_000, maxMinor: 7_000_000, currency: 'INR' },
         actor: recruiterActor,
       });
 
