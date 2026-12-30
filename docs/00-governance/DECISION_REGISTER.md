@@ -114,6 +114,10 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-17 | A filtered empty list names the filters and offers to clear them | UX lead |
 | CF-154 | An unanswered test adjustment moves that person's window, with a reason and an appeal | Product owner |
 | CF-159 | A late adjustment answer moves the deadline in assessment delivery too | Product owner |
+| CF-86 | The partner stage scope is not granted until an operation requires it | Product owner with architecture lead |
+| CF-124 | Trust staff can restrict closed or archived items; reversal restores the earlier state | Product owner with security lead |
+| CF-126 | An organization owner can assign its system roles without holding their permissions | Security lead |
+| CF-155 | A missed grievance answer date goes to a named privacy lead | Data protection lead |
 
 ## How OD-A16 was applied
 
@@ -146,7 +150,7 @@ The owner delegated the choices below and has not reviewed them one by one. "To 
 
 Proposals that need a further confirmation: GAP-401 (counsel, finance), 405 to 407 (counsel), 410 (finance, counsel), 411 (child-safety lead, counsel), 412, 414, 416 (finance), 421, 422, 424, 425 (counsel), 426 (finance, counsel), 427 (finance), 428 (tax adviser, OD-14).
 
-Still open from this round: CF-84 to CF-86 in [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md).
+Still open from this round: CF-84 and CF-85 in [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md).
 
 ## How OD-A17 was applied
 

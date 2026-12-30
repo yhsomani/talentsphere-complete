@@ -428,8 +428,12 @@ stateDiagram-v2
   paused --> closed
   published --> restricted: trust action
   paused --> restricted: trust action
+  closed --> restricted: trust action
+  archived --> restricted: trust action
   restricted --> published: reversed, was published
   restricted --> paused: reversed, was paused
+  restricted --> closed: reversed, was closed
+  restricted --> archived: reversed, was archived
   closed --> archived
   draft --> deleted
   archived --> deleted

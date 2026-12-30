@@ -30,7 +30,7 @@ Every domain asks this service the same question: may this account, in this cont
 | IDN-F06.R1 | Answer a permission check with allow, or deny and one reason: `not_authenticated`, `account_restricted`, `no_context`, `no_grant`, `out_of_scope`, `conflict`, `consent_missing`, `no_entitlement`, `step_up_required`, `approval_required` |
 | IDN-F06.R2 | Deny when the service cannot decide or cannot be reached |
 | IDN-F06.R3 | Refuse a revoked or expired grant or delegation on the next request, and within 5 seconds on open streams and cached decisions |
-| IDN-F06.R4 | Refuse a grant, role or delegation that contains a permission the actor does not hold in that scope |
+| IDN-F06.R4 | Refuse a grant, role or delegation that contains a permission the actor does not hold in that scope, except that an organization owner may assign a system role of their own organization (IDN-B22) |
 | IDN-F06.R5 | Refuse any change that leaves an organization without an active owner, also when two changes run at once |
 | IDN-F06.R6 | Start a delegation only after acceptance and end it on its date, on revocation, or when either membership ends |
 | IDN-F06.R7 | Record actions under a delegation with both people and show "Asha Rao for Imran Khan" in histories |
@@ -47,3 +47,4 @@ Every domain asks this service the same question: may this account, in this cont
 | IDN-F06.A5 | Given Imran requested an offer and delegated approval to Asha, when Asha approves that offer, then it is refused under IDN-B26 | IDN-F06.T5 | integration |
 | IDN-F06.A6 | Given a grant was revoked, when its holder sends the next request to any application instance, then the action is denied | IDN-F06.T6 | integration |
 | IDN-F06.A7 | Given a planned load of permission checks, when it runs for 10 minutes, then the 95th percentile is reported against the 10 millisecond target | IDN-F06.T7 | performance |
+| IDN-F06.A8 | Given an organization owner without recruiter permissions, when they assign the system recruiter role in their own organization, then it is saved and the owner gains no permission | IDN-F06.T8 | API |

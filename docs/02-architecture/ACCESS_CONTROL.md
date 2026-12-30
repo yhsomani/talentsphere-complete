@@ -1367,7 +1367,7 @@ The person sets a level for each section of the profile (`PRO-E07`) and for each
 - **Not delegable:** `identity.grant.manage`, `identity.role.manage`, `identity.sso.manage`, `organizations.ownership.transfer`, `organizations.organization.close`, `organizations.policy.manage`, every export permission, `payments.billing.manage`, `payments.seller_account.manage`, and everything in the personal context.
 - `recruitment.offer.approve` may be delegated, for holidays. The delegate is bound by the lender's limit and by the rule that a preparer cannot approve.
 - Work done under a delegation shows both names: "Asha for Ravi".
-- Nobody can give or lend a permission that they do not hold in that scope.
+- Nobody can give or lend a permission that they do not hold in that scope. One exception: an `org_owner` may assign a system role of their own organization without holding each of its permissions; assigning it gives the owner nothing and needs the same step-up as any role change.
 
 ## 14. Staff access
 
@@ -1436,7 +1436,7 @@ Direct access to the production database is not part of normal work. When it is 
 | Scope | Allows | Also needed |
 | --- | --- | --- |
 | `jobs.write` | Create, change and close the own organization's posts | Verified organization |
-| `applications.stage.write` | Report a stage back | A rejection or offer needs the ID of the person who decided |
+| `applications.stage.write` | Report a stage back | Not granted until an operation requires it. A rejection or offer needs the ID of the person who decided |
 | `learning.launch` | Launch learning and receive results through learning-tool standards | Institution or enterprise agreement |
 | `directory.sync` | Create, change and end members | Enterprise sign-in; can never give `org_owner` |
 
