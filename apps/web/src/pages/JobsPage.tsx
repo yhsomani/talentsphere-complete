@@ -10,8 +10,8 @@ import {
   EXPERIENCE_LEVEL_OPTIONS,
   JOB_TYPE_OPTIONS,
   experienceLevelLabel,
-  formatDate,
-  formatSalaryRange,
+  jobPostedLine,
+  jobPayLine,
   jobTypeLabel,
   workModeLabel,
 } from '../lib/format.js';
@@ -234,7 +234,7 @@ export const JobsPage: React.FC = () => {
                   const mode = workModeLabel(job.workMode);
                   const sayMode =
                     mode && !job.location.toLowerCase().includes(mode.toLowerCase()) ? mode : null;
-                  const pay = formatSalaryRange(job.salaryRange);
+                  const pay = jobPayLine(job.salaryRange);
                   const myStatus = applied[job.id];
                   return (
                     <li key={job.id} className="row jobrow" data-testid={`job-card-${job.id}`}>
@@ -266,7 +266,7 @@ export const JobsPage: React.FC = () => {
                             data-testid={`apply-status-${job.id}`}
                           />
                         ) : (
-                          <p className="row__meta">Posted {formatDate(job.updatedAt)}</p>
+                          <p className="row__meta">{jobPostedLine(job)}</p>
                         )}
                       </div>
                     </li>

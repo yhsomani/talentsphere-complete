@@ -28,6 +28,25 @@ export function formatRolePeriod(role: {
   return role.endDate ? `${from} to ${formatDate(role.endDate)}` : `${from}, no end date`;
 }
 
+/**
+ * When a posting appeared. An edit is named beside it and never replaces it,
+ * so that changing an old posting does not make it look new.
+ */
+export function jobPostedLine(job: { createdAt: string; updatedAt: string }): string {
+  const posted = formatDate(job.createdAt);
+  const edited = formatDate(job.updatedAt);
+  return edited === posted ? `Posted ${posted}` : `Posted ${posted}, edited ${edited}`;
+}
+
+/**
+ * How long an open application has gone without a change, from one week on.
+ * It states the fact only: no response time has been promised to anyone.
+ */
+export function waitingLine(updatedAt: string, now: Date = new Date()): string | null {
+  const days = Math.floor((now.getTime() - new Date(updatedAt).getTime()) / 86_400_000);
+  return days >= 7 ? `No change for ${days} days` : null;
+}
+
 const dayAndTime = {
   month: 'short',
   day: 'numeric',
@@ -69,6 +88,11 @@ export function formatSalaryRange(
 ): string | null {
   if (!range) return null;
   return `${formatMoney(range.minMinor, range.currency)} – ${formatMoney(range.maxMinor, range.currency)}`;
+}
+
+/** The pay line of a job. A missing range is said, so that it is not overlooked. */
+export function jobPayLine(range: Parameters<typeof formatSalaryRange>[0]): string {
+  return formatSalaryRange(range) ?? 'Pay not stated';
 }
 
 const APPLICATION_STATUS_LABELS: Record<string, string> = {
