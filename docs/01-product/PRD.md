@@ -185,7 +185,7 @@ Every feature entry names its analytics events. A feature that is released witho
 A feature is accepted when:
 
 1. every acceptance criterion passes on the released build, and each result names the build;
-2. the journeys that use it pass, including the failure path;
+2. the steps of those journeys that belong to the release pass, including the failure path;
 3. permission, consent, retention and deletion behave as specified;
 4. accessibility checks pass, automated and by hand;
 5. text exists in the launch languages;

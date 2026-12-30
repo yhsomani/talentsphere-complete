@@ -1100,7 +1100,7 @@ flowchart LR
 | Data | PLT-E19 |
 | Actions | PLT-P71, PLT-P72 |
 | Validation | None required except the recording answer |
-| States | Early: "The room opens at 09:50." Host missing after 10 minutes: "The host has not joined. We have told them." Weak connection: "We turned off your picture to keep the sound clear." |
+| States | Early: "The room opens at 09:50." Host missing after 10 minutes: "The host has not joined. We have told them." Weak connection: "We turned off your picture to keep the sound clear." After leaving, each person returns to the page they came from. |
 | Small screen | Speaker first; controls at the bottom, 44 px |
 | Accessibility extras | Shortcuts can be switched off; captions adjustable; joins and leaves announced quietly |
 | Analytics events | `meeting_joined` with kind and media |

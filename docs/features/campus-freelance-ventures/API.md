@@ -81,7 +81,7 @@ Internship search uses the job search operation with `employment_type=internship
 | CAM-P71 | `GET /v1/me/guardian/{linkId}/explorer` | Guardian's view | OWN link | — | 200 titles and dates | — | RL-READ |
 | CAM-P72 | `PUT /v1/staff/explorer/activities/{id}` | Write a draft | STF:campus.explorer.manage | Fields of CAM-S28, `submit` bool | 200 | 422 employer name found | RL-WRITE; version |
 | CAM-P73 | `POST /v1/staff/explorer/activities/{id}/decide` | Publish, return or retire | STF:campus.explorer.publish | `decision`, `reason`? | 200 | 403 author | RL-WRITE; `campus.explorer.publish` |
-| CAM-P74 | `POST {org}/drives/{id}/participants/actions` | Admit by exception or remove | ORG:campus.eligibility.override; ORG:campus.participation.manage | `action` enum(admit, remove, excuse_absence), `student_record_id`, `reason` 30–500 | 200 participation, or an invitation to register | 409 state | RL-WRITE; IK; `campus.eligibility.override` |
+| CAM-P74 | `POST {org}/drives/{id}/participants/actions` | Admit by exception or remove | ORG:campus.eligibility.override; ORG:campus.participation.manage | `action` enum(admit, remove, excuse_absence), `student_record_id`, `round_id`? (required for `excuse_absence`), `reason` 30–500 | 200 participation, or an invitation to register | 409 state | RL-WRITE; IK; `campus.eligibility.override` |
 | CAM-P75 | `POST {org}/placement-reports/{id}/named-exports` | Named data for a stated duty | ORG:campus.report.export +SU | `duty` 10–300, `recipient` | 202 operation; file valid 24 h | — | RL-HEAVY; `campus.report.export` |
 | CAM-P76 | `GET /v1/staff/internship-terms` | Queue of unpaid checks | STF:campus.internship.review | `status`; sort `created_at` | 200 list | — | RL-READ |
 

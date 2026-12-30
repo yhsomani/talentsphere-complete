@@ -21,7 +21,7 @@ This is the sole canonical record of formal project-owner decisions. It records 
 | OD-A16 | Proposals and contradictions of 28 December 2026 | Apply GAP-401 to GAP-440 to the specifications. Settle CF-62 to CF-83 with the agent's recommendation, taking the stricter side where a value protects people. Items that need counsel, a tax adviser or finance are written but stay unconfirmed. | 2026-12-28 | Project owner |
 | OD-A17 | Major and minor review findings of 29 December 2026 | Apply all of GAP-447 to GAP-530, including rows that touch law, children, money and security. No legal, tax or finance advice has been taken; those values stay unconfirmed. GAP-441 to GAP-446 are not part of this decision. | 2026-12-29 | Project owner |
 | OD-A18 | Open documentation findings of 29 December 2026 | Delegated: "I give this to you take a decision improve documents and give them priority". The agent settled recovery points, password length, session lifetimes, proposal numbering and risk-class naming, taking the stricter value where one protects people, and set the priority below. No code change is approved by this. | 2026-12-29 | Project owner (delegated) |
-| OD-A19 | Security, privacy and child-safety conflicts | Delegated: "i allow you to analyse and take a decision what ever is best for this project", about the risks and open decisions file. The agent chose for the conflicts listed below, taking the stricter side. No code change is approved by this. | 2026-12-29 | Project owner (delegated) |
+| OD-A19 | Conflicts in the risks and open decisions file | Delegated: "i allow you to analyse and take a decision what ever is best for this project", about the risks and open decisions file. The agent chose for the conflicts listed below, taking the stricter side. No code change is approved by this. | 2026-12-29 | Project owner (delegated) |
 
 These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18 and OD-A19 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
 
@@ -94,6 +94,16 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-130 | A report carries at most 20 chosen messages | Product owner |
 | CF-156 | An unpaid checkout expires and releases what it held | Product owner |
 | CF-161 | The banner says running applications are paused | Product owner |
+| CF-91 | The learning lead chooses who gets seats when there are too few | Product owner |
+| CF-119 | A release gates only on its own steps of a journey | Product owner |
+| CF-139 | Excusing an absence names the round | Architect |
+| CF-143 | 5 minutes is the freshness alert threshold, not the target | Architect |
+| CF-144 | Permanent operation switches are renewed at each expiry | Product owner |
+| CF-148 | The roadmap says it is greenfield by intent | None |
+| CF-149 | The agent policy governs: merge gates apply, and where an agent's settings deny merging a person merges | Product owner |
+| CF-162 | An appeal nobody else can decide goes to platform staff automatically | Product owner |
+| CF-168 | After a meeting each person returns where they came from | UX lead |
+| CF-170 | The job page offers "Set as my goal" | Product owner |
 
 ## How OD-A16 was applied
 

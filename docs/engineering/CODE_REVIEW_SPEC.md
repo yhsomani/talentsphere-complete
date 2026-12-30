@@ -42,7 +42,7 @@ When evidence is insufficient write **UNVERIFIED: additional evidence is require
 
 The implementing agent that owns a PR may merge only when all conditions hold on the exact current head and base: the PR is ready and conflict-free; CI and every required check pass; the independent review gate passes (Codex completed with has_unresolved_findings=false, or a trusted Claude/AI Gateway fallback artifact after Codex's explicit usage-limit report); no review thread is unresolved; and R3/R4 approvals exist. The active GitHub ruleset/branch protection must require CI Verify, Dependency audit, Agent governance validation and Agent review gate. Do not merge or enable auto-merge while enforcement is disabled, absent or unverified; workflow runs alone are not mandatory gates. Any push, base change or failing check cancels prior evidence. Agents never approve PRs.
 
-Whether an agent may merge at all is an open question for the owner: the project settings for Claude deny it, and §27 item 7 leaves merging to a person. Until the owner answers, a person merges.
+Where the project settings deny an agent the merge, as they do for Claude, a person merges (OD-A19; see also §27 item 7).
 
 ## 3. Authority order
 

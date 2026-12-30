@@ -56,7 +56,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Layout | LT-DETAIL: header, main text, side column with fit and employer facts |
 | Sections and components | Summary with pay or "Pay not given" and its reason; "Apply"; description; requirements; selection steps and reply time; benefits; "Ask for adjustments" contact; fit (CMP-38, PAT-18); employer facts and reply record; "Confirmed open on"; registration reference for work abroad; report and share |
 | Data | JOB-E01, JOB-E02, ORG page data |
-| Actions | Read JOB-P13; fit JOB-P14; save JOB-P15; apply JOB-P22; ask for a referral JOB-P43; report (CMP-48) |
+| Actions | Read JOB-P13; fit JOB-P14; save JOB-P15; apply JOB-P22; "Set as my goal" (CAR-F01); ask for a referral JOB-P43; report (CMP-48) |
 | Loading, empty, error, success | No profile data: "Add your skills to see what you already meet." Closed: "This job closed on 9 February 2027. Here are open jobs like it." Fit error: "We could not compare your profile now. You can still apply." |
 | Small screen | "Apply" fixed at the bottom; fit is a section after the summary |
 | Accessibility extras | Fit values as text with a symbol; each reason linked to its requirement |
