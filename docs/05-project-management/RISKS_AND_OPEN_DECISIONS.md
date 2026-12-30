@@ -206,8 +206,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 
 | ID | Conflict or gap | Where | Decides |
 | --- | --- | --- | --- |
-| CF-16 | Offline actions are disabled, or queued to send later | Screen specifications §3; PAT-24 | UX lead |
-| CF-17 | A filtered empty list offers "Clear filters", or names the filter to remove | Screen specifications §3; PAT-02 | UX lead |
 | CF-18 | A material change asks for acceptance again, but no record keeps the history: IDN-E01 holds one terms version and IDN-E10 has no terms purpose; TRS-E11 lacks several document kinds of security §12 | TRS-F07; IDN-E01; IDN-E10; TRS-E11 | Product owner with counsel |
 | CF-19 | Consent purposes for research and partner sharing are missing; a visitor's consent needs no account but the record requires one | Security §8.15; IDN-E10; PLT-P45 | Product owner with counsel |
 | CF-20 | Every class of data has an end, but accounts are kept without one | Security §8.16; retention class RT-ACC | Counsel |
@@ -287,6 +285,4 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-151 | Governance cites an owner decision of 2026-12-24 that the Decision Register does not record. Proposal, not approved: record it if it was made, otherwise remove the citation | GOVERNANCE §9; Decision Register | Owner |
 | CF-152 | It is not stated whether self-reported values count toward the floor of 10 people. Not decided: excluding them would hide pay figures that come only from own reports (JOB-F09), while counting them lets false reports pad the floor | Business rules test fixture; pay insight rules | Product owner |
 | CF-153 | A deep link for a restricted account returns to the status page, while restricted means read-only. Proposal, not approved: read-only for the person's own data only | Screen transition catalogue; screen specifications | UX lead with security lead |
-| CF-154 | No behaviour is set when a test adjustment is undecided as the window closes. Proposal, not approved: the window moves, with a written reason and an appeal | Screen transition catalogue; ASM-F06 | Product owner |
 | CF-155 | A missed grievance answer date has no escalation. Proposal, not approved: escalate to a named privacy lead | Screen transition catalogue | Data protection lead |
-| CF-159 | A late adjustment answer moves the deadline, but assessment delivery has no such rule. Proposal, not approved: add it to assessment delivery | Accessibility; ASM-F06 | Product owner |
