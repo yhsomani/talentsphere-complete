@@ -433,7 +433,7 @@ Links across domains show the other object's current name and state. If the obje
 | The capability is not opened | The space is absent. "Add a capability" describes it |
 | The release does not include it | Absent. No "coming soon" entries |
 | The region or age rule prevents it | Absent. Direct address: "This isn't available for your account", with a help link |
-| The account is restricted | Read-only with the reason and the appeal link |
+| The account is restricted | Read-only with the reason and the appeal link. A deep link opens only the person's own data this way; any other target shows the restriction notice |
 
 ## 11. Gradual exposure
 

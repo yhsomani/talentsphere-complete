@@ -46,7 +46,7 @@ A screen entry states only what differs.
 | Success | Inline confirmation beside the changed thing, and a polite announcement for screen readers. A toast is used only when the changed thing has left the view |
 | Unsaved changes | Forms marked **autosave** save 2 seconds after typing stops and show the time. Others warn before leaving |
 | Conflict | "This changed while you were editing", both versions, and a choice |
-| Restricted account | Read-only with the reason and the appeal link |
+| Restricted account | Read-only with the reason and the appeal link. A deep link opens only the person's own data this way; any other target shows the restriction notice |
 
 ## 4. Form fields
 

@@ -193,12 +193,12 @@ stateDiagram-v2
   solved --> closed: 14 days pass
 ```
 
-Access grant:
+Access grant (access control sections 14.2 and 14.3 govern):
 
 ```mermaid
 stateDiagram-v2
   [*] --> requested
-  requested --> active: consent, or emergency approval
+  requested --> active: the person's confirmation (P2 and P3 only) or a second approver, at first use after step-up
   requested --> refused
   requested --> expired: no answer in 24 hours
   active --> ended: time limit, person or agent ends it
