@@ -622,7 +622,7 @@ The audience of one section or one entry.
 | `profile_id` | fk(Profile) | |
 | `section` | enum(basics, photo, contact, summary, experience, education, languages, publications, achievements, volunteering, licences, links, skills, credentials, projects, recommendations) | |
 | `entry_id`? | uuid | Set for an exception of one entry |
-| `audience` | enum(public, signed_in, connections, employers_applied, connections_and_employers, institution, only_me) | Default `only_me`; `institution` for a supervised minor only |
+| `audience` | enum(public, signed_in, connections, employers_applied, connections_and_employers, institution, only_me) | Default `only_me`; `institution` for a supervised minor only. Sharing with a named person is not a value here: it is `IDN-E10` with a target |
 | `confirmed_at`? | timestamptz | Empty until the person has chosen |
 
 | Aspect | Value |

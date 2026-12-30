@@ -986,7 +986,7 @@ flowchart LR
 | Layout | LT-FORM: About, Sessions, Tickets, People, Rules and results, Check |
 | Sections and components | Sections by kind; list of missing facts; preview |
 | Data | EVT-E01, EVT-E02, EVT-E03, EVT-E09 |
-| Actions | EVT-P02, EVT-P04, EVT-P05, EVT-P08, EVT-P09, EVT-P10, EVT-P11, EVT-P52, EVT-P55 |
+| Actions | EVT-P02, EVT-P04, EVT-P05, EVT-P08, EVT-P09, EVT-P10, EVT-P11, EVT-P52, EVT-P55, EVT-P62 (draft only) |
 | Validation | Full check on publish |
 | Loading, empty, error, success | Autosave for drafts. After publishing, a change of time says "{n} people will be told" before saving. Postponing without a date says "Paid attendees can cancel for a full refund. Without a new date in 90 days the event is cancelled and refunded" |
 | Small screen | One section at a time |

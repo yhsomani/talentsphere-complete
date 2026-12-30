@@ -124,6 +124,9 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-101 | Under 18, a profile section is visible to the person, their institution or named people | Owner with child-safety lead |
 | CF-125 | Staff see queue rows that a work item names, by their permission; all else needs a grant | Security lead with architect |
 | CF-137 | Staff operations are served on the staff host only | Security lead |
+| CF-26 | After a failed conversion only the owner can open the inspected original | Security lead |
+| CF-53 | A never-published event can be deleted; a published one is cancelled | Product owner |
+| CF-138 | A self-arranged supervisor confirms one version by a single-use link | Architect with security lead |
 
 ## How OD-A16 was applied
 

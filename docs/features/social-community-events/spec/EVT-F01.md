@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | A speaker did not agree: the name shows only after they confirm. A clock change falls inside the event. The organizer loses verification: sales stop and TRS decides |
 | Depends on | ORG-F02 |
 | Integrations | INT-40, INT-41, INT-50; produces EVT-V01, EVT-V05, EVT-V06; consumes ORG-V02, TRS-V01, TRS-V02 |
-| Screens / Data / API | EVT-S01, EVT-S02, EVT-S05, EVT-S06 / EVT-E01, EVT-E02 / EVT-P01, EVT-P02, EVT-P03, EVT-P04, EVT-P05, EVT-P06, EVT-P07, EVT-P08, EVT-P09, EVT-P50, EVT-P52 |
+| Screens / Data / API | EVT-S01, EVT-S02, EVT-S05, EVT-S06 / EVT-E01, EVT-E02 / EVT-P01, EVT-P02, EVT-P03, EVT-P04, EVT-P05, EVT-P06, EVT-P07, EVT-P08, EVT-P09, EVT-P50, EVT-P52, EVT-P62 |
 
 | ID | The system must |
 | --- | --- |
@@ -32,6 +32,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | EVT-F01.R5 | Show a speaker's or judge's name only after that person agreed |
 | EVT-F01.R6 | Keep the page of a past event with its status, and offer similar open events |
 | EVT-F01.R7 | When an event is restricted stop sales, tell registrants, give paid ones a refund right, and cancel with full refunds if the restriction is not lifted before the start (GAP-493) |
+| EVT-F01.R8 | Let the organizer delete an event that was never published; a published event is cancelled, not deleted |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -43,3 +44,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | EVT-F01.A6 | Given an event postponed without a date 40 days ago, when a paid attendee cancels, then the refund is 100% | EVT-F01.T6 | integration |
 | EVT-F01.A7 | Given an event postponed 90 days ago with no new date, when the timer runs, then it is cancelled, every paid attendee is refunded in full and each is told once | EVT-F01.T7 | integration |
 | EVT-F01.A8 | Given a restricted event with paid registrations, when its start arrives, then it is cancelled and every payment is refunded | EVT-F01.T8 | integration |
+| EVT-F01.A9 | Given a published event, when its organizer asks to delete it, then the answer is 409 and the event stays | EVT-F01.T9 | API |

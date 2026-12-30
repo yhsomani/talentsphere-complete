@@ -36,6 +36,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | CAM-F02.R9 | end a placement early only with a last day, a reason category and a named person, and publish CAM-V05 |
 | CAM-F02.R10 | limit a self-arranged supervisor's link to that one placement and expire it 30 days after the end date |
 | CAM-F02.R11 | send no mail to a supervisor address that has answered "not the right person" or "do not contact me again" (CRD-B09), say who named the supervisor, why and how long the address is kept, and tell the intern only "This contact can't be used" |
+| CAM-F02.R12 | let a self-arranged supervisor confirm one agreement version with a link that works once, and show that confirmation as made by email link, not by a verified account |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -47,3 +48,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | CAM-F02.A6 | Given an active placement, when the host ends it early, then the intern sees reason and last day and can ask the host to confirm the dates | CAM-F02.T6 | E2E |
 | CAM-F02.A7 | Given a log form at 400% zoom with keyboard only, when the intern submits, then every step works and the result is announced | CAM-F02.T7 | accessibility |
 | CAM-F02.A8 | Given a supervisor address that chose "do not contact me again", when an intern names it for a self-arranged internship, then no mail is sent and the intern sees only "This contact can't be used" | CAM-F02.T8 | security |
+| CAM-F02.A9 | Given a supervisor who confirmed version 1 by link, when the same link is used again or for version 2, then it is refused | CAM-F02.T9 | security |
