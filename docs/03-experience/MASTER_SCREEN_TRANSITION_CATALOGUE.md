@@ -1513,7 +1513,7 @@ Shared facts for the assessment contracts: the server sets the deadline (ASM-F06
 | Data | Post ID and slug; active filters kept for Back |
 | Validation and rules | JOB-B03, JOB-B19, JOB-B20, JOB-B22; only `open` posts whose closing date has not passed are returned (JOB-F02.R2) |
 | System behaviour | Navigation; fit is computed only for the signed-in person with `career_guidance` consent (JOB-F03 permissions) |
-| Success | JOB-S02 showing pay or its reason, place and mode, skills, selection steps, reply time, closing date and the hiring organization (JOB-F03.R1) |
+| Success | JOB-S02 showing pay (or "Pay not stated" on an old post), place and mode, skills, selection steps, reply time, closing date and the hiring organization (JOB-F03.R1) |
 | Failure and recovery | Search down: a plain list of recent posts with a notice. Post closed since the list loaded: the page says when it closed and offers similar open jobs (JOB-F03.A5) |
 | Back, deep link, session | OPEN: restoring the list position is not specified; active filters stay as removable chips (JOB-F02.R4) |
 | Requirements and tests | JOB-F02.R2; JOB-F02.A3/T3; JOB-F03.R1, R6; JOB-F03.A5/T5 |
