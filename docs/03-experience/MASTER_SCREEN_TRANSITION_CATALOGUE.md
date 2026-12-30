@@ -802,9 +802,9 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0706 | VEN-S01 | VEN-S02 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0707 | VEN-S01 | VEN-S05 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0708 | VEN-S01 | VEN-S07 | VEN | R5 | VEN-F01, VEN-F03 | founder; ventures.venture.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0709 | VEN-S02 | VEN-S03 | VEN | R5 | VEN-F01 | members; adviser reads and comments | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0710 | VEN-S02 | VEN-S04 | VEN | R5 | VEN-F01 | members; adviser reads and comments | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0711 | VEN-S02 | VEN-S09 | VEN | R5 | VEN-F01 | members; adviser reads and comments | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0709 | VEN-S02 | VEN-S03 | VEN | R5 | VEN-F01 | members; adviser reads only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0710 | VEN-S02 | VEN-S04 | VEN | R5 | VEN-F01 | members; adviser reads only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0711 | VEN-S02 | VEN-S09 | VEN | R5 | VEN-F01 | members; adviser reads only | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0712 | VEN-S03 | VEN-S02 | VEN | R5 | VEN-F01 | ventures.venture.manage | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0713 | VEN-S04 | VEN-S02 | VEN | R5 | VEN-F01 | members; ventures.member.manage to invite | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0714 | VEN-S05 | VEN-S06 | VEN | R5 | VEN-F02 | ventures.match.use | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |

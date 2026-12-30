@@ -220,23 +220,18 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-34 | A guardian is offered export and deletion for a child, but the only operation acts on the caller's own account | IDN-S18; IDN-P54 | Product owner with counsel |
 | CF-35 | An approver or hiring manager with a tie to a candidate may not decide, but has no way to declare the tie | REC-B15; REC-S08 | Product owner |
 | CF-36 | An organization must answer a correction request, but no role, queue or screen is named | IDN-F08; TRS-P57 | Product owner |
-| CF-37 | Candidate search lists "saved search" as an output; nothing stores one | REC-F09 | Product owner |
 | CF-38 | Referrals need the employer to allow them; no setting or screen holds that rule | JOB-F11; `jobs.referral.manage` | Product owner |
 | CF-39 | A reporter can be asked a question, but has no screen to answer on | TRS-P12; TRS-S03 | Product owner |
 | CF-40 | Verification evidence is kept 90 days after the decision in one place and 30 in another | ORG-S07 and ORG data; PLT-F06 | Owner with counsel |
 | CF-41 | A guardian can pay for a minor or "Ask your guardian", but no operation sends or pays such a request | PAY-B16, PAY-F02 | Product owner with counsel |
 | CF-42 | An order waiting for organization approval expires after 30 minutes like a checkout | PAY-B05; PAY data | Product owner |
 | CF-43 | The employee can be offered a confirmed contribution (E2), but no operation makes or answers the offer | ORG-F09 | Product owner |
-| CF-44 | A venture adviser "reads and comments", but there is no comment operation or record | VEN-F04; VEN-S roles | Product owner |
 | CF-45 | An alumnus may agree to stay linked, but no operation records that agreement | ORG-B17; ORG-P52 | Product owner with counsel |
-| CF-46 | What an unpublished organization page still shows publicly | ORG-P35 | Product owner |
 | CF-47 | Organization two-person approvals (waivers, large issues) have no approve operation or screen; only staff approvals do | LRN-P37; CRD-P16; ASM-P22; TRS-P41 | Product owner with security lead |
 | CF-48 | Who may grant an extra quiz attempt and how many; whether empty peer reviews are discarded automatically | LRN-F07; LRN-P24 | Product owner |
 | CF-49 | Whether a booked exam can be cancelled or moved, the deadline, the refund and the attempt count | ASM-F08; ASM-P42 | Product owner |
 | CF-50 | Staff action for a platform-exam incident; effect of deleting a mock interview on the partner's copy | ASM-F06; ASM data | Product owner |
 | CF-52 | Whether people who have not registered may ask an organizer a question, and how the question opens a thread | EVT-S02; MSG-B09 | Product owner |
-| CF-54 | Whether posts, threads and events can be saved, and whether messages take reactions | Design system "bookmark = save"; MSG-F01 | Product owner |
-| CF-55 | "Save a mentor" and "saved mentors" appear with no operation, record or control | MNT-F02; MNT-S03 | Product owner |
 | CF-56 | Following a thread, invitation links and hand-over acceptance have data attributes now; their retention and privacy codes are not reviewed | COM-F02; community data | Data owner |
 | CF-57 | Who may credit lost time or void an attempt: the assignment creator operation or only a named reviewer | ASM-B20; ASM-P26 | Product owner |
 | CF-58 | Whether a team grade counts for every confirmed team member | LRN-F05; LRN-E08 | Product owner |
