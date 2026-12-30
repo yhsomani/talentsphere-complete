@@ -150,7 +150,7 @@ The owner delegated the choices below and has not reviewed them one by one. "To 
 
 Proposals that need a further confirmation: GAP-401 (counsel, finance), 405 to 407 (counsel), 410 (finance, counsel), 411 (child-safety lead, counsel), 412, 414, 416 (finance), 421, 422, 424, 425 (counsel), 426 (finance, counsel), 427 (finance), 428 (tax adviser, OD-14).
 
-Still open from this round: CF-84 to CF-86 in [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md).
+Still open from this round: CF-84 and CF-85 in [Risks and Open Decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md).
 
 ## How OD-A17 was applied
 
