@@ -254,29 +254,19 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-87 | R1 is said to earn nothing, but OD-A03 requires a real payment test in R1, and no R1 payment integration exists. Proposal, not approved: name the revenue stream tested and how it is collected | BRD; business model; integration specification; OD-A03 | Owner |
 | CF-88 | The BRD offers help in person and chasing answers, while OD-A02 excludes a concierge bundle. Proposal, not approved: record it as pilot-only operations | BRD; OD-A02 | Owner |
 | CF-89 | The free practice set has no size and no rule on showing solutions. Proposal, not approved: set both | Business model; ASM-F04 | Product owner |
-| CF-90 | No rule says when a test credit is taken or what happens at zero. Proposal, not approved: take it at start and return it if the attempt is voided | Business model | Product owner |
 | CF-91 | No rule says who gets seats when there are too few. Proposal, not approved: the lead chooses | ORG feature specification | Product owner |
 | CF-92 | The billing manager is asked to secure money but holds no freelance permission. Proposal, not approved: grant securing only | FRL feature specification; CAM screens; access control | Product owner with security lead |
 | CF-93 | Automatic acceptance does not cover every case of the notice before it, for example when only early reminders arrived. Proposal, not approved: extend once, then staff decide | CAM and FRL feature specification | Owner with counsel |
 | CF-94 | No result is defined when both parties stay silent until the payment partner's holding limit. Proposal, not approved: staff decide | FRL feature specification | Owner with finance |
-| CF-95 | A booking by request made under 24 hours ahead expires at once. Proposal, not approved: refuse such requests | MNT feature specification | Product owner |
-| CF-96 | Mentoring money is released after 3 days, the same as the 72-hour window to report a problem. Proposal, not approved: release after the window closes | MNT feature specification | Product owner with finance |
 | CF-98 | Two access-grant life cycles differ, including emergency approval, ticket confirmation and co-browsing. Proposal, not approved: access control governs | Trust feature specification; access control; trust data model | Security lead |
 | CF-101 | The audiences for people under 18 differ between documents, and "connections" cannot be used. Proposal, not approved: use the access control set | PRO-B04; SOC-B29; access control; data dictionary | Owner with child-safety lead |
 | CF-103 | Pay expectation is shown to recruiters in one place and never returned in another. Proposal, not approved: state that the second rule covers search only | IDN-F and JOB feature specifications | Product owner |
-| CF-104 | A deletion blocked by an open payout, dispute or hold can exceed the 30-day erasure limit. Proposal, not approved: erase the rest by day 30 | IDN-F08; TRS-F07; NFR-PRIV-03 | Counsel |
 | CF-105 | Deletion is carried out at day 30 in one rule and only scheduled then, with 14 days of grace, in another. Proposal, not approved: erase at day 30 | Identity feature specification | Product owner with counsel |
 | CF-106 | A regional default switches analytics on, while consent is otherwise unticked. Proposal, not approved: keep a default only where no consent is needed | Identity feature specification | Product owner with counsel |
 | CF-107 | Using accepted-offer pay for pay insights needs a consent purpose that does not exist. Proposal, not approved: add the purpose | JOB feature specification; IDN-E10 | Product owner with counsel |
-| CF-108 | An application lapses after 30 days even with a live offer or a booked interview. Proposal, not approved: exclude those | JOB feature specification | Product owner |
-| CF-109 | Search orders results by the number of required skills, against the rule of no merit order. Proposal, not approved: remove that order | JOB feature specification; REC-B03 | Product owner |
 | CF-111 | No retention or owner duties are set for the archive of a community without an owner. Proposal, not approved: set both | COM-B04 | Product owner with counsel |
-| CF-112 | Booking needs an adult mentee, while MNT-B19 allows minors in programmes. Proposal, not approved: add the programme exception once the under-18 gates pass | MNT-B19; MNT feature specification | Owner with child-safety lead |
-| CF-113 | No grading deadline applies when two reviews disagree. Proposal, not approved: reuse the two 7-day limits | LRN feature specification | Product owner |
 | CF-114 | The number of offer tries, the drive waiting list and the venture confirmation deadline have no rule. Proposal, not approved: define each | CAM and VEN feature specification | Product owner |
 | CF-115 | The automatic deadline extension after an outage has no trigger and no decider. Proposal, not approved: a declared incident, decided by the incident lead | FRD | Product owner |
-| CF-116 | No rule says whether the second group of home blocks can be hidden. Proposal, not approved: it cannot | PRD; FRD | Product owner |
-| CF-117 | Readiness outcomes "unknown" and "needs work" can both apply. Proposal, not approved: "Unknown" wins | CAR feature specification | Product owner |
 | CF-119 | Release gates require whole journeys that finish in later releases. Proposal, not approved: gate on the steps of that release | PRD | Product owner |
 | CF-120 | The launch pivot is triggered by a test that runs before the build. Proposal, not approved: use the measure taken after launch | Risk register | Owner |
 | CF-121 | Evidence levels are not agreed for controlled tests, contests, hackathons, published projects, endorsements and former-manager confirmations. Proposal, not approved: one derivation table in the skills specification | SKL feature specification; integration specification | Product owner |
@@ -287,7 +277,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-126 | The rule that nobody grants what they do not hold stops owners from assigning recruiter roles. Proposal, not approved: exempt role administration by owners | Access control | Security lead |
 | CF-128 | Minors, mentor applicants, hiring managers and community owners lack permissions that their features need. Proposal, not approved: grant narrowly; minors follow organizations only | Access control; feature specifications | Security lead |
 | CF-129 | Audience values differ between access control, the data model, the API and INT-03. Proposal, not approved: use the access control set | Access control; data dictionary; INT-03 | Architect |
-| CF-130 | A report may carry at most 20 messages in one place and 50 in another. Proposal, not approved: 20 | TRS-P01; MSG-B13; MSG-S07 | Product owner |
 | CF-134 | A room token lasts 2 minutes or 10 minutes. Proposal, not approved: allow a shorter time for each domain | Learning API; PLT-F11.R6; system architecture | Architect |
 | CF-137 | Some staff actions are served on the public host. Proposal, not approved: staff host only | Security specification | Security lead |
 | CF-138 | A self-arranged supervisor has no way to confirm with a placement link. Proposal, not approved: a single-use confirmation operation | Campus API | Architect |
@@ -307,12 +296,10 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-153 | A deep link for a restricted account returns to the status page, while restricted means read-only. Proposal, not approved: read-only for the person's own data only | Screen transition catalogue; screen specifications | UX lead with security lead |
 | CF-154 | No behaviour is set when a test adjustment is undecided as the window closes. Proposal, not approved: the window moves, with a written reason and an appeal | Screen transition catalogue; ASM-F06 | Product owner |
 | CF-155 | A missed grievance answer date has no escalation. Proposal, not approved: escalate to a named privacy lead | Screen transition catalogue | Data protection lead |
-| CF-156 | Leaving course checkout unpaid is not specified. Proposal, not approved: the order expires and the seat is released | Screen transition catalogue | Product owner |
 | CF-157 | Disability is never an analytics field, while equality data with consent includes it. Proposal, not approved: drop the topic until counsel confirms | Accessibility; jobs data dictionary | Counsel |
 | CF-158 | Adjustment needs are removed after the appeal period in one rule and kept 24 months in another. Proposal, not approved: 24 months only when the person chooses reuse | Accessibility; skills data dictionary | Data protection lead |
 | CF-159 | A late adjustment answer moves the deadline, but assessment delivery has no such rule. Proposal, not approved: add it to assessment delivery | Accessibility; ASM-F06 | Product owner |
 | CF-160 | The private list of adjustment needs has no data entity. Proposal, not approved: drop it for now | Accessibility; data dictionary | Product owner |
-| CF-161 | A restricted employer's drives "continue as agreed", while running applications are paused. Proposal, not approved: say that applications are paused | Campus screens; TRS-B26 | Product owner |
 | CF-162 | The promised staff check, when nobody else can decide, has no action or trigger. Proposal, not approved: refer automatically | CAM-S18; CAM-B30 | Product owner |
 | CF-166 | The time zone is edited on two screens. Proposal, not approved: platform settings owns it | IDN-S09; PLT-S22 | UX lead |
 | CF-167 | Learning paths and academic programmes use one address. Proposal, not approved: one list with a type filter | LRN-S12; screen specifications | UX lead |

@@ -777,7 +777,7 @@ flowchart TD
   SESSION -->|No| REAUTH["Re-authenticate through IDN-S03; do not replay an unconfirmed sensitive action"]
   REAUTH -->|Success| RESUME["Return to CAM-S20; check action status before retry"]
   REAUTH -->|Failure| END([End / signed out])
-  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Employer left the platform or was restricted: banner and 'Drives continue as agreed'"]
+  SCREEN -.-> STATES["Screen states from the specification (empty, refusal, error and success), not action results: Employer left the platform or was restricted: banner and 'Drives continue as agreed; running applications are paused'"]
 ```
 
 ### FLOW-CAM-S21 — CAM-S21: Placement report

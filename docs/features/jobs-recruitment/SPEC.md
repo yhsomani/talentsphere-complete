@@ -271,6 +271,8 @@ stateDiagram-v2
   on_hold --> lapsed: 30 days after post closed
 ```
 
+An application with a live offer or a booked interview does not lapse.
+
 Interview:
 
 ```mermaid
