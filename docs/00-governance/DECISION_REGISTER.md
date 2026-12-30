@@ -104,6 +104,12 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-162 | An appeal nobody else can decide goes to platform staff automatically | Product owner |
 | CF-168 | After a meeting each person returns where they came from | UX lead |
 | CF-170 | The job page offers "Set as my goal" | Product owner |
+| CF-157 | Disability is not an equality-data topic until counsel confirms | Counsel |
+| CF-158 | A test adjustment lasts 24 months only when asked for all tests | Data protection lead |
+| CF-160 | No private list of adjustment needs for now | Product owner |
+| CF-166 | The time zone is set in platform settings only | UX lead |
+| CF-167 | Paths and academic programmes share one list with a type filter | UX lead |
+| CF-169 | After a join request the merge screen shows progress | UX lead |
 
 ## How OD-A16 was applied
 

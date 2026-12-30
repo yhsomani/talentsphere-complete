@@ -289,10 +289,4 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-153 | A deep link for a restricted account returns to the status page, while restricted means read-only. Proposal, not approved: read-only for the person's own data only | Screen transition catalogue; screen specifications | UX lead with security lead |
 | CF-154 | No behaviour is set when a test adjustment is undecided as the window closes. Proposal, not approved: the window moves, with a written reason and an appeal | Screen transition catalogue; ASM-F06 | Product owner |
 | CF-155 | A missed grievance answer date has no escalation. Proposal, not approved: escalate to a named privacy lead | Screen transition catalogue | Data protection lead |
-| CF-157 | Disability is never an analytics field, while equality data with consent includes it. Proposal, not approved: drop the topic until counsel confirms | Accessibility; jobs data dictionary | Counsel |
-| CF-158 | Adjustment needs are removed after the appeal period in one rule and kept 24 months in another. Proposal, not approved: 24 months only when the person chooses reuse | Accessibility; skills data dictionary | Data protection lead |
 | CF-159 | A late adjustment answer moves the deadline, but assessment delivery has no such rule. Proposal, not approved: add it to assessment delivery | Accessibility; ASM-F06 | Product owner |
-| CF-160 | The private list of adjustment needs has no data entity. Proposal, not approved: drop it for now | Accessibility; data dictionary | Product owner |
-| CF-166 | The time zone is edited on two screens. Proposal, not approved: platform settings owns it | IDN-S09; PLT-S22 | UX lead |
-| CF-167 | Learning paths and academic programmes use one address. Proposal, not approved: one list with a type filter | LRN-S12; screen specifications | UX lead |
-| CF-169 | No screen is named after a request to join two accounts. Proposal, not approved: the staff ticket screen | IDN-S08; TRS-S20; IDN-F03.R9 | UX lead |

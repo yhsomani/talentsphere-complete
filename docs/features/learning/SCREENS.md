@@ -701,7 +701,7 @@ flowchart LR
 
 | Aspect | Specification |
 | --- | --- |
-| Route | `{base}/paths/{pathId}/edit`; `/o/{orgHandle}/programmes` lists |
+| Route | `{base}/paths/{pathId}/edit`; `/o/{orgHandle}/programmes` is one list of paths and academic programmes, with a type filter |
 | Purpose | Order courses towards one result |
 | Persona and access | `learning.path.manage` |
 | Reached from / leads to | LRN-S19 / LRN-S11 preview |

@@ -825,7 +825,7 @@ Voluntary group data for fairness figures, kept apart from the application.
 | --- | --- | --- |
 | `requisition_id` | fk(Requisition) | — |
 | `record_key` | char(64) | Keyed hash of the candidate record; the key is held outside REC. No plain reference |
-| `answers` | json | Topics enabled for the country, for example gender, disability, age band; each may be "Prefer not to say" |
+| `answers` | json | Topics enabled for the country, for example gender, age band; each may be "Prefer not to say". Disability is not a topic until counsel confirms it |
 | `consent_id` | ref(ConsentRecord) | Purpose `equality_monitoring` |
 | `collected_at` | date | Day only |
 
