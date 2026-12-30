@@ -292,6 +292,7 @@ An organizer acts through the context named in `X-Acting-Context`. The permissio
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVT-P01 | GET `/v1/public/events` | Find events | PUB | `q`, `kind`, `format`, `skill_id`, `country`, `city`, `lang`, `free`, `after`, `before`; sort `starts_at`, `-published_at` | 200 list | — | RL-SEARCH |
 | EVT-P02 | POST `/v1/events` | Create a draft | `events.event.manage` | Attributes of EVT-E01; `copy_of`? | 201 event | 422 EVT-B01 | RL-WRITE / IK |
+| EVT-P62 | DELETE `/v1/events/{eventId}` | Delete a draft | `events.event.manage` | — | 204 | 409 when ever published | RL-WRITE |
 | EVT-P03 | GET `/v1/public/events/{eventId}` | Event page | PUB when public, else in audience | — | 200 event, sessions, tickets, own registration | 410 after retention | RL-READ |
 | EVT-P04 | PATCH `/v1/events/{eventId}` | Edit | `events.event.manage` | Attributes of EVT-E01 | 200 with `notifies` count | 409 fixed attribute | RL-WRITE / v |
 | EVT-P05 | POST `/v1/events/{eventId}/publish` | Publish | `events.event.publish` | — | 200 event | 422 EVT-B03 with missing facts | RL-WRITE / IK / `events.event.publish` |

@@ -211,7 +211,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-20 | Every class of data has an end, but accounts are kept without one | Security §8.16; retention class RT-ACC | Counsel |
 | CF-21 | A particle celebration is asked for; the design system avoids confetti. MI-09 stays proposed | Design system §1 and §2.9 | Owner |
 | CF-22 | Product choice remains open: offer password reset by one-time link, or retain code-based recovery. Security §8.1 and CTL-73 now specify the conditional token lifecycle if links are approved; this is not approval to enable the link flow | IDN-F04; Security §8.1; CTL-05/CTL-73 | Owner with security lead |
-| CF-26 | A file that fails conversion stays available to its owner, while a file that does not parse is refused | PLT-F06 alternative flows; CTL-67 | Security lead |
 | CF-27 | Time until a file is ready: 10 MB in 30 s and a 1-hour video in 60 minutes, or 25 MB in 30 s and a first rendition of a 10-minute video in 10 minutes | NFR-PERF-14; PLT-F06.R2 | Product owner |
 | CF-28 | No values yet for the limits on pixels, frames, pages, unpacked size, entries, nesting, uploads per day and open uploads; no types for recordings, exports and evidence | CTL-67, CTL-69; PLT-F06 | Security lead |
 | CF-29 | Learning packages run active content on an isolated content domain that no architecture or control defines, while the file domain runs no script | PLT-F06; CTL-64 | Architect |
@@ -237,7 +236,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-50 | Staff action for a platform-exam incident; effect of deleting a mock interview on the partner's copy | ASM-F06; ASM data | Product owner |
 | CF-51 | Whether a community owner may lift a long or permanent bar early | COM-B17; COM-P09 | Product owner |
 | CF-52 | Whether people who have not registered may ask an organizer a question, and how the question opens a thread | EVT-S02; MSG-B09 | Product owner |
-| CF-53 | Whether a draft event can be deleted | EVT-F01 | Product owner |
 | CF-54 | Whether posts, threads and events can be saved, and whether messages take reactions | Design system "bookmark = save"; MSG-F01 | Product owner |
 | CF-55 | "Save a mentor" and "saved mentors" appear with no operation, record or control | MNT-F02; MNT-S03 | Product owner |
 | CF-56 | Following a thread, invitation links and hand-over acceptance have data attributes now; their retention and privacy codes are not reviewed | COM-F02; community data | Data owner |
@@ -267,7 +265,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-123 | The default time of 48 hours for an event is not stated in EVT-B08. Proposal, not approved: require an explicit choice | EVT-B08; ORG feature specification | Product owner |
 | CF-128 | Minors, mentor applicants, hiring managers and community owners lack permissions that their features need. Proposal, not approved: grant narrowly; minors follow organizations only | Access control; feature specifications | Security lead |
 | CF-129 | Audience values differ between access control, the data model, the API and INT-03. Proposal, not approved: use the access control set | Access control; data dictionary; INT-03 | Architect |
-| CF-138 | A self-arranged supervisor has no way to confirm with a placement link. Proposal, not approved: a single-use confirmation operation | Campus API | Architect |
 | CF-140 | Equality answers can be linked to a person through the consent record. Proposal, not approved: store them without a link | Jobs data dictionary; accessibility | Counsel with data protection lead |
 | CF-141 | Staff action values are described in prose only. Proposal, not approved: publish the lists | Trust API | Architect |
 | CF-142 | Community moderation records, course appeals and licence claims have nowhere to be stored. Proposal, not approved: extend the entities | Trust and skills data dictionaries | Architect |
