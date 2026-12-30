@@ -121,6 +121,9 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-98 | Access control governs the access-grant life cycle | Security lead |
 | CF-134 | A room token lasts at most 10 minutes; a domain may set less | Architect |
 | CF-153 | A restricted account's deep link reads only the person's own data | UX lead with security lead |
+| CF-101 | Under 18, a profile section is visible to the person, their institution or named people | Owner with child-safety lead |
+| CF-125 | Staff see queue rows that a work item names, by their permission; all else needs a grant | Security lead with architect |
+| CF-137 | Staff operations are served on the staff host only | Security lead |
 
 ## How OD-A16 was applied
 

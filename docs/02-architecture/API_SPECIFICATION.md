@@ -50,7 +50,7 @@ Responses carry `Cache-Control` by class: `private, no-store` for anything that 
 | `ORG:<permission>` | Signed-in person whose active organization context holds the permission |
 | `OWN` | Added when the caller must own the record |
 | `PTY` | Added when the caller must be a party to the record, for example a participant |
-| `STF:<permission>` | Staff permission on the staff host, with step-up sign-in |
+| `STF:<permission>` | Staff permission on the staff host, with step-up sign-in. Never served on the public host, also where the path is shared with a person's operation |
 | `API:<scope>` | Partner client with the scope and, for personal data, the person's authorization |
 | `+SU` | Step-up: a second factor within the last 10 minutes |
 

@@ -51,6 +51,7 @@ create policy org_scope on recruitment.candidate_record
 | Reference | Every module may read | Taxonomy, countries. These hold no tenant data |
 | System | One named job type with a stated purpose; organization set per batch where the table has one | Retention, reconciliation |
 | Staff | Requires `app.access_grant_id` of a valid `TRS-E07 AccessGrant`, checked by the policy | Support access |
+| Staff queue work | The staff role holds the queue's permission, and a work item in the module's own schema (case, report, review or payout) names the row; checked by the policy and every read audited. Any other account data needs a grant | Moderation, finance and privacy work |
 
 Rules:
 
