@@ -90,6 +90,11 @@ export function formatSalaryRange(
   return `${formatMoney(range.minMinor, range.currency)} – ${formatMoney(range.maxMinor, range.currency)}`;
 }
 
+/** The pay line of a job. A missing range is said, so that it is not overlooked. */
+export function jobPayLine(range: Parameters<typeof formatSalaryRange>[0]): string {
+  return formatSalaryRange(range) ?? 'Pay not stated';
+}
+
 const APPLICATION_STATUS_LABELS: Record<string, string> = {
   draft: 'Draft',
   submitted: 'Submitted',

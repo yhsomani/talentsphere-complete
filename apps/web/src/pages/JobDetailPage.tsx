@@ -10,7 +10,7 @@ import { useSession } from '../lib/SessionContext.js';
 import {
   experienceLevelLabel,
   formatDate,
-  formatSalaryRange,
+  jobPayLine,
   jobTypeLabel,
   skillRungLabel,
   workModeLabel,
@@ -666,7 +666,7 @@ export const JobDetailPage: React.FC = () => {
               { label: 'Work mode', value: workModeLabel(job.workMode) },
               { label: 'Type', value: jobTypeLabel(job.jobType) },
               { label: 'Experience', value: experienceLevelLabel(job.experienceLevel) },
-              { label: 'Pay', value: formatSalaryRange(job.salaryRange) },
+              { label: 'Pay', value: jobPayLine(job.salaryRange) },
               { label: 'Listed', value: jobPostedLine(job) },
             ]}
           />

@@ -11,7 +11,7 @@ import {
   JOB_TYPE_OPTIONS,
   experienceLevelLabel,
   jobPostedLine,
-  formatSalaryRange,
+  jobPayLine,
   jobTypeLabel,
   workModeLabel,
 } from '../lib/format.js';
@@ -234,7 +234,7 @@ export const JobsPage: React.FC = () => {
                   const mode = workModeLabel(job.workMode);
                   const sayMode =
                     mode && !job.location.toLowerCase().includes(mode.toLowerCase()) ? mode : null;
-                  const pay = formatSalaryRange(job.salaryRange);
+                  const pay = jobPayLine(job.salaryRange);
                   const myStatus = applied[job.id];
                   return (
                     <li key={job.id} className="row jobrow" data-testid={`job-card-${job.id}`}>
