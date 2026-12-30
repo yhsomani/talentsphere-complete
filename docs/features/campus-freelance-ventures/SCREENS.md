@@ -858,7 +858,7 @@ flowchart TD
 | Aspect | Specification |
 | --- | --- |
 | Route, layout | `{contract}/milestones/{milestoneId}/secure` · LT-FOCUS, then PAY checkout (PAT-17) |
-| Purpose, access | Put the milestone money into protected holding · client with `freelance.milestone.accept` and step-up, `billing_manager` |
+| Purpose, access | Put the milestone money into protected holding · client with `freelance.milestone.secure` and step-up |
 | Path | From FRL-S10 → PAY checkout → FRL-S10 |
 | Sections | Price summary (CMP-49): price for the freelancer, 10% fee (config), tax, total; "Held by (partner), not by TalentSphere"; when it is released or returned; option to add the next two milestones |
 | Data · actions | FRL-E05, PAY-E16 · FRL-P33, FRL-P34 |

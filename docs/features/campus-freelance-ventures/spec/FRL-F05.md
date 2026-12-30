@@ -15,7 +15,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Rules | FRL-B02, FRL-B07, FRL-B08, FRL-B15, FRL-B20, FRL-B23 |
 | Input | Payment method in PAY's checkout; no card or bank data reaches FRL |
 | Output | "INR 40,000 secured with (partner) on 2027-02-03"; statement for each milestone |
-| Permissions | Secure: client with `freelance.milestone.accept`, or `billing_manager`. State: both parties |
+| Permissions | Secure: client with `freelance.milestone.secure` (held by `billing_manager`, which cannot accept work or release money). State: both parties |
 | Validation | Amount equals the milestone price plus the shown lines; currency equals the contract currency |
 | Errors | "The payment was not completed. No money was taken" or "We are waiting for the bank. Don't pay again" |
 | Edge cases | Card dispute while money is held: PAY freezes it, the milestone shows "Bank review" and automatic acceptance stops. If the bank dispute is won, the fund is secured again and a waiting acceptance period starts again with new reminders; if lost, the money goes back to the client, the milestone is `settled` and any work dispute on it is closed; both are told (PAY-B27). The partner is down: securing is queued only by the client's own retry; releases retry by themselves. A freelancer delivers before funding: delivery is possible as a draft and the warning of FRL-B08 is shown |

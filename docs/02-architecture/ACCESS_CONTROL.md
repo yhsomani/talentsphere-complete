@@ -561,6 +561,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `freelance.team.manage` | Set members and shares of a contract team | P O | 3 | SU to change shares |
 | `freelance.milestone.submit` | Deliver work | P O | 2 | — |
 | `freelance.milestone.accept` | Accept work, which releases money | P O | 4 | SU |
+| `freelance.milestone.secure` | Put milestone money into protected holding | P O | 4 | SU |
 | `freelance.dispute.create` | Open a work dispute | P O | 3 | — |
 | `freelance.review.create` | Review the other party | P O | 2 | — |
 | `freelance.dispute.decide` | Decide a work dispute | S | 4 | RS, 2P* |
@@ -838,6 +839,7 @@ A role or permission that is not in a table has no grant there. The checks in se
 | `freelance.contract.read` | A | – | – |
 | `freelance.contract.accept` | A | – | – |
 | `freelance.milestone.accept` | A | – | – |
+| `freelance.milestone.secure` | A | – | – |
 | `freelance.dispute.create` | A | – | – |
 | `freelance.review.create` | A | – | – |
 | `freelance.service.publish` | – | – | `freelancer` Y |
@@ -910,6 +912,7 @@ Every role also holds what `member` (MB) holds. Every member holds `trust.report
 
 | Permission | OW | AD | BM | PA | IA | LA | AN |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| `freelance.milestone.secure` | Y | – | Y | – | – | – | – |
 | `identity.role.read` | Y | Y | – | – | – | – | – |
 | `identity.role.manage` | Y | Y | – | – | – | – | – |
 | `identity.grant.read` | Y | Y | – | – | – | – | – |
