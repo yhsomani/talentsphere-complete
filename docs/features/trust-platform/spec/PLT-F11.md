@@ -38,7 +38,7 @@ Release split. **R1:** availability, slots, appointments, calendar files, a priv
 | PLT-F11.R3 | Read the busy times of a connected calendar (R4) again at confirmation, and store only their start and end |
 | PLT-F11.R4 | Show each time in the viewer's zone with its name, and the other person's local time |
 | PLT-F11.R5 | Send calendar files that update and cancel the same entry, and offer a private feed address that the person can replace at any time, whose entries have neutral titles unless the person allows full ones |
-| PLT-F11.R6 | Give a join token for one person, one room and one role, valid for 10 minutes |
+| PLT-F11.R6 | Give a join token for one person, one room and one role, valid for at most 10 minutes; a domain may set a shorter time |
 | PLT-F11.R7 | Reduce the picture before the sound on weak connections, and work at 100 kbit/s with sound only |
 | PLT-F11.R8 | Record only after every participant agreed, and stop within 5 seconds when one withdraws |
 | PLT-F11.R9 | Offer live captions where the language is supported, and keep room controls usable by keyboard and screen reader |

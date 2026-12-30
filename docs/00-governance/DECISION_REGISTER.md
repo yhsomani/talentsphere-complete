@@ -118,6 +118,9 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-124 | Trust staff can restrict closed or archived items; reversal restores the earlier state | Product owner with security lead |
 | CF-126 | An organization owner can assign its system roles without holding their permissions | Security lead |
 | CF-155 | A missed grievance answer date goes to a named privacy lead | Data protection lead |
+| CF-98 | Access control governs the access-grant life cycle | Security lead |
+| CF-134 | A room token lasts at most 10 minutes; a domain may set less | Architect |
+| CF-153 | A restricted account's deep link reads only the person's own data | UX lead with security lead |
 
 ## How OD-A16 was applied
 
