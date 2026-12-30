@@ -130,6 +130,7 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-51 | No community role can lift a removal early; an appeal or TRS can | Product owner |
 | CF-61 | A declined request to join is kept 90 days and cannot be repeated in that time | Product owner |
 | CF-123 | A paid event has no default refund rule; publishing needs a choice | Product owner |
+| CF-92 | Securing milestone money is its own permission; the billing manager gets it and cannot release | Product owner with security lead |
 
 ## How OD-A16 was applied
 

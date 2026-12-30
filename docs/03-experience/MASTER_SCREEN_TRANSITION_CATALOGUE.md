@@ -616,7 +616,7 @@ The rows below are generated from the explicit screen IDs in both halves of each
 | NAV-GF-0520 | FRL-S11 | FRL-S10 | FRL | R5 | FRL-F04 | freelance.milestone.submit; freelance.milestone.accept with step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0521 | FRL-S12 | FRL-S10 | FRL | R5 | FRL-F04, FRL-F05 | freelance.contract.accept; accepting with step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0522 | FRL-S12 | FRL-S14 | FRL | R5 | FRL-F04, FRL-F05 | freelance.contract.accept; accepting with step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
-| NAV-GF-0523 | FRL-S13 | FRL-S10 | FRL | R5 | FRL-F05 | client with freelance.milestone.accept and step-up, billing_manager | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
+| NAV-GF-0523 | FRL-S13 | FRL-S10 | FRL | R5 | FRL-F05 | client with freelance.milestone.secure and step-up | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0524 | FRL-S14 | FRL-S10 | FRL | R5 | FRL-F06 | parties with freelance.dispute.create | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0525 | FRL-S15 | FRL-S10 | FRL | R5 | FRL-F06 | freelance.dispute.decide with step-up and reason | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
 | NAV-GF-0526 | FRL-S15 | FRL-S14 | FRL | R5 | FRL-F06 | freelance.dispute.decide with step-up and reason | EDGE-IDENTIFIED (exit, 2026-12-27); contract OPEN |
