@@ -7,7 +7,7 @@ A scope is listed only when an operation requires it (GAP-438). No scope reads a
 | Scope | Allows | Needs the person's authorization |
 | --- | --- | --- |
 | `jobs.write` | Create, change and close own organization's posts | No |
-| `applications.stage.write` | Move a stage. A rejection or offer also needs the ID of the person who decided | No |
+| `applications.stage.write` | Move a stage. A rejection or offer also needs the ID of the person who decided. Not granted until an operation requires it | No |
 
 | Aspect | Specification |
 | --- | --- |

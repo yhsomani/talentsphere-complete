@@ -33,6 +33,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | TRS-F10.R6 | Record each authority demand with legal basis, scope asked, scope given and approvers |
 | TRS-F10.R7 | Build the transparency report from recorded cases, appeals, automated holds, demands and grievances, with small counts hidden as in TRS-B25 |
 | TRS-F10.R8 | Start a breach record that lists affected data, people and reporting deadlines (reported in India as 6 hours to the cyber security authority and 72 hours for the detailed report to the data protection board; assumption for counsel) |
+| TRS-F10.R9 | When a grievance passes its answer date without an answer, escalate it to a named privacy lead (CF-155) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -42,3 +43,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | TRS-F10.A4 | Given one privacy officer, when they try to start a hold alone, then it stays proposed | TRS-F10.T4 | security |
 | TRS-F10.A5 | Given a category with 4 cases, when the transparency report is built, then it shows "fewer than 10" and the total cannot be used to work out the figure | TRS-F10.T5 | unit |
 | TRS-F10.A6 | Given a data request from a device first seen today, when an export is ready, then no link is sent before the identity check passes | TRS-F10.T6 | security |
+| TRS-F10.A7 | Given an unanswered grievance, when its answer date passes, then the named privacy lead is told | TRS-F10.T7 | integration |

@@ -248,7 +248,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-61 | How long a declined request to join an organization is kept, and whether the person may ask again | ORG-P12; ORG-E01 | Product owner |
 | CF-84 | Whether a named helper may ever act for an adult who needs help. Until decided, no other adult may consent or act (IDN-F07.R8) | IDN-F07, IDN-F08; access control §3.1 | Product owner with accessibility and privacy leads |
 | CF-85 | A candidate whose account is restricted for conduct can still answer and attend an open interview, and no safety exception is written | Access control §3.1; JOB-F06.R11 | Product owner with trust lead |
-| CF-86 | The partner scope `applications.stage.write` is defined, but no operation requires it | Access control §16; PLT-F10 | Product owner with architecture lead |
 | CF-87 | R1 is said to earn nothing, but OD-A03 requires a real payment test in R1, and no R1 payment integration exists. Proposal, not approved: name the revenue stream tested and how it is collected | BRD; business model; integration specification; OD-A03 | Owner |
 | CF-88 | The BRD offers help in person and chasing answers, while OD-A02 excludes a concierge bundle. Proposal, not approved: record it as pilot-only operations | BRD; OD-A02 | Owner |
 | CF-89 | The free practice set has no size and no rule on showing solutions. Proposal, not approved: set both | Business model; ASM-F04 | Product owner |
@@ -268,9 +267,7 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-121 | Evidence levels are not agreed for controlled tests, contests, hackathons, published projects, endorsements and former-manager confirmations. Proposal, not approved: one derivation table in the skills specification | SKL feature specification; integration specification | Product owner |
 | CF-122 | The feed ranking weights and the integrity review threshold have no value. Proposal, not approved: set configuration values | SOC and ASM feature specification | Product owner |
 | CF-123 | The default time of 48 hours for an event is not stated in EVT-B08. Proposal, not approved: require an explicit choice | EVT-B08; ORG feature specification | Product owner |
-| CF-124 | Trust staff cannot restrict closed or archived items. Proposal, not approved: allow it, with reversal to the earlier state | FRD | Product owner with security lead |
 | CF-125 | Row security gives staff rows only with an access grant, so moderators, finance and privacy staff see none. Proposal, not approved: add staff access limited to their permissions | Data architecture; access control | Security lead with architect |
-| CF-126 | The rule that nobody grants what they do not hold stops owners from assigning recruiter roles. Proposal, not approved: exempt role administration by owners | Access control | Security lead |
 | CF-128 | Minors, mentor applicants, hiring managers and community owners lack permissions that their features need. Proposal, not approved: grant narrowly; minors follow organizations only | Access control; feature specifications | Security lead |
 | CF-129 | Audience values differ between access control, the data model, the API and INT-03. Proposal, not approved: use the access control set | Access control; data dictionary; INT-03 | Architect |
 | CF-134 | A room token lasts 2 minutes or 10 minutes. Proposal, not approved: allow a shorter time for each domain | Learning API; PLT-F11.R6; system architecture | Architect |
@@ -285,4 +282,3 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-151 | Governance cites an owner decision of 2026-12-24 that the Decision Register does not record. Proposal, not approved: record it if it was made, otherwise remove the citation | GOVERNANCE §9; Decision Register | Owner |
 | CF-152 | It is not stated whether self-reported values count toward the floor of 10 people. Not decided: excluding them would hide pay figures that come only from own reports (JOB-F09), while counting them lets false reports pad the floor | Business rules test fixture; pay insight rules | Product owner |
 | CF-153 | A deep link for a restricted account returns to the status page, while restricted means read-only. Proposal, not approved: read-only for the person's own data only | Screen transition catalogue; screen specifications | UX lead with security lead |
-| CF-155 | A missed grievance answer date has no escalation. Proposal, not approved: escalate to a named privacy lead | Screen transition catalogue | Data protection lead |

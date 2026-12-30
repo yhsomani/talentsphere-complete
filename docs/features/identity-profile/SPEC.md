@@ -35,7 +35,7 @@ IDN gives each person one account that lasts through every job, course and organ
 | IDN-B19 | One context is active per request. Permissions from other contexts are never added | Shared context decision |
 | IDN-B20 | Access is denied unless allowed. The check follows the decision order in [access control](../../02-architecture/ACCESS_CONTROL.md): identity, age and restriction, active context, permission, scope and unit, relationship, purpose and consent, entitlement, then step-up or approval. The first failure decides the answer | One explainable result |
 | IDN-B21 | A removed grant, membership or delegation stops working on the next request, and within 5 seconds (config) on open streams and cached decisions | Access control, freshness |
-| IDN-B22 | Nobody can grant, delegate or place in a role a permission that they do not hold in the same or a wider scope | Prevents self-promotion |
+| IDN-B22 | Nobody can grant, delegate or place in a role a permission that they do not hold in the same or a wider scope, except that an organization owner may assign a system role of their own organization (access control) | Prevents self-promotion |
 | IDN-B23 | An organization always has at least one active `org_owner` | Otherwise nobody can govern it |
 | IDN-B24 | A delegation covers a chosen part of the giver's own permissions, needs the receiver's acceptance, lasts 1 to 90 days (config), cannot be passed on, and ends at once when the giver loses the permission | Cover for absence without permanent power |
 | IDN-B25 | Permissions marked non-delegable are: transfer or close an organization, manage roles, manage grants, manage enterprise sign-in, and every staff permission | Too powerful for cover |
