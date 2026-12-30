@@ -18,7 +18,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Permissions | `community.thread.create`; spaces `community.community.manage`; pin, lock, move `community.content.moderate` |
 | Validation | Title 10 to 150 characters; text up to 20,000; up to 10 files of 25 MB |
 | Errors | "This thread is locked. You can read it but not reply" |
-| Edge cases | A thread is moved while someone writes a reply: the reply arrives in the new space. A thread is locked meanwhile: the text is kept as a draft A followed thread is kept while membership lasts; an invitation link ends after 14 days (config) and its record after 90; a hand-over answer is kept as an audit record. |
+| Edge cases | A thread is moved while someone writes a reply: the reply arrives in the new space. A thread is locked meanwhile: the text is kept as a draft. A followed thread is kept while membership lasts; an invitation link ends after 14 days (config) and its record after 90; a hand-over answer is kept as an audit record. |
 | Depends on | COM-F01 |
 | Integrations | INT-40, INT-41; produces COM-V03; consumes PLT-V01, TRS-V01, TRS-V02 |
 | Screens / Data / API | COM-S03, COM-S04, COM-S05, COM-S06, COM-S09 / COM-E03, COM-E04, COM-E05 / COM-P12, COM-P13, COM-P14, COM-P15, COM-P16, COM-P17, COM-P18, COM-P19, COM-P20, COM-P21, COM-P22 |

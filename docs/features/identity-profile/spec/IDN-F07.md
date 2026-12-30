@@ -14,7 +14,6 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | `workforce_skills` | When an employer or sponsor asks, once per organization | Skill proof and detailed learning progress are no longer shared with it; it keeps only the facts its contract needs, which were stated beforehand |
 | `verification` | For each claim sent for checking | Open requests are withdrawn; finished results stay until the claim is removed |
 | `ai_assistance` | First AI help on own content | AI features on that content are off; saved drafts stay |
-| `marketing` | Settings or a course page | No further promotional messages on any channel |
 | `recording` | Before each recorded session or interview | Recording of the person stops; an existing recording follows the rule of the session's owner, stated at the time |
 | `external_ai_training` | Never asked by default; only for a separate named programme | Data leaves the next training set. The person is told that trained models are not undone |
 | `equality_monitoring` | On the optional equality questions after applying (REC-F12) | The answers are deleted; group figures already published stay |
@@ -54,7 +53,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F07.R3 | Refuse processing for a purpose from the moment of withdrawal when IDN is asked, have every consumer check it at each use, and have data derived only for that purpose deleted within 24 hours |
 | IDN-F07.R4 | Show the effect text of the purpose before a withdrawal is applied |
 | IDN-F07.R5 | Pause a purpose for every person whose last decision was for an older version when the new version is marked material |
-| IDN-F07.R6 | Hide and refuse `analytics`, `recommendations`, `recruiter_discovery`, `talent_pool`, `marketing` and `external_ai_training` for people under 18 |
+| IDN-F07.R6 | Hide and refuse `analytics`, `recommendations`, `recruiter_discovery`, `talent_pool`, `marketing_email`, `marketing_sms`, `research`, `partner_sharing`, `pay_insight`, `model_training` and `external_ai_training` for people under 18 |
 | IDN-F07.R7 | List processing that needs no consent separately, with its reason |
 | IDN-F07.R8 | Accept a consent decision only from the person's own session, or from a linked guardian where IDN-F09 asks for the guardian's consent. No other adult account, staff member or helper can answer for a person |
 | IDN-F07.R9 | Let a person decline new terms: the account keeps sign-in, export, deletion, appeal, support and running paid obligations, and every other write waits for acceptance; for a teenager the guardian is asked and both are told the effect (GAP-452) |

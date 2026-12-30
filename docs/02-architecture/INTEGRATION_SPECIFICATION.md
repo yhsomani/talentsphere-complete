@@ -922,7 +922,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Initiating event or call | IDN-V05; call to IDN, "has consent", before each use for an optional purpose |
 | Business objective | "No" takes effect everywhere at once |
 | Data owner | IDN |
-| Data contract | Subject of the envelope: the account. `purpose` enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording, external_ai_training, equality_monitoring, research, partner_sharing, pay_insight, alumni_link, terms, marketing_email, marketing_sms, model_training) · `scope_org_id`? uuid · `state` enum(granted, withdrawn, expired) · `notice_version` int · `changed_at` |
+| Data contract | Subject of the envelope: the account. `purpose` enum(recruiter_discovery, career_guidance, recommendations, analytics, ai_assistance, verification, talent_pool, workforce_skills, recording, external_ai_training, equality_monitoring, research, partner_sharing, pay_insight, alumni_link, terms, marketing_email, marketing_sms, model_training) · `scope_org_id`? uuid · `state` enum(granted, withdrawn, expired) · `notice_version` int · `changed_at` |
 | Permissions | Only the person, or the guardian for a minor |
 | Consent | This is the consent flow itself |
 | Expected behaviour | 1. The call refuses use from the moment of withdrawal.<br>2. Consumers stop jobs, delete data that was derived only for this purpose, and keep what another basis needs.<br>3. Withdrawal never closes an open application, booking or contract.<br>4. A later grant starts afresh; deleted derived data is not brought back |
