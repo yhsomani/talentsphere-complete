@@ -127,6 +127,9 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-26 | After a failed conversion only the owner can open the inspected original | Security lead |
 | CF-53 | A never-published event can be deleted; a published one is cancelled | Product owner |
 | CF-138 | A self-arranged supervisor confirms one version by a single-use link | Architect with security lead |
+| CF-51 | No community role can lift a removal early; an appeal or TRS can | Product owner |
+| CF-61 | A declined request to join is kept 90 days and cannot be repeated in that time | Product owner |
+| CF-123 | A paid event has no default refund rule; publishing needs a choice | Product owner |
 
 ## How OD-A16 was applied
 

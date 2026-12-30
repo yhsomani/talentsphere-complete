@@ -412,7 +412,7 @@ Priority is a proposal for the owner: **Critical** must hold before any real per
 | Password hashing, secrets, roles, injection, rate limits, cookies | CTL-01, CTL-66, CTL-63, CTL-28, CTL-11, CTL-17, CTL-06; access control | Critical | Identity; every operation |
 | Two-factor, row-level security, webhooks, dependencies | CTL-02, CTL-21, CTL-22, CTL-19, CTL-72, CTL-51, CTL-70; engineering standards §10 | Critical | Identity, organizations, payments |
 | CSRF, content security policy, validation, refresh tokens, conditional reset links, HTTPS | CTL-10, CTL-13, CTL-64, CTL-11, CTL-12, CTL-18, CTL-65, conditional CTL-73; IDN-F04; security §8.1, §8.2; CF-22, CF-25 | Critical | Web, API, partner clients |
-| Secure file upload | Security §8.5; CTL-15, CTL-16, CTL-67, CTL-68, CTL-69; THR-11, THR-49 to THR-54; PLT-F06; CF-26 to CF-29 | Critical | Profiles, projects, courses, assignments, messages, evidence |
+| Secure file upload | Security §8.5; CTL-15, CTL-16, CTL-67, CTL-68, CTL-69; THR-11, THR-49 to THR-54; PLT-F06; CF-27 to CF-29 | Critical | Profiles, projects, courses, assignments, messages, evidence |
 | Scaling, stateless servers, load balancing, autoscaling, replicas, partitioning, object storage | System architecture §12, §22, §23; data architecture §4, §7; NFR-SCAL-02, NFR-SCAL-07 | Stateless High; the rest Medium, when measurement asks | Platform |
 | Job queues, circuit breakers, idempotency, backoff, backpressure, dead letters | System architecture §10, §23; engineering standards §4; NFR-REL-02 | Critical for money and enrolment; otherwise High | Payments, notices, media, reports |
 | Backups, restore, recovery targets | Deployment and operations §10, §11; NFR-REC-01 to NFR-REC-06; CTL-60 | Critical | All stored data |
