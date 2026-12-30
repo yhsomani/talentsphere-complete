@@ -51,7 +51,7 @@ The tenant. Every other organization record points to it.
 | `domains` | child list | `domain` text(253), `method` enum(dns, mailbox), `state` enum(waiting, proven, lost), `proven_at`?, `last_checked_at`?, `fail_days` int |
 | `close_requested_by`? | ref(Membership) | The owner who asked to close |
 | `close_answer`? | enum(waiting, agreed, refused) | Set when another owner must answer |
-| `access_requests` | child list | `account_id`, `note`? text(500), `state` enum(open, accepted, declined), `decided_by`?, `invitation_id`?, `created_at` |
+| `access_requests` | child list | `account_id`, `note`? text(500), `state` enum(open, accepted, declined), `decided_by`?, `invitation_id`?, `created_at`; a declined request is kept 90 days (config) and blocks a new one from that account for as long |
 
 | Aspect | Value |
 | --- | --- |

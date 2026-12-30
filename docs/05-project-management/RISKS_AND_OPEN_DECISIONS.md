@@ -234,7 +234,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-48 | Who may grant an extra quiz attempt and how many; whether empty peer reviews are discarded automatically | LRN-F07; LRN-P24 | Product owner |
 | CF-49 | Whether a booked exam can be cancelled or moved, the deadline, the refund and the attempt count | ASM-F08; ASM-P42 | Product owner |
 | CF-50 | Staff action for a platform-exam incident; effect of deleting a mock interview on the partner's copy | ASM-F06; ASM data | Product owner |
-| CF-51 | Whether a community owner may lift a long or permanent bar early | COM-B17; COM-P09 | Product owner |
 | CF-52 | Whether people who have not registered may ask an organizer a question, and how the question opens a thread | EVT-S02; MSG-B09 | Product owner |
 | CF-54 | Whether posts, threads and events can be saved, and whether messages take reactions | Design system "bookmark = save"; MSG-F01 | Product owner |
 | CF-55 | "Save a mentor" and "saved mentors" appear with no operation, record or control | MNT-F02; MNT-S03 | Product owner |
@@ -243,7 +242,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-58 | Whether a team grade counts for every confirmed team member | LRN-F05; LRN-E08 | Product owner |
 | CF-59 | Whether feedback a person wrote for a mock interview partner stays after that person deletes the session | ASM-P54; ASM data | Product owner with counsel |
 | CF-60 | A recruiter in charge is filtered on but never set, and candidate notes and internal tags have no write operation | REC-E04, REC-E11; REC-P08, REC-P42 | Product owner |
-| CF-61 | How long a declined request to join an organization is kept, and whether the person may ask again | ORG-P12; ORG-E01 | Product owner |
 | CF-84 | Whether a named helper may ever act for an adult who needs help. Until decided, no other adult may consent or act (IDN-F07.R8) | IDN-F07, IDN-F08; access control §3.1 | Product owner with accessibility and privacy leads |
 | CF-85 | A candidate whose account is restricted for conduct can still answer and attend an open interview, and no safety exception is written | Access control §3.1; JOB-F06.R11 | Product owner with trust lead |
 | CF-87 | R1 is said to earn nothing, but OD-A03 requires a real payment test in R1, and no R1 payment integration exists. Proposal, not approved: name the revenue stream tested and how it is collected | BRD; business model; integration specification; OD-A03 | Owner |
@@ -262,7 +260,6 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | CF-120 | The launch pivot is triggered by a test that runs before the build. Proposal, not approved: use the measure taken after launch | Risk register | Owner |
 | CF-121 | Evidence levels are not agreed for controlled tests, contests, hackathons, published projects, endorsements and former-manager confirmations. Proposal, not approved: one derivation table in the skills specification | SKL feature specification; integration specification | Product owner |
 | CF-122 | The feed ranking weights and the integrity review threshold have no value. Proposal, not approved: set configuration values | SOC and ASM feature specification | Product owner |
-| CF-123 | The default time of 48 hours for an event is not stated in EVT-B08. Proposal, not approved: require an explicit choice | EVT-B08; ORG feature specification | Product owner |
 | CF-128 | Minors, mentor applicants, hiring managers and community owners lack permissions that their features need. Proposal, not approved: grant narrowly; minors follow organizations only | Access control; feature specifications | Security lead |
 | CF-129 | Audience values differ between access control, the data model, the API and INT-03. Proposal, not approved: use the access control set | Access control; data dictionary; INT-03 | Architect |
 | CF-140 | Equality answers can be linked to a person through the consent record. Proposal, not approved: store them without a link | Jobs data dictionary; accessibility | Counsel with data protection lead |
