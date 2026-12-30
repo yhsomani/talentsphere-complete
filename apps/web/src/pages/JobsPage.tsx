@@ -10,7 +10,7 @@ import {
   EXPERIENCE_LEVEL_OPTIONS,
   JOB_TYPE_OPTIONS,
   experienceLevelLabel,
-  formatDate,
+  jobPostedLine,
   formatSalaryRange,
   jobTypeLabel,
   workModeLabel,
@@ -266,7 +266,7 @@ export const JobsPage: React.FC = () => {
                             data-testid={`apply-status-${job.id}`}
                           />
                         ) : (
-                          <p className="row__meta">Posted {formatDate(job.updatedAt)}</p>
+                          <p className="row__meta">{jobPostedLine(job)}</p>
                         )}
                       </div>
                     </li>

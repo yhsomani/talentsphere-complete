@@ -14,6 +14,7 @@ import {
   jobTypeLabel,
   skillRungLabel,
   workModeLabel,
+  jobPostedLine,
 } from '../lib/format.js';
 import {
   type Application,
@@ -666,6 +667,7 @@ export const JobDetailPage: React.FC = () => {
               { label: 'Type', value: jobTypeLabel(job.jobType) },
               { label: 'Experience', value: experienceLevelLabel(job.experienceLevel) },
               { label: 'Pay', value: formatSalaryRange(job.salaryRange) },
+              { label: 'Listed', value: jobPostedLine(job) },
             ]}
           />
           <section>

@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { apiJson, errorMessage } from '../lib/api.js';
-import { formatDate } from '../lib/format.js';
+import { formatDate, waitingLine } from '../lib/format.js';
 import { useSession } from '../lib/SessionContext.js';
 import { ACTIVE_APPLICATION_STATUSES, type Application } from '../lib/types.js';
 import {
@@ -161,6 +161,9 @@ export const ApplicationsPage: React.FC = () => {
     <ul className="rows" data-testid={testId}>
       {items.map((application) => {
         const open = ACTIVE_APPLICATION_STATUSES.includes(application.status);
+        // An offer waits on the candidate, so it is not the employer's silence.
+        const waiting =
+          open && application.status !== 'offered' ? waitingLine(application.updatedAt) : null;
         return (
           <li
             key={application.id}
@@ -186,6 +189,7 @@ export const ApplicationsPage: React.FC = () => {
                     text: `Applied ${formatDate(application.submittedAt ?? application.createdAt)}`,
                   },
                   { icon: ClockIcon, text: `Updated ${formatDate(application.updatedAt)}` },
+                  ...(waiting ? [{ icon: ClockIcon, text: waiting }] : []),
                 ]}
               />
             </div>
