@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { verifyCodexUsageLimitSignal } from "../verify-codex-usage-limit-signal.mjs";
+import { codexLimitIsRecent, verifyCodexUsageLimitSignal } from "../verify-codex-usage-limit-signal.mjs";
 
 const head = "a".repeat(40);
 const base = "b".repeat(40);
@@ -39,8 +39,12 @@ const limit = (id = 2, second = 55, body = limitText) => comment(id, CODEX, body
 const request = (id = 3, second = 59, headSha = head, baseSha = base) =>
   comment(id, ACTIONS, `@codex review <!-- codex-review-request:${headSha}:${baseSha} -->`, second);
 
+// Two days later, so that only the exact-revision rule can accept a signal.
+const LATER = Date.parse(at(0)) + 48 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
 const verify = (comments, options = {}) =>
   verifyCodexUsageLimitSignal({
+    now: LATER,
     comments,
     expectedHeadSha: head,
     expectedBaseSha: base,
@@ -142,6 +146,67 @@ test("a notice that names revisions must name exactly this head and base", () =>
 test("rejects duplicate or conflicting revision lines", () => {
   const body = `${limitText}\nReviewed head: ${head}\nReviewed base: ${base}\nReviewed head: ${other}`;
   blocks([state(), limit(2, 55, body), request()], /names a different/);
+});
+
+const earlier = [state(1, 54, stateBody(other)), limit(2, 55)];
+const noticeTime = Date.parse(at(55));
+
+test("a limit on an earlier commit of the PR counts for 24 hours", () => {
+  accepts([...earlier, request()], { now: noticeTime + HOUR });
+  accepts([...earlier, request()], { now: noticeTime + 24 * HOUR });
+  blocks([...earlier, request()], /last 24 hours/, { now: noticeTime + 24 * HOUR + 1 });
+  blocks([...earlier, request()], /last 24 hours/, { now: noticeTime - HOUR });
+});
+
+test("a recent limit still needs the marker for this exact head and base", () => {
+  const now = noticeTime + HOUR;
+  blocks(earlier, /request marker/, { now });
+  blocks([...earlier, request(3, 59, head, other)], /request marker/, { now });
+});
+
+test("a recent limit no longer counts once Codex has answered", () => {
+  const now = noticeTime + HOUR;
+  for (const status of ["completed", "in_progress"]) {
+    for (const sha of [head, other]) {
+      const comments = [...earlier, state(4, 57, stateBody(sha, status)), request()];
+      blocks(comments, /not failed/, { now });
+      assert.equal(codexLimitIsRecent({ comments, now }).ok, false);
+    }
+  }
+});
+
+test("Codex is not asked again only after a real, recent limit", () => {
+  const now = noticeTime + HOUR;
+  const recent = (comments, time = now) => codexLimitIsRecent({ comments, now: time }).ok;
+  assert.equal(recent(earlier), true);
+  assert.equal(recent([state(), limit()]), true);
+  assert.equal(recent([]), false);
+  assert.equal(recent(null), false);
+  assert.equal(recent([limit()]), false);
+  assert.equal(recent([state()]), false);
+  assert.equal(recent(earlier, noticeTime + 25 * HOUR), false);
+  assert.equal(recent([earlier[0], { ...limit(), user: { login: "someone" } }]), false);
+  assert.equal(recent([{ ...earlier[0], user: { login: "someone" } }, limit()]), false);
+  assert.equal(recent([earlier[0], { ...limit(), created_at: undefined }]), false);
+  assert.equal(recent([earlier[0], limit(2, 55, `${limitText}\nReviewed head: ${other}`)]), false);
+});
+
+test("the request workflow uses the trusted check and does not retry when Codex was not asked", () => {
+  const workflow = readFileSync(
+    new URL("../../.github/workflows/codex-review.yml", import.meta.url),
+    "utf8",
+  );
+  const order = [
+    "ref: ${{ github.event.repository.default_branch }}",
+    "CODEX_SIGNAL_CHECK=recent",
+    'if [[ "$verdict" == "Accepted: "* ]]; then',
+    'echo "asked=false"',
+    '-f body="@codex review',
+    'echo "asked=true"',
+    "steps.request.outputs.asked == 'true'",
+  ].map((text) => workflow.indexOf(text));
+  assert.ok(order.every((index) => index >= 0));
+  assert.deepEqual(order, [...order].sort((left, right) => left - right));
 });
 
 test("the command exits 0 only for an accepted signal", () => {

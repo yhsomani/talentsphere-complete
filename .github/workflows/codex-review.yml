@@ -58,7 +58,18 @@ jobs:
             echo "::warning::PR is still a draft; no Codex request or retry will be sent." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Comment "@codex review"
+      # The same tested script decides here and in the Claude fallback. It comes
+      # from the default branch, never from the pull request.
+      - name: Check out the trusted usage-limit check
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: trusted
+          sparse-checkout: scripts/verify-codex-usage-limit-signal.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Comment "@codex review", unless Codex is out of quota
         id: request
         if: steps.ready.outcome != 'failure' && steps.pr_state.outputs.is_draft == 'false'
         env:
@@ -68,16 +79,30 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          # Owner decision 2026-12-30: after a usage-limit message, do not ask
+          # Codex again on this PR for 24 hours. The marker lets the Claude
+          # fallback review this exact revision when this workflow completes.
+          gh api --paginate "repos/${REPO}/issues/${PR}/comments?per_page=100" --jq '.[]' |
+            jq -s '.' > "$RUNNER_TEMP/pr-comments.json"
+          verdict=$(PR_COMMENTS_FILE="$RUNNER_TEMP/pr-comments.json" CODEX_SIGNAL_CHECK=recent EXPECTED_HEAD_SHA="$SHA" EXPECTED_BASE_SHA="$BASE_SHA" node trusted/scripts/verify-codex-usage-limit-signal.mjs) || true
+          if [[ "$verdict" == "Accepted: "* ]]; then
+            gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
+              -f body="Codex reported its usage limit on this pull request in the last 24 hours, so it is not asked again. The Claude fallback reviews head ${SHA} against base ${BASE_SHA}. This revision is **unreviewed** until that review is posted. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
+            echo "asked=false" >> "$GITHUB_OUTPUT"
+            echo "Codex was not asked. ${verdict}" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           requested_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           gh api -X POST "repos/${REPO}/issues/${PR}/comments" \
             -f body="@codex review
 
           Automatic request for head ${SHA} against base ${BASE_SHA}. Review the complete PR diff against that base. Report verified findings with severity, file and line, defect rationale and verification evidence. Finish with the Codex Review Summary and include the exact lines Reviewed head: ${SHA} and Reviewed base: ${BASE_SHA}. <!-- codex-review-request:${SHA}:${BASE_SHA} -->"
+          echo "asked=true" >> "$GITHUB_OUTPUT"
           echo "requested_at=${requested_at}" >> "$GITHUB_OUTPUT"
           echo "Posted @codex review for head ${SHA} against base ${BASE_SHA}." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Ask Codex again if it stays silent
-        if: steps.request.outcome == 'success' && steps.ready.outcome != 'failure' && steps.pr_state.outputs.is_draft == 'false'
+        if: steps.request.outcome == 'success' && steps.request.outputs.asked == 'true' && steps.ready.outcome != 'failure' && steps.pr_state.outputs.is_draft == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}

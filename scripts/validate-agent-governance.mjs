@@ -339,6 +339,11 @@ if (!codexWorkflow.includes("edited") || !codexWorkflow.includes("changes.base")
 if (!codexWorkflow.includes("push:") || !codexWorkflow.includes("request-after-base-advance") || !codexWorkflow.includes("Reviewed base:") || !codexWorkflow.includes("codex-review-request:") || !codexWorkflow.includes("REQUESTED_AT")) {
   fail("Codex must be re-requested when a target branch advances, with exact head and base revisions.");
 }
+if (!codexWorkflow.includes("ref: ${{ github.event.repository.default_branch }}") ||
+    !codexWorkflow.includes("CODEX_SIGNAL_CHECK=recent") ||
+    !codexWorkflow.includes("node trusted/scripts/verify-codex-usage-limit-signal.mjs")) {
+  fail("Only the trusted default-branch check may decide that Codex is not asked again.");
+}
 if (!codexWorkflow.includes("Reviewed head: ${SHA}")) {
   fail("Codex review request must require an exact Reviewed head declaration.");
 }
@@ -421,7 +426,7 @@ const signalTest = readFileSync("scripts/tests/verify-codex-usage-limit-signal.t
 for (const required of ["codex-review-request:${head}:${base}", "codex-review-state:v1", "lower(review.commit_sha) !== head", 'review.status !== "failed"', "Date.parse(notice.created_at) >= Date.parse(latest.updated_at)", "chatgpt-codex-connector[bot]", "github-actions[bot]", "Reviewed head", "Reviewed base"]) {
   if (!signalVerifier.includes(required)) fail(`Codex usage-limit signal verifier is missing an exact-revision check: ${required}`);
 }
-for (const required of ["rejects a SHA-less notice that has no Codex review state", "rejects a stale head or base", "uses only the newest Codex state", "rejects a limit notice older than the state for this head", "rejects a review that has not failed", "rejects malformed or ambiguous state", "rejects malformed SHA values", "trusts only the Codex and GitHub Actions accounts", "rejects duplicate or conflicting revision lines"]) {
+for (const required of ["rejects a SHA-less notice that has no Codex review state", "rejects a stale head or base", "uses only the newest Codex state", "rejects a limit notice older than the state for this head", "rejects a review that has not failed", "rejects malformed or ambiguous state", "rejects malformed SHA values", "trusts only the Codex and GitHub Actions accounts", "rejects duplicate or conflicting revision lines", "a limit on an earlier commit of the PR counts for 24 hours", "a recent limit still needs the marker for this exact head and base", "a recent limit no longer counts once Codex has answered"]) {
   if (!signalTest.includes(required)) fail(`Codex usage-limit signal test is missing: ${required}`);
 }
 if (!fallbackWorkflow.includes("':(glob)**/AGENTS.md'") ||
