@@ -37,8 +37,8 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ASM-F06.R10 | Refuse AI service requests from a person with a running `ai_none` attempt, on every surface, and say why |
 | ASM-F06.R11 | Run a recording check before a controlled-mode attempt, start the clock only when it passes, and on stopped recording or withdrawn consent pause, explain and let the person resume or end without a finding of cheating (GAP-480) |
 | ASM-F06.R12 | Let the person report a faulty question during an attempt without stopping the clock, and show the report to the grader and the author (GAP-483) |
-| ASM-F06.R13 | If an adjustment request is not answered before the assignment window closes, move that person\'s window and deadline, record a written reason and allow an appeal |
 | ASM-F06.R13 | Let the assigner extend, reopen, cancel, credit time to or void an assigned test with a reason and a notice, and let the taker ask for more time (GAP-484) |
+| ASM-F06.R14 | If an adjustment request is not answered before the assignment window closes, move that person's window and deadline, record a written reason and allow an appeal (CF-154, CF-159) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -52,3 +52,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ASM-F06.A8 | Given a controlled attempt, when recording stops, then the person is told and no integrity finding is made automatically | ASM-F06.T8 | E2E |
 | ASM-F06.A9 | Given a running attempt, when the person reports a question, then the attempt continues and the report reaches the grader | ASM-F06.T9 | E2E |
 | ASM-F06.A10 | Given an assigned test, when the assigner extends it, then the taker sees the new date and the change is logged | ASM-F06.T10 | API |
+| ASM-F06.A11 | Given an unanswered adjustment request, when the assignment window closes, then that person's window and deadline move, the reason is recorded and they can appeal | ASM-F06.T11 | integration |
