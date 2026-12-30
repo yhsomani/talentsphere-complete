@@ -6,7 +6,9 @@ name: Claude fallback review
 # verifier requires Codex's own newest review state to say it failed on this head
 # before the notice was posted, plus the request marker for this head and base.
 # Missing, stale or ambiguous evidence is blocked; the PR's current SHA is never
-# taken as proof. This fallback is read-only and never edits.
+# taken as proof. A limit reported on an earlier commit of the same PR also counts
+# for 24 hours, unless Codex has answered since (owner decision 2026-12-30).
+# This fallback is read-only and never edits.
 #
 # The review policy is read from the immutable PR base commit, not from the
 # untrusted PR head. The code under review is checked out at the exact head SHA.
@@ -123,7 +125,7 @@ jobs:
           echo "signal_sha=$sha" >> "$GITHUB_OUTPUT"
           echo "signal_base_sha=$base_sha" >> "$GITHUB_OUTPUT"
           echo "run=true" >> "$GITHUB_OUTPUT"
-          echo "Codex explicitly reported a usage limit for exact head $sha against base $base_ref at $base_sha; Claude may review only this revision." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "The Codex usage-limit signal is accepted for exact head $sha against base $base_ref at $base_sha; Claude may review only this revision." | tee -a "$GITHUB_STEP_SUMMARY"
       # The next checkout empties the workspace, so keep the outcome script outside it.
       - name: Keep the trusted outcome script
         if: steps.pr.outputs.run == 'true'
