@@ -100,7 +100,7 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-143 | 5 minutes is the freshness alert threshold, not the target | Architect |
 | CF-144 | Permanent operation switches are renewed at each expiry | Product owner |
 | CF-148 | The roadmap says it is greenfield by intent | None |
-| CF-149 | Agents do not merge; a person does | None |
+| CF-149 | The agent policy governs: merge gates apply, and where an agent's settings deny merging a person merges | Product owner |
 | CF-152 | Self-reported values do not count toward the floor of 10 | Product owner |
 | CF-162 | An appeal nobody else can decide goes to platform staff automatically | Product owner |
 | CF-168 | After a meeting each person returns where they came from | UX lead |
