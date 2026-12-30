@@ -38,6 +38,8 @@ AI is an optional capability layer, not the product's source of truth. TalentSph
 | A3 | Output influences hiring, assessment, identity, finance, access, trust or institutional decisions | Formal risk review, documented human decision-maker, appeal, independent validation, subgroup testing, audit and owner approval |
 | A4 | Autonomous high-impact decision or opaque behavioural/employment scoring | Prohibited by this proposal |
 
+Assigned tiers (OD-A22): AI-001 A2, AI-002 A2, AI-003 A2, AI-004 A2, AI-005 A1, AI-006 A3, AI-007 A2, AI-008 A3, AI-009 A1, AI-010 A1, AI-011 A3, AI-012 A1, AI-013 A3, AI-014 A4.
+
 An AI feature may move to a higher tier when context or user population changes. A feature must not self-classify or waive its tier.
 
 ## 4. Required AI feature contract

@@ -194,7 +194,7 @@ One request to prove the organization, with its evidence and decision.
 | Indexes | `(state, created_at)`; `(registration_type, registration_number)` |
 | Life cycle | Feature specification |
 | Privacy class | P4 |
-| Retention | Files: 90 days after the decision, then only check results. Record: 24 months after it ends |
+| Retention | Files: 30 days after the decision, or until an appeal against it is decided, then only check results. Record: 24 months after it ends |
 | On erasure | DEL-KEEP for the check results, names removed |
 | Audit | Submit, open, question, decision |
 
@@ -591,7 +591,7 @@ One purchase by one buyer.
 | `billing_snapshot` | json | Name, address, tax number at sale. P2 |
 | `po_number`? | text(40) | |
 | `approver_id`? | ref(Account) | |
-| `expires_at` | timestamptz | 30 minutes (config) or the subject's shorter hold |
+| `expires_at` | timestamptz | 30 minutes (config) or the subject's shorter hold; 7 days (config) while awaiting organization approval |
 | `paid_at`? | timestamptz | |
 
 | Aspect | Value |

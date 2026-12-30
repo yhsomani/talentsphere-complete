@@ -18,7 +18,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Permissions | Page: public. Enrol: `learning.enrolment.create`. Assign: `organizations.training.assign`. Add or move: `learning.enrolment.manage` |
 | Validation | Course accepts learners; cohort has a place; region allowed; one enrolment for each person and course |
 | Errors | Payment pending: "Your payment is being confirmed. You will get access as soon as it is." Cohort full: the next dates and a self-paced option. Sales paused: "This course is not taking new learners now" |
-| Edge cases | Paid twice in two tabs: one grant, and the second order goes to PAY for refund. Refund while another grant is open: access stays. Leaving and returning: old progress returns. Leaving an employer: that grant closes; certificates and evidence stay. Aged 13 to 17: free, school or guardian enrolments only; a paid course says "Ask your guardian" |
+| Edge cases | Paid twice in two tabs: one grant, and the second order goes to PAY for refund. Refund while another grant is open: access stays. Leaving and returning: old progress returns. Leaving an employer: that grant closes; certificates and evidence stay. Aged 13 to 17: free, school or guardian enrolments only; a paid course says "A guardian can buy this from their own account" |
 | Depends on | LRN-F01; PAY-F02 |
 | Integrations | INT-28, INT-27, INT-39; consumes PAY-V01, PAY-V02, PAY-V03, ORG-V04, ORG-V02, ORG-V03; publishes LRN-V02; INT-36 |
 | Screens / Data / API | LRN-S03, LRN-S04, LRN-S05 / LRN-E01, LRN-E02, LRN-E05 / LRN-P02, LRN-P06, LRN-P07, LRN-P08, LRN-P09, LRN-P10 |

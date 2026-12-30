@@ -54,7 +54,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Persona and access | Everyone; fit for signed-in adults |
 | Reached from / leads to | JOB-S01, JOB-S03, JOB-S07, links / JOB-S04, JOB-S08, JOB-S10, JOB-S11, ORG-S10 |
 | Layout | LT-DETAIL: header, main text, side column with fit and employer facts |
-| Sections and components | Summary with pay or "Pay not given" and its reason; "Apply"; description; requirements; selection steps and reply time; benefits; "Ask for adjustments" contact; fit (CMP-38, PAT-18); employer facts and reply record; "Confirmed open on"; registration reference for work abroad; report and share |
+| Sections and components | Summary with pay or "Pay not stated" on old posts; "Apply"; description; requirements; selection steps and reply time; benefits; "Ask for adjustments" contact; fit (CMP-38, PAT-18); employer facts and reply record; "Confirmed open on"; registration reference for work abroad; report and share |
 | Data | JOB-E01, JOB-E02, ORG page data |
 | Actions | Read JOB-P13; fit JOB-P14; save JOB-P15; apply JOB-P22; "Set as my goal" (CAR-F01); ask for a referral JOB-P43; report (CMP-48) |
 | Loading, empty, error, success | No profile data: "Add your skills to see what you already meet." Closed: "This job closed on 9 February 2027. Here are open jobs like it." Fit error: "We could not compare your profile now. You can still apply." |
@@ -335,10 +335,9 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | JOB-S13.overseas_file | Certificate | File | Work abroad | — | PDF, JPG, PNG, 10 MB | "Add the certificate" | Staff only |
 | JOB-S13.hours_per_week | Hours a week (optional) | Number | No | Empty | 1 to 60 | "Enter 1 to 60 hours" | — |
 | JOB-S13.shift | Working time | Select | Yes | Day | List | — | — |
-| JOB-S13.pay_min | Pay from | Money | Unless a reason is given | Empty | Above 0 | "Enter the lowest pay you would offer" | Reduction locked after applications |
+| JOB-S13.pay_min | Pay from | Money | Yes | Empty | Above 0 | "Enter the lowest pay you would offer" | Reduction locked after applications |
 | JOB-S13.pay_max | Pay to | Money | With pay from | Empty | From 1 to 2 times the lower amount | "The range is too wide. Keep the top within twice the bottom" | Link to JOB-S10 |
 | JOB-S13.pay_period | For each | Select | With pay | Year | List | — | — |
-| JOB-S13.pay_not_given_reason | Why no pay is given | Select | Without pay | Empty | List | "Give the pay range or a reason" | Post is labelled "Pay not given" |
 | JOB-S13.variable_pay | Variable pay (optional) | Text | No | Empty | 500 | "Shorten to 500 characters" | — |
 | JOB-S13.benefits | Benefits (optional) | Tag list | No | Empty | 20 of 100 | "Add at most 20 benefits" | — |
 | JOB-S13.required_skills | Required skills and level | Skill picker | Yes | Suggested from the role | 1 to 10 | "Add 1 to 10 skills" | Advice above 6 |
@@ -424,7 +423,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | JOB-S16.connection_id | Channel or feed | Select | Yes | None | Connected through PLT-F10 | "Connect the service first" | — |
 | JOB-S16.feed_url | Feed address | URL | Feeds | Empty | `https`, reachable | "We could not read this address" | Stored in PLT-E13 |
-| JOB-S16.field_map | Fields | Mapping table | Yes | Suggested | Title, place, pay or reason, description | "Map the field Pay or its reason" | Stored in PLT-E13 |
+| JOB-S16.field_map | Fields | Mapping table | Yes | Suggested | Title, place, pay, description | "Map the field Pay" | Stored in PLT-E13 |
 | JOB-S16.open_directly | Publish items that pass all checks | Switch | No | Off | — | — | Otherwise drafts |
 
 ### JOB-S17 Post review (staff)

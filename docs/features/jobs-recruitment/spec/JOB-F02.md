@@ -14,7 +14,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Result | A shareable address holds the query and filters, without personal data |
 | Rules | JOB-B03, JOB-B19, JOB-B20, JOB-B22 |
 | Input | Query and the filters in the table below |
-| Output | Job cards: title, organization with verification mark, place and mode, pay or "Pay not given", employment type, published and confirmed dates, closing date, "Promoted" where paid |
+| Output | Job cards: title, organization with verification mark, place and mode, pay or "Pay not stated", employment type, published and confirmed dates, closing date, "Promoted" where paid |
 | Permissions | Public. Hidden employers and applied jobs need the signed-in person |
 | Validation | Query at most 200 characters; radius 0 to 200 km; at most 20 values per filter |
 | Errors | Search service down: a plain list of recent posts with a notice that search is limited |
@@ -31,7 +31,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Role family and skill | Taxonomy terms; any or all skills | Any |
 | Employment type | Permanent, fixed term, part time, contract, temporary, internship, apprenticeship | All |
 | Pay at least | Amount, currency, period | Not set |
-| Include "Pay not given" | Yes or no | Yes |
+| Include "Pay not stated" | Yes or no | Yes |
 | Experience | Years the person has; matches posts whose minimum is not above it | Not set |
 | Education | "No degree required" or a level | Not set |
 | Hours and shift | Day, night, rotating, flexible, weekend | All |
@@ -54,7 +54,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | JOB-F02.A1 | Given open posts in Pune and Mumbai / When a visitor searches "data analyst" within 25 km of Pune / Then only posts inside the radius, or remote for India, appear | JOB-F02.T1 | API |
-| JOB-F02.A2 | Given a post without pay / When "Pay at least" is set and "Include Pay not given" is no / Then the post is not returned | JOB-F02.T2 | unit |
+| JOB-F02.A2 | Given a post without pay / When "Pay at least" is set and "Include Pay not stated" is no / Then the post is not returned | JOB-F02.T2 | unit |
 | JOB-F02.A3 | Given a post is closed / When 10 seconds have passed / Then no search, alert or suggestion returns it | JOB-F02.T3 | integration |
 | JOB-F02.A4 | Given filters with no match / When results load / Then the page names the most limiting filter and removing it shows results | JOB-F02.T4 | UI |
 | JOB-F02.A5 | Given a screen reader user / When they change a filter / Then the new count is announced and focus stays on the filter | JOB-F02.T5 | accessibility |

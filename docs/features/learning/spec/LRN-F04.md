@@ -29,7 +29,7 @@ A quiz (ungraded) and a course test (graded) are normal ASM assessments with a s
 | --- | --- |
 | LRN-F04.R1 | Start quizzes and course tests only through the ASM interface and store no question, answer or key in LRN |
 | LRN-F04.R2 | Show before the start: number of questions, time limit, attempts left, weight, pass mark and which aids are allowed |
-| LRN-F04.R3 | Give unlimited attempts for a quiz, and for a course test 3 attempts with 8 hours between them (config) |
+| LRN-F04.R3 | Give unlimited attempts for a quiz, and for a course test 3 attempts with 8 hours between them (config). Course staff with `learning.submission.grade` may give at most 2 extra attempts (config), one at a time, with a reason (LRN-P24). |
 | LRN-F04.R4 | Apply the stated rule (best, latest or average) and update lesson and course progress within 10 seconds of ASM-V02 |
 | LRN-F04.R5 | Show the explanation and a link to the related lesson after submission; for a course test, correct answers appear only when no attempt is left or the test is passed |
 | LRN-F04.R6 | Use no attempt when the start fails for a technical reason |

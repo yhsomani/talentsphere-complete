@@ -1790,7 +1790,7 @@ Shared facts for the learning contracts: one enrolment per person and course, wi
 | Validation and rules | LRN-B01, LRN-B06–B08, LRN-B10, LRN-B15, LRN-B28, LRN-B39, LRN-B45 |
 | System behaviour | Navigation; nothing is created yet |
 | Success | LRN-S04 |
-| Failure and recovery | Prerequisite not proven: advice and "Enrol anyway". Cohort full: "This cohort is full. The next one starts on 3 May." with a self-paced option. Aged 13 to 17 and paid: "Ask your guardian" |
+| Failure and recovery | Prerequisite not proven: advice and "Enrol anyway". Cohort full: "This cohort is full. The next one starts on 3 May." with a self-paced option. Aged 13 to 17 and paid: "A guardian can buy this from their own account" |
 | Back, deep link, session | Already enrolled: the button says "Continue" and opens LRN-S06 instead (NAV-GF-0159) |
 | Requirements and tests | LRN-F02.R1, R2 |
 
@@ -1835,7 +1835,7 @@ Shared facts for the learning contracts: one enrolment per person and course, wi
 | Validation and rules | LRN-B28; PAY-B02–B05 |
 | System behaviour | Handed to checkout, then as NAV-GF-0259 |
 | Success | PAY-S02, then PAY-S03 and the course (NAV-GF-0608) |
-| Failure and recovery | As NAV-GF-0259. Aged 13 to 17: "Ask your guardian" and no checkout |
+| Failure and recovery | As NAV-GF-0259. Aged 13 to 17: "A guardian can buy this from their own account" and no checkout |
 | Back, deep link, session | OPEN: leaving checkout without paying is not specified for courses |
 | Requirements and tests | LRN-F02.R4; PAY-F02.R1; PAY-F02.A1/T1 |
 

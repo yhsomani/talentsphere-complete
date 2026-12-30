@@ -18,7 +18,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Permissions | `ventures.programme.manage`, `ventures.application.read`, `ventures.application.decide`; ventures use `ventures.application.create` |
 | Validation | 3 to 10 criteria; places 1 to 200; closing date at least 14 days after opening; a fee or equity request of zero is written as "None" |
 | Errors | "Name the equity you ask for, or choose None, before you open the programme" |
-| Edge cases | A reviewer is a member of an applying venture: they are excluded from it. A programme is cancelled after confirmation: ventures are told and paid fees are refunded through PAY. The venture withdraws: the programme loses access to the summary, and keeps its decision record |
+| Edge cases | A reviewer is a member of an applying venture: they are excluded from it. A programme is cancelled after confirmation: ventures are told and paid fees are refunded through PAY. The venture withdraws: the programme loses access to the summary, and keeps its decision record An accepted place is confirmed within 14 days (config) or goes to the next. |
 | Depends on | VEN-F01, EVT-F02, MNT-F04 |
 | Integrations | INT-45; EVT and MNT interfaces; INT-40 |
 | Screens / Data / API | VEN-S01, VEN-S07, VEN-S08 / VEN-E05, VEN-E06 / VEN-P18, VEN-P19, VEN-P20, VEN-P21, VEN-P22, VEN-P23, VEN-P24, VEN-P25, VEN-P26, VEN-P33 |

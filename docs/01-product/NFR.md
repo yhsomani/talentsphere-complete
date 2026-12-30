@@ -30,7 +30,7 @@ These are proposed design targets. None has been measured, because nothing is bu
 | NFR-PERF-11 | Messages feel immediate | Stored and shown to an open receiver within 1 s, p95 | Assumption | R1 | Synthetic conversation |
 | NFR-PERF-12 | Pages are light | Script at most 170 KB compressed; first view at most 300 KB in total without media, public or signed in; images fit the screen | Assumption | R1 | Budget check in the pipeline |
 | NFR-PERF-13 | Video starts quickly | First frame p75 within 2 s on 4G; stalls below 1% of play time | Assumption | R2 | Player measurements |
-| NFR-PERF-14 | Files become usable | Documents up to 10 MB checked and ready within 30 s, p95; a 1-hour video within 60 minutes, p95 | Assumption | R0; video R2 | Synthetic upload |
+| NFR-PERF-14 | Files become usable | Files up to 25 MB checked and ready within 30 s, p95; the first rendition of a 10-minute video within 10 minutes, p95 | Assumption | R0; video R2 | Synthetic upload |
 | NFR-PERF-15 | AI help does not block | First text within 3 s and full draft within 30 s, p95; the task can always go on without it | Assumption | R2 | Gateway measurements |
 | NFR-PERF-16 | Credential check is quick | Result page LCP p75 at most 2.5 s; status answer p95 300 ms | Requirement | R2 | Synthetic check |
 | NFR-PERF-17 | Long lists stay usable | Above 100 rows loaded (config), only visible rows and a small margin are drawn; keyboard order, screen reader position and return still work | Assumption | R1 | Browser test with 1,000 rows, with keyboard and screen reader |

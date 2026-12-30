@@ -88,7 +88,7 @@ The [Glossary](../GLOSSARY.md) owns canonical term meanings. New or changed term
 
 ## 9. What agent automation can and cannot do
 
-The procedure is the autonomous-engineering skill; it grants no authority. By the owner's decision of 2026-12-24 it is a baseline and not a limit, and the order of priority is: product outcome, evidence and truth, user and business requirements, security and integrity, adaptive lifecycle, agent organization, tools and technology, documentation and governance. That decision removed no approval.
+The procedure is the autonomous-engineering skill; it grants no authority. It is a baseline and not a limit, and the order of priority is: product outcome, evidence and truth, user and business requirements, security and integrity, adaptive lifecycle, agent organization, tools and technology, documentation and governance. It removes no approval.
 
 - Nothing runs between sessions unless it was scheduled. Assigning an issue does not start an agent.
 - The review gate checks the exact head and base. The ruleset "Protect main" has required it since 2026-12-25, so a failed or missing gate blocks the merge.

@@ -24,8 +24,9 @@ This is the sole canonical record of formal project-owner decisions. It records 
 | OD-A19 | Conflicts in the risks and open decisions file | Delegated: "i allow you to analyse and take a decision what ever is best for this project", about the risks and open decisions file. The agent chose for the conflicts listed below, taking the stricter side. No code change is approved by this. | 2026-12-29 | Project owner (delegated) |
 | OD-A20 | Three fixes for users' complaints | Asked whether to build, with the API, authorization and database migration changes each needs: (1) a required pay range on new job posts, (2) publishing only by verified employers, (3) candidate-visible rejection feedback with screens and a response date. The answer was "Approved all". This covers those three only, and no merge or deployment. | 2026-12-30 | Project owner |
 | OD-A21 | Strategic priority: one identity, learning connected to employment | The owner sent a diagram of one unified identity and wrote: "The biggest differentiator should be the connection between learning and employment", listed a suggested priority order of five steps, and asked to update the documents. It sets direction and order only: no release scope change, no code, migration, merge or deployment. | 2026-12-30 | Project owner |
+| OD-A22 | Remaining conflicts and product decisions | Delegated again: "analyse all documents and features ... First of all check this and take a decision i allow you to analyse and take a decision what ever is best for this project". The agent settled the conflicts listed below, taking the stricter side, and accepted the working assumption for OD-03, OD-16, OD-27, OD-30, OD-39 and OD-44 (advisers those rows name have not been consulted). No code, migration, merge, deployment, spend or legal approval. | 2026-12-30 | Project owner (delegated) |
 
-These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18, OD-A19, OD-A20 and OD-A21 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
+These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18, OD-A19, OD-A20, OD-A21 and OD-A22 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
 
 ## How OD-A18 was applied
 
@@ -49,6 +50,61 @@ The specifications are the target; the code differs. Each item needs its own ris
 | P1 | The session token is signed and lasts 24 hours by default; the target is an opaque cookie with the limits above |
 | P2 | Passwords are hashed with PBKDF2-SHA512; the target is Argon2id (`CTL-66`) |
 | P3 | No drill yet shows that a restore reports missing files |
+
+## How OD-A22 was applied
+
+The owner delegated these choices and has not reviewed them one by one. Each is written in the owning document. "To confirm" names who must still agree before release; OD-A22 does not replace that.
+
+| Was | Choice | To confirm |
+|---|---|---|
+| CF-18 | Every acceptance of terms is kept in the consent ledger | Counsel |
+| CF-19 | Research and partner sharing are separate consent purposes | Counsel |
+| CF-21 | No particle celebration; MI-09 is not used | Owner |
+| CF-27 | One target: 25 MB ready in 30 s, a 10-minute video in 10 minutes (PLT-F06.R2) | Architect |
+| CF-28 | Starting upload limits and file types are set as configuration | Security lead |
+| CF-29 | Learning packages run on a separate sandboxed content domain | Architect and security lead |
+| CF-30 | An unsubscribe link does not expire | Counsel |
+| CF-31 | Marketing consent is per channel; model training, own or external, is separate | Counsel |
+| CF-35 | Deciders declare a tie before deciding | Product owner |
+| CF-36 | A correction of an organization's record goes to its owner by ticket until a queue exists | Product owner |
+| CF-40 | Verification files are removed 30 days after the decision, or after its appeal | Counsel |
+| CF-41 | No "ask your guardian" request until an operation exists | Counsel |
+| CF-42 | An order awaiting organization approval lasts 7 days | Product owner |
+| CF-43 | Offering a confirmed contribution waits for an operation | Product owner |
+| CF-45 | Alumni agreement is a consent record given on accepting the invitation | Counsel |
+| CF-48 | At most 2 extra attempts by course staff; empty reviews are discarded only by a grader | Product owner |
+| CF-50 | Exam incidents are handled by credit or voiding (ASM-P26); deleting a mock interview erases feedback about the person (ASM-P54) | Product owner |
+| CF-52 | Asking an organizer a question needs sign-in | Product owner |
+| CF-56 | Retention set for follows, invitation links and hand-over answers | Data owner |
+| CF-57 | Only a named reviewer voids for an integrity signal; incident credit and voiding stay with ASM-P26 | Product owner |
+| CF-58 | A team grade counts for confirmed members only | Product owner |
+| CF-60 | Recruiter in charge, notes and tags are not offered until operations exist | Product owner |
+| CF-84 | No named helper may act for an adult (IDN-F07.R8 already says so) | Accessibility and privacy leads |
+| CF-85 | A restriction for dangerous conduct may also cancel open interviews | Trust lead |
+| CF-87 | The R1 payment test is an employer charge for saved work, invoiced outside the product | Finance |
+| CF-88 | Help in person is a pilot operation only | Product owner |
+| CF-89 | Free practice: 50 questions per role family; solutions follow ASM-F04.R3 | Product owner |
+| CF-93 | A missed notice extends automatic acceptance once, then staff decide | Counsel |
+| CF-94 | A dispute opens before the holding limit when both sides are silent, and staff decide it | Finance |
+| CF-103 | The no-pay-expectation rule of REC-F09.R4 covers search only; PRO-F07.R7 governs elsewhere | Product owner |
+| CF-105 | Erasure completes by day 30, grace period included (IDN-B32 already says so) | Counsel |
+| CF-106 | Analytics that need consent are off by default, whatever the region | Counsel |
+| CF-107 | Pay insight from an accepted offer needs its own consent purpose | Counsel |
+| CF-111 | An ownerless archived community stays read-only; reports go to platform moderators | Counsel |
+| CF-114 | Offer tries are 1 to 3 (CAM-F05); waiting lists go in order of joining, a free place held 48 hours; a venture place is confirmed within 14 days | Product owner |
+| CF-115 | Outage extensions need a declared incident, decided by the incident lead | Product owner |
+| CF-120 | The launch pivot uses the measure taken after launch; the pre-build test stays a build gate | Product owner |
+| CF-121 | The derivation table in the skills specification governs; hackathon results follow the contest row, attendance stays E1 | Product owner |
+| CF-122 | Feed stays "Latest" until ranking weights are evaluated; integrity signals only queue for review | Product owner |
+| CF-129 | Access control's audience values govern | Architect |
+| CF-140 | Equality answers hold no consent-record reference; the keyed record key stays so a person can change or withdraw | Counsel and data protection lead |
+| CF-146 | Each AI use case has a tier, and the AI governance file is registered | Owner |
+| CF-147 | Account joining ships at R1 with TRS-F08 | Product owner |
+| CF-150 | The test strategy no longer says no test exists; the security audit is labelled a dated record | Architect |
+| CF-151 | Governance no longer cites an unrecorded owner decision | Owner |
+| CF-152 | Own pay reports count toward the floor only with confirmed employment | Product owner |
+| CF-171 | A pay range is required; no listed reason replaces it | Product owner |
+| CF-172 | Release boundaries stay; the owner's priority order guides emphasis within them | Product owner |
 
 ## How OD-A19 was applied
 
@@ -198,7 +254,7 @@ The owner approved the rows as a set and had not reviewed them one by one. Where
 | OD-A06 | Confirm the initial ideal customer profile and anti-personas, registration gates, launch languages, and exclusion impact. | Owner with Product and UX | Before pilot recruitment |
 | OD-A07 | Approve a workload statement covering expected active users, peak concurrency/mix, largest tenant and pipeline, data volumes, and cost ceiling. | Owner with CTO and Finance | Before performance sign-off |
 | OD-A08 | Approve the release-specific SLO and disaster-recovery path, including which objectives remain internal and whether any may become contractual. | Owner with CTO and Operations | Before external service commitments |
-| OD-A09 | Decide account recovery method and break-glass/self-grant conditions (session lifetimes are settled in OD-A18). | Owner with Security lead | Before R1 opens |
+| OD-A09 | Decide account recovery method and break-glass/self-grant conditions (session lifetimes are settled in OD-A18; recovery after losing every sign-in method is answered by OD-27 under OD-A22; reset links remain CF-22). | Owner with Security lead | Before R1 opens |
 | OD-A10 | Set abandonment criteria, maximum funded loss per release, and measurable pivot triggers. | Owner with Finance | Before build and each release funding gate |
 | OD-A12 | Confirm lawful bases, controller/processor roles, data classification, statutory response clocks, and the platform's legal classification. | Qualified counsel; owner accepts resulting product changes | Before affected public data and platform workflows |
 | OD-A13 | Confirm payment compliance scope (including applicable PCI assessment) and the legally approved model for payment custody, split settlement, refunds, and payouts. | Counsel, qualified assessor, Finance, and owner | Before payment release; held-funds flows require separate approval |

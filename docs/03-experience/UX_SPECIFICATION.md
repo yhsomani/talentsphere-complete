@@ -318,7 +318,7 @@ Reading level: a person with ten years of schooling understands every core task 
 | Offer expires | "This offer is open until {date, time, zone}. After that, {organization} may or may not renew it." |
 | Test begins | "{minutes} minutes. {What is recorded}. If your connection drops, your answers are kept and the clock {continues or stops}." |
 | Integrity review | "We're looking at something unusual in this attempt. This is not a finding that you did something wrong. You can explain what happened." |
-| Pay not given | "Pay not given. The employer said: {reason}." |
+| Pay not stated (old posts only) | "Pay not stated." |
 | Group too small | "Not shown, because fewer than 10 people are in this group." |
 | Account deletion | "Your account is hidden now and will be deleted on {date}. Sign in before then to keep it." |
 

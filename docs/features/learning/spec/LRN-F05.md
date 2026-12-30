@@ -37,7 +37,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | LRN-F05.R8 | Reassign, escalate and finally accept without a score at the times of LRN-B25, for peer reviewed work and for work graded by a named person, but never a capstone, which goes to another named grader; tell the learner at each step what happens next |
 | LRN-F05.R9 | Present similarity as matched passages with sources and the sentence "This is an indicator, not a finding", and block a penalty until the learner has answered or 7 days have passed |
 | LRN-F05.R10 | Keep every grade change with grader, time and reason, and allow one regrade request within 14 days (config) |
-| LRN-F05.R11 | Accept a complete team submission when some members have not confirmed their part, mark those parts "not confirmed", and give evidence from it only to members who confirm before the end of 48 hours (config) after the deadline, or after submitting when the task has none |
+| LRN-F05.R11 | Accept a complete team submission when some members have not confirmed their part, mark those parts "not confirmed", and give evidence from it only to members who confirm before the end of 48 hours (config) after the deadline, or after submitting when the task has none. A team grade counts for confirmed members only. An empty peer review is discarded only by a grader, never automatically. |
 | LRN-F05.R12 | Let a person listed on a team submission decline or remove their name, and tell the submitter and the grader (GAP-491) |
 
 | ID | Given / When / Then | Test ID | Test level |

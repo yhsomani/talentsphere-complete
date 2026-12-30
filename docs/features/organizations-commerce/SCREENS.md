@@ -225,7 +225,7 @@ flowchart TD
 | ORG-S08.legal_name | Legal name | Text | Yes | Organization name | 2–200 | Enter the name as it is registered | — |
 | ORG-S08.registration_type | Kind of registration | Select by country and type | Yes | First of the list | Listed | Choose the register | — |
 | ORG-S08.registration_number | Registration number | Text | Yes | Empty | Format by kind | We could not find this number in the register. Check it, or upload the certificate | — |
-| ORG-S08.evidence | Documents | File, up to 6 | If the register cannot be asked | Empty | PDF, JPEG, PNG, 10 MB each | Upload a PDF, JPEG or PNG up to 10 MB | Deleted 90 days after the decision |
+| ORG-S08.evidence | Documents | File, up to 6 | If the register cannot be asked | Empty | PDF, JPEG, PNG, 10 MB each | Upload a PDF, JPEG or PNG up to 10 MB | Deleted 30 days after the decision, or after its appeal |
 | ORG-S08.link_kind | How are you linked to it? | Radio: domain, letter, call back | Yes | Domain, if proven | — | Choose one way | — |
 | ORG-S08.officer_name | Officer who signed the letter | Text | For a letter | Empty | 2–120 | Enter the name in the letter | Never public |
 | ORG-S08.callback_number | Published number to call | Phone | For a call | Empty | Phone rule | Enter a number that appears on your website or register | — |
@@ -636,7 +636,7 @@ flowchart TD
 | Data | PAY-E04, PAY-E05, PAY-E06 |
 | Actions | PAY-P08, PAY-P09, PAY-P10, PAY-P12, PAY-P13, PAY-P14, PAY-P20 |
 | Validation | The pay button names the amount: "Pay INR 944.00" |
-| States | Refused: "Your bank did not approve this payment. You have not been charged. Try again or choose another method." Expired: "This price was held for 30 minutes. See the current price." No countdown is shown before the last 5 minutes. Under 18: "Ask your guardian" and no form |
+| States | Refused: "Your bank did not approve this payment. You have not been charged. Try again or choose another method." Expired: "This price was held for 30 minutes. See the current price." No countdown is shown before the last 5 minutes. Under 18: "A guardian can buy this from their own account" and no form |
 | Accessibility extras | The partner frame has a title; the held time can be renewed once without losing entries; errors from the partner are repeated as text on our page |
 | Analytics events | `checkout_opened`, `code_applied`, `payment_started` with product kind only |
 | Features | PAY-F02, PAY-F03 |

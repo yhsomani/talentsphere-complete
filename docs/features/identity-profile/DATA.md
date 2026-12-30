@@ -38,7 +38,7 @@ The person as known to the platform. Every other domain refers to it by `account
 | `adult_review_due` | bool | True from the 18th birthday until the review is done |
 | `country`, `region`? | country, text(10) | Region is the ISO 3166-2 code, asked only where a switch needs it |
 | `language`, `time_zone` | lang, tz | From registration, editable |
-| `terms_version`, `terms_accepted_at` | text(20), timestamptz | Version from TRS-E11 |
+| `terms_version`, `terms_accepted_at` | text(20), timestamptz. Every acceptance is also kept as a consent record with purpose `terms`, so the history survives a change; TRS-E11 holds every document kind that security §12 lists. | Version from TRS-E11 |
 | `two_step_required_at`? | timestamptz | When the duty in IDN-B10 began |
 | `hold_until`? | timestamptz | End of the post-recovery hold |
 | `last_seen_at`? | timestamptz | Rounded to the day |
@@ -274,7 +274,7 @@ One decision about one purpose. Rows are only added.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | `account_id` | fk(Account) | The person whose data it is |
-| `purpose` | enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording, external_ai_training, equality_monitoring) | |
+| `purpose` | enum(recruiter_discovery, career_guidance, recommendations, analytics, marketing, ai_assistance, verification, talent_pool, workforce_skills, recording, external_ai_training, equality_monitoring, research, partner_sharing, pay_insight, alumni_link, terms, marketing_email, marketing_sms, model_training) | |
 | `scope_org_id`? | ref(Organization) | Required for `talent_pool` and `workforce_skills` |
 | `scope_ref`? | text(80) | Claim or session, for `verification` and `recording` |
 | `state` | enum(granted, refused, withdrawn, expired) | |

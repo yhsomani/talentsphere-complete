@@ -25,7 +25,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 
 | ID | The system must |
 | --- | --- |
-| ASM-F06.R1 | Compute the deadline on the server as start time plus duration, plus the approved adjustment, plus credited incident time |
+| ASM-F06.R1 | Compute the deadline on the server as start time plus duration, plus the approved adjustment, plus credited incident time. After a platform incident lost time is credited or the attempt voided (ASM-P26, R13), and a voided attempt is not used up. |
 | ASM-F06.R2 | Save each changed answer within 5 seconds and confirm it with the server's time; keep unsent answers in the browser until confirmed |
 | ASM-F06.R3 | Accept saves and submission until 30 seconds after the deadline (config), then submit the last saved answers by itself within 60 seconds |
 | ASM-F06.R4 | Restore the attempt on another device with all saved answers and the correct remaining time, and make the earlier screen read-only |
