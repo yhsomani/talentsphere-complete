@@ -109,6 +109,8 @@ describe('Notifications on PostgreSQL', () => {
       title: 'Platform Engineer',
       description: 'Own the deployment platform.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     const jobId = job.body.job.id;
     await call(app, 'PATCH', `/api/v1/jobs/${jobId}/status`, rec.token, { status: 'published' });

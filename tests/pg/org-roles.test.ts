@@ -66,6 +66,8 @@ describe('Organization roles persistence', () => {
       title: 'Persisted role job',
       description: 'A job used to test organization roles.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       workMode: 'remote',
       jobType: 'full_time',
     });

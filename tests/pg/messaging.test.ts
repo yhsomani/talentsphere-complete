@@ -100,6 +100,8 @@ describe('Messaging on PostgreSQL', () => {
       title: 'Platform Engineer',
       description: 'Own the deployment platform.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     await call(app, 'PATCH', `/api/v1/jobs/${job.body.job.id}/status`, rec.token, {
       status: 'published',

@@ -136,6 +136,8 @@ describe('Account-security audit persistence', () => {
       title: 'Pipeline Engineer',
       description: 'Build and run the hiring API for a growing team.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       requiredSkillIds: [],
     });
     const jobId = job.data.job.id as string;
@@ -205,6 +207,8 @@ describe('Account-security audit persistence', () => {
       title: 'Rollback Engineer',
       description: 'Build and run the hiring API for a growing team.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       requiredSkillIds: [],
     });
     const jobId = job.data.job.id as string;

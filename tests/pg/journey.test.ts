@@ -84,6 +84,8 @@ describe('J-02 on PostgreSQL, across restarts', () => {
       title: 'Platform Engineer',
       description: 'Run the deployment platform.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     expect(job.status).toBe(201);
     const id = job.body.job.id as string;

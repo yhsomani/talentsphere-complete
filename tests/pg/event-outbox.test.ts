@@ -89,6 +89,8 @@ describe('Events are saved with the change they report', () => {
       title: 'Outbox engineer',
       description: 'A role used to check that an application and its event are saved together.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     jobId = job.json().job.id;
     const live = await call('PATCH', `/jobs/${jobId}/status`, employer, { status: 'published' });

@@ -108,6 +108,8 @@ describe('Application-draft persistence and isolation', () => {
       title: 'Platform Engineer',
       description: 'Run the deployment platform.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       workMode: 'remote',
       jobType: 'full_time',
     });

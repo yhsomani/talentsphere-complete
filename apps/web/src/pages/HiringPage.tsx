@@ -268,10 +268,11 @@ const JobForm: React.FC<{
         'Give both ends of the salary range, or leave both empty.'
       );
     }
-    if (publishNow && min === undefined) {
+    // Also for a draft: pay cannot be added later, so it could never be published.
+    if (min === undefined) {
       return invalid(
         'job-salary-min',
-        'Give the pay range to publish, or untick “Publish now” to save a draft.'
+        'Give the pay range. A job cannot be published without it, and it cannot be added later.'
       );
     }
     if (
@@ -435,7 +436,7 @@ const JobForm: React.FC<{
           />
           <fieldset className="group">
             <legend>
-              Yearly salary range <span className="field__optional">(needed to publish)</span>
+              Yearly salary range <span className="field__optional">(required)</span>
             </legend>
             <div className="fields fields--3">
               <Input

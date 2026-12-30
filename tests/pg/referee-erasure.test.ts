@@ -197,6 +197,8 @@ describe('What stays after an account is deleted, and after a restart', () => {
         title: 'Half \ud83d of a title',
         description: 'A role that is posted once.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         clientRequestId: 'one-submission',
       });
     const first = await send();

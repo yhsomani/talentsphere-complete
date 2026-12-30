@@ -107,6 +107,8 @@ describe('Saved-job bookmark persistence', () => {
       title: 'Saved Job Engineer',
       description: 'Build and test resilient job bookmarks.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     expect(job.status).toBe(201);
     const jobId = job.data.job.id as string;

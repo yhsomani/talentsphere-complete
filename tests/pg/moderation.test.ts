@@ -304,6 +304,8 @@ describe('Moderation report and appeal persistence', () => {
         title: 'Kept job',
         description: 'A job that comes back.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       },
       201
     );
