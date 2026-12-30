@@ -38,11 +38,11 @@ A screen entry states only what differs.
 | State | Default |
 | --- | --- |
 | Loading | Page frame and title at once; placeholders in the shape of the content after 300 ms; no spinner over the whole page. After 10 seconds a message with "Try again" |
-| Empty | One sentence on what belongs here, why it helps, and one action. A filtered list with no result shows "Clear filters" instead |
+| Empty | One sentence on what belongs here, why it helps, and one action. A filtered list with no result names the filters that are on and shows "Clear filters" instead |
 | Error, part of a page | The failed section shows what failed and "Try again"; the rest works |
 | Error, whole page | Plain message, request ID, "Try again" and a way home |
 | No permission | "You don't have access to this", who can grant it if known, and a way back. A record that must stay hidden shows "not found" |
-| Offline | A banner with the time of the last update; actions that need the network are disabled with a reason; drafts are kept |
+| Offline | A banner with the time of the last update; actions that need the network are disabled with a reason, unless the queue rule of the UX specification lets them be sent later; drafts are kept |
 | Success | Inline confirmation beside the changed thing, and a polite announcement for screen readers. A toast is used only when the changed thing has left the view |
 | Unsaved changes | Forms marked **autosave** save 2 seconds after typing stops and show the time. Others warn before leaving |
 | Conflict | "This changed while you were editing", both versions, and a choice |

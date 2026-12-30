@@ -110,6 +110,10 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-166 | The time zone is set in platform settings only | UX lead |
 | CF-167 | Paths and academic programmes share one list with a type filter | UX lead |
 | CF-169 | After a join request the merge screen shows progress | UX lead |
+| CF-16 | Offline actions are disabled; only those the queue rule allows are sent later | UX lead |
+| CF-17 | A filtered empty list names the filters and offers to clear them | UX lead |
+| CF-154 | An unanswered test adjustment moves that person's window, with a reason and an appeal | Product owner |
+| CF-159 | A late adjustment answer moves the deadline in assessment delivery too | Product owner |
 
 ## How OD-A16 was applied
 
