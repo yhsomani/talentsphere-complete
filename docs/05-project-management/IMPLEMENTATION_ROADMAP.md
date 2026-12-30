@@ -277,3 +277,17 @@ Do not set numeric targets without baseline, method, workload, owner and cost. D
 ### 8.7 Mapping to existing release structure
 
 The current R1–R5 release catalogue is an existing owner-approved scope direction. The waves above are a proposal for dependency order and may span multiple releases. A separate decision is required before changing release boundaries, dates, budgets or public commitments.
+
+## 9. Reported complaints and the current build
+
+**Observed:** 30 December 2026, by reading the code. This section records what exists; it sets no requirement and authorizes no work. The complaints are the self-reported ones in the [competitive strategy, section 14](../01-product/COMPETITIVE_STRATEGY.md#14-platform-profiles), with the limits stated there. What each feature must do stays in its specification.
+
+| Complaint | What the build does today | What it does not do |
+| --- | --- | --- |
+| Silence after applying | The candidate sees the status and, after a week without change, the number of days | No date by which the employer must answer. A rejection feedback API exists but is a parked route with no screen |
+| Stale listings | Shows when a job was created and, separately, when it was edited | A job has no closing date |
+| Pay not shown | Says "Pay not stated" | A pay range is optional |
+| Fake listings and scams | A signed-in person can report a job or a conversation, and a moderator decides | No employer verification step was found before publishing |
+| No way to contest a decision | The affected person sees the decision and can appeal it until the date shown | No time limit for deciding an appeal was found |
+| Skills and certificates that prove little | A submitted challenge solution is labelled unverified | Submitted code is not run or scored |
+| Fake or suppressed employer reviews | No screen shows employer reviews | Neither reviews nor their safeguards are offered |
