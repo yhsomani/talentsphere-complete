@@ -131,6 +131,8 @@ describe('SEC: a stranger never reaches a record through its id (GAP-231)', () =
           title,
           description: 'Run the production platform with a small team.',
           location: 'Berlin',
+          salaryMinMinor: 5_000_000,
+          salaryMaxMinor: 7_000_000,
         })
       ).job.id as string;
     const draftJob = await newJob('Unpublished role');

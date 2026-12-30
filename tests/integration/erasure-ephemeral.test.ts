@@ -207,6 +207,8 @@ describe('Erasure removes the person from in-memory modules (C-05)', () => {
       title: 'Erasure Engineer',
       description: 'Removing personal data properly',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       workMode: 'remote',
       jobType: 'full_time',
     });

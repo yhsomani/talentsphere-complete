@@ -61,6 +61,8 @@ async function orgWithJob(app: FastifyInstance, token: string, slug: string) {
     title: 'Backend Engineer',
     description: 'Build and run the API platform.',
     location: 'Remote',
+    salaryMinMinor: 5_000_000,
+    salaryMaxMinor: 7_000_000,
   });
   expect(job.status).toBe(201);
   return { orgId: org.body.organization.id as string, jobId: job.body.job.id as string };
@@ -276,6 +278,8 @@ describe('SEC: account state is enforced on every request, not at token expiry',
       title: 'Should not post',
       description: 'The poster lost the recruiter role.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     });
     expect(post.status).toBe(403);
   });

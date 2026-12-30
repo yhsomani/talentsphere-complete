@@ -50,6 +50,8 @@ describe('Organization roles (TS-04)', () => {
       title: `Role test job by ${who}`,
       description: 'A job used to test organization roles.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       workMode: 'remote',
       jobType: 'full_time',
     });

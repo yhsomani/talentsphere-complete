@@ -60,6 +60,8 @@ async function hiringSetup(name: string, website?: string) {
     title: 'Platform Engineer',
     description: 'Own the deployment platform.',
     location: 'Remote',
+    salaryMinMinor: 5_000_000,
+    salaryMaxMinor: 7_000_000,
   });
   const jobId = job.body.job.id as string;
   await call('PATCH', `/api/v1/jobs/${jobId}/status`, recruiter.token, { status: 'published' });

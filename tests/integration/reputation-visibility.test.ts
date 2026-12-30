@@ -82,6 +82,8 @@ describe('Reputation visibility (BR-167, audit F-01)', () => {
         title: `Reputation Reviewer ${run}`,
         description: 'Review code and quality signals for the hiring team.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       },
     });
     expect(job.statusCode).toBe(201);

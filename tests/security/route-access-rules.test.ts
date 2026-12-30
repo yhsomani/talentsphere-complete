@@ -228,6 +228,8 @@ const CASES: Record<string, Case> = {
       title: 'Second job',
       description: 'More work to do.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
     },
   },
   'GET /api/v1/jobs/:id': { at: { id: '$draftJob' } },
@@ -579,7 +581,14 @@ describe('SEC: the declared access rule of every route (GAP-261)', () => {
         'POST /api/v1/jobs',
         'boss',
         {},
-        { orgId: '$org', title: 'Engineer', description: 'Build the platform.', location: 'Remote' }
+        {
+          orgId: '$org',
+          title: 'Engineer',
+          description: 'Build the platform.',
+          location: 'Remote',
+          salaryMinMinor: 5_000_000,
+          salaryMaxMinor: 7_000_000,
+        }
       );
       ids.newJob = job.id;
       if (publish) {

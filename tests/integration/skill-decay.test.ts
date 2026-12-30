@@ -88,6 +88,8 @@ describe('Integration: Skill Decay & Freshness Tracking (F-123, BR-225..BR-232)'
         title: 'Cloud Infrastructure Architect',
         description: 'Design distributed architectures.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         requiredSkillIds: [validSkillId],
       },
     });

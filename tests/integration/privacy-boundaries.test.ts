@@ -166,6 +166,8 @@ describe('Privacy boundaries (GAP-217 to GAP-223)', () => {
         title: 'Site reliability engineer',
         description: 'Run the platform with a small team.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         employmentType: 'full_time',
       });
       expect(created.status).toBe(201);

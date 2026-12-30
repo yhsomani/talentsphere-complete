@@ -56,6 +56,11 @@ test('a company: its name, and a job with the longest title and place', async ({
   await stopsAt(page, 'job-title', 150);
   await stopsAt(page, 'job-location', 100);
   await page.getByTestId('job-description').fill('Keep the platform running every day.');
+  // Publishing without a pay range is refused in the form.
+  await page.getByTestId('job-submit').click();
+  await expect(page.getByTestId('job-form')).toContainText('Give the pay range to publish');
+  await page.locator('#job-salary-min').fill('50000');
+  await page.locator('#job-salary-max').fill('70000');
   await page.getByTestId('job-submit').click();
   await expect(page.getByTestId('hiring-jobs')).toContainText('a'.repeat(150));
 });

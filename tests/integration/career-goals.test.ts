@@ -75,6 +75,8 @@ describe('Career goal (TS-13)', () => {
         title,
         description: 'A role on the data team.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         requiredSkillIds,
       });
       expect(job.status, JSON.stringify(job.body)).toBe(201);

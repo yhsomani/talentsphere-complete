@@ -71,6 +71,8 @@ test.describe('E2E: Job Templates & Requisition Lifecycle (F-37, F-05, BR-01, BR
         title: 'Lead Architect',
         description: 'Attempting to create unauthorized template.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       },
     });
 

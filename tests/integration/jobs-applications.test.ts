@@ -142,6 +142,8 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
         title: 'Unauthorized Candidate Job',
         description: 'Should fail immediately.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       },
     });
 
@@ -379,6 +381,8 @@ describe('Job Marketplace & ATS Candidate Pipeline Integration Suite (F-04, F-05
         title: 'Evidence Guard Engineer',
         description: 'Checks evidence.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       },
     });
     const guardJobId = JSON.parse(job.body).job.id;

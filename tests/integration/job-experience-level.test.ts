@@ -18,6 +18,8 @@ describe('Job experience level (TS-09)', () => {
         title: 'Data Intern',
         description: 'Learn data engineering on real pipelines.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         jobType: 'internship',
         ...payload,
       },

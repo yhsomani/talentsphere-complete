@@ -57,6 +57,8 @@ describe('jobs and applications: who may know and do what', () => {
     title: 'Backend engineer',
     description: 'A role used to check who may see it.',
     location: 'Remote',
+    salaryMinMinor: 5_000_000,
+    salaryMaxMinor: 7_000_000,
   });
   const status = (jobId: string, token: string, to: string) =>
     call('PATCH', `/jobs/${jobId}/status`, token, { status: to });
@@ -159,7 +161,8 @@ describe('jobs and applications: who may know and do what', () => {
   it('refuses one end of a salary range instead of dropping it (GAP-336)', async () => {
     const { owner, orgId } = await company();
     for (const half of [{ salaryMinMinor: 100_00 }, { salaryMaxMinor: 100_00 }]) {
-      const res = await call('POST', '/jobs', owner.token, { ...details(orgId), ...half });
+      const { salaryMinMinor, salaryMaxMinor, ...unpaid } = details(orgId);
+      const res = await call('POST', '/jobs', owner.token, { ...unpaid, ...half });
       expect(res.status).toBe(400);
       expect(JSON.stringify(res.body)).toContain('both ends of the salary range');
     }

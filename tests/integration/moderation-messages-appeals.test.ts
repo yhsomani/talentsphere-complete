@@ -408,6 +408,8 @@ describe('Message reports and appeal reversal (F-24)', () => {
         title: 'Reported job',
         description: 'A job that somebody reports.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
       });
       const id = job.data.job.id as string;
       expect(

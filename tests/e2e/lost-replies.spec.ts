@@ -37,6 +37,8 @@ async function fillJob(page: Page, title: string) {
   await page.getByTestId('job-title').fill(title);
   await page.getByTestId('job-location').fill('Porto');
   await page.getByTestId('job-description').fill('Keep the release pipeline green.');
+  await page.locator('#job-salary-min').fill('50000');
+  await page.locator('#job-salary-max').fill('70000');
 }
 
 const rowsOf = (page: Page, title: string) =>

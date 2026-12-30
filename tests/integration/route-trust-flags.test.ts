@@ -100,6 +100,8 @@ describe('Route trust flags: review verification and resume ownership', () => {
         title: 'Trust Engineer',
         description: 'Checks trust boundaries',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         workMode: 'remote',
         jobType: 'full_time',
       },

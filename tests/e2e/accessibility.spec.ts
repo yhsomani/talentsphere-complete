@@ -413,6 +413,8 @@ test.describe('A11Y: Reflow and motion preferences (WCAG 1.4.10 / 2.3.3)', () =>
         title: 'Senior Principal Staff Distributed Systems Reliability Engineer',
         description: 'Own the platform.',
         location: 'Remote',
+        salaryMinMinor: 5_000_000,
+        salaryMaxMinor: 7_000_000,
         workMode: 'remote',
         jobType: 'full_time',
       },

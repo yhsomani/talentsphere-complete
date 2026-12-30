@@ -101,6 +101,8 @@ describe('Plan entitlements are enforced by the backend', () => {
           title: `Engineer ${i}`,
           description: 'Build and run reliable distributed services for our customers.',
           location: 'Remote',
+          salaryMinMinor: 5_000_000,
+          salaryMaxMinor: 7_000_000,
         },
       });
       const id = job.json().job.id as string;
@@ -142,6 +144,8 @@ describe('Plan entitlements are enforced by the backend', () => {
           title: `Parallel ${i}`,
           description: 'Build and run reliable distributed services for our customers.',
           location: 'Remote',
+          salaryMinMinor: 5_000_000,
+          salaryMaxMinor: 7_000_000,
         },
       });
       ids.push(job.json().job.id as string);

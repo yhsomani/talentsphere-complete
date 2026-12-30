@@ -107,6 +107,8 @@ export async function publishJob(
       title,
       description: 'Own the deployment platform end to end. Kubernetes, CI/CD, on-call.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       workMode: 'remote',
       jobType: 'full_time',
       ...(options.requiredSkillIds ? { requiredSkillIds: options.requiredSkillIds } : {}),

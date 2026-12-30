@@ -71,6 +71,8 @@ test('FE-04: retrying after a failed publish does not create a second job', asyn
   await recruiter
     .getByTestId('job-description')
     .fill('Keep our release pipeline green and our deploys boring.');
+  await recruiter.locator('#job-salary-min').fill('50000');
+  await recruiter.locator('#job-salary-max').fill('70000');
   await recruiter.getByTestId('job-submit').click();
   await expect(recruiter.getByTestId('job-form-error')).toContainText(
     'Saved as a draft, but publishing failed'
