@@ -94,7 +94,7 @@ A release contains few changes. More than one release a day is normal.
 
 ## 6. Feature flags
 
-- A flag has a type, owner, purpose, default, end date and the features it touches (TRS-E10). Types: release (at most 90 days), operation (a permanent switch for degradation), permission by region or age, and plan limit, which belongs to PAY.
+- A flag has a type, owner, purpose, default, end date and the features it touches (TRS-E10). Types: release (at most 90 days), operation (a permanent switch for degradation, renewed before each 180-day expiry of TRS-B21), permission by region or age, and plan limit, which belongs to PAY.
 - The code default is the safe state. If configuration cannot be read, the last known value applies, then the default.
 - Changing a flag in production is a change and is logged. Switching on or widening a flag needs a second person; switching off needs none (TRS-B21).
 - A flag never replaces a permission check.

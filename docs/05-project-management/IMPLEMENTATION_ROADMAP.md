@@ -4,6 +4,7 @@ This file owns the order of work from an empty start to production and later gro
 
 ## 1. How the plan is built
 
+- **Greenfield by intent.** The plan does not assume the code that is in this repository.
 - **Loops, not layers.** Each release gives a real group of people a complete result. Infrastructure is built when the first feature needs it, except the safety base in R0.
 - **Work breakdown.** Initiative → epic (`-K`) → feature (`-F`) → user story (`.U`) → engineering task (`-W`).
 - **A release may start before the previous one is fully out,** but it may not open to users before the previous release has met its exit conditions.
