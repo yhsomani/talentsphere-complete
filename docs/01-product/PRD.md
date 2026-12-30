@@ -26,6 +26,19 @@ flowchart LR
 
 Every domain must feed this loop or keep it safe. A feature that does neither is not built.
 
+### One identity and the connection that matters
+
+Owner direction of 2026-12-30 ([OD-A21](../00-governance/DECISION_REGISTER.md)). A person has one account, one professional profile and one verified history, shared by learning, skills and assessments, jobs and internships, networking, certificates and portfolio, recruitment, community and career growth. In the owner's words the path is: Learn, Practice, Prove, Discover, Apply, Get hired, Grow.
+
+The main differentiator is the connection between learning and employment, not a course marketplace and a job portal side by side. Finishing a course must be able to lead on to each of these:
+
+1. A practical assessment.
+2. A verified skill, which comes from the assessment and never from completion alone.
+3. A portfolio achievement.
+4. Relevant job recommendations, with the reason shown.
+
+The order of work that follows from this is in the [roadmap, section 8.8](../05-project-management/IMPLEMENTATION_ROADMAP.md#88-owners-strategic-priority-order). It changes no release scope and is not permission to build.
+
 ## 2. Objectives
 
 The business objectives BO-1 to BO-10 and their measures are in the [BRD](BRD.md). For the product they mean:
