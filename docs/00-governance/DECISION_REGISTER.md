@@ -23,8 +23,9 @@ This is the sole canonical record of formal project-owner decisions. It records 
 | OD-A18 | Open documentation findings of 29 December 2026 | Delegated: "I give this to you take a decision improve documents and give them priority". The agent settled recovery points, password length, session lifetimes, proposal numbering and risk-class naming, taking the stricter value where one protects people, and set the priority below. No code change is approved by this. | 2026-12-29 | Project owner (delegated) |
 | OD-A19 | Conflicts in the risks and open decisions file | Delegated: "i allow you to analyse and take a decision what ever is best for this project", about the risks and open decisions file. The agent chose for the conflicts listed below, taking the stricter side. No code change is approved by this. | 2026-12-29 | Project owner (delegated) |
 | OD-A20 | Three fixes for users' complaints | Asked whether to build, with the API, authorization and database migration changes each needs: (1) a required pay range on new job posts, (2) publishing only by verified employers, (3) candidate-visible rejection feedback with screens and a response date. The answer was "Approved all". This covers those three only, and no merge or deployment. | 2026-12-30 | Project owner |
+| OD-A21 | Strategic priority: one identity, learning connected to employment | The owner sent a diagram of one unified identity and wrote: "The biggest differentiator should be the connection between learning and employment", listed a suggested priority order of five steps, and asked to update the documents. It sets direction and order only: no release scope change, no code, migration, merge or deployment. | 2026-12-30 | Project owner |
 
-These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18, OD-A19 and OD-A20 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
+These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18, OD-A19, OD-A20 and OD-A21 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
 
 ## How OD-A18 was applied
 

@@ -278,6 +278,20 @@ Do not set numeric targets without baseline, method, workload, owner and cost. D
 
 The current R1–R5 release catalogue is an existing owner-approved scope direction. The waves above are a proposal for dependency order and may span multiple releases. A separate decision is required before changing release boundaries, dates, budgets or public commitments.
 
+### 8.8 Owner's strategic priority order
+
+Set by the owner on 2026-12-30 ([OD-A21](../00-governance/DECISION_REGISTER.md)); the direction itself is in the [PRD](../01-product/PRD.md#one-identity-and-the-connection-that-matters). This table is the agent's reading of where each step sits in the existing releases.
+
+| Order | Priority | Existing releases that carry it |
+| --- | --- | --- |
+| 1 | Unified identity, skill graph and professional profile | R0, R1 |
+| 2 | Learning, projects and assessments connected | R2 |
+| 3 | Verified capabilities connected to internships and jobs | R1 for source-checked evidence, R2 for assessed skills |
+| 4 | Employer recruitment and institutional workspaces | R1 (small employers), R3 (campus), R4 (large employers) |
+| 5 | Networking, communities, transparency and advanced services | R3 to R5 |
+
+The order does not match the releases one to one: R1 already connects evidence to jobs before R2 adds learning and assessment. The release boundaries in the [PRD](../01-product/PRD.md#8-releases) stay as approved (section 8.7, CF-172).
+
 ## 9. Reported complaints and the current build
 
 **Observed:** 30 December 2026, by reading the code. This section records what exists; it sets no requirement and authorizes no work. The complaints are the self-reported ones in the [competitive strategy, section 14](../01-product/COMPETITIVE_STRATEGY.md#14-platform-profiles), with the limits stated there. What each feature must do stays in its specification.
