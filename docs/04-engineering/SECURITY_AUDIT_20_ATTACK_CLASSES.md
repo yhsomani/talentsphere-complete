@@ -1,5 +1,7 @@
 # Security review — 20 attack classes
 
+This is a dated record of a code review, not a specification. It sets no requirement.
+
 **Review date:** 2026-12-27  
 **Repository baseline:** `main` at `ca18653edcf62b6b4b3b4e9a0aceb6bf5df3792a`  
 **Fix branch:** `security-hardening`  

@@ -12,7 +12,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Learning package | ZIP in a supported standard | 500 MB | Runs only on the isolated content domain |
 | Captions | VTT, SRT | 2 MB | One track for each language |
 | Import | CSV, XLSX | 50 MB, 100,000 rows | Removed after 30 days |
-| Verification document (never a personal identity document, CRD-B15, CF-63) | PDF, JPEG, PNG | 10 MB | Class P4, own encryption key, never downloaded by staff, removed 30 days after the decision (config) |
+| Verification document (never a personal identity document, CRD-B15, CF-63) | PDF, JPEG, PNG | 10 MB | Class P4, own encryption key, never downloaded by staff, removed 30 days after the decision, or after its appeal (config) |
 
 Storage limits (config): person 2 GB, instructor 100 GB, organization by plan, starting at 50 GB.
 

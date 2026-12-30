@@ -28,7 +28,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | REC-F09.R1 | return only people under REC-B22 and remove a person within 10 seconds after they switch discovery off |
 | REC-F09.R2 | order by "availability confirmed most recently" by default, offer "distance" (never an order by number of skills, REC-B03), and state the order on the page |
 | REC-F09.R3 | show why each person appears and what is not known, without a score |
-| REC-F09.R4 | return no email, phone, exact address, pay expectation, age or photo |
+| REC-F09.R4 | return no email, phone, exact address, pay expectation, age or photo. This rule covers search; PRO-F07.R7 governs what a recruiter sees elsewhere. |
 | REC-F09.R5 | count for each person how often they appeared and were opened, by kind of organization, and show it to them |
 
 | ID | Given / When / Then | Test ID | Test level |

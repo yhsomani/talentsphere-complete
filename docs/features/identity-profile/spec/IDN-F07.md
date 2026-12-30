@@ -18,6 +18,13 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | `recording` | Before each recorded session or interview | Recording of the person stops; an existing recording follows the rule of the session's owner, stated at the time |
 | `external_ai_training` | Never asked by default; only for a separate named programme | Data leaves the next training set. The person is told that trained models are not undone |
 | `equality_monitoring` | On the optional equality questions after applying (REC-F12) | The answers are deleted; group figures already published stay |
+| `research` | Before a study | No further use in research |
+| `partner_sharing` | Before anything goes to a partner for its own use | Sharing stops |
+| `pay_insight` | When an accepted offer could add to pay figures | The person's point leaves later figures |
+| `alumni_link` | On accepting an alumni invitation | The link to the institution ends |
+| `marketing_email`, `marketing_sms` | Settings, one per channel | Promotional messages on that channel stop |
+| `model_training` | Only for a separate named programme, for an own model | Data leaves the next training set |
+| `terms` | Accepting the terms; a record only, not a switch | Not withdrawn here; closing the account ends it |
 
 | Aspect | Specification |
 | --- | --- |

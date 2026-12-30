@@ -62,6 +62,8 @@ Unless its entry says otherwise, every entity has these attributes and rules. En
 
 An entity's class is the highest class of its attributes. An attribute with another class is marked.
 
+Where an audience value here, in an API or in INT-03 differs from [access control](ACCESS_CONTROL.md), the access control set applies.
+
 ## 5. Retention classes
 
 Periods are assumptions until counsel confirms them ([open decisions](../05-project-management/RISKS_AND_OPEN_DECISIONS.md)). They are configuration, not code.

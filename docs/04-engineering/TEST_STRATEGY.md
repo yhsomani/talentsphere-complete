@@ -1,6 +1,6 @@
 # Test strategy
 
-This file owns how requirements are verified: levels, environments, data, gates, and the scenario sets that every feature and integration must cover. Tests for a feature (`LRN-F03.T1`) are listed beside its acceptance criteria in the [feature specifications](../features/README.md); tests for an integration (`INT-04.T1`) in the [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md); tests for shared behaviour (`FR-01.T1`) in the [functional requirements](../01-product/FRD.md). No test exists yet. Results are never recorded in this blueprint.
+This file owns how requirements are verified: levels, environments, data, gates, and the scenario sets that every feature and integration must cover. Tests for a feature (`LRN-F03.T1`) are listed beside its acceptance criteria in the [feature specifications](../features/README.md); tests for an integration (`INT-04.T1`) in the [integration specification](../02-architecture/INTEGRATION_SPECIFICATION.md); tests for shared behaviour (`FR-01.T1`) in the [functional requirements](../01-product/FRD.md). Tests that exist are in `tests/`; a listed test ID does not mean that the test exists. Results are never recorded in this blueprint.
 
 ## 1. Principles
 
@@ -124,7 +124,7 @@ Automated rules catch only part of the problems. Each feature is used once by ke
 | Error boundary | A part of a page throws while drawing | The rest of the page works, the part offers retry, the error is reported without personal data |
 | Trust rules (GEN-B55 to GEN-B58) | Before each release with a changed public text | Each name, logo, claim and commitment shown has its recorded permission or proof |
 | Honest choice (UX specification §10) | Sign-up, purchase, cancellation, consent | No false urgency, nothing pre-selected, refusing is as easy as accepting |
-| Marketing consent | Consent never given, given, withdrawn; unsubscribe from an old message | No marketing message without current consent; CF-30 decides old links |
+| Marketing consent | Consent never given, given, withdrawn; unsubscribe from an old message | No marketing message without current consent; an old link still unsubscribes |
 
 ### Migration
 

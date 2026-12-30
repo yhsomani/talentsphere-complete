@@ -75,7 +75,6 @@ The exact text of a post at one time. Not changed after publishing.
 | `hours_per_week`?, `shift` | decimal(4,1), enum(day, night, rotating, flexible, weekend) | Hours 1 to 60 |
 | `pay_min`?, `pay_max`? | money | Both or neither; JOB-B03 |
 | `pay_period`? | enum(hour, day, month, year) | Required with pay |
-| `pay_not_given_reason`? | enum(public_scale, commission_only, client_restriction) | Required without pay |
 | `variable_pay`? | text(500) | Never counted in the range |
 | `benefits` | text(100)[] | At most 20 |
 | `required_skills`, `preferred_skills` | json[] | `skill_id`, `level`, `reason`?; 1 to 10 and 0 to 10 |
@@ -262,6 +261,7 @@ One pay data point given by a person or taken from an accepted offer with consen
 | --- | --- | --- |
 | `account_id` | ref(Account) | — |
 | `source` | enum(person, accepted_offer) | — |
+| `employment_confirmed` | bool | The author has confirmed employment with the employer (JOB-B25) |
 | `offer_id`? | ref(Offer) | With the separate consent only |
 | `employer_org_id`?, `employer_name`? | ref(Organization), text(160) | One of them |
 | `role_id`, `city`, `country` | ref(RoleProfile), text(80), country | — |
@@ -483,7 +483,7 @@ One candidate in one requisition, as the employer works on them.
 | `stage_id`, `stage_type` | uuid, enum(new, screening, assessment, interview, decision, offer, hired, closed) | Stage of the requisition's copy |
 | `stage_since`, `last_activity_at` | timestamptz | — |
 | `first_opened_at`?, `first_opened_by`? | timestamptz, ref(Account) | Sets status `in_review` |
-| `owner_id`? | ref(Account) | Recruiter in charge |
+| `owner_id`? | ref(Account) | Recruiter in charge. No operation sets it, notes or internal tags yet, so none of the three is offered until one is specified (OD-A22) |
 | `next_update_on`? | date | Required on hold, at most 30 days ahead |
 | `screening_flags` | json[] | `question_id`, `state` enum(check_needed, confirmed, overridden), `by`, `at`, `note` |
 | `assessment_refs` | json[] | `assignment_id`, `state` enum(invited, started, submitted, evaluated, declined, expired, under_review, no_valid_result). No score |
@@ -826,7 +826,6 @@ Voluntary group data for fairness figures, kept apart from the application.
 | `requisition_id` | fk(Requisition) | — |
 | `record_key` | char(64) | Keyed hash of the candidate record; the key is held outside REC. No plain reference |
 | `answers` | json | Topics enabled for the country, for example gender, age band; each may be "Prefer not to say". Disability is not a topic until counsel confirms it |
-| `consent_id` | ref(ConsentRecord) | Purpose `equality_monitoring` |
 | `collected_at` | date | Day only |
 
 | Aspect | Value |

@@ -143,7 +143,7 @@ The canonical owner is `docs/03-experience/DESIGN_SYSTEM.md` §2.9, which contai
 | Swipe actions | MI-06 | Covered; only a secondary gesture, with visible pointer/keyboard alternative and undo. |
 | Hold to confirm | MI-07 | Covered; early release cancels; keyboard confirmation remains available without a hold. |
 | Floating toolbar | MI-08 | Covered; selection count is announced and focused content is not obscured. |
-| Particle feedback | MI-09 | **Decision**; Design System labels this proposed and points to CF-21. Do not treat as approved or required until the owner decides. |
+| Particle feedback | MI-09 | Not used (OD-A22). |
 | Multi-selection stacking | MI-10 | Covered; count and outcome announced; menu/keyboard alternatives exist. |
 | Empty-state transition | MI-11 | Covered; undo restores the last item; failed removal restores the row. |
 
@@ -156,7 +156,7 @@ The canonical launch gate is `docs/04-engineering/DEPLOYMENT_AND_OPERATIONS.md` 
 | 1 | Privacy policy | Security Specification §8.15 and §12; Deployment and Operations §17 | Covered as a required launch artifact; lawyer approval and publication evidence required. |
 | 2 | Terms of service | Security Specification §12; TRS-F07; Deployment and Operations §17 | Covered as a required launch artifact; lawyer approval and acceptance evidence required. |
 | 3 | Cookie banner | Security Specification §8.15; CTL-71; Deployment and Operations §17 | Covered; banner obligation is open in CF-19. |
-| 4 | Unsubscribe option in marketing e-mail | PLT-F01; Deployment and Operations §17 | Covered; the link expiry is open in CF-30. |
+| 4 | Unsubscribe option in marketing e-mail | PLT-F01; Deployment and Operations §17 | Covered; an unsubscribe link does not expire (OD-A22; counsel to confirm). |
 | 5 | Data-retention limits | Security Specification §8.16; Data Architecture §§13–15; Data Dictionary retention classes | Covered; open points in CF-20. |
 | 6 | Colour contrast | Accessibility AX-09; Design System §2 | Covered; verify on every theme and in e-mail. |
 | 7 | No fake countdown timers | UX Specification §10; Deployment and Operations §17 | Covered |

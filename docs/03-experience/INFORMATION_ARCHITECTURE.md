@@ -459,7 +459,7 @@ From R3, with verifiable guardian consent (IDN-F09).
 | Area | Access |
 | --- | --- |
 | Home | Yes, without personalised suggestions |
-| Learn | Free courses, practice and enrolments made by the school or guardian. No checkout; a paid item says "Ask your guardian" and sends the request to the guardian space |
+| Learn | Free courses, practice and enrolments made by the school or guardian. No checkout; a paid item says that a guardian can buy it from their own account |
 | Career exploration | Goals and path explorer (CAR-F01, CAR-F04). The School explorer, CAM-F10, from R4 |
 | Work, Offers, Campus placement | Absent |
 | Network | No feed ranking and no people search. Communities of their own institution and course only. No public posts |

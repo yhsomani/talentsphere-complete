@@ -33,7 +33,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PAY-F02.R6 | Refund automatically within 1 hour a payment that cannot be matched to a deliverable order |
 | PAY-F02.R7 | Never receive, log or store card numbers or security codes; the payment form is loaded from the partner |
 | PAY-F02.R8 | Reach access within 10 seconds of the partner's message at the 95th percentile (target) |
-| PAY-F02.R9 | Refuse checkout for accounts under 18 and offer "Ask your guardian" without showing a payment form |
+| PAY-F02.R9 | Refuse checkout for accounts under 18 and say that a guardian can buy it from their own account, without showing a payment form |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

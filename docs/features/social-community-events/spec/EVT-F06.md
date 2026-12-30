@@ -20,7 +20,7 @@ ASM runs and scores the attempts. EVT owns the contest, its ranking and its resu
 | Permissions | `events.registration.create`; `events.event.manage`; `events.result.publish`; `events.result.change` |
 | Validation | Duration 15 minutes to 12 hours; at least one task; one attempt for each person |
 | Errors | "The contest has ended. Your last submission from 11:59:58 counts" |
-| Edge cases | Many submissions in the last minute: submission time counts, not evaluation time. A late evaluation changes ranks after the freeze: ranks show "Evaluation running". One person with two accounts: a review, not automatic removal. A voided attempt after final results: a corrected version is published |
+| Edge cases | Many submissions in the last minute: submission time counts, not evaluation time. A late evaluation changes ranks after the freeze: ranks show "Evaluation running". One person with two accounts: a review, not automatic removal. A voided attempt after final results: a corrected version is published An outage extension or task removal needs a declared incident and is decided by the incident lead. |
 | Depends on | ASM-F06, EVT-F02 |
 | Integrations | INT-11, INT-33; consumes ASM-V01, ASM-V02, ASM-V03; produces EVT-V04 |
 | Screens / Data / API | EVT-S05, EVT-S11, EVT-S12, EVT-S13 / EVT-E07 / EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P38, EVT-P39, EVT-P40, EVT-P51, EVT-P53, EVT-P57 |

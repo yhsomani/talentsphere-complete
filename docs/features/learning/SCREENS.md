@@ -122,7 +122,7 @@ flowchart LR
 | Data | LRN-E02, LRN-E05, LRN-E11 |
 | Actions | "Start course", "Go to payment" LRN-P06 |
 | Validation | A cohort must have places |
-| States | Payment pending: "Payment received, opening your course", refreshed by the live stream. Full: "This cohort is full. The next one starts on 3 May." Under 18 and paid: "Ask your guardian" |
+| States | Payment pending: "Payment received, opening your course", refreshed by the live stream. Full: "This cohort is full. The next one starts on 3 May." Under 18 and paid: "A guardian can buy this from their own account" |
 | Small screen | Action fixed at the bottom |
 | Accessibility extras | Price and terms come before the button in reading order |
 | Analytics events | `enrol_confirmed` with source kind free or paid only |

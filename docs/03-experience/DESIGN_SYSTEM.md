@@ -304,7 +304,7 @@ The design stays; the quality of the interaction changes. Easing is that of the 
 
 ##### MI-09 Particle feedback
 
-- **Trigger:** A rare, meaningful completion (proposed, CF-21)
+- **Trigger:** A rare, meaningful completion (not used, OD-A22)
 - **Start:** Page at rest
 - **Sequence:** Short burst near the result
 - **End:** Page at rest
@@ -487,7 +487,7 @@ The five levels are owned by the [domain architecture](../02-architecture/DOMAIN
 
 | Aspect | CMP-39 Job card | CMP-40 Course card |
 | --- | --- | --- |
-| Order of facts | Title; organization and verification word; pay or "Pay not given"; place and mode; type and hours; posted date and closing date; short fit | Title; provider and instructor; what you will be able to do, one line; effort in hours; language and captions; price or "Free"; evidence the certificate gives; rating with number of reviews |
+| Order of facts | Title; organization and verification word; pay or "Pay not stated"; place and mode; type and hours; posted date and closing date; short fit | Title; provider and instructor; what you will be able to do, one line; effort in hours; language and captions; price or "Free"; evidence the certificate gives; rating with number of reviews |
 | Actions | Open, save | Open, save |
 | Variants | List, compact in a home, promoted, internal role, closed | List, continue (with next lesson), assigned (with due date), promoted |
 | States | New since the last visit, saved, applied with its status, closed | Enrolled, completed, no longer offered |

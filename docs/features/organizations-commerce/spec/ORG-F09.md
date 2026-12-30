@@ -10,7 +10,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Preconditions | Active membership with a workforce record; plan includes workforce |
 | Trigger | "Workforce" in the workspace; "Share skills with {organization}" in the employee's settings |
 | Main flow | 1. Work facts (position, unit, manager, start date) come from the directory sync, an import or a form<br>2. Employee is invited once to share skills<br>3. Employee sees each skill with its evidence level and chooses all, some or none<br>4. HR searches by skill, level and unit<br>5. Results show agreed skills with their evidence level and date |
-| Alternative flows | **Withdraw:** skills leave search within 10 seconds, and exports and saved lists within 24 hours. **Correct work facts:** employee sends a correction. **Employer's confirmation:** a confirmed contribution can be offered to the employee's skill record as E2; the employee accepts or not |
+| Alternative flows | **Withdraw:** skills leave search within 10 seconds, and exports and saved lists within 24 hours. **Correct work facts:** employee sends a correction. **Employer's confirmation:** not offered until an operation to make and answer the offer is specified (OD-A22) |
 | Result | Directory of work facts for all employees, and skills for those who agreed |
 | Rules | ORG-B19, ORG-B20, ORG-B23, ORG-B27 |
 | Input | Work facts; sharing choice per skill |

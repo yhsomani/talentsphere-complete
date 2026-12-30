@@ -29,7 +29,7 @@ The checks run before publishing because a scam post does its damage in the firs
 | --- | --- |
 | JOB-F01.R1 | save a draft with only a title, and list every missing item when publishing is asked |
 | JOB-F01.R2 | refuse to publish for an organization that is unverified, restricted or at its limit of open posts, and keep the draft |
-| JOB-F01.R3 | require a pay range with currency and period, or one of these reasons: "Set by a public pay scale", "Commission only", "Client does not permit it"; and label the post "Pay not given" when one of these reasons is used. An unpaid internship is instead labelled "Unpaid" with its reason and publishes only after the check of CAM-B02 and CAM-B03 |
+| JOB-F01.R3 | require a pay range with currency and period before first publication (OD-A20; no listed reason replaces it); a post published before that rule without pay is labelled "Pay not stated". An unpaid internship is instead labelled "Unpaid" with its reason and publishes only after the check of CAM-B02 and CAM-B03 |
 | JOB-F01.R4 | check every text field for requests for payment, documents or contact outside the platform, copied text, link domains that do not match the organization, and pay more than 3 times the upper quartile for the role and city (config), and return each finding with its kind and the quoted text |
 | JOB-F01.R5 | check wording against the discrimination list for the work country and post language, suggest neutral wording, and allow an exception only with a legal basis and a staff decision |
 | JOB-F01.R6 | refuse a post covered by JOB-B06 while the country setting blocks work abroad; once allowed, require and display the registration or permit reference for a post covered by JOB-B06, and hold it until staff have confirmed the reference |

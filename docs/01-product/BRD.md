@@ -171,6 +171,8 @@ People outside this group may register. Product decisions, launch effort and sup
 
 ## 8. Stakeholder requirements
 
+Help given in person and chasing answers are pilot operations only (OD-A22). They are not a product promise and not the evidence bundle that OD-A02 excludes.
+
 Priority: **M** is needed for the release named, **S** should be in it. The signal shows that the requirement is met in use, beyond passing tests.
 
 | ID | Stakeholder requirement | What it means in practice | Main domains | First release | Priority | Acceptance signal |
@@ -663,7 +665,7 @@ Prices, commissions, packages, unit economics and scenarios belong to the [busin
 | Paid communities | Members through owners | Share of membership | R5 | Owner sets the price |
 | Partner interface use | Partners | High-volume or special connectors | R4 to R5 | Never the sale of personal data |
 
-**R1 earns nothing by design**, because commerce arrives in R2. Willingness to pay is tested in R1 by asking pilot employers to sign a paid agreement for later use, not by asking for opinions.
+**R1 has no commerce in the product**, which arrives in R2. Willingness to pay is tested in R1 by invoicing pilot employers for saved work outside the product (OD-A22), not by asking for opinions.
 
 **Never for sale:** personal data, evidence levels, verification results, rejection reasons, a place in a shortlist without a label, contact with minors.
 
@@ -680,7 +682,7 @@ Tests ask for behaviour: a signed agreement, a shared post, a changed shortlist.
 | AS-B03 | Institutions and employers answer verification requests | Strong evidence stays rare in R1 | GEN-W03: send 60 real requests with consent. At least half are answered within 10 working days | Before build | Chief Product Officer |
 | AS-B04 | Small employers accept verification, pay display and the duty to answer | Supply of jobs too small | Ask 20 to publish a real post under these rules. At least 12 do | Before build | Head of Hiring Business |
 | AS-B05 | The first cluster can be filled from both sides by direct work | Empty marketplace | Closed pilot: at least 20 real openings, each with 5 or more suitable applicants within 10 days | R1 pilot | Founder |
-| AS-B06 | Employers will pay for saved work, although posting is free | No early revenue | At least 5 of the pilot employers sign a paid agreement for R2 | R1 pilot | Head of Finance |
+| AS-B06 | Employers will pay for saved work, although posting is free | No early revenue | At least 5 of the pilot employers pay an R1 invoice for saved work | R1 pilot | Head of Finance |
 | AS-B07 | People prefer ownership and true status to a larger number of posts | They stay elsewhere | People who had an outcome apply again or keep the record current within 60 days: more than half | R1 | Chief Product Officer |
 | AS-B08 | Evidence at E3 or above leads to more interviews than claims alone | Assessment has no market value | Compare BM-05 by level for similar roles, with a fair design approved beforehand | R2 | Chief Product Officer |
 | AS-B09 | One assessment is accepted by several employers | No reuse benefit | At least a third of shared results are used by a second employer without a further test | R2 | Assessment lead |

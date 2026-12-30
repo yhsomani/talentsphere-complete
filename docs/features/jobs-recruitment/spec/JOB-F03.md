@@ -39,7 +39,7 @@ Fit answers "what do I meet, what do I not meet, and what does nobody know yet?"
 
 | ID | The system must |
 | --- | --- |
-| JOB-F03.R1 | show on every page: pay or its reason, place and mode, employment type, required and preferred skills, selection steps, expected reply time, closing date, date last confirmed open, and the verified organization that hires |
+| JOB-F03.R1 | show on every page: pay (or "Pay not stated" on an old post), place and mode, employment type, required and preferred skills, selection steps, expected reply time, closing date, date last confirmed open, and the verified organization that hires |
 | JOB-F03.R2 | show for an agency post both the agency and the client, or "Client name shared after shortlisting" |
 | JOB-F03.R3 | return each fit dimension with exactly one of `meets`, `partly`, `does_not_meet`, `unknown`, a reason in words and the facts used |
 | JOB-F03.R4 | never return, store or log a total, percentage, rank or sort value for fit |

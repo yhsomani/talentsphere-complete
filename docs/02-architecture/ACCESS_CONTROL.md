@@ -39,10 +39,10 @@ Every signed-in person holds a base set of permissions without a role (section 9
 | Visitor | Not signed in | Read P0 Public pages, verify a credential, register, report illegal content | Rate limits by IP address |
 | Adult | 18 or older | The full base set, and any capability | Declared date of birth at registration; a stronger check where a capability or payment needs it |
 | Supervised minor | 13 to 17, from R3, with active guardian consent | The reduced base set | Declared date of birth, verified guardian link (`IDN-E12`), consent record |
-| Restricted account | A person under a sanction | Read own data, export, appeal, contact support, pay what is owed, withdraw applications, and answer an open offer or interview. Submitted applications are kept and the employer is never told of the restriction. Every other write is refused | `TRS-E03` action in force |
+| Restricted account | A person under a sanction | Read own data, export, appeal, contact support, pay what is owed, withdraw applications, and answer an open offer or interview. Submitted applications are kept and the employer is never told of the restriction. Every other write is refused. Where the restriction is for conduct that endangers others, the trust decision also says whether open interviews are cancelled; the employer is told only that the interview is cancelled. | `TRS-E03` action in force |
 | Account in deletion | A person who asked for deletion | Cancel the request within the cooling-off time, download the export | `IDN-E11` state |
 
-No adult acts or gives consent for another adult: a helper, relative or staff member cannot answer a consent, apply or share in a person's name. The guardian of a supervised minor (section 3.3) is not this case. Whether a helper may be named, for which actions and how the record shows who acted, is not decided, so no such role or delegation exists.
+No adult acts or gives consent for another adult: a helper, relative or staff member cannot answer a consent, apply or share in a person's name. The guardian of a supervised minor (section 3.3) is not this case. No helper may be named (OD-A22), so no such role or delegation exists.
 
 People under 13 are not accepted. Until R3, people under 18 are not accepted, and R3 opens to them only after the owner decision OD-A14 and its legal, guardian-consent, safeguarding and independent-review conditions. The age of majority is 18 in every region. Configuration may set a higher age for a region or a feature, never a lower one.
 
@@ -67,7 +67,7 @@ Rules for all capabilities:
 
 - Gaining, suspending and losing a capability writes an audit entry. The person is told the reason and how to appeal.
 - An automatic suspension lasts at most 72 hours (config) without a human decision (GEN-B26). One exception: the block on sessions with people under 18 after a safeguarding report about a mentor has no automatic end and stays until a named person with `mentorship.safeguarding.handle` decides (MNT-B20).
-- A suspended `candidate` capability, or a restricted account, keeps submitted applications and can still answer an open offer or interview (with step-up to accept). On permanent closure the neutral withdrawal above applies.
+- A suspended `candidate` capability, or a restricted account, keeps submitted applications and can still answer an open offer or interview (with step-up to accept). On permanent closure the neutral withdrawal above applies. The exception: where a restriction for conduct that endangers others cancels open interviews (section 3.1), the interview can no longer be attended.
 - Suspension stops new activity first. It does not cut off people who have paid or are in the middle of something, unless safety requires it.
 - A capability is never a statement of quality. Evidence levels and credentials do that.
 
@@ -1347,8 +1347,11 @@ The person sets a level for each section of the profile (`PRO-E07`) and for each
 | `signed_in` | Every signed-in adult who is not blocked | No | Headline, skills |
 | `connections` | Accepted connections | No | Posts to contacts, current goals |
 | `applied_employers` | Organizations with an open application or an accepted contact request, through their hiring roles | No | Pay wishes, notice period, selected evidence |
+| `connections_and_applied` | Accepted connections and the organizations of `applied_employers` | No | PRO-B04 "connections and employers I apply to" |
 | `institution` | Named staff of the institution in which the person has an active student record, by role | No | Marks, placement preferences |
 | `private` | The person only | No | The default for every new section |
+
+Other files write `only_me` for `private` and `employers_applied` for `applied_employers`.
 
 - A named-person share (`IDN-E10` with a target) adds one viewer without changing the level.
 - A block wins over every level. A sanction, legal hold or age rule can only narrow visibility.
