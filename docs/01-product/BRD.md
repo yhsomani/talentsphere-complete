@@ -61,6 +61,27 @@ Measures use the IDs defined in [section 14](#14-success-measures). No target nu
 | 10 | Independent workers risk not being paid | Freelancers, consultants | Ask for advances, accept losses | Contracts and payment are separate | BO-7 |
 | 11 | Employers do not know what their own staff can do | Enterprises | Annual surveys that go stale | Data is self-reported and employees see no benefit | BO-5 |
 | 12 | Communities hold knowledge that nobody can find or credit | Professionals | Ask again in chat | Chat tools do not keep or attribute answers | BO-6 |
+| 13 | People cannot tell what an employer is like to work for or what it pays | Job seekers | Read unchecked reviews, ask contacts | Reviews and pay claims are easy to fake and employers can push back | BO-2, BO-9 |
+
+### 4.1 From problem to answer
+
+Evidence points to the [competitive strategy](COMPETITIVE_STRATEGY.md#10-what-the-market-shows), with its marks and limits. **Hypothesis** means that nothing has been confirmed with users; [section 17](#17-assumptions-and-how-they-are-tested) says how assumptions are tested. What each feature must do is in its specification, found through the [feature catalogue](FEATURE_CATALOG.md). No target or baseline exists yet.
+
+| # | Evidence | Why current answers fall short | Our answer | Main abuse risk | Measures |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Pattern 4; need 2. Hypothesis | Self-listed skills and certificates are not checked | SKL-F03, ASM-F08, CRD-F01 | Cheating and false proof | BM-02, BM-03, BM-04 |
+| 2 | Patterns 2 and 4. Hypothesis | A completion certificate shows attendance more than ability | LRN-F05, ASM-F07, SKL-F03 | Copied or bought work | BM-11, BM-12 |
+| 3 | Need 4. Hypothesis | Hiring tools are built and priced for larger firms | REC-F02, REC-F03, JOB-F03 | Screening rules that exclude unfairly | BM-07, BM-08, BM-10 |
+| 4 | Need 3. Hypothesis | A status often stops at "applied" | JOB-F06, REC-F08 | Empty bulk replies that only clear the duty | BM-22 |
+| 5 | Pattern 6 (two vendor surveys) | Checking an employer is optional or paid for | ORG-F05, TRS-F04, TRS-F01 | A real firm's name used by a fraudster | BM-06, BM-16 |
+| 6 | Need 1. Hypothesis | The record stays with the college or employer | CRD-F01, CRD-F03, PLT-F06 | Forged or altered credentials | BM-02, BM-04 |
+| 7 | Pattern 9; need 5. Hypothesis | Tools cover part of a season and employers use others | CAM-F05, CAM-F06 | A college steering or hiding students | BM-13, BM-14 |
+| 8 | Need 6. Hypothesis | No shared definition of "placed" | CAM-F05, BM-01 and BM-13 definitions | Counting unconfirmed outcomes | BM-01, BM-13 |
+| 9 | Need 7. Hypothesis | Free help is unpredictable and paid help is priced abroad | MNT-F02, MNT-F03 | Taking payment or contact off the platform | BM-17, BM-18 |
+| 10 | Hypothesis | Contract and payment are handled apart | FRL-F04, FRL-F05 | Fake work, false delivery or payment disputes | BM-18, BM-29 |
+| 11 | Hypothesis | Surveys go stale and staff see no benefit | SKL-F02, SKL-F05 | Using skill data against an employee | BM-02 |
+| 12 | Hypothesis | Chat does not keep or credit answers | COM-F03, COM-F04 | Vote rings and spam | BM-15, BM-16 |
+| 13 | Hypothesis | Ratings can be bought, filtered or suppressed | JOB-F08, JOB-F09 (R4) | Fake reviews, retaliation, identifying a reviewer | BM-24 |
 
 ## 5. Market opportunity
 
