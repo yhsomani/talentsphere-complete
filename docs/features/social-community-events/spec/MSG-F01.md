@@ -1,5 +1,7 @@
 # MSG-F01 Direct conversations
 
+Messages take no reactions.
+
 Feature of [this module](../SPEC.md), which holds the domain rules and life cycles.
 
 | Aspect | Specification |

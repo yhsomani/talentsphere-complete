@@ -10,14 +10,14 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Preconditions | Approved mentors exist. |
 | Trigger | "Find a mentor", a plan item of the kind "meet", or a gap action. |
 | Main flow | 1. The person says what they need help with, or the active goal fills it in.<br>2. They filter by topic, language, free or price, format, mentor kind and free time.<br>3. Each result shows topics with proof level, kind, language, price, next free time and up to 3 reasons.<br>4. They open the mentor page and choose an offering. |
-| Alternative flows | A. No result: the narrowest filter is named; group sessions and communities on the topic are offered.<br>B. Save a mentor.<br>C. Browse without the goal: reasons use the filters only. |
+| Alternative flows | A. No result: the narrowest filter is named; group sessions and communities on the topic are offered.<br>B. Browse without the goal: reasons use the filters only. |
 | Result | A chosen offering. |
 | Rules | MNT-B02, MNT-B19, MNT-B21, MNT-B22 |
 | Input | Need, filters, sort. |
 | Output | List with reasons, mentor page. |
 | Permissions | Everyone reads approved mentors. Blocked people do not see each other. |
 | Validation | Need up to 200 characters; price range inside the configured limits. |
-| Errors | Search unavailable: saved mentors and topics are shown. |
+| Errors | Search unavailable: topics are shown. |
 | Edge cases | A new mentor without reviews is labelled "New", and at least 1 of every 10 results is new when suitable ones exist. All slots taken: the mentor stays in the list with "No free time in 60 days". Times are shown in the viewer's zone. |
 | Depends on | MNT-F01, PLT-F03. |
 | Integrations (INT and event IDs) | INT-18, INT-41, INT-45; consumes CAR-V01, SOC-V03. |

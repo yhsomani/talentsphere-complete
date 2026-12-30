@@ -1006,7 +1006,7 @@ flowchart TD
 | Aspect | Specification |
 | --- | --- |
 | Route, layout | `/ventures/{ventureId}` · LT-DETAIL |
-| Purpose, access | See what is known, tested and next · members; adviser reads and comments |
+| Purpose, access | See what is known, tested and next · members; adviser reads only |
 | Path | From VEN-S01 → VEN-S03, VEN-S04, VEN-S09 |
 | Sections | Idea; assumptions, most risky and least certain first, with both ratings; test log; milestones from PRJ; people; "Shared with: nobody"; export; pause or close |
 | Data · actions | VEN-E01, VEN-E03 · VEN-P03, VEN-P04, VEN-P05, VEN-P08, VEN-P32 |

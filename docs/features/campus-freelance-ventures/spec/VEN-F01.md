@@ -15,7 +15,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Rules | VEN-B01, VEN-B02, VEN-B07, VEN-B08, VEN-B09, VEN-B11, VEN-B12, VEN-B14 |
 | Input | Fields of VEN-S02, VEN-S03 and VEN-S04 |
 | Output | Assumption list, test log, milestones, checklist state, team |
-| Permissions | `ventures.venture.create`, `ventures.venture.manage`, `ventures.member.manage`. Role `adviser` reads and comments |
+| Permissions | `ventures.venture.create`, `ventures.venture.manage`, `ventures.member.manage`. Role `adviser` reads only |
 | Validation | Name 2 to 80; claim 20 to 300; measure and limit are needed before `testing`; at most 200 assumptions |
 | Errors | "Say what result would prove this wrong before you start the test" |
 | Edge cases | Two members edit one assumption: the later one sees both versions. The last active member leaves: the venture closes and is kept 90 days (config) for return. A member is erased: contributions show "Former member" |

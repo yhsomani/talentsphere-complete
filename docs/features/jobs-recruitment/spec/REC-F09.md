@@ -14,7 +14,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Result | A logged search with purpose; no copy of personal data |
 | Rules | REC-B03, REC-B22, REC-B26 |
 | Input | Filters, purpose or requisition |
-| Output | List with facts, not a score; saved search |
+| Output | List with facts, not a score; saved search (`PLT-E05`, in the organization context) |
 | Permissions | `recruitment.search.use`; every opening is logged |
 | Validation | At least one role or skill; at most 20 values per filter; at most 100 profile openings per recruiter and day (config) |
 | Errors | Limit reached: when it resets; no plan: what the plan includes |

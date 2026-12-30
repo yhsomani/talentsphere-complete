@@ -131,6 +131,11 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-61 | A declined request to join is kept 90 days and cannot be repeated in that time | Product owner |
 | CF-123 | A paid event has no default refund rule; publishing needs a choice | Product owner |
 | CF-92 | Securing milestone money is its own permission; the billing manager gets it and cannot release | Product owner with security lead |
+| CF-37 | A saved candidate search is a platform saved search in the organization context | Product owner |
+| CF-44 | A venture adviser reads only; there is no comment operation | Product owner |
+| CF-46 | A page that is unpublished shows nothing public | Product owner |
+| CF-54 | Posts, threads and events cannot be saved, and messages take no reactions | Product owner |
+| CF-55 | Mentors cannot be saved | Product owner |
 
 ## How OD-A16 was applied
 
