@@ -52,6 +52,8 @@ interface Diagnostics {
   uptimeSeconds: number;
   registeredUsersCount: number;
   activeJobsCount: number;
+  oldestWaitingJobSeconds: number;
+  deadJobsCount: number;
   evaluatedAt: string;
 }
 
@@ -363,6 +365,14 @@ export const AdminPage: React.FC = () => {
                     { label: 'Maintenance mode', value: diag.inMaintenance ? 'On' : 'Off' },
                     { label: 'Registered users', value: diag.registeredUsersCount },
                     { label: 'Background tasks waiting or running', value: diag.activeJobsCount },
+                    {
+                      label: 'Longest wait for a background task',
+                      value:
+                        diag.oldestWaitingJobSeconds < 60
+                          ? 'Under a minute'
+                          : `${Math.floor(diag.oldestWaitingJobSeconds / 60)} min`,
+                    },
+                    { label: 'Background tasks that failed for good', value: diag.deadJobsCount },
                     {
                       label: 'Data storage',
                       value: durable ? 'PostgreSQL' : 'Memory only',

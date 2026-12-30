@@ -50,6 +50,24 @@ describe('Production configuration guard (apps/api/src/index.ts refuses to start
     expect(productionConfigProblems(validateServerEnv({ LOG_LEVEL: 'debug' }))).toEqual([]);
   });
 
+  it('accepts only exact https origins in the CORS allowlist', () => {
+    const problems = (origins: string) =>
+      productionConfigProblems(
+        validateServerEnv({ ...SAFE_PRODUCTION, CORS_ALLOWED_ORIGINS: origins })
+      ).join(' | ');
+    expect(problems('https://app.example.com, https://admin.example.com')).toBe('');
+    for (const bad of [
+      '*',
+      'http://app.example.com',
+      'https://app.example.com/',
+      'https://app.example.com/jobs',
+      'app.example.com',
+      'https://app.example.com,*',
+    ]) {
+      expect(problems(bad), bad).toMatch(/exact https origins/);
+    }
+  });
+
   it('refuses a zero or negative sign-in rate limit', () => {
     expect(() =>
       validateServerEnv({ ...SAFE_PRODUCTION, AUTH_RATE_LIMIT_MAX_REQUESTS: '0' })

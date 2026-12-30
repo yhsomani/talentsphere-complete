@@ -70,16 +70,24 @@ function isHtml(response) {
   return (response.headers.get('content-type') || '').includes('text/html');
 }
 
+function assetsIn(html) {
+  return [...new Set(html.match(/\/assets\/[^"'\s)]+/g) || [])];
+}
+
 /**
- * Store the newest shell as '/', and drop cached assets it no longer names,
- * so the offline page matches the current deploy and the cache does not grow.
- * (The build emits one entry script and one stylesheet, both named in it.)
+ * Store the newest shell as '/'. After a new deploy, also drop the cached
+ * assets it does not name, so the offline page matches the current deploy and
+ * the cache does not grow. Each page's own script is not named in the shell, so
+ * assets stay while the entry is the same: its name changes when any page does.
  */
 async function refreshShell(response) {
   const html = await response.clone().text();
   const cache = await caches.open(CACHE);
+  const previous = await cache.match('/');
+  const before = previous ? assetsIn(await previous.text()) : [];
   await cache.put('/', response);
-  const current = new Set(html.match(/\/assets\/[^"'\s)]+/g) || []);
+  const current = new Set(assetsIn(html));
+  if (before.length === current.size && before.every((path) => current.has(path))) return;
   for (const request of await cache.keys()) {
     const path = new URL(request.url).pathname;
     if (path.startsWith('/assets/') && !current.has(path)) {

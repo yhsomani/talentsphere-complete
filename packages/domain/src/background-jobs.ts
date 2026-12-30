@@ -64,12 +64,28 @@ export interface FailOutcome {
   fence?: number;
 }
 
+export interface QueueDelay {
+  /**
+   * Seconds since the job that has waited longest could have started; 0 when
+   * none is due. A job waiting for its next retry is not due yet, and a running
+   * job whose lease has expired is waiting for a worker again.
+   */
+  oldestWaitingSeconds: number;
+  /** Jobs that ran out of attempts and need a person (kept until the retention purge). */
+  deadJobs: number;
+}
+
+/** ALT-12, `default` pool: an older waiting job means that the queue is stuck. */
+export const QUEUE_DELAY_LIMIT_SECONDS = 600;
+
 export interface JobStore {
   readonly mode: 'memory' | 'pg';
   enqueue(input: EnqueueInput): Promise<EnqueueResult>;
   list(opts?: { limit?: number }): Promise<BackgroundJobRecord[]>;
   /** queued + running — the only statuses that may be reported as "active". */
   countActive(): Promise<number>;
+  /** How far behind the queue is; see QueueDelay. */
+  delay(): Promise<QueueDelay>;
   /** queued → canceled, or running → canceled (cooperative, post-completion). */
   cancel(id: string): Promise<BackgroundJobRecord | null>;
   /**
@@ -281,6 +297,21 @@ export class MemoryJobStore implements JobStore {
 
   async countActive(): Promise<number> {
     return this.jobs.filter((j) => j.status === 'queued' || j.status === 'running').length;
+  }
+
+  async delay(): Promise<QueueDelay> {
+    const now = Date.now();
+    const dueSince = this.jobs.flatMap((j) =>
+      j.status === 'queued'
+        ? [Date.parse(j.runAfter)]
+        : j.status === 'running' && j.lockExpiresAt !== null
+          ? [Date.parse(j.lockExpiresAt)]
+          : []
+    );
+    return {
+      oldestWaitingSeconds: Math.max(0, Math.floor((now - Math.min(now, ...dueSince)) / 1000)),
+      deadJobs: this.jobs.filter((j) => j.status === 'dead').length,
+    };
   }
 
   async cancel(id: string): Promise<BackgroundJobRecord | null> {
@@ -495,6 +526,21 @@ export function createPgJobStore(query: PgQueryFn): JobStore {
         `SELECT count(*)::int AS n FROM public.background_jobs WHERE status IN ('queued', 'running')`
       );
       return Number(result.rows[0]?.n ?? 0);
+    },
+
+    async delay(): Promise<QueueDelay> {
+      const result = await query(
+        `SELECT
+           GREATEST(0, FLOOR(EXTRACT(EPOCH FROM now() - LEAST(
+             (SELECT min(run_after) FROM public.background_jobs WHERE status = 'queued'),
+             (SELECT min(lock_expires_at) FROM public.background_jobs WHERE status = 'running')
+           ))))::int AS oldest,
+           (SELECT count(*) FROM public.background_jobs WHERE status = 'dead')::int AS dead`
+      );
+      return {
+        oldestWaitingSeconds: Number(result.rows[0]?.oldest ?? 0),
+        deadJobs: Number(result.rows[0]?.dead ?? 0),
+      };
     },
 
     async cancel(id: string): Promise<BackgroundJobRecord | null> {

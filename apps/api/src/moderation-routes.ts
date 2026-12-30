@@ -569,6 +569,17 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
               proposedBy: secondApproverId,
             }),
           },
+          {
+            kind: 'queueJob',
+            value: {
+              kind: 'moderation.report_resolved',
+              payload: {
+                reportId: resolved.id,
+                action: resolved.actionTaken,
+                targetId: resolved.targetId,
+              },
+            },
+          },
         ];
         if (sanctioned) {
           const status =
@@ -591,16 +602,6 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
           await persist(...decision);
         }
         banProposals.clear(id);
-
-        await dispatchJob({
-          type: 'moderation.report_resolved',
-          payload: {
-            reportId: resolved.id,
-            action: resolved.actionTaken,
-            targetId: resolved.targetId,
-          },
-          enqueuedAt: new Date().toISOString(),
-        });
 
         return reply.status(200).send({ report: resolved });
       }
@@ -766,13 +767,14 @@ export function registerModerationRoutes(app: FastifyInstance, deps: ModerationR
         if (restoredStatus && user && user.passwordHash !== ERASED_CREDENTIAL) {
           ops.push({ kind: 'user', base: user, value: { ...user, status: restoredStatus } });
         }
-        await persist(...ops);
-
-        await dispatchJob({
-          type: 'moderation.appeal_reviewed',
-          payload: { appealId: reviewed.id, status: reviewed.status },
-          enqueuedAt: new Date().toISOString(),
+        ops.push({
+          kind: 'queueJob',
+          value: {
+            kind: 'moderation.appeal_reviewed',
+            payload: { appealId: reviewed.id, status: reviewed.status },
+          },
         });
+        await persist(...ops);
 
         return reply.status(200).send({ appeal: reviewed });
       }

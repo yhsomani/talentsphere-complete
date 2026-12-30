@@ -40,11 +40,6 @@ export interface ApplicationRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
   memberMay(userId: string, orgId: string, action: OrgAction): boolean;
   persist(...ops: CoreOp[]): Promise<void>;
-  dispatchJob(event: {
-    type: string;
-    payload: Record<string, unknown>;
-    enqueuedAt?: string;
-  }): Promise<void>;
   /** The notification to store, or null when the recipient does not want it. */
   notificationFor(
     params: Parameters<typeof createNotificationEntity>[0],
@@ -74,7 +69,6 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
     extractUser,
     memberMay,
     persist,
-    dispatchJob,
     notificationFor,
     orgMemberProfileIds,
     mayKnowJob,
@@ -172,7 +166,14 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
         .filter((n): n is Notification => n !== null);
       await persist(
         { kind: 'application', value: application },
-        ...hiringNotices.map((value) => ({ kind: 'notification' as const, value }))
+        ...hiringNotices.map((value) => ({ kind: 'notification' as const, value })),
+        {
+          kind: 'queueJob',
+          value: {
+            kind: 'application.submitted',
+            payload: { applicationId: application.id, jobId, candidateId: profile.id },
+          },
+        }
       );
 
       // Mark candidate draft as submitted if exists (F-36). It runs in the
@@ -180,12 +181,6 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
       await runFollowUp(req.log, 'close application draft', () =>
         markDraftSubmitted(profile.id, jobId)
       );
-
-      await dispatchJob({
-        type: 'application.submitted',
-        payload: { applicationId: application.id, jobId, candidateId: profile.id },
-        enqueuedAt: new Date().toISOString(),
-      });
 
       auditLogs.push({
         event: 'application.submitted',
@@ -392,14 +387,15 @@ export function registerApplicationRoutes(app: FastifyInstance, deps: Applicatio
             application.status,
             updated.status
           ),
+        },
+        {
+          kind: 'queueJob',
+          value: {
+            kind: 'application.status_changed',
+            payload: { applicationId: updated.id, status: updated.status },
+          },
         }
       );
-
-      await dispatchJob({
-        type: 'application.status_changed',
-        payload: { applicationId: updated.id, status: updated.status },
-        enqueuedAt: new Date().toISOString(),
-      });
 
       return reply.status(200).send({
         message: 'Application status transitioned successfully.',

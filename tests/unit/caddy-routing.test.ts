@@ -76,4 +76,16 @@ describe('Caddy SPA routing matches App.tsx (T-064 / GAP-240)', () => {
       expect(headerIdx, `${name} missing header block`).toBeGreaterThan(fallbackIdx);
     }
   });
+
+  it('keeps hashed files for good and checks the page and sw.js for a new version', () => {
+    for (const file of [oracle, coolify]) {
+      expect(file).toContain('@built path /assets/*');
+      expect(file).toContain('header @built Cache-Control "public, max-age=31536000, immutable"');
+      // Caddy applies a header rule without a matcher last, so a general
+      // "no-cache" here would overwrite the one for built files.
+      expect(file).toContain('header @unbuilt Cache-Control "no-cache"');
+      expect(file.match(/header Cache-Control "no-cache"/g)).toHaveLength(1);
+      expect(file).toContain('precompressed br');
+    }
+  });
 });

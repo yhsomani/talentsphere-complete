@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom';
 import { apiJson } from '../lib/api.js';
 import { NOTIFICATIONS_EVENT } from '../lib/notifications.js';
@@ -9,6 +9,7 @@ import { DurabilityNotice } from './DurabilityNotice.js';
 import { RouteErrorBoundary } from './RouteErrorBoundary.js';
 import { destinationsFor, isCurrent, type NavItem } from './navigation.js';
 import { BellIcon, BrandMark, CloseIcon, MenuIcon, MessagesIcon, SearchIcon } from './ui/Icons.js';
+import { Loading } from './ui/Feedback.js';
 import { initials } from '../lib/format.js';
 import { useScrollMemory } from '../hooks/useScrollMemory.js';
 
@@ -80,6 +81,34 @@ const useUnreadCount = (enabled: boolean, pathname: string) => {
 };
 
 /**
+ * After a route change: start at the top, say where we are, keep focus in the
+ * page. It sits beside the page inside Suspense, so it runs once the page is
+ * there and has set its title, not while its code is still on the way.
+ */
+const AfterNavigation: React.FC<{
+  /** False until the first page is shown: arriving on the site is not a route change. */
+  shown: React.RefObject<boolean>;
+  announce: (title: string) => void;
+}> = ({ shown, announce }) => {
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+  useEffect(() => {
+    if (!shown.current) {
+      shown.current = true;
+      return;
+    }
+    // Back and Forward return to where the person was: useScrollMemory in Layout.
+    if (navigationType !== 'POP') window.scrollTo(0, 0);
+    announce(document.title);
+    const active = document.activeElement;
+    if (active === document.body || active?.closest('[data-closes-on-navigate]')) {
+      document.getElementById('main-content')?.focus({ preventScroll: true });
+    }
+  }, [pathname, navigationType, shown, announce]);
+  return null;
+};
+
+/**
  * The frame around every page (styles/shell.css): a bar on top, and below
  * 1024 px, signed in, a menu and a tab bar.
  */
@@ -98,7 +127,7 @@ export const Layout: React.FC = () => {
   const menuButton = useRef<HTMLButtonElement>(null);
   const accountButton = useRef<HTMLButtonElement>(null);
   const accountArea = useRef<HTMLDivElement>(null);
-  const firstRender = useRef(true);
+  const pageShown = useRef(false);
 
   // Until the server answers, the roles saved at sign-in choose the
   // navigation, so it does not change shape on every load.
@@ -120,22 +149,6 @@ export const Layout: React.FC = () => {
   }, [pathname]);
 
   useScrollMemory(location.key, navigationType === 'POP');
-
-  // After a route change: start at the top, say where we are, keep focus in the page.
-  useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    // Back and Forward return to where the person was: useScrollMemory above.
-    if (navigationType !== 'POP') window.scrollTo(0, 0);
-    // Pages set document.title in their own effects, which run before this one.
-    setAnnouncement(document.title);
-    const active = document.activeElement;
-    if (active === document.body || active?.closest('[data-closes-on-navigate]')) {
-      document.getElementById('main-content')?.focus({ preventScroll: true });
-    }
-  }, [pathname, navigationType]);
 
   // Both menus are disclosures: Escape closes and gives focus back.
   useEffect(() => {
@@ -380,7 +393,16 @@ export const Layout: React.FC = () => {
 
       <main id="main-content" tabIndex={-1} className="main">
         <RouteErrorBoundary resetKey={pathname}>
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="page">
+                <Loading label="Loading page…" />
+              </div>
+            }
+          >
+            <Outlet />
+            <AfterNavigation shown={pageShown} announce={setAnnouncement} />
+          </Suspense>
         </RouteErrorBoundary>
         <DurabilityNotice />
       </main>

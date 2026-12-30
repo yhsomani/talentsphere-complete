@@ -9,7 +9,7 @@
 
 This document maps the production-readiness material supplied for TalentSphere to the existing canonical specifications. It is deliberately a crosswalk, not a second copy of those specifications.
 
-The owner documents listed below remain authoritative. This file does not create a new technology mandate, change an existing acceptance criterion, approve a product or legal decision, or state that anything is implemented, tested or compliant. Where this crosswalk and an owner document differ, the owner document wins until the owner approves a change. Record unresolved conflicts in `docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md` and update the owner document after a decision.
+The owner documents listed below remain authoritative. This file does not create a new technology mandate, change an existing acceptance criterion, approve a product or legal decision, or state that anything is implemented, tested or compliant. The one exception is [§11](#11-as-built-cross-check), which records what the code did when it was checked at a named commit. Where this crosswalk and an owner document differ, the owner document wins until the owner approves a change. Record unresolved conflicts in `docs/05-project-management/RISKS_AND_OPEN_DECISIONS.md` and update the owner document after a decision.
 
 The product blueprint is a greenfield target specification. A requirement being documented is not evidence that the control exists in software or has passed verification.
 
@@ -280,5 +280,235 @@ Do not remove `.claude/skills/` merely because matching skill files exist under 
 - [ ] Open items are entered into their canonical owner documents after owner approval.
 - [ ] Internal links resolve after this file is added to the repository.
 - [ ] `SSOT.md` and `docs/INDEX.md` list this crosswalk as a navigation/traceability document.
-- [ ] No application code, source configuration, dependencies, database, migration, CI/CD or deployment files were changed.
+- [ ] For the crosswalk in §§1–9: no application code, source configuration, dependencies, database, migration, CI/CD or deployment files were changed.
 - [ ] No feature is described as implemented, tested, compliant or production-ready without evidence.
+
+## 11. As-built cross-check
+
+This section answers "does it work, and how do I check it myself?" for the engineering items the owner listed in five parts, and for every function area of the app. It describes the code, not the target. It approves nothing and is not proof of production readiness.
+
+**Checked on:** local copies only; no staging or production system was tested. The first check ran at commit `07bcac0`. Rows marked **Fixed** were changed and tested again in the pull request that added this mark.
+
+**Keep it true.** Whoever adds or changes something listed here, in the same pull request:
+
+1. runs the check named in the row, and the tests of the function area in §11.6;
+2. adds a test that fails without the change, where one can be written;
+3. updates the row, including when the answer is now worse.
+
+A row is evidence only for the code it was checked on. CI runs all test suites on every pull request, but it does not read this table.
+
+### 11.1 Status words
+
+- **Works:** present, and the named check passed.
+- **Fixed:** missing or partial at the first check; now works.
+- **Present:** the code is there and the ordinary tests pass, but this item was not tried on its own.
+- **Partial:** some of it works; the row says what is missing.
+- **Missing:** not in the repository.
+- **Not applicable:** nothing in the app needs it today.
+- **NOT RUN:** the check was not carried out, so the result is unknown.
+
+### 11.2 Part 5: security scanning, scale, reliability and speed
+
+| # | Item | Status | What was found | How to check |
+|---:|---|---|---|---|
+| 1 | DAST scan on staging | Missing; staging scan NOT RUN | No scan workflow, and no staging deployment is recorded. A passive ZAP baseline on a local copy (11 URLs) gave 0 failures, 3 warnings and 59 passes. The warnings: comments in the script bundle, `style-src 'unsafe-inline'` in the page policy, and a notice that this is a modern web app. An active scan was NOT RUN. | `zap-baseline.py -t <authorized staging URL>` from the official ZAP image |
+| 2 | CORS allowlist | Fixed | A listed website got the CORS header; `https://evil.example` did not. Production now refuses to start when `CORS_ALLOWED_ORIGINS` holds `*`, `localhost`, plain `http`, a path or a trailing slash. | `pnpm exec vitest run production-config`; send a request with an unlisted `Origin` header |
+| 3 | Webhook timestamp and ID | Works | The signature covers the timestamp, messages older than 300 seconds are refused, and a repeated event ID changes nothing, including when copies arrive together. | `pnpm exec vitest run billing stripe-billing`; `tests/pg/billing.test.ts` |
+| 4 | Passwords hidden in logs | Fixed | Secret fields are hidden at the top of a log entry and one or two levels inside it. Anything deeper is still not covered, so whole payloads must not be logged. | `pnpm exec vitest run log-redaction log-safety request-log-fields`; list in `packages/domain/src/log-redaction.ts` |
+| 5 | SBOM | Fixed | CI writes a CycloneDX list of all production packages and keeps it for 90 days. The dependency audit found no known vulnerabilities. | `pnpm sbom --sbom-format cyclonedx --prod`; `sbom` artifact of a CI run |
+| 6 | Transactional outbox | Partial, improved | Emails, and events about applications, evidence, messages and moderation decisions, are now saved in the same transaction as the change: if the queue refuses the event, the change is refused too. Still queued afterwards, so they can be lost: new reports and appeals, billing, portfolio, resumes, connections, settings, and the parked features. The worker only acts on the three email events today; it just acknowledges the rest. | `tests/pg/event-outbox.test.ts`; `dispatchJob` in `apps/api/src` marks what is left |
+| 7 | Saga | Partial | No general saga. Single steps are undone where needed: a failed upload record deletes its file, account erasure resumes after a failure, and an interview scorecard can be compensated. Changes within the database share one transaction. | `pnpm exec vitest run files erasure-resume erasure-file-failure technical-interview` |
+| 8 | API versioning | Works, with one version | Every application route is under `/api/v1`. No automated check stops someone removing or changing a v1 route that an older client uses. | `pnpm exec vitest run api-server` |
+| 9 | Request coalescing | Fixed for shared reads | 100 simultaneous `/ready` calls do 1 database check, and simultaneous `/api/v1/feature-flags` calls now share one query. Personal data is not shared between requests, on purpose. | `pnpm exec vitest run share-in-flight`; `tests/pg/writer-lease.test.ts` |
+| 10 | CDC | Missing | There is no downstream system to feed. The architecture chooses an outbox and PostgreSQL queues instead, so item 6 comes first. | Not applicable until a downstream system is approved |
+| 11 | BFF layer | Missing | The web app is the only client in the repository; there is no mobile app to serve separately. | Not applicable until a second client is approved |
+| 12 | Graceful degradation | Partial | Uploads answer 503 without the virus scanner, email and Stripe can be off, a page crash stays on that page, and the web shell opens offline. The API does not start without its database, by design. | `pnpm exec vitest run files maintenance-mode email-delivery-gate`; browser: `offline-shell`, `reference-failures` |
+| 13 | Expand-contract migrations | Partial | The rule is written in [Deployment and Operations §8](DEPLOYMENT_AND_OPERATIONS.md), applied files are protected by checksum, and all 73 migrations applied cleanly to an empty database. No check blocks a migration that drops or renames something in use. | `pnpm exec vitest run database-migrations`; `node scripts/check-new-hosted-migrations.mjs` |
+| 14 | Synthetic monitoring | Missing | Described in [Observability and Reliability §7](OBSERVABILITY_AND_RELIABILITY.md). Only a manual script exists; nothing runs on a schedule. | `deploy/oracle/smoke.sh` against an authorized target |
+| 15 | Disaster recovery drill | Partial; real drill NOT RUN | Backup and restore scripts and a [runbook](../../deploy/oracle/RECOVERY.md) exist, but its drill table is empty. A plain local dump and restore of a small seeded database kept every table's row count. That did not test the scripts, encryption, uploaded files or loss of the server. | Follow the runbook on an authorized host and fill in its drill table |
+| 16 | Queue lag | Partial, improved | The admin page now shows the longest wait and the number of failed jobs, and calls the queue degraded after 10 minutes (ALT-12). Nothing sends an alert yet. | `tests/pg/event-outbox.test.ts`; `GET /api/v1/admin/health-diagnostics` as an administrator |
+| 17 | Data reconciliation | Missing | Each Stripe webhook reads the current subscription from Stripe, but no job compares all records, so a webhook that never arrives is not noticed. | Compare Stripe and the subscription records by hand until a job exists |
+| 18 | Performance budget | Fixed | CI now also fails when the first page view passes 120 kB or one page's script passes 10 kB (compressed). These, and the existing time limits (page 2000 ms, API 500 ms, interaction 1500 ms, layout shift 0.1), catch large regressions; they are not ratified targets. | `node scripts/check-bundle-size.mjs` after `pnpm build`; `pnpm test:performance` |
+| 19 | Main photo priority | Not applicable | The app shows no photos or background photos. The main font is already preloaded. | Search `apps/web/src` for `<img` |
+| 20 | Tree shaking | Fixed | Each page is now its own download. The first page view fell from about 170 kB to 109 kB compressed. If a page's file does not arrive, the app says so and offers a retry. | `pnpm build`; browser: `offline-shell` |
+| 21 | HTTP/3 | Works on the Oracle setup | Caddy started its HTTP/3 listener and advertised it. No HTTP/3 client connection was made. On Coolify it depends on Traefik settings outside this repository. | `curl --http3 -I https://<host>` with an HTTP/3 build of curl |
+
+Part 5 also lists six interface items:
+
+| # | Item | Status | Where it is, or what is missing |
+|---:|---|---|---|
+| 1 | Breadcrumbs | Missing | Pages have a title and a way back. |
+| 2 | Focus returns after a dialog | Works | `Modal.tsx`: browser test `navigation` |
+| 3 | Saved table views | Missing | Saved job searches exist; tables have none. |
+| 4 | Several languages | Missing | English only. Hindi needs approved translations. |
+| 5 | Notification settings | Partial | The API stores the choices (test `notifications`); the settings page does not show them. |
+| 6 | Live cursors | Missing | Nothing is edited by two people at once. |
+
+### 11.3 Parts 1 to 3
+
+The numbers are those of §3, which names the specification for each item.
+
+| # | Item | Status | Where it is, or what is missing |
+|---:|---|---|---|
+| 1 | Redis caching | Missing | Reads come from memory in the one API process. Redis matters only with several processes; it needs DEC-10. |
+| 2 | Search debouncing | Works | Learning waits for a pause in typing. Jobs searches when submitted. |
+| 3 | Image lazy loading | Not applicable | The app shows no photos. |
+| 4 | WebP images | Not applicable | The app shows no photos. |
+| 5 | Pagination | Works | `apps/api/src/list-page.ts`; test `list-paging` |
+| 6 | N+1 queries | Present | Core lists read from memory. No test counts queries for the others. |
+| 7 | Brotli | Fixed | Caddy could only send gzip and zstd. The image build now adds Brotli copies: `scripts/precompress-web.mjs`. Confirmed on a real Caddy server. |
+| 8 | Skeleton loaders | Works | `Loading` in `apps/web/src/components/ui/Feedback.tsx` |
+| 9 | Optimistic UI | Missing | Buttons show progress and wait for the server's answer. |
+| 10 | Layout shift | Works | Browser test limit 0.1: `performance` |
+| 11 | Responsive layout | Works | Browser test `responsive` |
+| 12 | Empty states | Works | `Empty` in `Feedback.tsx` |
+| 13 | Page transitions | Missing | Pages change without animation. |
+| 14 | Argon2id | Missing | Passwords use PBKDF2-SHA512 with 210,000 rounds, which is sound. Changing it is a sign-in change (R3). |
+| 15 | Keys on the server only | Works | CI scans the web files: `scripts/check-client-secrets.mjs` |
+| 16 | RBAC | Works | Tests `org-roles`, `route-authz-sweep`, `journey-authorization` |
+| 17 | SQL injection | Works | Test `injection-defenses` |
+| 18 | Rate limiting | Works | Tests `account-races-and-limits`, `rate-limit-config`. Counts are kept in one process. |
+| 19 | Secure cookies | Works | HttpOnly, SameSite=Lax, and Secure when deployed: test `session-cookie` |
+| 20 | Horizontal scaling | Missing | One API process per database, by design; a second refuses to write: `writer-lease`. |
+| 21 | Job queue | Works | PostgreSQL queue and worker: `job-claim-fencing` |
+| 22 | Stateless servers | Missing | The API keeps its read model in memory. Needs an architecture decision. |
+| 23 | Load balancer | Not applicable | There is only one API process. |
+| 24 | Circuit breakers | Missing | Outside calls have time limits, and emails retry with growing waits, but nothing stops calling a service that is down. |
+| 25 | Idempotency keys | Works | Tests `checkout-idempotency`, `billing` |
+| 26 | Automatic backups | Present; NOT RUN | `deploy/oracle/backup.sh` and a nightly timer; never run on a server. |
+| 27 | Structured logs | Works | Test `request-log-fields` |
+| 28 | OpenTelemetry tracing | Missing | Requests carry an ID in logs and answers, but there are no traces. |
+| 29 | Timeouts | Works | API 60 s, browser 20 s, database: `statement-timeout` |
+| 30 | Integration tests | Works | See §11.5 |
+| 31 | Automatic rollback | Missing | Rollback is a written manual step. |
+| 32 | p95 latency | Partial | Measured in browser tests only, not in a running service. |
+| 33 | CDN | Missing | Needs a supplier and an account. |
+| 34 | Database indexes | Present | In the migrations; no query plans were checked. |
+| 35 | Code splitting | Fixed | `apps/web/src/lib/page.ts`; see item 20 in §11.2 |
+| 36 | Connection pooling | Works | `apps/api/src/storage/index.ts` |
+| 37 | Dark mode | Missing | Needs a second set of checked colours from the design owner. |
+| 38 | Messages after an action | Works | Shown in the page, not as pop-up toasts: browser test `mutation-feedback` |
+| 39 | Clear form errors | Works | Browser tests `field-limits`, `signup-failures` |
+| 40 | Undo | Partial | Imports can be undone for 7 days. Other deletions ask first instead. |
+| 41 | Two-factor sign-in | Missing | Needs a migration and a sign-in change (R3). |
+| 42 | Row-level security | Works | Tests `private-data-rls` (security and PostgreSQL) |
+| 43 | Webhook signatures | Works | Test `stripe-billing` |
+| 44 | Dependency updates | Works | Weekly Dependabot; audit in CI |
+| 45 | Error tracking | Missing | Server errors are only logged; browser crashes are not reported. Needs a supplier or a design. |
+| 46 | Feature flags | Works | Tests `feature-flag-store`, `parked-features` |
+| 47 | Health checks | Works | `/health`, `/ready`; containers restart by themselves |
+| 48 | Staging | Missing | Files are ready; no staging deployment is recorded. |
+| 49 | Browser caching | Fixed | Built files are kept for a year; the page and `sw.js` are checked each time. Confirmed on a real Caddy server: test `caddy-routing` |
+| 50 | Parallel API calls | Works | `Promise.all` in the pages that need several answers |
+| 51 | Virtual scrolling | Missing | Long lists are shown in steps instead: browser test `long-lists` |
+| 52 | Duplicate requests | Works | `useAction` and idempotency keys: browser test `lost-replies` |
+| 53 | Retry button | Works | `LoadError`: browser test `reference-failures` |
+| 54 | Button feedback | Works | Browser test `mutation-feedback` |
+| 55 | Design tokens | Works | `packages/ui`: test `design-token-colors` |
+| 56 | Colour contrast | Works | Tests `web-shell`, `accessibility-axe` |
+| 57 | Keyboard navigation | Works | Browser test `accessibility` |
+| 58 | Reduced motion | Works | Browser test `accessibility` |
+| 59 | Scroll position | Works | `useScrollMemory`: browser test `navigation` |
+| 60 | CSRF | Works | Test `csrf-route-sweep` |
+| 61 | CSP | Works | Browser test `content-security-policy` |
+| 62 | Server-side input checks | Works | Test `malformed-input-sweep` |
+| 63 | Refresh-token rotation | Not applicable | No refresh tokens: sessions end after 24 hours, and signing out cancels them. |
+| 64 | Upload checks | Works | Type, size and virus scan: test `files` |
+| 65 | One-time reset link | Works | Test `password-reset` |
+| 66 | HTTPS | Works on the Oracle setup | Caddy gets the certificate and sends HSTS. |
+| 67 | Autoscaling | Missing | Needs items 20 and 22 first, and a budget. |
+| 68 | Read replicas | Missing | No measured need. |
+| 69 | Backoff | Works | Test `background-jobs` |
+| 70 | Object storage | Works | `apps/api/src/file-storage`; a real S3 service was NOT RUN |
+| 71 | Table partitioning | Missing | No table is large enough to need it; would be a migration. |
+| 72 | Backpressure | Partial | Uploads have a limit in progress at once; requests have rate and size limits. |
+| 73 | Graceful shutdown | Works | Tests `api-lifecycle`, `worker-shutdown` |
+| 74 | Error boundaries | Works | `RouteErrorBoundary`: a crash stays on its page |
+| 75 | Dead-letter queue | Works | The `dead` job state, now counted on the admin page |
+| 76 | Uptime alert | Missing | Needs a monitoring service and a phone number. |
+| 77 | Versioned migrations | Works | Test `database-migrations` |
+| 78 | Load test | Missing | No capacity figure exists. |
+
+### 11.4 Part 4: more security, reliability and interface
+
+| # | Item | Status | Where it is, or what is missing |
+|---:|---|---|---|
+| 1 | Web application firewall | Missing | Needs a supplier or an ingress decision. |
+| 2 | DDoS protection | Missing | Rate limits only; a large attack needs protection in front of the server. |
+| 3 | SSRF | Present | No code was found that fetches an address supplied by a user; outside calls go to fixed supplier addresses. |
+| 4 | Encrypt sensitive data | Partial | Backups are encrypted, passwords and tokens are hashed. Database fields are not encrypted by the app. |
+| 5 | mTLS between services | Missing | Services share a private container network on one host. |
+| 6 | Signed URLs | Works | Short-lived file links: test `files` |
+| 7 | Same sign-in error | Works | Test `api-security` |
+| 8 | Sign-in devices | Partial | A person can sign out all other devices, but there is no list to choose from. A list needs a migration. |
+| 9 | Gate in front of admin | Partial | Administrator role on every route; no separate network gate. |
+| 10 | Outgoing traffic control | Partial | Containers are on separate networks; no list of allowed destinations. |
+| 11 | Audit log | Partial | Admin, moderation, sign-in and application changes are stored: test `admin-audit`. Some other events are kept in memory only. |
+| 12 | Several regions | Missing | Needs a budget and item 20 of parts 1–3. |
+| 13 | Limit per customer | Partial | Limits per person or address and per plan; none per organization. |
+| 14 | Cache stampede | Works for shared reads | See item 9 in §11.2 |
+| 15 | Job priority | Missing | Oldest due job first. Would need a migration. |
+| 16 | Event streaming | Missing | The PostgreSQL queue is the approved choice for now. |
+| 17 | Archive old data | Partial | Old records are deleted by rule: test `retention`. Nothing is archived. |
+| 18 | Service discovery | Not applicable | Container names are enough on one host. |
+| 19 | Separate pools | Partial | The API and worker have their own pools; job kinds share one. |
+| 20 | Materialized views | Missing | No slow report was measured; would be a migration. |
+| 21 | Command palette | Works | `CommandPalette.tsx`: browser test `settings-page` |
+| 22 | Onboarding tour | Missing | The dashboard suggests a next step instead. |
+| 23 | Advanced options hidden | Present | Used on a few screens only. |
+| 24 | Autosave | Partial | Job applications save by themselves: browser test `application-draft-autosave`. Other forms warn before leaving. |
+| 25 | Long forms in steps | Missing | Forms are on one page. |
+| 26 | Search filters | Works | Browser test `job-filters` |
+| 27 | Deep links | Works | Browser test `navigation`; links survive sign-in |
+| 28 | Tooltips | Missing | Buttons have visible text or a spoken name. |
+| 29 | Bulk actions | Missing | Each item is handled on its own. |
+| 30 | Local dates and currency | Works | Test `web-format` |
+
+**What needs the owner before it can be built:**
+
+- **A database migration (R3):** two-factor sign-in, a list of signed-in devices, job priority, table partitions, materialized views.
+- **A change to sign-in security (R3):** Argon2id, two-factor sign-in.
+- **An account, a server or money:** staging and its scans, CDN, firewall and DDoS protection, uptime alerts, error tracking, several regions.
+- **An architecture decision:** more than one API process. Redis, load balancing, autoscaling and read replicas all wait for it.
+- **A product or design decision:** dark mode, Hindi, onboarding tour, stepped forms, bulk actions, saved views.
+
+### 11.5 Test results
+
+| Check | Command | Result |
+|---|---|---|
+| Unit, integration and security | `pnpm test` | 2,245 passed, 0 failed |
+| Real PostgreSQL 16 | `pnpm test:pg` with a disposable `TEST_DATABASE_URL` | 165 passed, 0 failed |
+| Browser, including accessibility and performance | `pnpm test:e2e` | 477 tests. 476 passed in the full run; the other was a test that did not wait for the page, and it passed once corrected |
+| Types, build and lint | `pnpm typecheck`, `pnpm build`, `pnpm lint` | Passed |
+| Download budget | `node scripts/check-bundle-size.mjs` | Passed: 109 kB of 120 kB |
+| Deployment files | `bash scripts/check-deploy-compose.sh` | Passed |
+| Container image build and scan | `bash scripts/check-deploy-images.sh` | NOT RUN |
+| Real Stripe, email, virus scanner, staging and production | None in the repository | NOT RUN |
+
+### 11.6 Every function area
+
+"Routes" is the number of API routes that gave at least one success answer during the integration and security tests, out of those the server registers. All 301 did. This shows each route works in at least one case, not in every case.
+
+Run an area's tests with `pnpm exec vitest run <names>` and `pnpm exec playwright test <names>`. All the tests named below passed.
+
+| Area | Routes | API tests | Browser tests |
+|---|---:|---|---|
+| Sign-up, sign-in, password reset, profile, settings | 19/19 | `auth-profile` `password-reset` `session-cookie` `settings` | `auth-profile` `password-reset` `settings-page` `account-security` |
+| Evidence and skills | 25/25 | `evidence-skills` `evidence-visibility` `skill-profile` `skill-decay` | `evidence-skills` `credentials` `skills-graph` |
+| Work history and references | 9/9 | `work-history-graph` `work-history-removal` | `work-history-graph` `work-history-removal` |
+| Jobs, applications, feedback, salaries | 42/42 | `jobs-applications` `application-drafts` `job-templates` `salary-intelligence` | `journey-apply-to-hire` `application-drafts` `offer-to-hire` |
+| Interviews | 13/13 | `technical-interview` | `technical-interview` |
+| Organizations and recruiter tools | 23/23 | `org-roles` `talent-pool-intelligence` `talent-segmentation` | `talent-pool-intelligence` `company-handle` |
+| Learning, challenges, certificates | 23/23 | `lms-courses` `challenges-assessment` `certificate-verification` | `lesson-player` `challenges` `certificate-verification` |
+| Portfolio, resumes, imports, files | 26/26 | `portfolio` `resumes` `imports` `files` | `portfolio-resumes` `resume-edit` `profile-import` |
+| Career goals and paths | 9/9 | `career-goals` `career-trajectory` | `career-goal` `career-trajectory` |
+| Connections, referrals, alumni | 31/31 | `networking` `referral-requests` `warm-introductions` `alumni-networks` | `network-page` `referral-requests` `alumni-networks` |
+| Messages and notifications | 10/10 | `messaging` `notifications` | `messaging` `notifications` |
+| Search | 5/5 | `search` `saved-searches` | `unified-search` `saved-searches-alerts` |
+| AI assistant | 6/6 | `ai-gateway` | `messaging-notifications-ai` |
+| Plans and payments | 9/9 | `billing` `stripe-billing` `plan-enforcement` | `checkout-idempotency` `gamification-billing-admin-search` |
+| Moderation, admin, analytics | 23/23 | `moderation` `admin` `analytics` | `moderation` `analytics` |
+| Reputation, activity, points | 25/25 | `reputation-engine` `activity-contributions` `gamification` | `reputation-engine` `activity-contributions` |
+| Health checks | 3/3 | `api-server` | none |
+
+**Passing here does not mean switched on.** Of the 301 routes, 127 belong to parked features. They are on in tests, but a deployed site answers 404 for them until an administrator turns the feature on. `apps/api/src/parked.ts` lists them, and `parked-features` tests that behaviour.

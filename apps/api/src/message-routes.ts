@@ -26,11 +26,6 @@ import type { CoreOp } from './storage/index.js';
 export interface MessageRouteDeps {
   extractUser(req: FastifyRequest): AuthPayload;
   persist(...ops: CoreOp[]): Promise<void>;
-  dispatchJob(event: {
-    type: string;
-    payload: Record<string, unknown>;
-    enqueuedAt?: string;
-  }): Promise<void>;
   /** The notification to store, or null when the recipient does not want it. */
   notificationFor(params: {
     recipientId: string;
@@ -70,7 +65,6 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
   const {
     extractUser,
     persist,
-    dispatchJob,
     notificationFor,
     mayStartConversation,
     assertAcceptsMessagesFrom,
@@ -141,6 +135,18 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
       });
       if (notice) ops.push({ kind: 'notification', value: notice });
     }
+    ops.push({
+      kind: 'queueJob',
+      value: {
+        kind: 'messaging.message.sent',
+        payload: {
+          threadId: thread.id,
+          messageId: message.id,
+          senderId: sender.id,
+          recipientIds,
+        },
+      },
+    });
     return ops;
   };
 
@@ -273,19 +279,6 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
     }
     if (ops.length > 0) await persist(...ops);
 
-    if (initialMessage) {
-      await dispatchJob({
-        type: 'messaging.message.sent',
-        payload: {
-          threadId: thread.id,
-          messageId: initialMessage.id,
-          senderId: profile.id,
-          recipientIds: [recipientProfile.id],
-        },
-        enqueuedAt: initialMessage.createdAt,
-      });
-    }
-
     return reply.status(existing ? 200 : 201).send({
       thread: threadsById.get(thread.id) ?? thread,
       participants: (threadParticipantsByThreadId.get(thread.id) || []).map(participantView),
@@ -395,17 +388,6 @@ export function registerMessageRoutes(app: FastifyInstance, deps: MessageRouteDe
         },
         ...messageOps(thread, profile, message, recipientIds)
       );
-
-      await dispatchJob({
-        type: 'messaging.message.sent',
-        payload: {
-          threadId: thread.id,
-          messageId: message.id,
-          senderId: profile.id,
-          recipientIds,
-        },
-        enqueuedAt: message.createdAt,
-      });
 
       return reply.status(201).send({ message });
     }

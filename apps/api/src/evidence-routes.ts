@@ -34,11 +34,6 @@ export interface EvidenceRouteDeps {
   /** Null when the request has no valid session, instead of a 401. */
   maybeExtractUser(req: FastifyRequest): AuthPayload | null;
   persist(...ops: CoreOp[]): Promise<void>;
-  dispatchJob(event: {
-    type: string;
-    payload: Record<string, unknown>;
-    enqueuedAt?: string;
-  }): Promise<void>;
   auditLogs: { push(entry: unknown): void };
   viewerIsConnected(viewerId: string | undefined, profile: { userId: string }): boolean;
   hasHiringMembership(userId: string | undefined): boolean;
@@ -61,7 +56,6 @@ export function registerEvidenceRoutes(app: FastifyInstance, deps: EvidenceRoute
     extractUser,
     maybeExtractUser,
     persist,
-    dispatchJob,
     auditLogs,
     viewerIsConnected,
     hasHiringMembership,
@@ -244,17 +238,20 @@ export function registerEvidenceRoutes(app: FastifyInstance, deps: EvidenceRoute
         relationship
       );
 
-      await persist({ kind: 'evidence', value: updated, base: evidence });
-
-      await dispatchJob({
-        type: 'evidence.propagate',
-        payload: {
-          evidenceId: updated.id,
-          status: updated.status,
-          level: updated.verificationLevel,
-        },
-        enqueuedAt: new Date().toISOString(),
-      });
+      await persist(
+        { kind: 'evidence', value: updated, base: evidence },
+        {
+          kind: 'queueJob',
+          value: {
+            kind: 'evidence.propagate',
+            payload: {
+              evidenceId: updated.id,
+              status: updated.status,
+              level: updated.verificationLevel,
+            },
+          },
+        }
+      );
 
       auditLogs.push({
         event: 'evidence.verified',
@@ -289,13 +286,16 @@ export function registerEvidenceRoutes(app: FastifyInstance, deps: EvidenceRoute
         evidenceRelationship(evidence, session.userId)
       );
 
-      await persist({ kind: 'evidence', value: updated, base: evidence });
-
-      await dispatchJob({
-        type: 'evidence.propagate',
-        payload: { evidenceId: updated.id, status: updated.status },
-        enqueuedAt: new Date().toISOString(),
-      });
+      await persist(
+        { kind: 'evidence', value: updated, base: evidence },
+        {
+          kind: 'queueJob',
+          value: {
+            kind: 'evidence.propagate',
+            payload: { evidenceId: updated.id, status: updated.status },
+          },
+        }
+      );
 
       auditLogs.push({
         event: 'evidence.disputed',
@@ -330,13 +330,16 @@ export function registerEvidenceRoutes(app: FastifyInstance, deps: EvidenceRoute
         profilesById.get(evidence.subjectId)?.userId
       );
 
-      await persist({ kind: 'evidence', value: updated, base: evidence });
-
-      await dispatchJob({
-        type: 'evidence.propagate',
-        payload: { evidenceId: updated.id, status: updated.status },
-        enqueuedAt: new Date().toISOString(),
-      });
+      await persist(
+        { kind: 'evidence', value: updated, base: evidence },
+        {
+          kind: 'queueJob',
+          value: {
+            kind: 'evidence.propagate',
+            payload: { evidenceId: updated.id, status: updated.status },
+          },
+        }
+      );
 
       auditLogs.push({
         event: 'evidence.revoked',

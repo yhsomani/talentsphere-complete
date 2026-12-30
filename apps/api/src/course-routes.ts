@@ -568,17 +568,20 @@ export function registerCourseRoutes(app: FastifyInstance, deps: CourseRouteDeps
           nowIso: now,
         });
 
-        await persist({ kind: 'evidence', value: evidence });
-
-        await dispatchJob({
-          type: 'evidence.propagate',
-          payload: {
-            evidenceId: evidence.id,
-            status: evidence.status,
-            level: evidence.verificationLevel,
-          },
-          enqueuedAt: now,
-        });
+        await persist(
+          { kind: 'evidence', value: evidence },
+          {
+            kind: 'queueJob',
+            value: {
+              kind: 'evidence.propagate',
+              payload: {
+                evidenceId: evidence.id,
+                status: evidence.status,
+                level: evidence.verificationLevel,
+              },
+            },
+          }
+        );
 
         // Mint zero-PII certificate (BR-150)
         certificate = mintCourseCertificate(enrollment.id, profile.id, course, evidence.id);
@@ -802,12 +805,16 @@ export function registerCourseRoutes(app: FastifyInstance, deps: CourseRouteDeps
           revoked.revocationReason ?? input.reason,
           session.userId
         );
-        await persist({ kind: 'evidence', value: withdrawn, base: linked });
-        await dispatchJob({
-          type: 'evidence.propagate',
-          payload: { evidenceId: withdrawn.id, status: withdrawn.status },
-          enqueuedAt: new Date().toISOString(),
-        });
+        await persist(
+          { kind: 'evidence', value: withdrawn, base: linked },
+          {
+            kind: 'queueJob',
+            value: {
+              kind: 'evidence.propagate',
+              payload: { evidenceId: withdrawn.id, status: withdrawn.status },
+            },
+          }
+        );
       }
 
       auditLogs.push({

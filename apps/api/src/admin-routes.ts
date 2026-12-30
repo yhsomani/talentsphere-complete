@@ -20,6 +20,7 @@ import {
   type AuthPayload,
   type Role,
   type SystemDiagnostics,
+  QUEUE_DELAY_LIMIT_SECONDS,
 } from '@talentsphere/domain';
 import {
   AdminListUsersQuerySchema,
@@ -388,7 +389,10 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
     // Database reachability alone cannot prove the queue is processed.
     // The worker writes its heartbeat only from its actual claim loop.
     const worker = await storage.workerHeartbeat();
-    const queueOperational = storage.mode === 'pg' && dbHealth.ok && worker.alive;
+    // A live worker can still be stuck or too slow, so the wait counts as well.
+    const queueDelay = await storage.jobs.delay();
+    const keepingUp = queueDelay.oldestWaitingSeconds <= QUEUE_DELAY_LIMIT_SECONDS;
+    const queueOperational = storage.mode === 'pg' && dbHealth.ok && worker.alive && keepingUp;
 
     const inMaintenance = await systemInMaintenance();
     const status = computeSystemHealth({
@@ -406,6 +410,8 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AdminRouteDeps):
       // Phase 1 (users → pg): switch to a COUNT query when users leave the Map.
       registeredUsersCount: usersById.size,
       activeJobsCount: await storage.jobs.countActive(),
+      oldestWaitingJobSeconds: queueDelay.oldestWaitingSeconds,
+      deadJobsCount: queueDelay.deadJobs,
       evaluatedAt: new Date().toISOString(),
     };
 
