@@ -827,3 +827,410 @@ Every external claim added to the [BRD](BRD.md) or this document carries:
 
 Vendor marketing, search snippets, secondary summaries and community posts may be leads, never the
 only evidence for a business, legal or security claim that matters.
+
+## 14. Platform profiles
+
+Fourteen platforms, each on the same twelve points. Researched on 30 December 2026.
+
+**Limits.** No source page could be opened. Every `[F]` and `[F*]` mark here rests on a search-result summary, so check the page before repeating a claim outside this repository. Top navigation marked `[A]` is unconfirmed. Complaints are small, self-selected samples and are allegations, not findings. "Not found" means not seen in search, not proven absent. Marks follow [section 1](#how-statements-are-marked); the source numbers begin with `P` and are listed at the end of this section.
+
+**Across the fourteen** `[O]`**:** none that was checked keeps learning, tested skill and hiring outcomes in one record. Repeated complaints are silence after applying, stale or fake listings, billing after trials and weak ways to contest a decision.
+
+### 14.1 LinkedIn
+
+| Point | Finding |
+|---|---|
+| Core proposition | A professional network that connects professionals to make them more productive and successful. [F P100] |
+| Audiences | Members (the company states over 1 billion, 200+ countries). [F P100] Recruiters, marketers and sellers are the paying groups. [F P102] |
+| Major features | Profiles, verification, jobs, Recruiter with an AI Hiring Assistant, Premium, Learning. [F P103, P104, P105] |
+| Main user journey | Build profile, connect, find a job, apply; recruiter sources, screens and contacts. [O] Hiring Assistant automates sourcing, screening and outreach. [F P105] |
+| Information architecture | Home, My Network, Jobs, Messaging, Notifications, Me, For Business, Learning. [A] |
+| Strengths | Scale and identity: more than 115 million members verified. [F P104] Integrated hiring AI; agentic hiring products passed a $450M annual run rate. [F P106] |
+| Weaknesses | Job verification badges confirm limited facts and were described as a pilot (the page looks old). [F P103] Older Skill Assessments are no longer available. [F P107] |
+| Reported user frustrations | 62% of professionals report seeing a suspected fraudulent job (LinkedIn's own survey, via Help Net Security). [F* P108] Some users report restrictions without explanation or useful appeal (WSB-TV; Sikayetvar posters). [F* P109, P110] |
+| Business model | Talent Solutions, Marketing Solutions, Premium and Sales Solutions, reported as one revenue line. [F P102] FY26 revenue $19.8B, up 12%. [F P101] |
+| Trust and safety | Says 98.7% of detected spam and scams is removed by automated defences before members see it. [F P111] Identity and workplace verification. [F P104] |
+| Missing capabilities | No current first-party skill test found; skills are linked to credentials, jobs, projects or education. [F P107] Assessed, expiring skill evidence tied to hiring outcomes: not found. [O] |
+| Opportunity | Show employers evidence-backed skills with method and date, not self-tags, and give applicants a status and reason. [O] |
+
+### 14.2 Naukri.com
+
+| Point | Finding |
+|---|---|
+| Core proposition | Indian job portal where seekers search and apply free and recruiters pay for reach and candidates. [F P112, P113] |
+| Audiences | Job seekers and recruiters in India [F P113]; Gulf (NaukriGulf) and niche boards iimjobs and Hirist sit in the same group. [F P114] |
+| Major features | Search and filters, alerts, application status, recruiter-view insights, resume database (Resdex), paid Naukri 360. [F P113, P115, P116] AmbitionBox supplies company reviews and salaries. [F P112] |
+| Main user journey | Create profile, search, apply, track status, check who viewed the profile. [F P113] Recruiters post jobs or search Resdex. [F P115] |
+| Information architecture | Jobs, Companies, Services, plus recruiter login and employer area. [A] |
+| Strengths | Large profitable recruitment business: FY26 standalone recruitment revenue Rs 2,256 crore (+14%), 57% operating margin. [F P114] |
+| Weaknesses | Paid seeker products reach only about 2.6-2.7% of monthly active users. [F P117] Revenue depends on hiring cycles, especially tech. [O] |
+| Reported user frustrations | Paid FastForward buyers report refund trouble and promised calls not arriving (ConsumerComplaints.in, Voxya posters). [F* P118, P119] Trustpilot reviewers report scam calls after paying and suspect data sharing (unproven). [F* P120] |
+| Business model | Recruiter subscriptions, job postings and database access; seeker services billed Rs 176 crore in FY26 (+19%). [F P114, P115] |
+| Trust and safety | KYC needed to activate new recruiter subscriptions; OTP login (FAQ may be dated). [F P121] Warns that genuine recruiters do not charge for interviews or offers. [F P113] |
+| Missing capabilities | Integrated learning and employer-trusted skill proof: not found in our searches (DoSelect is in the group, integration not confirmed). [O] |
+| Opportunity | Verified skills that replace paid visibility boosts, with a clear rule that payment never changes ranking by fit. [O] |
+
+### 14.3 Indeed
+
+| Point | Finding |
+|---|---|
+| Core proposition | A very large job search and hiring marketplace; calls itself the top job site by Comscore visits (March 2026). [F P122] |
+| Audiences | Job seekers and employers; states 665M job seeker profiles, 3.5M+ employers, 60+ countries. [F P122] |
+| Major features | Search, resumes, company reviews, salaries, sponsored jobs, resume search, Career Scout and Talent Scout AI agents. [F P123, P124, P125] |
+| Main user journey | Search, check company and pay, apply; Career Scout helps explore, tailor resumes and practise interviews. [F P124, P125] |
+| Information architecture | Home, Company reviews, Salary guide, Messages, Profile, Employers/Post Job. [A] |
+| Strengths | Reach, and free posting (up to three jobs a month, 30 days each) lowers the employer entry barrier. [F P123] |
+| Weaknesses | Free posts sink as newer jobs appear; no fixed public price list. [F P123] No seeker skill verification found. [O] |
+| Reported user frustrations | ConsumerAffairs and Trustpilot reviewers (2026) report ghost listings, no replies, and employers report high charges with poor applicants. [F* P126, P127] |
+| Business model | Pay-per-click or per-started-application sponsorship, Premium tiers, resume search subscriptions. [F P123] |
+| Trust and safety | Automated and human review and job reporting [F P128]; says it does not allow ghost jobs. [F P129] |
+| Missing capabilities | Learning paths and tested skills tied to applications: not found. [O] Company-page Interviews tab was slated for removal on 10 Aug 2026. [F P130] |
+| Opportunity | Require employer response and pay, and let tested skills cut through application volume. [O] |
+
+Context: Recruit Holdings announced about 1,300 layoffs across Indeed and Glassdoor in July 2025. [F* P131]
+
+
+### 14.4 Wellfound
+
+| Point | Finding |
+|---|---|
+| Core proposition | Startup-focused jobs and recruiting marketplace, formerly AngelList Talent. [F P132] |
+| Audiences | Startup and tech candidates; states 27,000+ hiring companies and 10M+ opted-in candidates. [F P132] |
+| Major features | Free profile and one-click apply, salary/equity filters, Reach (AI sourcing), Autopilot (managed recruiting). [F P133] |
+| Main user journey | Build profile, set pay/remote/role expectations, apply or be discovered. [F P133, P134] |
+| Information architecture | For Job Seekers (jobs, remote, featured) and For Recruiters (Reach, Autopilot); exact menu not confirmed. [A] |
+| Strengths | Pay and equity shown early [F P133]; job posting is free for employers. [F* P135] |
+| Weaknesses | Its own blog sample: 62% of 10,224 company-posted listings had salary, so transparency is partial. [F P136] Narrow startup niche. [O] |
+| Reported user frustrations | Reviewers report no response, and listings that vanish or look inactive (SourceForge, Capterra, Trustpilot, FlashFire blog). [F* P137, P138, P139] Samples are small; Trustpilot TrustScore 4.2 from 141 reviews. [F* P138] |
+| Business model | Free jobs; Reach about $135 per seat per month; Autopilot $500 per role per month plus 10% on hire (Yespress; other listings show $250/user). [F* P135, P140] |
+| Trust and safety | Says on Trustpilot it takes precautions against fake listings. [F P138] A public trust and safety policy: not found. [O] |
+| Missing capabilities | Learning and skill verification: not found. [O] |
+| Opportunity | Give startups short, job-specific verified work samples and give every applicant a visible outcome. [O] |
+
+### 14.5 Glassdoor
+
+| Point | Finding |
+|---|---|
+| Core proposition | Anonymous employee insight on companies, pay and interviews, plus jobs. [F P141] |
+| Audiences | Job seekers, employees, employers. [F P141, P142] |
+| Major features | Reviews, salaries, interviews, jobs, Community and company Bowls, employer branding. [F P141, P142, P143] |
+| Main user journey | Research company, contribute to unlock full access for 12 months, apply or discuss; jobs and Community need no contribution. [F P141] |
+| Information architecture | Community, Jobs, Companies, Salaries, For Employers. [A] |
+| Strengths | Give-to-get supplies content [F P141]; two-step moderation (automated, sometimes human) and no paid reviews. [F P144] |
+| Weaknesses | Now merged into Indeed, under Indeed terms and account login (one press report; date 1 July 2026). [F* P145] Self-reported data is hard to verify. [O] |
+| Reported user frustrations | Users said real names were added to profiles without consent (TechCrunch); Blind posters allege negative posts disappear (unverified). [F* P146, P147] |
+| Business model | Employer branding and job advertising sold with Indeed. [F P143] Revenue split: not found. |
+| Trust and safety | One review per employer per year per type, recency limits, no identifying details [F P144]; courts have ordered some reviewer identities disclosed (Zuru case). [F* P148] |
+| Missing capabilities | Verified employment behind each review and any link to learning or skills: not confirmed. [O] |
+| Opportunity | Verify employment privately and publish only aggregates with minimum group sizes, so trust does not cost anonymity. [O] |
+
+### 14.6 Internshala
+
+| Point | Finding |
+|---|---|
+| Core proposition | India-focused platform for internships, entry-level jobs and paid online training [F P200][F P201]. |
+| Audiences | Students, freshers and early-career people, employers, and colleges [F P201][F P202][F P206]. |
+| Major features | Internship and job listings with search alerts, certification courses, placement-guarantee courses, employer screening questions, bulk college registration [F P201][F P206][F* P207]. |
+| Main user journey | Register, search, apply free; optionally buy a course, including ones with conditional job or refund promises [F P201][F P203]. Refund conditions include on-time completion and at least 10 relevant applications a week [F P203]. |
+| Information architecture | Internships, Jobs (by location, category, company), Certification Courses, Placement Courses [F P201]. |
+| Strengths | Free applications and large India early-career supply (company claims 120K+ opportunities and courses) [F P201]. Says it authenticates employers and reviews postings [F P204]. |
+| Weaknesses | Heavy reliance on training revenue (about 65% in 2022) creates a seller/marketplace tension [F* P209][O]. FY25 revenue about ₹44.1 crore with a reported loss [F* P210]. |
+| Reported user frustrations | Trustpilot reviewers report refused refunds on placement-guarantee courses [F* P211]. Consumer Complaints users report fake offers with no action taken; all unverified [F* P212]. |
+| Business model | Paid employer listings (one free a month; reported about ₹5,000 per listing) and paid trainings [F P205][F* P209]. upGrad bought a 90% stake by stock swap in 2026 [F* P210]. |
+| Trust and safety | Employer verification and posting review; asks candidates to report any request for deposit or fee [F P204]. |
+| Missing capabilities | Portable, independently verified skill evidence and a college placement-cell product were not found in search [O]. |
+| Opportunity | Attach verified skill evidence to applications and keep course sales from affecting fit or visibility [O]. |
+
+### 14.7 Handshake
+
+| Point | Finding |
+|---|---|
+| Core proposition | Career network linking students and alumni, universities and employers, now also selling expert AI-training work (Handshake AI) [F P215][F* P221]. |
+| Audiences | Students, alumni, career centres, employers, and paid AI "fellows" [F P215][F P214]. A company release reportedly claims 30M+ job seekers, 1M+ employers, 1,600 institutions [F* P220]. |
+| Major features | Job search, events and career fairs, feed, messaging, advisor appointments, employer validation [F* P216][F P217]. |
+| Main user journey | Sign in through a school-linked account, browse Explore and Jobs, apply, attend events, message employers [F* P216][A]. |
+| Information architecture | Explore, Feed, Jobs, Events, Inbox, Career Center; labels vary by school [F* P216]. |
+| Strengths | University distribution and institution-level control over employers [F* P216][O]. Manual validation of new employers with Persona identity checks [F P217][F P218]. |
+| Weaknesses | Student value depends on employers responding [O]. The AI-work line adds contractor pay and policy risk to the brand [F* P221][O]. |
+| Reported user frustrations | Student columnists report silence or form rejections [F* P222][F* P223]. Trustpilot reviewers report hard-to-cancel employer subscriptions and slow action on fraud [F* P224]; Business Insider (syndicated) reported contractors claiming about $64,000 unpaid [F* P221]. |
+| Business model | Employer paid tiers (top tier "contact for pricing") and institution contracts, plus AI data labelling, which trackers describe as the main growth driver [F* P225][F* P226]. Fellows are 1099 contractors at a stated $30 to $125 an hour [F P214]. |
+| Trust and safety | Persona verification, manual Trust and Safety review, ongoing monitoring, scam guidance and reporting; the older Trust Score was removed as unreliable [F P217][F P218][F P219]. |
+| Missing capabilities | No integrated skill assessment or evidence layer and no published employer response duty found [O]. |
+| Opportunity | Keep the campus channel, but add explained fit, verified evidence and a required answer to every applicant [O]. |
+
+### 14.8 HackerRank
+
+| Point | Finding |
+|---|---|
+| Core proposition | Coding and skills assessment for tech hiring and upskilling, with a free developer side [F P230][F P233]. |
+| Audiences | Recruiters and engineering teams, developers and students, internal L&D [F P230][F P233]. |
+| Major features | Screen, Interview, Engage, SkillUp, Chakra (AI pre-screen interviews); free skill certifications [F P230][F P233]. |
+| Main user journey | Developer: practise, certify, apply. Candidate: get an employer test link, take a proctored test, wait for the employer [F P233][F P232][A]. |
+| Information architecture | Business products as above [F P230]; developer areas such as Prepare, Certify, Compete and Jobs [A]. |
+| Strengths | Broad product line and known developer brand [F P230][O]. Free certificates that are highlighted to employers on HackerRank Jobs [F P233]. |
+| Weaknesses | Certificates are single-skill short tests [F P233]; weak proof of job performance [O]. |
+| Reported user frustrations | Blind users report auto-rejection or ghosting, including after passing visible test cases [F* P235][F* P236]. No Reddit or independent press evidence found. |
+| Business model | Employer subscriptions: Starter $199/month or $1,990/year; Pro $449/month or $4,490/year; extra attempts $20 (from HackerRank's blog, not the live pricing page) [F P234]. |
+| Trust and safety | Secure Mode (full screen, copy/paste block, tab alerts), Proctor Mode (webcam analysis), AI plagiarism detection [F P231][F P232]. The claimed 93% accuracy is the vendor's own and unverified [F P237]. |
+| Missing capabilities | No published false-positive rate, candidate appeal route or recording retention period found [O]. |
+| Opportunity | Candidate-owned results, visible reasons, appeal of integrity flags, and a link to learning on failed skills [O]. |
+
+### 14.9 CodeSignal
+
+| Point | Finding |
+|---|---|
+| Core proposition | "Skills intelligence" platform for assessing, interviewing and training, increasingly AI-driven [F P240]. |
+| Audiences | Hiring teams, AI companies, higher education, organisations upskilling staff, individual learners [F P240][F P241]. |
+| Major features | Assessments, AI Interviewer and phone screens, Live Tech Interviews, Learn with Cosmo tutor, AI-assisted coding tests [F P240][F P242]. |
+| Main user journey | Candidate takes a proctored assessment; an eligible verified score may be shared, with retakes limited by cooldowns [F* P245]. Learners use course paths with AI feedback [F P240]. |
+| Information architecture | Exact menu not found; product groups are Assessments, Interviews, Learn, Skills and Work Intelligence [F P240]. |
+| Strengths | Assessments described as expert-written and validated by I-O psychologists (company claim) [F P240]. Learning and assessment under one vendor [O]. |
+| Weaknesses | Employer-controlled invitations and cooldowns limit candidate agency [F* P245][O]. Proctored tests need a laptop or desktop [F* P244]. |
+| Reported user frustrations | Blind users report long or account-wide cooldowns [F* P246]. Trustpilot and AWS Marketplace reviewers report technical faults and dislike of the format; some reviews are positive [F* P247][F* P248]. |
+| Business model | Build $79/month annual ($99 monthly); Grow $479/month annual with 420 credits ($599 monthly); $20 per extra credit; Enterprise custom [F P241]. Learn Cosmo+ $24.99/month [F* P244]. |
+| Trust and safety | AI proctoring, ID verification, Suspicion Score for human review; company says proctoring does not change the score [F P241][F P243]. |
+| Missing capabilities | No job marketplace found, and no candidate-facing appeal process found [O]. |
+| Opportunity | Connect a reusable, candidate-consented score to real openings and to targeted learning [O]. |
+
+### 14.10 LeetCode
+
+| Point | Finding |
+|---|---|
+| Core proposition | Coding-interview practice with problems, contests and community [F P250]. |
+| Audiences | Job-seeking developers and students; some employer services (contest sponsorship, online assessments) [F P250][F* P255]. |
+| Major features | Problems, study plans (LeetCode 75, Top Interview 150), weekly and biweekly contests, Discuss, mock assessments, AI helper Ask Leet [F P250][F P251][F* P256]. |
+| Main user journey | Pick a study plan or problem, submit, join contests, buy Premium for company-tagged questions before interviews [F P250][F P251][F P252]. |
+| Information architecture | Problems, Contest, Discuss, Interview, Online Interview Assessment, Store, Premium, Library, Explore, Study Plan (labels change over time) [F P251]. |
+| Strengths | Large free practice habit and community [F P250][O]. Low-friction Premium upsell tied to interview timing [O]. |
+| Weaknesses | Practice activity is not verified job skill [O]. AI tools make its question style easier to game [F* P257]. |
+| Reported user frustrations | Forum users allege contest cheating [F* P258]. BBB reviewers report unexpected auto-renewal charges and Trustpilot reviewers slow or absent support; some report refunds [F* P259][F* P260]. |
+| Business model | Freemium Premium; search shows $39/month and $299/year on the subscribe page but a $159 annual price in a promo post, so current price is unconfirmed [F P252][F P253]. Refunds generally not granted, case by case [F P254]. |
+| Trust and safety | Plagiarism detection with manual review, bans without warning, user reporting of violations [F P261]. |
+| Missing capabilities | No identity-verified, employer-grade credential for individuals or connected hiring pipeline found [O]. |
+| Opportunity | Treat practice as learning signal only, and issue labelled evidence from controlled, job-like tasks [O]. |
+
+### 14.11 Udemy
+
+| Point | Finding |
+|---|---|
+| Core proposition | Open marketplace of video courses from independent instructors, plus a curated subscription subset [F P304]. Part of Coursera since 11 May 2026 [F P302]. |
+| Audiences | Individual learners, instructors, and employers through Udemy Business [F P310, P311]. |
+| Major features | Courses, coding exercises, labs, certification practice tests, AI role play [F* P305, P306]; Business learning paths, limited to the Pro tier [F P311]. |
+| Main user journey | Search or Explore by topic, buy a course or subscribe, watch and practise, get a completion certificate [O]. Personal Plan progress and certificate access via the course is lost on cancellation [F P307]. |
+| Information architecture | Explore (category menu), Udemy Business, Teach on Udemy, Learning paths (Business only) [F P310, P311]. Full current consumer menu not found. |
+| Strengths | Very broad catalogue (about 250,000 courses) with a curated plan of roughly 26,000 to 28,000 [F* P305]; hands-on practice features [F* P305, P306]. |
+| Weaknesses | Open supply gives uneven quality and currency [O]. A completion certificate shows participation, not tested skill [O]. |
+| Reported user frustrations | Trustpilot reviewers report refunds refused after little viewing, credit instead of cash, outdated or misdescribed courses, and no human support [F* P308]. Class Central reports instructor discontent over pay cuts [F* P312]. |
+| Business model | Course sales, subscription, enterprise; organic-sale share reported as 37% and instructor-referred as 97% [F* P313]. Instructor share of subscription revenue reported cut from 25% to 15% by 2026 [F* P312, P313]; ads on free courses from July 2025 [F* P312]. |
+| Trust and safety | Instructor identity verification before publishing [F P314]; course quality review and re-review, abuse reports reviewed by Trust and Safety [F P315, P316]; anti-piracy vendor monitoring [F P317]. |
+| Missing capabilities | No verified-skill credential or job matching found [O]. |
+| Opportunity | Turn course practice into labelled, checkable evidence that employers can inspect, without implying that watching equals competence [O]. |
+
+### 14.12 Coursera
+
+| Point | Finding |
+|---|---|
+| Core proposition | Courses and credentials from universities and industry partners, up to degrees [F P301, P320]. Now owns Udemy; the company claims 290M learners, 18,000 enterprise customers, 95,000 creators [F P302]. |
+| Audiences | Individuals, enterprises, governments, campuses, and content partners [F P320, P321]. |
+| Major features | Coursera Plus (10,000+ programs, with exclusions) [F P322]; AI tutor Coach [F P323]; academic integrity tools including plagiarism checks, AI grading and an AI viva [F P325]. |
+| Main user journey | Browse catalogue, audit or start a trial, subscribe or enrol, complete graded work, share a verifiable certificate [F P324; F* P327]. |
+| Information architecture | Catalog, Coursera Plus, Professional Certificates, Degrees, For Enterprise, For Government, For Campus, Become a Partner, About, Careers [F P320]. |
+| Strengths | Recognised issuers and a ladder from short course to degree [O]; public certificate verification URLs [F P324]. |
+| Weaknesses | Peer grading has had long-running cheating, delay and consistency problems [F* P328]. Audit excludes quizzes and peer-graded work [F* P327]. |
+| Reported user frustrations | Trustpilot reviewers report charges after trial or cancellation, refused refunds, missing or locked certificates, and bot-led support [F* P329]. A class action alleges unlawful auto-renewal in California; status not found [F* P330]. |
+| Business model | Subscriptions (Plus listed at $239 a year on a 2026 promo page) [F P322], per-program fees, degrees, enterprise and government contracts [F P301, P321]. Public company (NYSE: COUR) [F P302]. |
+| Trust and safety | Identity-verified certificates (2014 post; current process not confirmed) [F P326]; verification links [F P324]; integrity tooling for universities [F P325]. |
+| Missing capabilities | Nothing found showing employer hiring workflow inside the product, or employer acceptance data for its certificates [O]. |
+| Opportunity | Link each credential to the assessed work behind it and to named employer requirements, with integrity level stated [O]. |
+
+### 14.13 edX
+
+| Point | Finding |
+|---|---|
+| Core proposition | University-linked courses and programs, from free audit to degrees [F P340, P341]. Owned by 2U, reported to have emerged from bankruptcy in 2024 [F* P348]. |
+| Audiences | Individual learners, career changers, businesses, and university partners [F P340; F* P345]. |
+| Major features | Verified certificates, MicroMasters (some carry credit), executive education, degrees, boot camps [F P341, P342, P343]. |
+| Main user journey | Find a course, audit, pay for the verified track with ID check, earn a certificate, optionally stack towards a program or credit [F P341, P344]. |
+| Information architecture | Homepage groups Executive Education, Professional Certificates, Online Degrees, plus subject "learn" pages (snapshot may be old) [F P340]. Current top menu not found. |
+| Strengths | University brands and stackable, checkable credentials with unique IDs [F P341, P342]. |
+| Weaknesses | Graded work and certificates sit behind payment [F* P346]. Some courses are dated [F* P347]. |
+| Reported user frustrations | Trustpilot reviewers report a poor free experience, paid certificates not appearing, unanswered support, and a decade-old course with broken links [F* P347]. |
+| Business model | Paid certificates, programs, degrees, boot camps, business plans [F P342, P343]. Third-party business prices conflict, so none quoted [F* P345]. |
+| Trust and safety | Honor code and photo ID check for verified certificates [F P341, P344 (2017 page)]. |
+| Missing capabilities | Job matching and employer-side hiring tools not found [O]. |
+| Opportunity | Carry university assessment results into a candidate-owned, consented skills record that hiring can read [O]. |
+
+### 14.14 Skillshare
+
+| Point | Finding |
+|---|---|
+| Core proposition | Membership library of mostly creative and practical classes by independent teachers [A]; adds live and 1-on-1 sessions and digital products [F P360]. |
+| Audiences | Hobbyists and creative freelancers [A]; teachers; teams [F P360, P363]. |
+| Major features | On-demand classes, 100+ learning paths, projects, reviews, team analytics [F P360, P361, P364]. |
+| Main user journey | Start a trial, pick a class or path, watch, post a project, review [O; review prompt at half the lessons, F P366]. |
+| Information architecture | Search covers Classes, Learning Paths and 1-on-1s; For Teams and Pricing pages [F P360, P362]. Full top menu not found. |
+| Strengths | Short, project-oriented creative learning under one fee [O]. |
+| Weaknesses | No accredited or assessed credential found [O]. Teacher pay is a pooled share with no published rate [F P367]. |
+| Reported user frustrations | Trustpilot reviewers and a Kimola summary report unexpected annual charges after trials and refused refunds [F* P369, P370]. |
+| Business model | Membership (team seat listed at $159 a year) [F P360]; teachers paid from a monthly fund [F P367]. From 16 July 2026 royalties need 50 followers and watch-time thresholds (400 minutes with a recent quality class, else 650) [F P368]. |
+| Trust and safety | Moderation of new classes, content guidelines, report button, review disputes, removal of weak older classes [F P363, P365, P366, P371, P372]. |
+| Missing capabilities | Skills assessment, verification and hiring link not found [O]. |
+| Opportunity | Treat class projects as portfolio evidence with optional expert review for freelance and creative roles [O]. |
+
+### 14.15 Profile sources
+
+All accessed by search on 30 December 2026.
+
+| ID | URL | What it is |
+| --- | --- | --- |
+| P100 | https://about.linkedin.com/ | LinkedIn About (cached figures vary; page may be years old) |
+| P101 | https://news.linkedin.com/2026/q4-earnings-and-business-highlights | LinkedIn FY26 Q4 highlights |
+| P102 | https://www.microsoft.com/en-us/Investor/earnings/FY-2026-Q4/metrics | Microsoft investor metrics |
+| P103 | https://www.linkedin.com/help/linkedin/answer/a1492056 | Help: job verification badge |
+| P104 | https://news.linkedin.com/2026/linkedin-launches-new-verification-features-to-build-professional-trust | Verification announcement |
+| P105 | https://business.linkedin.com/hire/hiring-assistant | Hiring Assistant page |
+| P106 | https://news.linkedin.com/2026/Q3-Earnings-Highlights | LinkedIn Q3 highlights |
+| P107 | https://www.linkedin.com/help/linkedin/answer/a507663 | Help: Skill Assessments |
+| P108 | https://www.helpnetsecurity.com/2026/05/06/linkedin-job-scams-hit-hard/ | Press on job scams |
+| P109 | https://www.wsbtv.com/news/local/gwinnett-county/man-relied-linkedin-find-work-it-shut-down-his-account-without-warning-or-explanation/NAQH54Z4JNDPHHEWKWZFZXK36U/ | Local TV report |
+| P110 | https://www.sikayetvar.com/en/linkedin-us/linkedin-permanently-restricted-my-15-year-old-account | User complaint |
+| P111 | https://news.linkedin.com/2026/LinkedIn-Job-Search-Safety-Pulse | LinkedIn safety report |
+| P112 | https://www.naukri.com/ | Naukri home |
+| P113 | https://company.naukri.com/landing-page/naukri_faq/new/job_seeker/apply.html | Naukri seeker FAQ (and sibling FAQs) |
+| P114 | https://www.infoedge.in/pdfs/financial_pdfs/f_Earnings/investor-concall-transcript-28May2026.pdf | Info Edge Q4 FY26 call transcript |
+| P115 | https://www.naukri.com/recruit/buy-resume-database-access-packages | Recruiter packages |
+| P116 | https://resume.naukri.com/subscription-product?fftid=101025 | Naukri 360 Pro page |
+| P117 | https://www.infoedge.in/announcements/IEIL_Transcript_Oct2026.pdf | Info Edge transcript |
+| P118 | https://www.consumercomplaints.in/complaints/naukri-fastforward-paid-services-c792989.html | User complaints |
+| P119 | https://voxya.com/consumer-complaints/want-refund-from-naukri-com/118173 | User complaint (2021) |
+| P120 | https://www.trustpilot.com/review/naukri.com | User reviews |
+| P121 | https://recruiterfaq.naukri.com/author/vridhi/ | Naukri recruiter FAQ |
+| P122 | https://uk.indeed.com/about | Indeed About |
+| P123 | https://www.indeed.com/hire/resources/howtohub/how-pricing-works-on-indeed | Indeed pricing |
+| P124 | https://www.indeed.com/help/job-seekers/articles/33940519874317-what-is-indeed-career-scout?hl=en&co=US | Career Scout help |
+| P125 | https://www.indeed.com/news/releases/indeed-introduces-new-suite-of-hiring-products-career-scout-talent-scout-premium-sponsored-jobs-and-indeed-connect | Product release (2025) |
+| P126 | https://www.consumeraffairs.com/employment/indeed.html | User reviews |
+| P127 | https://trustpilot.com/review/www.indeed.com?page=2 | User reviews |
+| P128 | https://in.indeed.com/help/employers/articles/fraudulent-job-policy | Fraudulent job policy |
+| P129 | https://www.indeed.com/news/releases/ghost-jobs-explained | Indeed on ghost jobs |
+| P130 | https://support.indeed.com/hc/en-us/articles/27110153886093-What-s-New-on-Indeed | Indeed change notes (URL inferred as the source of the tab notice) |
+| P131 | https://www.cbsnews.com/amp/news/indeed-glassdoor-layoffs-ai-job-search | Press on layoffs |
+| P132 | https://wellfound.com/about | Wellfound About |
+| P133 | https://wellfound.com/candidates/overview | Candidate page |
+| P134 | https://wellfound.com/candidates/featured | Candidate discovery page |
+| P135 | https://yespress.io/wellfound | Third-party profile with pricing |
+| P136 | https://wellfound.com/blog/best-ai-job-search-tools-for-tech-and-startup-jobs | Wellfound blog (exact post carrying the 62% sample not pinned) |
+| P137 | https://sourceforge.net/software/product/Wellfound | User reviews |
+| P138 | https://ie.trustpilot.com/review/wellfound.com | User reviews and company replies |
+| P139 | https://www.flashfirejobs.com/blog/wellfound-review | Competitor-adjacent blog |
+| P140 | https://www.softwareadvice.com/product/240816-Wellfound/ | Software listing with price |
+| P141 | https://help.glassdoor.com/s/article/Give-to-get-policy?language=en_US | Give-to-get policy |
+| P142 | https://help.glassdoor.com/s/article/About-Community-on-Glassdoor?language=en_US | Community and Bowls |
+| P143 | https://www.glassdoor.com/employers/solutions/employer-branding/ | Employer branding |
+| P144 | https://help.glassdoor.com/s/article/Community-Guidelines?language=en_US | Community Guidelines |
+| P145 | https://www.reworked.co/employee-experience/glassdoor-folds-into-indeed/ | Press on merger |
+| P146 | https://techcrunch.com/?p=2681423 | Press on real-name complaints (2024) |
+| P147 | https://www.teamblind.com/post/glassdoor-a-scam-onoowsox | Forum post |
+| P148 | https://fortune.com/2022/07/19/glassdoor-court-order-reveal-employees-behind-anonymous-reviews/ | Press on unmasking order |
+| P200 | https://internshala.com/blog/what-is-internshala/ | Company blog overview |
+| P201 | https://internshala.com/ | Company home page |
+| P202 | https://internshala.com/blog/employer-how-to-hire-on-internshala/ | Company employer guide |
+| P203 | https://trainings.internshala.com/blog/?p=12250 | Company placement-guarantee page |
+| P204 | https://internshala.com/blog/how-to-spot-fake-companies-at-internshala/ (with https://internshala.com/blog/8-things-to-take-care-of-while-applying-to-internships-and-jobs-on-internshala/) | Company safety guidance |
+| P205 | https://internshala.com/blog/employer-how-to-hire-interns/ | Company posting terms |
+| P206 | https://cdn.internshala.com/college_registration/associate | Company college registration |
+| P207 | https://nationalskillsnetwork.in/internshala-college-registration/ | Third-party college guide |
+| P209 | https://yourstory.com/2022/07/internshala-blog-profitable-intership-skilling-career-tech-startup | Press, 2022 |
+| P210 | https://inc42.com/?p=550520 (and https://yourstory.com/2026/02/ronnie-screwvala-highlights-very-big-fit-upgrad-buys-internshala) | Press on upGrad deal |
+| P211 | https://ca.trustpilot.com/review/www.internshala.com | User reviews |
+| P212 | https://www.consumercomplaints.in/bycompany/internshala-a594279.html | User complaints |
+| P214 | https://support.joinhandshake.com/hc/en-us/articles/33614619791767-Earning-on-Handshake-AI | Company help |
+| P215 | https://support.joinhandshake.com/hc/en-us/articles/32264709473303 | Company FAQ for schools |
+| P216 | https://career.uga.edu/handshake_guide (also https://exeter.ac.uk/careers/about/handshake) | University user guides |
+| P217 | https://support.joinhandshake.com/hc/en-us/articles/8721830375063-Understanding-how-Employers-are-Validated-on-Handshake | Company help |
+| P218 | https://support.joinhandshake.com/hc/en-us/articles/14526319908887-Validating-Employers-with-Persona | Company help |
+| P219 | https://support.joinhandshake.com/hc/en-us/articles/34476362391831-How-to-Spot-and-Report-Scams-on-Handshake | Company help |
+| P220 | https://latent.space/wiki/companies/handshake-ai/ | Third-party wiki citing a company release |
+| P221 | https://www.aol.com/articles/contractors-worked-openai-projects-handshake-050101409.html | Syndicated press |
+| P222 | https://dailyiowan.com/2025/12/04/opinion-handshake-is-not-actually-helping-students-find-jobs/ | Student opinion |
+| P223 | https://collegian.com/articles/opinion/2024/08/category-opinion-souza-campus-job-attainability-is-inaccurately-portrayed/ | Student opinion |
+| P224 | https://www.trustpilot.com/review/app.joinhandshake.com?page=2 | User reviews |
+| P225 | https://www.pin.com/blog/handshake-pricing/ | Third-party pricing article |
+| P226 | https://sacra.com/c/handshake/ | Analyst estimates |
+| P230 | https://www.hackerrank.com/frequently-asked-questions/what-is-hackerrank-interview | Company FAQ |
+| P231 | https://hackerrank-knowledge-base.help.usepylon.com/articles/1079706165 | Company help: test integrity |
+| P232 | https://hackerrank-knowledge-base.help.usepylon.com/articles/5663779659-proctor-mode | Company help: Proctor Mode |
+| P233 | https://www.hackerrank.com/skills-verification/faq | Company certification FAQ |
+| P234 | https://www.hackerrank.com/writing/hackerrank-vs-testgorilla-technical-screening-2025-pricing-features | Company blog with prices |
+| P235 | https://www.teamblind.com/post/hackerrank-technical-problem-qqdgpqez | Forum |
+| P236 | https://www.teamblind.com/post/citadel-code-test-y4gskoqm | Forum |
+| P237 | https://www.hackerrank.com/writing/hackerrank-proctoring-vs-competitors-ai-skills-evaluation-security | Company marketing |
+| P240 | https://codesignal.com/products | Company product page |
+| P241 | https://codesignal.com/pricing/ | Company pricing |
+| P242 | https://codesignal.com/newsroom/press-releases/codesignal-launches-ai-assisted-coding-assessments-and-interviews-redefining-technical-hiring-in-the-ai-era/ | Company release |
+| P243 | https://support.codesignal.com/hc/en-us/articles/360039872174 | Company help: proctoring |
+| P244 | https://www.positioniseverything.net/tools/codesignal/ | Third-party review |
+| P245 | https://prachub.com/resources/can-companies-reuse-your-codesignal-score-sharing-retakes-expiration-and-company-rules | Third-party guide, low weight |
+| P246 | https://www.teamblind.com/post/does-codesignal-allow-retakes-5gahajor | Forum |
+| P247 | https://ca.trustpilot.com/review/codesignal.com | User reviews |
+| P248 | https://aws.amazon.com/marketplace/reviews/reviews-list/prodview-po26wk2urui7k?page=67 | User reviews |
+| P250 | https://support.leetcode.com/hc/en-us/articles/360012067053-LeetCode-QuickStart-Guide | Company help |
+| P251 | https://leetcode.com/studyplan/top-interview-150/ | Company page |
+| P252 | https://leetcode.com/subscribe/ | Company pricing |
+| P253 | https://leetcode.com/discuss/post/7363823/leetcodes-thanksgiving-sale-is-now-live-78t8b/ | Company promo post |
+| P254 | https://support.leetcode.com/hc/en-us/articles/360011884834-What-is-LeetCode-s-Cancellation-Refund-and-Termination-Policy | Company policy |
+| P255 | https://sourceforge.net/software/product/leetcode/ | Third-party listing |
+| P256 | https://yespress.io/leetcode.md | Third-party profile |
+| P257 | https://builtin.com/articles/leetcode-replacement | Trade press |
+| P258 | https://leetcode.com/discuss/feedback/4812899/What-does-Leetcode-actually-do-about-cheaters/ | User forum thread |
+| P259 | https://www.bbb.org/us/ca/palo-alto/profile/computer-software/leetcode-1216-1276649 | BBB profile and reviews |
+| P260 | https://ie.trustpilot.com/review/leetcode.com | User reviews |
+| P261 | https://leetcode.com/discuss/post/5232896/important-announcement-maintaining-fairn-mx94/ (with https://leetcode.com/discuss/post/5450505/) | Company fairness announcements |
+| P301 | https://investor.coursera.com/news/news-details/2025/Coursera-to-Combine-with-Udemy-to-Empower-the-Global-Workforce-with-Skills-for-the-AI-Era/default.aspx | Coursera merger announcement |
+| P302 | https://investor.coursera.com/news/news-details/2026/Coursera-Completes-Combination-with-Udemy-to-Build-the-Worlds-Most-Comprehensive-Skills-Platform/default.aspx | Coursera completion release |
+| P304 | https://www.udemy.com/personal-plan/ | Udemy Personal Plan page |
+| P305 | https://www.stork.ai/blog/udemy-personal-plan-vs-coursera-plus-2026.md | Third-party comparison |
+| P306 | https://www.positioniseverything.net/tools/udemy/ | Third-party profile |
+| P307 | https://support.udemy.com/hc/articles/1500002721401 | Udemy support article |
+| P308 | https://www.trustpilot.com/review/udemy.com?page=5 | Public reviews |
+| P310 | https://www.udemy.com/courses/business/ | Udemy category page |
+| P311 | https://business-support.udemy.com/hc/en-us/sections/4419761940887-Learning-paths | Udemy Business help |
+| P312 | https://www.classcentral.com/report/udemy-subscription-pivot/ | Press analysis |
+| P313 | https://theinference.org/article/udemy-instructors-earned-168-million-in-2025-down-from-210-million-in-2023 | Press article |
+| P314 | https://support.udemy.com/hc/articles/360006290314-Instructor-Identity-Verification-Process-FAQ | Udemy support |
+| P315 | https://support.udemy.com/hc/articles/229232947 | Udemy support |
+| P316 | https://support.udemy.com/hc/en-us/sections/206457327-Trust-Safety-general | Udemy support |
+| P317 | https://support.udemy.com/hc/articles/229604108-What-Should-I-do-if-I-Find-a-Course-on-a-Pirate-Site- | Udemy support |
+| P320 | https://www.coursera.org/about/how-coursera-works | Coursera page |
+| P321 | https://www.coursera.org/government | Coursera page |
+| P322 | https://www.coursera.org/courseraplus/special/global-spring-2026 | Coursera Plus promo |
+| P323 | https://www.coursera.org/explore/coach | Coach page |
+| P324 | https://blog.coursera.org/the-anatomy-of-a-verified-certificate-shareable | Coursera blog (old) |
+| P325 | https://blog.coursera.org/coursera-launches-academic-integrity-features-to-help-universities-verify-learning-in-an-age-of-ai-assisted-cheating | Coursera blog |
+| P326 | https://blog.coursera.org/verified-certificates-ensure-academic-integrity | Coursera blog, 2014 |
+| P327 | https://e-student.org/coursera-review/ | Third-party review |
+| P328 | https://www.classcentral.com/report/peer-grading-problems/ | Press analysis (about 4 years old) |
+| P329 | https://www.trustpilot.com/review/coursera.org?page=10 | Public reviews |
+| P330 | https://topclassactions.com/lawsuit-settlements/consumer-products/subscriptions/coursera-class-action-lawsuit-alleges-company-conducts-automatic-subscription-renewal-scheme | Lawsuit report |
+| P340 | https://www.edx.org/ | edX homepage snapshot |
+| P341 | https://courses.edx.org/certificates/a30f2c9b4ac4471d80b6effcbddac130 | edX certificate page |
+| P342 | https://www.edx.org/executive-education | edX page |
+| P343 | https://edx.org/boot-camps/about | edX page |
+| P344 | https://courses.edx.org/courses/course-v1:LouvainX+Louv2x+1T2017/cb06c84be290491091bacb7566d80c7b/ | edX course page, 2017 |
+| P345 | https://www.saasworthy.com/product/edx-for-business | Third-party listing |
+| P346 | https://e-student.org/edx-review/ | Third-party review |
+| P347 | https://www.trustpilot.com/review/www.edx.org?page=1 | Public reviews |
+| P348 | https://skillscouter.com/edx-review/ | Third-party review |
+| P360 | https://www.skillshare.com/en/for-teams/home | Skillshare Teams page |
+| P361 | https://www.skillshare.com/en/paths | Learning paths page |
+| P362 | https://help.skillshare.com/hc/en-us/articles/16267180286221-Search-FAQ | Help article |
+| P363 | https://help.skillshare.com/hc/en-us/articles/205220897-Class-Quality-Guidelines | Guidelines |
+| P364 | https://www.skillshare.com/en/blog/skillshare-for-teams-help-your-employees-upskill/ | Company blog |
+| P365 | https://help.skillshare.com/hc/en-us/articles/360061248651-Class-Moderation | Help article |
+| P366 | https://help.skillshare.com/hc/en-us/articles/4416205995789-Receive-Student-Reviews | Help article |
+| P367 | https://help.skillshare.com/hc/en-us/articles/4415798406285-Earn-From-Your-Teaching | Help article |
+| P368 | https://help.skillshare.com/hc/en-us/articles/41694886825229-Skillshare-Teacher-Earnings-Update-Effective-January-1-2026 | Help article; the search summary did not say which help page carries the July 2026 rule |
+| P369 | https://nz.trustpilot.com/review/skillshare.com | Public reviews |
+| P370 | https://kimola.com/reports/unlock-insights-skillshare-customer-feedback-report-trustpilot-en-us-150868 | Review summary, 2024 |
+| P371 | https://help.skillshare.com/hc/en-us/articles/204536568-Reporting-a-Violation | Help article |
+| P372 | https://help.skillshare.com/hc/en-us/articles/6509705091213-Class-Performance-Requirement-for-All-Skillshare-Classes-Updated-June-2025 | Help article |
