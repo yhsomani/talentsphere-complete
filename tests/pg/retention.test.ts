@@ -325,6 +325,8 @@ describe('Sign-in history, retention and erasure (ADR-056)', () => {
       title: 'Erase Engineer',
       description: 'Build and run the hiring API for a growing team.',
       location: 'Remote',
+      salaryMinMinor: 5_000_000,
+      salaryMaxMinor: 7_000_000,
       requiredSkillIds: [],
     });
     await call('PATCH', `/jobs/${job.id}/status`, owner.token, { status: 'published' });
