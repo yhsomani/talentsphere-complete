@@ -30,7 +30,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | REC-F01.R3 | ask for a new approval when openings or the pay band rise after approval |
 | REC-F01.R4 | mark the requisition filled when accepted offers equal openings, and offer to close the post and answer the remaining candidates |
 | REC-F01.R5 | reduce the filled count and return the requisition to `approved` when an accepted offer ends before the start, without a new approval if openings and pay band are unchanged |
-| REC-F01.R6 | Show the affected post, candidates and open offers before a requisition is held or cancelled, and require a choice to keep or withdraw each open offer (GAP-463); an offer that is sent and unanswered must be withdrawn (REC-P36) or named as kept, and accepted offers are not changed |
+| REC-F01.R6 | Show the affected post, candidates and open offers before a requisition is held or cancelled, and require a choice to keep or withdraw each open offer (GAP-463); an offer that is sent and unanswered must be withdrawn (REC-P36) or named as kept, and accepted offers are not changed; only a holder of `recruitment.offer.withdraw` can choose to withdraw, and others can keep the offer or ask such a holder |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -39,3 +39,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | REC-F01.A3 | Given an approved band up to INR 1,200,000 / When it is raised / Then the state returns to `pending_approval` and the open post keeps its old range | REC-F01.T3 | integration |
 | REC-F01.A4 | Given one opening that is filled / When the candidate ends the offer before the start / Then the requisition is `approved` with none filled and a new offer can be prepared | REC-F01.T4 | integration |
 | REC-F01.A5 | Given a requisition with one open offer, when a manager cancels it, then nothing changes until a choice is made for the offer | REC-F01.T5 | E2E |
+| REC-F01.A6 | Given a person without `recruitment.offer.withdraw`, when they hold or cancel a requisition with a sent offer, then no withdraw choice is shown and REC-P36 refuses them | REC-F01.T6 | security |
