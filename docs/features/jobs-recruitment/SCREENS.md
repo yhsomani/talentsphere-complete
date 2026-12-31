@@ -523,7 +523,7 @@ flowchart LR
 | REC-S02.approver_ids | Approvers in order | Member picker | If approval is on | By policy | 1 to 5, not the requester | "Choose someone other than yourself" | — |
 | REC-S02.decision | Decision | Radio group | Approver | None | Approve, send back, refuse | "Choose a decision" | Approver only |
 | REC-S02.decision_reason | Reason | Text area | Unless approve | Empty | 10 to 1,000 | "Give a reason" | Approver only |
-| REC-S02.open_offers | Open offers | Radio group per offer: keep or withdraw | Hold or cancel | None | One choice for each | "Choose keep or withdraw for each offer" | Shown with the post and candidate counts (REC-P69); withdraw uses REC-P36 |
+| REC-S02.open_offers | Open offers | Radio group per offer: keep or withdraw | Hold or cancel | None | One choice for each | "Choose keep or withdraw for each offer" | Shown with the post and candidate counts (REC-P69); withdraw uses REC-P36 and is shown only with `recruitment.offer.withdraw` (REC-F01.R6) |
 
 ### REC-S03 Pipeline
 

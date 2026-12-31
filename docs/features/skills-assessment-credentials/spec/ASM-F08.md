@@ -42,6 +42,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ASM-F08.A3 | Given a failed attempt 5 days ago, when a new booking is made, then it is refused with the next date | ASM-F08.T3 | API |
 | ASM-F08.A4 | Given a failed attempt, when a recruiter, a connection or a visitor looks at the person, then nothing shows it | ASM-F08.T4 | security |
 | ASM-F08.A5 | Given the badge job runs twice for one pass, when it ends, then one badge exists | ASM-F08.T5 | integration |
-| ASM-F08.A6 | Given a person who refuses recording, when they book, then only the standard form is offered and no in-person place | ASM-F08.T6 | E2E |
+| ASM-F08.A6 | Retired by OD-A23: in-person supervised places are not specified for current releases. The ID is not reused | ASM-F08.T6 (retired) | — |
 | ASM-F08.A7 | Given a booking 72 hours ahead, when it is cancelled, then the order is refunded in full and no attempt is counted | ASM-F08.T7 | integration |
 | ASM-F08.A8 | Given a person who does not start a booked exam, when the window closes, then one attempt is counted and nothing is refunded, unless a platform fault or an approved accommodation applies | ASM-F08.T8 | integration |
+| ASM-F08.A9 | Given a person who refuses recording, when they book, then only the standard form is offered and no in-person place | ASM-F08.T9 | E2E |
