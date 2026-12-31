@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Two members submit at once: the later complete version counts. The deadline is extended for all or for nobody. Every judge of an entry has a conflict: a new judge is named. A member is erased before results: the team stays, the name goes |
 | Depends on | EVT-F02, PRJ-F05 |
 | Integrations | INT-33; opens a team thread in MSG; produces EVT-V04 |
-| Screens / Data / API | EVT-S05, EVT-S09, EVT-S10, EVT-S11, EVT-S13 / EVT-E06, EVT-E07, EVT-E08 / EVT-P25, EVT-P26, EVT-P27, EVT-P28, EVT-P29, EVT-P30, EVT-P31, EVT-P32, EVT-P33, EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P51, EVT-P57 |
+| Screens / Data / API | EVT-S05, EVT-S09, EVT-S10, EVT-S11, EVT-S13, EVT-S04, EVT-S06 / EVT-E06, EVT-E07, EVT-E08, EVT-E13, EVT-E14 / EVT-P25, EVT-P26, EVT-P27, EVT-P28, EVT-P29, EVT-P30, EVT-P31, EVT-P32, EVT-P33, EVT-P34, EVT-P35, EVT-P36, EVT-P37, EVT-P51, EVT-P57, EVT-P66, EVT-P67, EVT-P68 |
 
 | ID | The system must |
 | --- | --- |
@@ -33,6 +33,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | EVT-F05.R6 | Show each team its scores by criterion and the comments, without judge names |
 | EVT-F05.R7 | Accept a complete entry when some members have not confirmed their part, mark those parts "not confirmed", and give evidence only to members who confirm before the end of 48 hours (config) after the submission deadline |
 | EVT-F05.R8 | List event sponsors, and share a participant's contact with a sponsor only after opt-in for that sponsor, off by default (GAP-504) |
+| EVT-F05.R9 | For R8: keep one choice for each sponsor and participant, stop later exports at once on withdrawal, and offer no sharing and return no contact for a person under 18. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -43,3 +44,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | EVT-F05.A5 | Given provisional results, when a participant appeals within 48 hours, then that place does not become final before a decision | EVT-F05.T5 | integration |
 | EVT-F05.A6 | Given a team of 4 with one unconfirmed part, when the lead submits before the deadline, then the entry is received and that member gets no evidence until they confirm | EVT-F05.T6 | integration |
 | EVT-F05.A7 | Given a participant who did not opt in, when the sponsor asks for contacts, then their contact is not returned | EVT-F05.T7 | security |
+| EVT-F05.A8 | Given a consent for sponsor A, a withdrawn consent or a participant under 18, when sponsor B or A exports, then none of these contacts is returned beyond a live consent for that sponsor by an adult; sponsor staff are also refused the attendee list and another event | EVT-F05.T8 | security |

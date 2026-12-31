@@ -11,8 +11,8 @@
 | --- | --- |
 | Product domains | 22 |
 | Catalogued features | 214 |
-| Screen specifications | 408 |
-| Unique screen IDs | 408 |
+| Screen specifications | 409 |
+| Unique screen IDs | 409 |
 | Release distribution | R0 14; R1 49; R2 52; R3 50; R4 34; R5 15 |
 
 <!-- /generated:census -->
@@ -29,7 +29,7 @@ User journeys: 27 ([user journeys](../01-product/USER_JOURNEYS.md)). Business pr
 | --- | ---: | ---: | --- |
 | ASM | 13 | 23 | [ASM screens](../features/skills-assessment-credentials/SCREENS.md) |
 | CAM | 10 | 28 | [CAM screens](../features/campus-freelance-ventures/SCREENS.md) |
-| CAR | 9 | 12 | [CAR screens](../features/portfolio-career-mentorship/SCREENS.md) |
+| CAR | 9 | 13 | [CAR screens](../features/portfolio-career-mentorship/SCREENS.md) |
 | COM | 7 | 11 | [COM screens](../features/social-community-events/SCREENS.md) |
 | CRD | 7 | 14 | [CRD screens](../features/skills-assessment-credentials/SCREENS.md) |
 | EVT | 8 | 15 | [EVT screens](../features/social-community-events/SCREENS.md) |
@@ -224,7 +224,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | EVT-S03 | Register | EVT | R3 | EVT-F02 | Signed in; ages 13 to 17 by EVT-B28 | /events/{eventId}/{slug}/register | EVT-S02, offer message / PAY-S02 checkout, EVT-S04, PLT-S20 | [Spec](../features/social-community-events/SCREENS.md#evt-s03-register) |
 | EVT-S04 | My events | EVT | R3 | EVT-F02, EVT-F03 | The registered person | /events?mine=1, /events/{eventId}/{slug}/ticket | EVT-S01, calendar / EVT-S08, EVT-S09, EVT-S12, EVT-S14 | [Spec](../features/social-community-events/SCREENS.md#evt-s04-my-events) |
 | EVT-S05 | Event editor | EVT | R3 | EVT-F01, EVT-F02, EVT-F05, EVT-F06, EVT-F08 | events.event.manage; publish events.event.publish | /o/{orgHandle}/events/new, /o/{orgHandle}/events/{eventId}/edit; personal host /communities/{communitySlug}/events/new | [rail] Presence, COM-S03 / EVT-S02, EVT-S06 | [Spec](../features/social-community-events/SCREENS.md#evt-s05-event-editor) |
-| EVT-S06 | Organizer desk | EVT | R3 | EVT-F01, EVT-F02, EVT-F03 | events.registration.read and event roles | /o/{orgHandle}/events, /o/{orgHandle}/events/{eventId} | [rail] Presence / EVT-S05, EVT-S07, EVT-S08, EVT-S11 | [Spec](../features/social-community-events/SCREENS.md#evt-s06-organizer-desk) |
+| EVT-S06 | Organizer desk | EVT | R3 | EVT-F01, EVT-F02, EVT-F03 | events.registration.read and event roles; sponsor staff with events.registration.export see only their consented contacts | /o/{orgHandle}/events, /o/{orgHandle}/events/{eventId} | [rail] Presence / EVT-S05, EVT-S07, EVT-S08, EVT-S11 | [Spec](../features/social-community-events/SCREENS.md#evt-s06-organizer-desk) |
 | EVT-S07 | Check-in | EVT | R3 | EVT-F03 | Accepted check_in staff | /o/{orgHandle}/events/{eventId}/check-in | EVT-S06 / [return] EVT-S06 | [Spec](../features/social-community-events/SCREENS.md#evt-s07-check-in) |
 | EVT-S08 | Live event room | EVT | R3 | EVT-F04 | Registered; hosts with events.session.host | /events/{eventId}/{slug}/live/{sessionId} | EVT-S04, calendar / resources and recording on EVT-S02 | [Spec](../features/social-community-events/SCREENS.md#evt-s08-live-event-room) |
 | EVT-S09 | Team and entry | EVT | R3 | EVT-F05 | Registered participants | /events/{eventId}/{slug}/team | EVT-S04 / team thread MSG-S02, EVT-S13, project | [Spec](../features/social-community-events/SCREENS.md#evt-s09-team-and-entry) |
@@ -350,10 +350,11 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | CAR-S06 | Path step | CAR | R3 | CAR-F04 | As CAR-S05 | /career/paths/{pathId} | CAR-S05 / CAR-S02, role page | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s06-path-step) |
 | CAR-S07 | Readiness | CAR | R2 | CAR-F05 | Owner | /career/readiness with goal in the address | CAR-S01, CAR-S03 / one action for each dimension, through CAR-S04 or the linked LRN-S03, ASM-S08, PRJ-S02, MNT-S05 or JOB-S02 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s07-readiness) |
 | CAR-S08 | Interview preparation | CAR | R3 | CAR-F06 | Owner, 18 or older | /interviews/prepare, /interviews/prepare/{prepId} | Interview page, application, CAR-S04 / practice, mock interview, CAR-S09 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s08-interview-preparation) |
-| CAR-S09 | Interview experiences | CAR | R3 | CAR-F06 | Signed in, 18 or older | /interviews/experiences, /interviews/experiences/new | CAR-S08, JOB-S06 for a closed application / [stay] read and own entries on this screen; [return] CAR-S08 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s09-interview-experiences) |
+| CAR-S09 | Interview experiences | CAR | R3 | CAR-F06 | Signed in, 18 or older | /interviews/experiences; /interviews/experiences/new redirects to JOB-S09 | CAR-S08, JOB-S06 for a closed application / JOB-S09 to share; [return] CAR-S08 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s09-interview-experiences) |
 | CAR-S10 | Offer comparison | CAR | R3 | CAR-F07 | Owner, 18 or older | /offers/compare, /offers/compare/{comparisonId} | REC-S12, JOB-S05 / REC-S12 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s10-offer-comparison) |
 | CAR-S11 | Career assistant | CAR | R3 | CAR-F08 | 18 or older with consent | /career/assistant, /career/assistant/{conversationId} | "Explain this" on CAR-S03 and CAR-S04, CAR-S01 / CAR-S04, résumé drafts | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s11-career-assistant) |
 | CAR-S12 | Outcome check-in | CAR | R3 | CAR-F09 | Owner, 18 or older; turning off works from the message without sign-in | /career/check-ins/{checkInId} | [email], PLT-S01 / CAR-S01, PRO-S02 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s12-outcome-check-in) |
+| CAR-S13 | Editorial paths | CAR | R3 | CAR-F04 | STF:career.path.manage; the author cannot approve | Staff host /career-paths | Staff navigation / CAR-S06 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s13-editorial-paths) |
 | MNT-S01 | Mentor application | MNT | R3 | MNT-F01 | Adult with a public profile | /mentor/apply; after approval /mentor/profile | [header] create menu, PRO-S02 / MNT-S02, CRD-S11 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#mnt-s01-mentor-application) |
 | MNT-S02 | Offerings and availability | MNT | R3 | MNT-F01, MNT-F03 | mentorship.offering.manage | /mentor/offerings, /mentor/availability | MNT-S01, MNT-S10 / seller account, MNT-S16 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#mnt-s02-offerings-and-availability) |
 | MNT-S03 | Find a mentor | MNT | R3 | MNT-F02 | Signed-in people of 18 or older | /mentors | Network, CAR-S03, CAR-S04 / MNT-S04, MNT-S15 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#mnt-s03-find-a-mentor) |
@@ -635,7 +636,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | CAR-F01 | Career goals | R1 | CAR-S01, CAR-S02 |
 | CAR-F02 | Skill gap view | R2 | CAR-S03 |
 | CAR-F03 | Career plan | R2 | CAR-S04 |
-| CAR-F04 | Career path explorer | R3 | CAR-S05, CAR-S06 |
+| CAR-F04 | Career path explorer | R3 | CAR-S05, CAR-S06, CAR-S13 |
 | CAR-F05 | Readiness view | R2 | CAR-S07 |
 | CAR-F06 | Interview preparation | R3 | CAR-S08, CAR-S09 |
 | CAR-F07 | Offer comparison | R3 | CAR-S10 |

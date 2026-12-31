@@ -68,7 +68,7 @@ One person's supervised period of work: internship, apprenticeship or trainee pl
 | `host_name` | text(120) | Copied from the organization, or typed |
 | `offer_id`?, `posting_id`? | ref(Offer), ref(JobPosting) | Required for platform offers |
 | `institution_org_id`?, `student_record_id`? | ref(Organization), ref(StudentRecord) | When the institution takes part |
-| `supervisor_account_id`? | uuid → Account | Required for `active` |
+| `supervisor_account_id`? | uuid → Account | Required for `active`; a self-arranged placement needs instead the link confirmation of the current version |
 | `supervisor_link`? | json, P4 | Hashed one-purpose token, email, expiry; self-arranged only |
 | `faculty_account_id`? | uuid → Account | — |
 | `programme_id`? | fk(TraineeProgramme) | Trainees only |
@@ -80,7 +80,7 @@ One person's supervised period of work: internship, apprenticeship or trainee pl
 | `pauses` | child: `from`, `to`?, `reason`, `agreed_by`[] | At most 8 weeks in total (config) |
 | `last_day`?, `end_reason`? | date, enum(student_choice, host_choice, both_agreed, study_reason, health_or_family, host_problem, transfer, other) | Required for ended_early |
 | `total_hours` | decimal(7,1) | Derived from logs |
-| `facts_confirmed_by`?, `facts_confirmed_at`?, `facts_source`? | uuid, timestamptz, enum(host, institution, logs_only) | Required for completed |
+| `facts_confirmed_by`?, `facts_confirmed_at`?, `facts_source`? | uuid, timestamptz, enum(host, institution, logs_only) | Required for completed; `facts_confirmed_by` is empty for `logs_only`, set by the daily job of CAM-F03.R9 |
 | `credential_id`? | ref(Credential) | Set by CRD's answer |
 
 | Aspect | Value |
@@ -254,9 +254,9 @@ One student in one drive.
 | `policy_version_id` | fk(PlacementPolicy) | Version at registration |
 | `eligibility_result` | json | `answer` enum(eligible, by_exception), `rules`[], `record_version`, `checked_at` |
 | `exception_by`?, `exception_reason`? | uuid, text(500) | Both or neither |
-| `share_consent_at`, `shared_fields` | timestamptz, enum[] | What the student agreed to |
+| `share_consent_at`, `shared_fields` | timestamptz, enum[] | What the student agreed to; renewed at each new registration |
 | `status` | enum(registered, in_progress, offered, accepted, declined, not_selected, offer_lapsed, withdrawn, removed) | — |
-| `rounds` | child: `round_id`, `slot_no`?, `slot_state` enum(none, offered, confirmed, waiting), `slot_changes` int, `attendance` enum(unknown, present, late, absent, excused), `result` enum(none, passed, not_passed), `recorded_by`? | — |
+| `rounds` | child: `round_id`, `slot_no`?, `slot_state` enum(none, offered, confirmed, waiting), `slot_changes` int, `attendance` enum(unknown, present, late, absent, excused), `result` enum(none, passed, not_passed), `recorded_by`?, `explanation`? text(2000), `explanation_files`? (5), `explain_until`?, `absence_decision` enum(pending, excused, penalty)?, `decided_by`?, `decided_at`?, `decision_reason`? text(500) | — |
 | `offer_id`? | ref(Offer) | — |
 | `closed_by_offer_id`? | ref(Offer) | Set when an accepted offer closed this registration; used to restore it |
 | `removal_reason`? | text(500) | Required when removed |
@@ -762,17 +762,18 @@ erDiagram
 | `linked_org_id`? | ref(Organization) | Needed to recruit |
 | `agreement_topics` | child: `topic` enum(roles, time, money, rights, shares, leaving, other_jobs, confidentiality, disagreement), `marks` [{`account_id`, `state` enum(not_discussed, discussed, written_elsewhere)}], `link`? | Nine rows, made at creation |
 | `closing_note`? | text(2000) | — |
+| `closed_at`?, `closed_owner_id`? | timestamptz, uuid → Account | Set at closing, cleared at reopening; start the 90 days (config) of VEN-F01.R9 |
 
 | Aspect | Value |
 | --- | --- |
 | Unique | — |
 | Relationships | 1 to many members, assumptions, applications, showcases |
 | Indexes | (`status`) |
-| Life cycle | active ↔ paused; either → closed |
+| Life cycle | active ↔ paused; either → closed; closed → active within 90 days |
 | Privacy class | P2; never in search |
 | Retention | 90 days after the last member left (config), otherwise RT-ACC of its members |
 | On erasure | Stays for the other members; the person DEL-ANON |
-| Audit | `ventures.venture.close`, `ventures.owner.change` |
+| Audit | `ventures.venture.close`, `ventures.venture.reopen`, `ventures.owner.change` |
 
 ### VEN-E02 VentureMember
 

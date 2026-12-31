@@ -70,7 +70,7 @@ A feature specification lists its own tests. The author checks the list against 
 | E2E-08 | Revoke a credential and watch every surface | R2 | Open application is flagged |
 | E2E-09 | Placement season: import students, drive, rounds, slots, offers, report | R3 | Import errors; one-offer rule; appeal |
 | E2E-10 | Book, pay, meet and review a mentor | R3 | Mentor does not appear |
-| E2E-11 | Minor with guardian: join, learn, limits hold, turn 18 | R3 | Guardian withdraws consent |
+| E2E-11 | Minor with guardian: join, learn, limits hold, turn 18, in a test country where CAM-F10 is on | R3 | Guardian withdraws consent |
 | E2E-12 | Enterprise sign-in, directory sync, unit permissions, assigned training, leaver | R4 | Sync replay; person keeps their own account |
 | E2E-13 | Freelance contract with two milestones, one disputed | R5 | Partial release; books balance |
 

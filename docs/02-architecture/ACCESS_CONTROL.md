@@ -382,7 +382,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `learning.learner.read` | See learners and their progress in scope | P O | 3 | — |
 | `learning.enrolment.manage` | Add, move and remove learners | O | 2 | — |
 | `learning.submission.grade` | Grade work and give feedback | P O | 3 | — |
-| `learning.grade.change` | Change a released grade | P O | 4 | RS |
+| `learning.grade.change` | Change a released grade or revoke a completion | P O | 4 | RS |
 | `learning.completion.override` | Mark completion against the normal rule | O | 4 | RS, 2P |
 | `learning.cohort.manage` | Create and run cohorts | P O | 2 | — |
 | `learning.live_session.host` | Run a live class and its recording | P O | 2 | — |
@@ -441,7 +441,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `events.ticket.manage` | Set ticket types and prices | P O | 3 | — |
 | `events.registration.read` | See registrations | P O | 3 | — |
 | `events.registration.manage` | Accept, move and cancel registrations | P O | 2 | — |
-| `events.registration.export` | Export the attendee list | O | 3 | SU, LG |
+| `events.registration.export` | Export the attendee list. Held in a sponsor organization, it covers only that sponsor's consented adult contacts (EVT-P68), never the list | O | 3 | SU, LG |
 | `events.attendance.record` | Check people in | P O | 2 | — |
 | `events.session.host` | Run a webinar or workshop | P O | 2 | — |
 | `events.entry.judge` | Score assigned entries | P O | 3 | — |
@@ -592,7 +592,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `career.offer_comparison.manage` | Compare own offers | P | 3 | — |
 | `career.outcome.create` | Report what happened next | P | 2 | — |
 | `career.outcome.read` | See outcome figures for groups | O S | 2 | — |
-| `career.path.manage` | Curate career paths | S | 2 | RS |
+| `career.path.manage` | Curate career paths | S | 2 | RS, 2P |
 | `mentorship.booking.create` | Book a mentor | P | 1 | — |
 | `mentorship.review.create` | Review a session | P | 2 | — |
 | `mentorship.offering.manage` | Set offerings, prices and availability | P | 2 | — |
@@ -751,6 +751,8 @@ A role or permission that is not in a table has no grant there. The checks in se
 
 **Adult** and **Minor** are the base sets. Every adult holds the roles `learner` and `candidate`, and every supervised minor holds `learner`, so those two roles are the base sets. The last column shows what the other capabilities add. Everyone keeps the base set.
 
+Narrow grants (OD-A23): a minor's `social.connection.create` covers following organizations only (SOC-P08). An adult without the `mentor` capability holds `mentorship.offering.manage` only for the own mentor application, and nothing is bookable. The community permissions apply only to a community where the person holds the owner or moderator role that allows the action.
+
 | Permission | Adult | Minor | Added by a capability |
 | --- | --- | --- | --- |
 | `identity.capability.activate` | Y | – | – |
@@ -805,7 +807,7 @@ A role or permission that is not in a table has no grant there. The checks in se
 | `learning.announcement.send` | – | – | `instructor` A |
 | `learning.analytics.read` | – | – | `instructor` A |
 | `learning.path.manage` | – | – | `instructor` A |
-| `social.connection.create` | Y | – | – |
+| `social.connection.create` | Y | L | – |
 | `social.post.create` | Y | – | – |
 | `social.comment.create` | Y | – | – |
 | `social.article.publish` | Y | – | – |
@@ -817,6 +819,13 @@ A role or permission that is not in a table has no grant there. The checks in se
 | `messaging.request.send` | Y | – | – |
 | `messaging.group.create` | Y | – | – |
 | `community.community.create` | Y | – | – |
+| `community.community.manage` | A | – | – |
+| `community.member.manage` | A | – | – |
+| `community.content.moderate` | A | – | – |
+| `community.case.escalate` | A | – | – |
+| `community.library.manage` | A | – | – |
+| `community.plan.manage` | A | – | – |
+| `community.analytics.read` | A | – | – |
 | `community.membership.join` | Y | L | – |
 | `community.thread.create` | Y | L | – |
 | `events.registration.create` | Y | L | – |
@@ -866,7 +875,7 @@ A role or permission that is not in a table has no grant there. The checks in se
 | `career.outcome.create` | Y | – | – |
 | `mentorship.booking.create` | Y | L | – |
 | `mentorship.review.create` | A | A | – |
-| `mentorship.offering.manage` | – | – | `mentor` Y |
+| `mentorship.offering.manage` | A | – | `mentor` Y |
 | `mentorship.offering.publish` | – | – | `mentor` Y |
 | `mentorship.booking.decide` | – | – | `mentor` A |
 | `mentorship.session.host` | – | – | `mentor` A |
@@ -1353,7 +1362,7 @@ The person sets a level for each section of the profile (`PRO-E07`) and for each
 
 Other files write `only_me` for `private` and `employers_applied` for `applied_employers`.
 
-- A named-person share (`IDN-E10` with a target) adds one viewer without changing the level.
+- A named-person share (`PRO-E12`) adds one viewer without changing the level.
 - A block wins over every level. A sanction, legal hold or age rule can only narrow visibility.
 - The current employer can be excluded. It then does not see open-to-work state or preferences, in search or in counts.
 - Pay, disability and health adjustments, contact details and identity results can never be `public` or `signed_in`.

@@ -36,6 +36,7 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F01.R7 | Create at most one draft for each source record (guided project, contract, competition entry), even when the source event arrives twice. |
 | PRJ-F01.R8 | Remove an archived, deleted or restricted project from search within 10 seconds and from public pages within 5 minutes (config) and publish PRJ-V04. |
 | PRJ-F01.R9 | Keep a deleted project recoverable by its owner for 30 days, then remove its text and files, subject to the offer and the kept statements of PRJ-F05. |
+| PRJ-F01.R10 | Refuse, on the server, any visibility other than `only_me` for an owner under 18 (PRJ-B18). |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -46,3 +47,4 @@ One form serves every occupation. The person first picks a kind of work, and onl
 | PRJ-F01.A5 | Given a signed-in person who is not the owner, when they change a project they can read, then the answer is 403, or 404 when it is `only_me`. | PRJ-F01.T5 | security |
 | PRJ-F01.A6 | Given a published project, when the owner deletes it, then the page answers "not found", the owner's evidence and all E1 evidence from it are withdrawn while other members' confirmed E2 stays, and the owner can restore it for 30 days unless a member has taken it over. | PRJ-F01.T6 | E2E |
 | PRJ-F01.A7 | Given a keyboard and screen reader, when a person completes and publishes the form, then every step, upload and error is reachable and announced. | PRJ-F01.T7 | accessibility |
+| PRJ-F01.A8 | Given an owner aged 13 to 17, when they set `link`, `signed_in` or `public` through PRJ-P04 or PRJ-P05, then the answer is 403 and the project stays `only_me`. | PRJ-F01.T8 | security |

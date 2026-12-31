@@ -800,7 +800,7 @@ Rows are sources and columns are destinations. The matrix is split so that it ca
 | Expected behaviour | See [section 8.7](#87-contract-milestone). In short: 1. Work on a milestone shows "Money secured" only after PAY-V05.<br>2. Acceptance releases; no answer within 14 days after delivery (config) counts as acceptance after two reminders.<br>3. A dispute blocks release until it is decided.<br>4. The licensed partner holds the money; TalentSphere holds a record only |
 | Timing | TM-2 on our side; the partner's transfer time is shown |
 | Failure scenarios | The partner's maximum holding period is reached; the freelancer's payout account is blocked |
-| Recovery | 14 days before the limit both parties are asked to release, renew or return. A blocked account keeps the money held and shows the freelancer what to do |
+| Recovery | 14 days before the limit both parties are asked to release, return or open a dispute. A blocked account keeps the money held and shows the freelancer what to do |
 | Retry | RY-C with an idempotency key; RY-E. Natural key: `milestone_id` and step |
 | Audit | `payments.held_fund.secure`, `payments.held_fund.release`, `freelance.milestone.accept` |
 | INT-31.T1 | Given acceptance is sent twice, then one release is made |
@@ -1880,6 +1880,7 @@ These consumers are in the event register, and their effect is smaller than an i
 | LRN-V07 | PLT, PAY, CAR, ORG | Sales stop; plans and assignments show "No longer offered" |
 | LRN-V08 | CRD, CAR, ORG | A revocation of the certificate opens (INT-13 follows); plan items and assignments reopen |
 | SOC-V04, COM-V03, EVT-V06, JOB-V05, PRJ-V04 | PLT, TRS | The index and calendars follow the change; edited public text is checked again |
+| COM-V04 | PAY | Renewals stop at once; unused paid time is refunded, and deletion waits until the refunds are issued |
 | JOB-V05 | REC, CAM | The hiring team and drive views show the new version of the post |
 | CAM-V05 | ORG, PLT | The institution's view shows an early end, without the reason |
 | REC-V04, internship or apprenticeship | CAM | An accepted offer creates the placement from the terms that were shown with the post |

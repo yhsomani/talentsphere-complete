@@ -141,7 +141,7 @@ References are reported facts of 2026-12-25 with sources in the [competitive str
 
 ## 7. Starting prices to test
 
-The R1 payment test (OD-A03) charges employers for saved work, invoiced and collected outside the product, with no payment integration and no money held for others (OD-A22). No price is fixed here (OD-15), and no invoice goes out before a legal entity can sign (DPN-03). Free practice sets 50 questions for each role family (config); solutions follow ASM-F04.R3.
+The R1 payment test (OD-A03) has one stream, RVS-01: a pilot employer agreement that charges for the screening and pipeline work saved during the pilot (OD-A23). It is invoiced and collected outside the product, with no payment integration, no money held for others and no change to plan limits (OD-A22). A legal entity and tax advice are needed before the first invoice. No price is fixed here (OD-15), and no invoice goes out before a legal entity can sign (DPN-03). Free practice sets 50 questions for each role family (config); solutions follow ASM-F04.R3.
 
 These are test prices, not a price list. They exist so that AS-B06 can ask for a real signature.
 
