@@ -813,7 +813,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/offline/service error; preserve safe progress and retry or resume"]
  G -->|Retry/resume| E
  F -->|Yes| H["LRN-S22 — Preview, submit and publish"]
- H --> I["Action surface: LRN-P61, LRN-P62; appeal (TRS-F03)"]
+ H --> I["Action surface: LRN-P61, LRN-P62; appeal LRN-P109"]
  I --> J{Field constraints and business prerequisites pass?}
  J -->|No| K["Show source field errors; preserve entered content"]
  K --> H
@@ -1069,7 +1069,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/offline/service error; preserve safe progress and retry or resume"]
  G -->|Retry/resume| E
  F -->|Yes| H["LRN-S25 — Course review"]
- H --> I["Action surface: Save LRN-P67; decide LRN-P68"]
+ H --> I["Action surface: Save LRN-P67; decide LRN-P68; appeal LRN-P110"]
  I --> J{Field constraints and business prerequisites pass?}
  J -->|No| K["Show source field errors; preserve entered content"]
  K --> H

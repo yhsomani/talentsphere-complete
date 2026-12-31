@@ -40,7 +40,7 @@ FAMILIES = {
 # pinned. Change a number here in the same change that adds an ID.
 EXPECTED_COUNTS = {
     "features": 214, "specifications": 214, "domain_rules": 621, "general_rules": 51, "entities": 299,
-    "operations": 1361, "screens": 408, "tasks": 686, "risks": 35,
+    "operations": 1363, "screens": 408, "tasks": 686, "risks": 35,
     "open_decisions": 44,
 }
 POLICY_MARKERS = (

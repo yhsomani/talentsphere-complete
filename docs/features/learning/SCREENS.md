@@ -665,7 +665,7 @@ flowchart LR
 | Layout | LT-FORM |
 | Sections and components | Preview at three widths; problem list with links; differences with CMP-57 and affected learners; reviewer's points by lesson; due time; publish card |
 | Data | LRN-E02, LRN-E16 |
-| Actions | LRN-P61, LRN-P62; appeal (TRS-F03) |
+| Actions | LRN-P61, LRN-P62; "Appeal" after a rejection (LRN-P109) |
 | States | Sent: "Sent. You will have an answer by Thursday 14 May." Changes: "3 points to change. Each one links to its place." Published: "Your course is online." |
 | Analytics events | `course_submitted`, `course_published` |
 | Features | LRN-F11, LRN-F12 |
@@ -906,7 +906,7 @@ flowchart LR
 | Layout | LT-PLAYER; course as a learner sees it, checklist right |
 | Sections and components | Differences CMP-57; automatic results; the 10 items; places picked from the course; earlier rounds; decision |
 | Data | LRN-E16, LRN-E02 |
-| Actions | Save LRN-P67; decide LRN-P68 |
+| Actions | Save LRN-P67; decide LRN-P68; on an appeal, a different reviewer upholds, changes or reverses with an answer (LRN-P110) |
 | States | Claim ended: "This review went back to the queue after 2 working days without changes." |
 | Small screen | Not offered; says so |
 | Accessibility extras | Checklist by keyboard while the video plays |
