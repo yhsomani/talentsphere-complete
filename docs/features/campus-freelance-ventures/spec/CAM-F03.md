@@ -33,7 +33,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | CAM-F03.R6 | publish an employer's internship summary only from at least 10 revealed intern evaluations, without quotations |
 | CAM-F03.R7 | add the record to the profile only after the intern chooses to |
 | CAM-F03.R8 | ask the supervisor to declare a family or money tie to the intern with every evaluation. With a tie, another mentor of the host confirms the skills; with none, role, dates and skills are recorded at E1 at most |
-| CAM-F03.R9 | complete a self-arranged placement that has no institution, once it has been `completing` for 14 days (config) without a host confirmation and has at least one submitted log: `facts_source` `logs_only`, role, dates and hours from the logs at E1, no skills, record labelled "Reported by the intern, supported by logs" |
+| CAM-F03.R9 | complete a self-arranged placement that has no institution, 14 days (config) after the end date without a host confirmation, while it is `completing`, and has at least one submitted log: `facts_source` `logs_only`, role, dates and hours from the logs at E1, no skills, record labelled "Reported by the intern, supported by logs" |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

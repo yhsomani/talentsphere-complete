@@ -44,4 +44,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | EVT-F05.A5 | Given provisional results, when a participant appeals within 48 hours, then that place does not become final before a decision | EVT-F05.T5 | integration |
 | EVT-F05.A6 | Given a team of 4 with one unconfirmed part, when the lead submits before the deadline, then the entry is received and that member gets no evidence until they confirm | EVT-F05.T6 | integration |
 | EVT-F05.A7 | Given a participant who did not opt in, when the sponsor asks for contacts, then their contact is not returned | EVT-F05.T7 | security |
-| EVT-F05.A8 | Given a consent for sponsor A, a withdrawn consent or a participant under 18, when sponsor B or A exports, then none of these contacts is returned beyond a live consent for that sponsor by an adult | EVT-F05.T8 | security |
+| EVT-F05.A8 | Given a consent for sponsor A, a withdrawn consent or a participant under 18, when sponsor B or A exports, then none of these contacts is returned beyond a live consent for that sponsor by an adult; sponsor staff are also refused the attendee list and another event | EVT-F05.T8 | security |

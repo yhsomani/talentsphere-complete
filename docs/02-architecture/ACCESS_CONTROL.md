@@ -441,7 +441,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `events.ticket.manage` | Set ticket types and prices | P O | 3 | — |
 | `events.registration.read` | See registrations | P O | 3 | — |
 | `events.registration.manage` | Accept, move and cancel registrations | P O | 2 | — |
-| `events.registration.export` | Export the attendee list | O | 3 | SU, LG |
+| `events.registration.export` | Export the attendee list. Held in a sponsor organization, it covers only that sponsor's consented adult contacts (EVT-P68), never the list | O | 3 | SU, LG |
 | `events.attendance.record` | Check people in | P O | 2 | — |
 | `events.session.host` | Run a webinar or workshop | P O | 2 | — |
 | `events.entry.judge` | Score assigned entries | P O | 3 | — |
@@ -592,7 +592,7 @@ A **second person** holds the same permission, is not the requester, sees the ex
 | `career.offer_comparison.manage` | Compare own offers | P | 3 | — |
 | `career.outcome.create` | Report what happened next | P | 2 | — |
 | `career.outcome.read` | See outcome figures for groups | O S | 2 | — |
-| `career.path.manage` | Curate career paths | S | 2 | RS |
+| `career.path.manage` | Curate career paths | S | 2 | RS, 2P |
 | `mentorship.booking.create` | Book a mentor | P | 1 | — |
 | `mentorship.review.create` | Review a session | P | 2 | — |
 | `mentorship.offering.manage` | Set offerings, prices and availability | P | 2 | — |
