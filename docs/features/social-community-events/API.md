@@ -285,7 +285,7 @@ COM-P07, a paid community without entitlement: status 402.
 | COM-V01 | `community.membership.changed` | A membership changes state or role | `community_id`, `account_id`, `state`, `role`, `source`, `changed_at` | MSG updates members of community threads; PLT updates search access and notifies | P2; ordered by membership. Suspensions carry no reason |
 | COM-V02 | `community.answer.accepted` | Acceptance has stood 7 days and COM-B10, COM-B11 hold; or one of them ends | `thread_id`, `reply_id`, `community_id`, `author_id`, `accepted_by`, `skill_ids` (at most 3), `state` accepted or unaccepted, `changed_at` | SKL records or revokes E1; PLT tells the author | Contract of INT-44. A private community is not named in the evidence |
 | COM-V03 | `community.content.changed` | A thread, reply, library item or community is published, edited, moved, hidden or deleted | `subject_type`, `subject_id`, `community_id`, `state`, `access` public or members, `changed_at` | PLT updates the index; TRS checks new and edited content | Added to the register: search and safety checks need it. No text |
-| COM-V04 | `community.community.deletion_scheduled` | COM-P41 | `community_id`, `delete_after`, `is_paid` | PAY ends renewals at once and refunds paid time after `delete_after`; PLT tells every member the date and how to export | Sent once; no names or text |
+| COM-V04 | `community.community.deletion_scheduled` | COM-P41 | `community_id`, `delete_after`, `is_paid` | PAY ends renewals at once and refunds unused paid time, and the community is not deleted until those refunds are issued; PLT tells every member the date and how to export | Sent once; no names or text |
 
 ## EVT — Events and competitions
 

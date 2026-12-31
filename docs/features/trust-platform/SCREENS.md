@@ -135,7 +135,11 @@ flowchart LR
 | Layout | LT-DETAIL, three areas: evidence, context and history, decision panel |
 | Sections and components | Clock; reports (reporter shown as "Reporter 1"); evidence with blur and version comparison (CMP-57); thread context; signals with explanations; earlier decisions; notes; information requests; confirmations by domain; decision form with notice preview; a corrected version with "Restore" or "Refuse" and a reason |
 | Data | TRS-E02, TRS-E03, TRS-E05, TRS-E11 |
+<<<<<<< HEAD
 | Actions | TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, TRS-P70, REC-P77 |
+=======
+| Actions | TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, CAR-P42, TRS-P70 |
+>>>>>>> claude/od-a23-part2-jobs-skills-learning
 | Validation | TRS-F02 table; "Save decision" lists what is missing |
 | States | Held by another: "Another reviewer is working on this case." Not applied: "JOB has not confirmed yet. Trying again." Conflict: PAT-23 |
 | Small screen | Read only, with "Decide on a wider screen" |
@@ -282,7 +286,7 @@ flowchart LR
 | Layout | LT-LIST with thread and side column |
 | Sections and components | Queue; thread; internal notes in another colour and with a label; ticket-safe facts; "Ask for access" dialog; view log |
 | Data | TRS-E06, TRS-E07 |
-| Actions | TRS-P23, TRS-P24, TRS-P25, TRS-P26, TRS-P29 |
+| Actions | TRS-P23, TRS-P24, TRS-P25, TRS-P26, TRS-P29; on a did-not-start dispute ticket, REC-P77 |
 | Validation | Access field table |
 | States | Empty: "No tickets are waiting." Access refused: "The person did not agree. Continue without access." |
 | Small screen | Answering works |
