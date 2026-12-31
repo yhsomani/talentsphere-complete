@@ -34,6 +34,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PAY-F02.R7 | Never receive, log or store card numbers or security codes; the payment form is loaded from the partner |
 | PAY-F02.R8 | Reach access within 10 seconds of the partner's message at the 95th percentile (target) |
 | PAY-F02.R9 | Refuse checkout for accounts under 18 and say that a guardian can buy it from their own account, without showing a payment form |
+| PAY-F02.R10 | Accept a beneficiary only under PAY-B38, checked on the server when the order is created and again at payment. A guardian picks the teen from the list of active links (IDN-P65) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -44,3 +45,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PAY-F02.A5 | Given two attempts that both succeed, when the second is confirmed, then it is refunded and the buyer is told | PAY-F02.T5 | integration |
 | PAY-F02.A6 | Given a request with a lower amount in the body, when sent, then it is refused as an unknown field | PAY-F02.T6 | security |
 | PAY-F02.A7 | Given only a keyboard and a screen reader, when a buyer pays, then every step including errors can be completed | PAY-F02.T7 | accessibility |
+| PAY-F02.A8 | Given a buyer with no guardian link to an account, when an order names it as beneficiary, then it is refused with `beneficiary_not_allowed`, the same as for an unknown ID | PAY-F02.T8 | security |

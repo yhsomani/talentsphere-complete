@@ -1,6 +1,6 @@
 # Data: trust, safety, administration and platform services
 
-Conventions, inherited attributes, type names, privacy, retention and deletion codes are in the [data dictionary](../../02-architecture/DATA_DICTIONARY.md). Life cycle diagrams are in the [feature specification](SPEC.md). Six entities were added to the register for needs that no registered entity covers: TRS-E14, TRS-E15, PLT-E23, PLT-E24, PLT-E25 and PLT-E26.
+Conventions, inherited attributes, type names, privacy, retention and deletion codes are in the [data dictionary](../../02-architecture/DATA_DICTIONARY.md). Life cycle diagrams are in the [feature specification](SPEC.md). Eight entities were added to the register for needs that no registered entity covers: TRS-E14, TRS-E15, TRS-E16, TRS-E17, PLT-E23, PLT-E24, PLT-E25 and PLT-E26.
 
 ## TRS: Trust, safety and administration
 
@@ -30,7 +30,7 @@ One statement by one person that something is wrong.
 | `reporter_id`? | ref(Account) | Empty for a report without account. P3 |
 | `reporter_email`? | text(254) | Only without account; verified. P3, encrypted |
 | `on_behalf_of`? | enum(self, child, other_person, organization) | Default `self` |
-| `subject_type` | enum(account, profile, post, comment, article, message, community, thread, event, job, employer_review, course, course_review, mentor_review, project, file, organization, meeting, service, brief, other_url, showcase, venture, proposal, contract, work_review, founder_interest, course_question, course_answer, peer_review, practice_question) | |
+| `subject_type` | enum(account, profile, post, comment, article, message, community, thread, event, job, employer_review, course, course_review, announcement, mentor_review, project, file, organization, meeting, service, brief, other_url, showcase, venture, proposal, contract, work_review, founder_interest, course_question, course_answer, peer_review, practice_question) | |
 | `subject_id`? | uuid | Required except for `other_url` |
 | `subject_url`? | text(2048) | Platform address, for `other_url` |
 | `subject_version`? | int | Version seen by the reporter |
@@ -94,7 +94,7 @@ One decision or protective step and its effect.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | `case_id` | fk(ModerationCase) | |
-| `decision_code` | enum(no_violation, educate, warn, label, hide_until_changed, remove, limit_reach, suspend_feature, hold_payout, revoke_verification, suspend_account, restrict_organization, ban) | |
+| `decision_code` | enum(no_violation, educate, warn, label, hide_until_changed, remove, limit_reach, suspend_feature, hold_payout, revoke_verification, suspend_account, restrict_organization, ban, refuse_publication) | `refuse_publication`: a job post or employer review refused before publishing; the clause is required and `order` is empty |
 | `order`? | enum(label, limit_reach, hide, remove, suspend_feature, restrict_account, restrict_organization) | Sent in TRS-V01; empty when no domain must act |
 | `automatic` | bool | True only for a protective step; `ends_at` then at most 72 hours. The block on sessions with minors of MNT-B20 is held on the mentor profile (MNT-E01) and has no automatic end |
 | `target_type`, `target_id` | text(40), uuid | Content, account or organization |
@@ -109,6 +109,7 @@ One decision or protective step and its effect.
 | `approval_id`? | fk(ApprovalRequest) | Required for `ban`, `restrict_organization` |
 | `status` | enum(proposed, active, expired, reversed, rejected) | |
 | `confirmations` | json | Domain, confirmed_at, error |
+| `resubmissions` | child list | For `hide_until_changed`: `id`, `subject_version`, `submitted_at`, `state` enum(waiting, restored, refused), `reviewer_id`?, `reason`? text(1000), `decided_at`?. While one waits, `ends_at` does not run |
 | `reversed_cause`? | enum(appeal, expiry, correction) | |
 
 | Aspect | Value |
@@ -118,7 +119,7 @@ One decision or protective step and its effect.
 | Indexes | (`target_type`, `target_id`, `status`); (`status`, `ends_at`); (`case_id`) |
 | Life cycle | proposed → active → expired or reversed; proposed → rejected |
 | Privacy class | P3 |
-| Retention | RT-TRS; `ban` keeps a keyed hash of sign-in identifiers for 5 years (config, counsel) |
+| Retention | RT-TRS; a `ban` also creates the block record TRS-E16, which ends after 24 months |
 | On erasure | DEL-KEEP until retention ends |
 | Audit | `trust.action.apply`, `trust.action.reverse` |
 
@@ -128,7 +129,7 @@ One request for a second look.
 
 | Attribute | Type | Rule |
 | --- | --- | --- |
-| `action_id`? | fk(ModerationAction) | Set for an appeal against a moderation action |
+| `action_id`? | fk(ModerationAction) | Set for an appeal against a moderation action, including a refusal before publishing (`refuse_publication`) |
 | `verification_id`? | ref(ORG-E06) | Appeal of a rejected or revoked verification; exactly one of `action_id`, `report_id`, `verification_id` |
 | `report_id`? | fk(Report) | Reporter's appeal on an S0 or S1 report |
 | `appellant_id`? | ref(Account) | Empty for a banned person with a signed link |
@@ -482,6 +483,53 @@ erDiagram
   CALENDAR_EVENT ||--o| MEETING_ROOM : "meets in"
   FILE_OBJECT ||--o| OPERATION : "is a result of"
 ```
+
+### TRS-E16 BanBlock
+
+What is kept to refuse a permanently banned contact at registration, and nothing else.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `action_id` | fk(ModerationAction) | The `ban` |
+| `contact_hash` | text(64) | Keyed hash of one proved email or phone |
+| `expires_at` | timestamptz | 24 months after the ban (config; to be confirmed by counsel) |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | (`contact_hash`, `action_id`) |
+| Relationships | Action; IDN asks for a match when a registration contact is proved |
+| Indexes | `contact_hash`; `expires_at` |
+| Life cycle | Created with the ban; removed at expiry or when the ban is reversed |
+| Privacy class | P3 |
+| Retention | Until `expires_at` |
+| On erasure | DEL-KEEP until expiry; the ban notice says so |
+| Audit | Creation and removal |
+
+### TRS-E17 BreachRecord
+
+One suspected or confirmed personal-data breach and its reporting duties.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `title` | text(120) | |
+| `detected_at` | timestamptz | Starts the reporting clocks |
+| `description` | text(5000) | |
+| `data_categories` | text(60)[] | What data is affected |
+| `people_affected`? | json | Count and how they are identified; restricted |
+| `deadlines` | child list | `recipient` enum(cyber_authority, data_protection_board, affected_people, other), `due_at`?, `sent_at`?, `reference`? text(120). Periods are settings, to be confirmed by counsel |
+| `status` | enum(open, reporting, closed) | |
+| `owner_id` | ref(Account) | Staff |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | None |
+| Relationships | Affected people and records by ID |
+| Indexes | (`status`); deadlines (`due_at`) |
+| Life cycle | open → reporting → closed |
+| Privacy class | P3 |
+| Retention | RT-AUD (to be confirmed by counsel) |
+| On erasure | DEL-KEEP |
+| Audit | `trust.breach.create`, `trust.breach.update` |
 
 ### PLT-E01 Notification
 

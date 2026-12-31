@@ -52,11 +52,16 @@ Every task includes tests at the level shown, audit entries where the API part n
 | IDN-W31 | IDN-K05 | IDN-F09.U1 | Limits for minors as one list in IDN-V02, with a test kit that each domain must pass | IDN-W30 | IDN-F09.A1, IDN-F09.A6 | Kit run in every released domain; result kept with the release | L |
 | IDN-W32 | IDN-K05 | IDN-F09.U2 | Guardian view and settings (IDN-P65, IDN-P66) without private content | IDN-W30 | IDN-F09.A2 | Security test over all operations with a guardian account | M |
 | IDN-W33 | IDN-K05 | IDN-F09.U3 | Turning 18: notices, birthday job by time zone, end of link, review (IDN-P68), birth-date rules | IDN-W30, IDN-W31 | IDN-F09.A4, IDN-F09.A5, IDN-F09.A6 | Moved clock in 3 time zones and for 29 February | M |
-| IDN-W34 | IDN-K05 | IDN-F09.U1, IDN-F09.U2, IDN-F09.U3 | Screens IDN-S17, IDN-S18, IDN-S19 and IDN-S20 (blocked by CF-34) | IDN-W30, IDN-W32, IDN-W33 | IDN-F09.A1, IDN-F09.A5 | Test with families, run by a trained researcher; child-safety review | L |
+| IDN-W34 | IDN-K05 | IDN-F09.U1, IDN-F09.U2, IDN-F09.U3 | Screens IDN-S17, IDN-S18, IDN-S19 and IDN-S20 | IDN-W30, IDN-W32, IDN-W33 | IDN-F09.A1, IDN-F09.A5 | Test with families, run by a trained researcher; child-safety review; release gated: counsel confirms CF-34 (OD-A23) | L |
 | IDN-W35 | IDN-K06 | IDN-F10.U1 | SAML and OpenID Connect through the broker adapter; IDN-E13, checks, test sign-in, second approval, enforcement and emergency owners (IDN-P69, IDN-P70, IDN-P71, IDN-P72, IDN-P73, IDN-P76, IDN-P77) | ORG-F05 domain proof, IDN-W20 | IDN-F10.A3, IDN-F10.A4, IDN-F10.A7 | Attack set: unsigned, changed, replayed, wrong audience, late | L |
 | IDN-W36 | IDN-K06 | IDN-F10.U2 | SCIM users and groups, group map, stopped mass changes, log, tokens (IDN-P74, IDN-P75, IDN-P79, IDN-P80, IDN-P81, IDN-P82) | IDN-W35, ORG-F03 | IDN-F10.A1, IDN-F10.A5 | Provider test suites; removal of 30% is stopped | L |
 | IDN-W37 | IDN-K06 | IDN-F10.U3 | Keep person and organization apart: linking (IDN-P78), leaver flow, blocked work contact, 90-day claim | IDN-W36 | IDN-F10.A1, IDN-F10.A2, IDN-F10.A6 | Leaver rehearsal with a personal account and with none | M |
 | IDN-W38 | IDN-K06 | IDN-F10.U1, IDN-F10.U2, IDN-F10.U3 | Screens IDN-S21, IDN-S22 and IDN-S23 with set-up guides for two providers | IDN-W35, IDN-W36, IDN-W37 | IDN-F10.A1, IDN-F10.A7 | An outside administrator sets up a connection from the guide alone | M |
+| IDN-W39 | IDN-K04 | IDN-F07.U1 | New terms: accept or decline, teen waiting state, write limit (IDN-P85, IDN-P86, IDN-P87), screen IDN-S25 | IDN-W24, TRS-F07 | IDN-F07.A7, IDN-F07.A9 | Decline with a running booking; teen and guardian run | M |
+| IDN-W40 | IDN-K02 | IDN-F03.U2, IDN-F04.U1 | Remembered devices (IDN-E15, IDN-P88, IDN-P89) and password reset by link (IDN-E16, IDN-P96, IDN-P97) | IDN-W10, IDN-W15 | IDN-F03.A11, IDN-F03.A12, IDN-F04.A7, IDN-F04.A8, IDN-F04.A9 | The verification cases of security section 8.1 | M |
+| IDN-W41 | IDN-K04 | IDN-F08.U3 | Pause and resume (IDN-P90, IDN-P91) | IDN-W27 | IDN-F08.A11 | Two-account test | S |
+| IDN-W42 | IDN-K05 | IDN-F09.U2 | Guardian export and deletion for the teen (IDN-P92, IDN-P93, IDN-P94, IDN-P95) | IDN-W26, IDN-W27, IDN-W30 | IDN-F09.A12, IDN-F09.A13, IDN-F09.A14 | Security test of the guardian copy; release gated: counsel confirms CF-34 (OD-A23) | M |
+| IDN-W43 | IDN-K04 | IDN-F08.U3 | Weekly job that closes unused accounts, off until VAL-007 is confirmed | IDN-W27 | IDN-F08.A13 | Moved clock; an account with a hold or held money stays | S |
 
 ## PRO epics
 
@@ -102,3 +107,5 @@ Every task includes tests at the level shown, audit entries where the API part n
 | PRO-W27 | PRO-K05 | PRO-F09.U1, PRO-F09.U2 | Screen PRO-S15 with definitions and tables | PRO-W26 | PRO-F09.A3 | Figures equal a hand count of a test week | S |
 | PRO-W28 | PRO-K06 | PRO-F10.U1, PRO-F10.U2 | Translations: storage, fall-back, out-of-date mark, machine draft (PRO-P46, PRO-P47, PRO-P48, PRO-P49), language in search | PRO-W05, PLT-F07, PLT-F12 | PRO-F10.A1, PRO-F10.A2, PRO-F10.A3 | Native readers check Hindi and one right-to-left language | M |
 | PRO-W29 | PRO-K06 | PRO-F10.U1, PRO-F10.U2 | Screen PRO-S16 and language switch on PRO-S10 | PRO-W28 | PRO-F10.A1 | Screen reader changes voice with the language | S |
+| PRO-W30 | PRO-K01 | PRO-F05.U1 | Named shares (PRO-E12, PRO-P53, PRO-P54, PRO-P55) | PRO-W05 | PRO-F05.A7 | Named and other reader compared | S |
+| PRO-W31 | PRO-K05 | PRO-F08.U1, PRO-F08.U3 | Revoke a shared reference and cancel a request (PRO-P51, PRO-P52) | PRO-W24 | PRO-F08.A6, PRO-F08.A7 | Employer reads again after revoke | S |

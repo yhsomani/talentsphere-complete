@@ -28,7 +28,7 @@ Policy keys. A key appears with the release of the feature that uses it:
 | Group | Keys and defaults (config) |
 | --- | --- |
 | Security | `require_second_factor` true for owners and billing roles, false for others; `session_max_hours` 12; `allowed_email_domains` none; `sso_required` false (R4) |
-| Hiring | `pay_range_required` true, cannot be turned off, a post may give a stated reason instead; `reapply_wait_days` 0; `offer_approvers_min` 1; `scorecard_before_discussion` true |
+| Hiring | `pay_range_required` true, cannot be turned off: every post shows a pay range (OD-A20); `reapply_wait_days` 0; `offer_approvers_min` 1; `scorecard_before_discussion` true |
 | Data | `candidate_retention_months` 24, may be shortened; `export_allowed_roles` owner and admin; `analytics_min_group` 10 |
 | Learning | `result_visible_to_employer` false; `self_enrol_catalogue` false |
 | AI | `ai_drafting` true; `ai_summaries_in_hiring` false; it cannot be turned on until the AI quality gate passes (ORG-F04.R7) |

@@ -44,7 +44,7 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | Edge cases | Withdrawal while a job runs: the job checks before it writes and stops. Two devices answer differently: the later decision wins and both are kept. A message already handed to a provider may still arrive; the page says so |
 | Depends on | IDN-F01, TRS-F07 |
 | Integrations (INT and event IDs) | INT-37, INT-40; produces IDN-V05 |
-| Screens / Data / API (IDs) | IDN-S14 / IDN-E10 / IDN-P50, IDN-P51, IDN-P52 |
+| Screens / Data / API (IDs) | IDN-S14 / IDN-E10 / IDN-P50, IDN-P51, IDN-P52; new terms: IDN-S25 / IDN-E01 / IDN-P85, IDN-P86, IDN-P87 |
 
 | ID | The system must |
 | --- | --- |
@@ -56,7 +56,8 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F07.R6 | Hide and refuse `analytics`, `recommendations`, `recruiter_discovery`, `talent_pool`, `marketing_email`, `marketing_sms`, `research`, `partner_sharing`, `pay_insight`, `model_training` and `external_ai_training` for people under 18 |
 | IDN-F07.R7 | List processing that needs no consent separately, with its reason |
 | IDN-F07.R8 | Accept a consent decision only from the person's own session, or from a linked guardian where IDN-F09 asks for the guardian's consent. No other adult account, staff member or helper can answer for a person |
-| IDN-F07.R9 | Let a person decline new terms: the account keeps sign-in, export, deletion, appeal, support and running paid obligations, and every other write waits for acceptance; for a teenager the guardian is asked and both are told the effect (GAP-452) |
+| IDN-F07.R9 | Let a person decline new terms: the account keeps sign-in, export, deletion, appeal, support and running paid obligations, and also reporting, blocking, muting, withdrawing a consent and cancelling, and every other write waits for acceptance; for a teenager the guardian is asked and both are told the effect (GAP-452) |
+| IDN-F07.R10 | Process nothing that needs consent for a visitor without an account, who has no consent record: no non-essential cookie and no analytics tied to the visitor, until counsel decides how a visitor's consent is recorded (CF-19) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -67,3 +68,5 @@ The starting purposes are below. Each has its own switch. The list is data in a 
 | IDN-F07.A5 | Given the event consumer was down for 1 hour, when it returns, then it applies the withdrawal before any other personal processing | IDN-F07.T5 | integration |
 | IDN-F07.A6 | Given a consent request, when another adult account tries to answer it, then it is refused | IDN-F07.T6 | security |
 | IDN-F07.A7 | Given new terms and a person with a running paid booking, when they decline, then the booking can be completed and export works, and new purchases are refused | IDN-F07.T7 | integration |
+| IDN-F07.A8 | Given a visitor without an account, when any page is used, then no non-essential cookie is set and no analytics event is tied to the visitor | IDN-F07.T8 | security |
+| IDN-F07.A9 | Given a teen and new material terms, when the teen tries to accept them, then it is refused and the state is `waiting_guardian` until a linked guardian accepts or declines | IDN-F07.T9 | integration |

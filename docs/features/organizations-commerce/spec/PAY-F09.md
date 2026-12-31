@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Seller without registration: document without tax, as the rules allow; sales can be limited by rule (config). Tax service down: order goes on with the local rule, document follows when it is back. Buyer deletes the account: documents are kept for the legal period with reduced personal data. Correction after month end: credit note in the open month. Foreign buyer: export rule |
 | Depends on | PAY-F02 |
 | Integrations | INT-49, INT-40 |
-| Screens / Data / API | PAY-S04, PAY-S08, PAY-S09, PAY-S19 / PAY-E15, PAY-E18 / PAY-P60, PAY-P61, PAY-P62, PAY-P63, PAY-P64 |
+| Screens / Data / API | PAY-S04, PAY-S08, PAY-S09, PAY-S19, PAY-S20 / PAY-E15, PAY-E18, PAY-E22 / PAY-P60, PAY-P61, PAY-P62, PAY-P63, PAY-P64, PAY-P76, PAY-P77 |
 
 | ID | The system must |
 | --- | --- |
@@ -34,7 +34,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PAY-F09.R7 | Produce documents as tagged, readable PDF and as structured data |
 | PAY-F09.R8 | Let the buyer ask within 30 days (config) of issue for a corrected document, and then issue a full credit note and a new linked document without moving money or changing a ledger balance (pending tax adviser confirmation, OD-14) |
 | PAY-F09.R9 | Store each tax certificate against its invoice, and refuse one that names no invoice or an amount above what is unpaid |
-| PAY-F09.R10 | Keep an unmatched or excess bank transfer in a queue with a 10 working day deadline (config; pending finance confirmation), let finance allocate, return or hold it as customer credit, and tell the customer (GAP-478) |
+| PAY-F09.R10 | Keep an unmatched or excess bank transfer in a queue with a 10 working day deadline (config; pending finance confirmation), let finance allocate, return or hold it as customer credit, with a second person for each decision, and tell the customer when known (GAP-478) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -46,3 +46,5 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PAY-F09.A6 | Given a wrong tax number, when a correction is accepted, then the original is `credited`, the new document is linked and the ledger change is zero. | PAY-F09.T6 | integration |
 | PAY-F09.A7 | Given a tax certificate that names no invoice, when it is uploaded, then it is refused. | PAY-F09.T7 | API |
 | PAY-F09.A8 | Given a transfer above the invoice amount, when it is received, then it appears in the queue and the customer is told | PAY-F09.T8 | integration |
+| PAY-F09.A9 | Given an unmatched transfer, when one person decides alone to allocate or return it, then nothing moves until a second person approves | PAY-F09.T9 | security |
+| PAY-F09.A10 | Given a transfer with no known customer, when finance tries to hold it as credit, then it is refused | PAY-F09.T10 | API |

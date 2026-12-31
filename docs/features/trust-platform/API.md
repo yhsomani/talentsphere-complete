@@ -11,18 +11,20 @@ In the last column "version" means that `If-Match` is needed. Staff operations a
 | ID | Method and route | Purpose | Access | Request (parameters and body with types and limits) | Success response | Particular errors | Rate / IK / audit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | TRS-P01 | `POST /v1/reports` (without account `POST /v1/public/reports`) | Report something | USR, `trust.report.create`; or PUB with verified email | `subject_type`, `subject_id` or `subject_url`, `subject_version`?, `reason_code`, `details`? 1000, `context_ids`? max 20, `file_ids`? max 5, `on_behalf_of`?; PUB also `name` 200, `email`, `email_code` | 201 `id`, `reference`, `first_action_due_at`, `decision_due_at`, `block_available` | 409 `duplicate` with the open report | RL-WRITE, 20 a day (PUB 5 a day); IK; `trust.report.create` |
-| TRS-P02 | `GET /v1/me/reports`; `POST /v1/me/reports/{reportId}/withdraw` | Follow or withdraw own reports | USR OWN | `?status=`; sort `created_at` | 200 list: reference, subject title, reason, status, `outcome_public`, dates | 409 `state_conflict` when decided | RL-READ; `trust.report.withdraw` |
+| TRS-P02 | `GET /v1/me/reports`; `POST /v1/me/reports/{reportId}/withdraw` | Follow or withdraw own reports | USR OWN | `?status=`; sort `created_at` | 200 list: reference, subject title, reason, status, `outcome_public`, dates, `information_requests[]` {`id`, `question`, `due_at`, `answered_at`?} | 409 `state_conflict` when decided | RL-READ; `trust.report.withdraw` |
 | TRS-P03 | `GET /v1/public/report-reasons` | Reasons that fit a subject | PUB | `?subject_type=` | 200 `reasons[]` {code, label, example, details_required}, `help_lines[]` by country | — | RL-READ; cache 1 hour |
 | TRS-P04 | `GET /v1/me/moderation-actions`, `GET /v1/me/moderation-actions/{actionId}` | Decisions about me or my organization | USR OWN, or ORG:`trust.appeal.create` | `?status=` | 200 decision code, clause, facts for the person, notice, dates, `appeal` {possible, until, id}. Never a reporter; `information_requests[]` {`id`, `question`, `due_at`, `answered_at`?} | — | RL-READ |
 | TRS-P05 | `POST /v1/moderation-actions/{actionId}/appeals`; `POST /v1/me/reports/{reportId}/appeals` | Appeal | USR OWN; ORG:`trust.appeal.create`; or a signed appeal link | `statement` 20–3000, `file_ids`? max 10, `language` | 201 appeal with `due_at` | 409 `duplicate`; 422 `rule_violated` TRS-B09 after the window | RL-WRITE; IK; `trust.appeal.create` |
 | TRS-P06 | `GET /v1/me/appeals/{appealId}`; `POST …/withdraw` | Follow or withdraw an appeal | As TRS-P05 | — | 200 status, `due_at`, outcome, answer | 409 `state_conflict` | RL-READ |
+| TRS-P69 | `POST /v1/me/moderation-actions/{actionId}/resubmissions` | Send a corrected version of hidden content | USR OWN, or ORG:`trust.appeal.create` | `subject_version`, `note`? 1000 | 201 resubmission `waiting`; the case returns to the queue | 409 `duplicate` one waits; 409 `state_conflict` action is not an active hide_until_changed | RL-WRITE; IK; `trust.case.update` |
 | TRS-P07 | `GET /v1/staff/cases` | Case queue | STF:`trust.case.read` | `?queue=&severity=&status=&assignee=&language=&reason_code=&due_before=`; sort `due_at` (default), `priority`, `created_at` | 200 list without evidence; conflicts left out | — | RL-READ |
 | TRS-P08 | `GET /v1/staff/cases/{caseId}` | Case with evidence, context, history | STF:`trust.case.read` | `?reveal_evidence_id=` opens one graphic item | 200 case, reports without reporter identity, evidence, signals, earlier actions, allowed actions | 403 `not_permitted` on conflict of interest | RL-READ; `trust.case.read` |
 | TRS-P09 | `POST /v1/staff/cases/{caseId}/claim`; `POST …/release`; `POST /v1/staff/cases/next` | Take, give back or ask for work | STF:`trust.case.decide` | `next`: `queues[]`, `languages[]` | 200 case, `claimed_until` | 409 `state_conflict`; 422 `rule_violated` TRS-B11 | RL-WRITE; `trust.case.claim` |
 | TRS-P10 | `PATCH /v1/staff/cases/{caseId}` | Change reason, severity, queue, assignee, links, notes | STF:`trust.case.assign` | `severity`?, `reason_code`?, `queue`?, `assignee_id`?, `linked_subjects`? max 500, `note`? 4000, `change_reason` 20–1000 | 200 case | — | RL-WRITE; version; `trust.case.update` |
-| TRS-P11 | `POST /v1/staff/cases/{caseId}/decide` | Save the decision | STF:`trust.case.decide`, plus the permission of the action | `decision_code`, `targets[]`, `policy_document_id`, `clause`, `facts` 50–4000, `notice` 4000, `ends_at`?, `feature_key`?, `cancel_interviews`? bool (restriction for dangerous conduct only), `internal_note`? | 200 case with actions; 202 with `approval_id` for `ban`, `restrict_organization` | 422 `rule_violated` TRS-B07 | RL-WRITE; version; IK; `trust.case.decide` |
+| TRS-P11 | `POST /v1/staff/cases/{caseId}/decide` | Save the decision (a `ban` notice says that a hash of the proved contacts is kept for 24 months, TRS-E16) | STF:`trust.case.decide`, plus the permission of the action | `decision_code`, `targets[]`, `policy_document_id`, `clause`, `facts` 50–4000, `notice` 4000, `ends_at`?, `feature_key`?, `cancel_interviews`? bool (restriction for dangerous conduct only), `internal_note`? | 200 case with actions; 202 with `approval_id` for `ban`, `restrict_organization` | 422 `rule_violated` TRS-B07 | RL-WRITE; version; IK; `trust.case.decide` |
 | TRS-P12 | `POST /v1/staff/cases/{caseId}/information-requests`; `POST …/evidence`; the person asked answers by `POST /v1/me/information-requests/{requestId}/answer` (`text` 1–3000, `file_ids`?, USR PTY); `GET /v1/me/information-requests` lists those put to me (USR PTY) | Ask a party, or preserve more | STF:`trust.case.decide` | `party`, `question` 1000; or `subject_type`, `subject_id` | 201 request with `due_at`; 201 evidence | — | RL-WRITE; `trust.case.update` |
 | TRS-P13 | `POST /v1/staff/moderation-actions/{actionId}/reverse` | Reverse after new facts | STF:`trust.action.reverse` | `cause`, `reason` 20–1000, `notice` | 200 action | 409 `state_conflict` | RL-WRITE; IK; `trust.action.reverse` |
+| TRS-P70 | `POST /v1/staff/moderation-actions/{actionId}/resubmissions/{resubmissionId}/decide` | Restore or refuse a corrected version | STF:`trust.case.decide` | `decision` enum(restore, refuse), `reason` 20–1000 | 200 action; restore sends TRS-V02 and the author is told | 409 decided | RL-WRITE; IK; `trust.case.decide` |
 | TRS-P14 | `GET /v1/staff/appeals`, `GET /v1/staff/appeals/{appealId}` | Appeal queue and file | STF:`trust.appeal.decide` | `?status=&language=`; sort `due_at` | 200; first reasoning only after a provisional view | 403 for a person with a part in the case | RL-READ; `trust.case.read` |
 | TRS-P15 | `POST /v1/staff/appeals/{appealId}/provisional-view`; `POST …/decide` | Record a view, then decide | STF:`trust.appeal.decide` | `view`; then `outcome`, `answer` 20–4000, `replacement`? action | 200 appeal | 409 when no provisional view exists | RL-WRITE; IK; `trust.appeal.decide` |
 | TRS-P16 | `GET /v1/staff/quality-reviews` | Today's sample, agreement figures | STF:`trust.quality.review` | `?period=&reason_code=&language=` | 200 `items[]` without first outcome, only for decisions the caller's role may take, `figures` | — | RL-READ |
@@ -94,10 +96,26 @@ In the last column "version" means that `If-Match` is needed. Staff operations a
 | TRS-P62 | `GET /v1/staff/grievances` | Queue; also authority demands | STF:`trust.grievance.handle` | `?kind=&status=&country=`; sort `answer_due_at` | 200 | — | RL-READ |
 | TRS-P63 | `POST /v1/staff/grievances/{grievanceId}/actions` | Assign, open a case, answer, record a demand | STF:`trust.grievance.handle` | `action`, `text`?, `demand`? | 200, or 202 for a demand | — | RL-WRITE; IK; `trust.grievance.answer` |
 | TRS-P64 | `GET /v1/public/transparency-reports`; staff `POST /v1/staff/transparency-reports` | Read; build and publish | PUB; STF:`trust.transparency.publish` | `period` | 200; 202 `approval_id` | — | RL-READ; cache |
+| TRS-P67 | `GET, POST /v1/staff/breaches`, `GET /v1/staff/breaches/{breachId}` | List, read and start a breach record | STF:`trust.incident.manage` | POST: `title`, `detected_at`, `data_categories[]`, `people_affected`?, `description` 20–5000 | 200; 201 record with `deadlines[]` | — | RL-WRITE; IK; `trust.breach.create` |
+| TRS-P68 | `PATCH /v1/staff/breaches/{breachId}` | Update scope, record a report sent, close | STF:`trust.incident.manage` | `data_categories[]`?, `people_affected`?, `report`? {`recipient`, `sent_at`, `reference`}, `status`?, `reason` | 200 | 422 closing while a report is not sent and no `reason` explains it | RL-WRITE; version; `trust.breach.update` |
 | TRS-P65 | `GET /v1/staff/staff-access` | Who holds which staff role, last use, next review | STF:`identity.staff_role.manage` or `trust.audit.read` | `?role=&review_due=` | 200 | — | RL-READ |
 | TRS-P66 | `POST /v1/staff/staff-access/changes`; `POST …/reviews/{reviewId}` | Give or end a role; answer a review | STF:`identity.staff_role.manage`; STF:`identity.access_review.run` | `account_id`, `role`, `ends_at`, `reason`; or `keep` bool | 202 `approval_id`; 200 when ending | 403 for oneself | RL-WRITE; IK; `identity.staff_role.change` |
 
 A block is stored by SOC through its own operation. The report dialog calls it after the report.
+
+### Staff action values
+
+| Operation and field | Values |
+| --- | --- |
+| TRS-P11 `decision_code`; TRS-P17 `own_outcome` | the `decision_code` values of TRS-E03 |
+| TRS-P13 `cause` | correction |
+| TRS-P15 `view`; `outcome` | uphold, change, reverse; upheld, changed, reversed |
+| TRS-P19 `result` | confirm, dismiss |
+| TRS-P41 `decision` | approve, reject |
+| TRS-P57 `action` | request_identity_check, resolve_exception, extend, refuse, complete, record_nominee_proof, open_closing, open_export, name_duty_end, approve_partial_erasure, uphold_objection, dismiss_objection |
+| TRS-P63 `action` | assign, open_case, answer, record_demand |
+| PLT-P56 `decision` | approve, send_back |
+| PLT-P77 `decision` | approve, send_back |
 
 ### TRS examples
 
@@ -261,7 +279,7 @@ A block is stored by SOC through its own operation. The report dialog calls it a
 
 | ID | Method and route | Purpose | Access | Request | Success response | Particular errors | Rate / IK / audit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PLT-P45 | `POST /v1/analytics/events` | Receive client events | PUB or USR with consent | `events[]` max 50 {id, name, schema_version, occurred_at, screen_id, properties} | 202 `accepted`, `dropped` | — | 60 batches a minute |
+| PLT-P45 | `POST /v1/analytics/events` | Receive client events | USR with `analytics` consent. A visitor without an account has no consent record, so nothing is accepted from one until counsel decides (CF-19) | `events[]` max 50 {id, name, schema_version, occurred_at, screen_id, properties} | 202 `accepted`, `dropped` | — | 60 batches a minute |
 | PLT-P46 | `GET /v1/staff/metrics` | Definitions | STF:`platform.analytics.read` | `?status=&owner=` | 200 | — | RL-READ |
 | PLT-P47 | `PUT /v1/staff/metrics/{key}` | Draft or approve a definition | STF:`platform.metric.manage` | Fields of PLT-E12, `approve`? | 200 new version | 422 when `min_group` is under 10 | RL-WRITE; version; `platform.metric.change` |
 | PLT-P48 | `GET /v1/staff/metrics/{key}/values`; `GET /v1/orgs/{orgId}/metrics/{key}/values` | Values | STF:`platform.analytics.read`; ORG: the permission of the metric's domain, such as `career.outcome.read` or `community.analytics.read` | `from`, `to`, `by`? dimension, filters | 200 points with `suppressed` marks, `updated_at` | 422 `rule_violated` PLT-B35 for revealing filters | RL-HEAVY |

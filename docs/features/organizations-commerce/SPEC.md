@@ -257,6 +257,7 @@ PAY decides what is sold, at which price, who may use what they bought, who is o
 | PAY-B35 | One seat belongs to one active member at a time. A seat can be moved at any time, at most twice in 30 days per seat (config). Ending a membership frees the seat | Prevents seat sharing |
 | PAY-B36 | Buying on credit needs approved terms and a limit. An invoice overdue by 30 days (config) blocks new purchases; after 60 days paid limits fall to the free plan. Candidates, students and learners in progress are never cut off | Credit risk stays with the contract parties |
 | PAY-B37 | Evidence strength, verification, reviews, search rank outside marked places, refusal reasons and people's data are not products and cannot be entered in the catalogue | Trust is the product |
+| PAY-B38 | A buyer can name as beneficiary only themselves, a teen for whom they hold an active guardian link, or, when buying for an organization, its active member or linked student. Any other account, known or not, is refused alike | Nothing is bought onto a stranger's account |
 
 Default refund rules (config, shown at checkout and copied to the order line):
 

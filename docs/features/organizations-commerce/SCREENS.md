@@ -120,13 +120,13 @@ flowchart TD
 | Aspect | Specification |
 | --- | --- |
 | Route | `o/members/{membershipId}` |
-| Purpose | Change or end one person's access; own page for leaving |
+| Purpose | Change or end one person's access; own page for leaving; on one's own page, choose whether the public page lists you |
 | Access | `organizations.member.read`; each action by its permission; own record: the member |
 | From / to | ORG-S03 / IDN-S12 for grants in detail |
 | Layout | LT-DETAIL: person and state; roles and units; history |
 | Components | CMP-56, CMP-57 for "gains and loses", handover table in CMP-17, ownership transfer with PAT-16 |
 | Data | ORG-E03 |
-| Actions | ORG-P08, ORG-P09, ORG-P10, ORG-P11 |
+| Actions | ORG-P08, ORG-P09, ORG-P10, ORG-P11, ORG-P72 |
 | States | Last owner: "You are the only owner. Make someone else an owner first." Removed: "{name} no longer has access. 3 interviews moved to {other}" |
 | Accessibility extras | "Gains" and "loses" are headings, not only colours |
 | Analytics events | `member_role_changed`, `member_removed` |
@@ -137,6 +137,7 @@ flowchart TD
 | ORG-S05.position | Position (optional) | Text | No | Current | 0–120 | Use at most 120 characters | — |
 | ORG-S05.primary_unit_id | Unit | Unit select | Yes | Current | Own scope | Choose a unit | — |
 | ORG-S05.role_keys | Roles | Checkboxes | Yes | Current | At least one; owner rules | Choose at least one role | Saved as grants in IDN |
+| ORG-S05.listed | Show me on the public page of this organization | Switch | No | Off | Own record only | — | Never set by anyone else |
 | ORG-S05.ends_on | Access ends on (optional) | Date | No | Current | Future | Choose a date after today | — |
 | ORG-S05.reason | Reason | Text area | On suspend or remove | Empty | 10–500 | Give a short reason of at least 10 characters | The member does not see it unless the next box is ticked |
 | ORG-S05.share_reason | Tell the member this reason | Checkbox | No | Unticked | — | — | — |
@@ -333,10 +334,10 @@ flowchart TD
 | Access | `organizations.student.read` in scope; changes `organizations.student.manage` |
 | From / to | ORG-S12 / ORG-S14, CAM screens |
 | Layout | LT-LIST with record panel |
-| Components | CMP-26, CMP-27, PAT-06 for status, dispute box beside the field, link state CMP-32 |
+| Components | CMP-26, CMP-27, PAT-06 for status, dispute box beside the field, link state CMP-32; "Void record" with a reason, only on a record that nobody has accepted |
 | Data | ORG-E10 |
-| Actions | ORG-P42, ORG-P43, ORG-P44, ORG-P45 |
-| States | Empty: "Import a list or add one student." Graduating: "42 students graduate on {date}. Campus drives and sponsored seats end. Their accounts and certificates stay theirs." |
+| Actions | ORG-P42, ORG-P43, ORG-P44, ORG-P45, ORG-P73 |
+| States | Empty: "Import a list or add one student." Graduating: "42 students graduate on {date}. Campus drives and sponsored seats end. Their accounts and certificates stay theirs." Void: "This removes the person's details from this record. You cannot undo it." |
 | Features | ORG-F07 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
@@ -352,6 +353,7 @@ flowchart TD
 | ORG-S13.ended_on | Date | Date | Graduated, left, transferred | Today | Not before the batch start | Enter the date | — |
 | ORG-S13.state_reason | Reason (optional) | Text | No | Empty | 0–200 | Use at most 200 characters | The student sees it |
 | ORG-S13.dispute_answer | Answer to the student | Text area | To close a dispute | Empty | 1–1000 | Write an answer | With "Corrected" or "Kept" |
+| ORG-S13.void_reason | Why void this record? | Text area | To void | Empty | 10–500 | Give a reason | Kept without the person's details |
 
 ### ORG-S14 Import
 
@@ -514,7 +516,7 @@ flowchart TD
 | Components | CMP-38 "Only you see this", reviewer names, CMP-17 interest form, CMP-41 for own interests |
 | Data | ORG-E13, ORG-E15 |
 | Actions | ORG-P61, ORG-P65, ORG-P66 |
-| States | Before sending: "Asha and Ravi will read this. Your manager will not be told unless you allow it." Manager is reviewer: warning with "Send anyway" and "Ask HR for another reviewer". Selected: "May we tell your manager now?" with Yes and Not yet. Empty: "No internal opportunities are open." |
+| States | Before sending: "Asha and Ravi will read this. Your manager will not be told unless you allow it." Manager is reviewer: warning with "Send anyway" and "Ask HR for another reviewer". Selected: "May we tell your manager now?" with Yes and Not yet. Empty: "No internal opportunities are open." Accepted: "You start on {date}." with "Withdraw" until that day. |
 | Features | ORG-F10 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
@@ -534,7 +536,7 @@ flowchart TD
 | Components | CMP-12, reviewer picker, interest list, readiness groups, access list "Who can see this plan", CMP-23 confidentiality note |
 | Data | ORG-E13, ORG-E15, ORG-E16 |
 | Actions | ORG-P62, ORG-P63, ORG-P64, ORG-P67, ORG-P68, ORG-P69 |
-| States | Manager without reviewer right: "Reviewers read interest. Counts appear from 10 people." Not released: "{name} has not allowed us to tell their manager yet." |
+| States | Manager without reviewer right: "Reviewers read interest. Counts appear from 10 people." Not released: "{name} has not allowed us to tell their manager yet." Accepted: "Withdraw the move" until the start date, with a reason; the role opens again. |
 | Features | ORG-F10 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
@@ -600,6 +602,8 @@ flowchart TD
     S17["PAY-S17 Sellers and payouts"]
     S18["PAY-S18 Books and month end"]
     S19["PAY-S19 Tax and documents"]
+    S20["PAY-S20 Unmatched transfers"]
+    S18 --> S20
   end
   S05 -.-> S16
   S11 -.-> S17
@@ -634,7 +638,7 @@ flowchart TD
 | Layout | LT-FOCUS: what you buy; code; billing; payment |
 | Components | CMP-49 with item, discount and who gives it, tax, total, renewal date, refund rule; PAT-17; partner form in a frame or on the partner's page |
 | Data | PAY-E04, PAY-E05, PAY-E06 |
-| Actions | PAY-P08, PAY-P09, PAY-P10, PAY-P12, PAY-P13, PAY-P14, PAY-P20 |
+| Actions | PAY-P08, PAY-P09, PAY-P10, PAY-P12, PAY-P13, PAY-P14, PAY-P20; IDN-P65 for a guardian's list of teens |
 | Validation | The pay button names the amount: "Pay INR 944.00" |
 | States | Refused: "Your bank did not approve this payment. You have not been charged. Try again or choose another method." Expired: "This price was held for 30 minutes. See the current price." No countdown is shown before the last 5 minutes. Under 18: "A guardian can buy this from their own account" and no form |
 | Accessibility extras | The partner frame has a title; the held time can be renewed once without losing entries; errors from the partner are repeated as text on our page |
@@ -644,6 +648,7 @@ flowchart TD
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | PAY-S02.quantity | Number | Number | For seats and tickets | 1 | 1–500 | Enter 1 to 500 | — |
+| PAY-S02.beneficiary_account_id | Who is this for? | Select | When not for the buyer | Me | Teens with an active guardian link, or the organization's members and linked students | You can't buy for this person | A guardian picks the teen by name |
 | PAY-S02.code | Code (optional) | Text | No | Empty | 4–24 | This code ended on {date} / This code is for another product / You have already used this code | Behind "I have a code" |
 | PAY-S02.billing_name | Name on the receipt | Text | Yes | Account name | 2–200 | Enter a name | — |
 | PAY-S02.billing_country | Country | Select | Yes | Account country | Country on sale | Choose a country | Sets tax |
@@ -757,10 +762,10 @@ flowchart TD
 | Access | `payments.billing.read`; approval and credit `payments.billing.manage` with PAT-16 |
 | From / to | PAY-S07, emails / PAY-S02 |
 | Layout | LT-LIST; order as LT-DETAIL |
-| Components | CMP-26 with due date, CMP-32, approval box, credit card "Used {x} of {y}", transfer details with reference |
+| Components | CMP-26 with due date, CMP-32, quote card with "Valid until {date}" and "Accept quote", approval box, credit card "Used {x} of {y}", transfer details with reference |
 | Data | PAY-E04, PAY-E15, PAY-E19 |
-| Actions | PAY-P11, PAY-P09, PAY-P10, PAY-P12, PAY-P34, PAY-P60, PAY-P61 |
-| States | Waiting: "{name} must approve this purchase." Own order: "Someone else has to approve what you ordered." Over limit: "This order is above your open credit of {amount}. Pay now or ask for a higher limit." |
+| Actions | PAY-P11, PAY-P09, PAY-P10, PAY-P12, PAY-P34, PAY-P60, PAY-P61, PAY-P75 |
+| States | Waiting: "{name} must approve this purchase." Own order: "Someone else has to approve what you ordered." Over limit: "This order is above your open credit of {amount}. Pay now or ask for a higher limit." Expired quote: "This quote ended on {date}. Ask for a new one." |
 | Features | PAY-F05, PAY-F09 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
@@ -847,9 +852,9 @@ Bank details are entered on the partner's page only.
 | Access | The seller, or `payments.discount.manage` |
 | From / to | PAY-S11, course page / PAY-S02 for a grant |
 | Layout | LT-LIST; new in CMP-18 |
-| Components | CMP-26 with uses, live example "Buyer pays 800, your fee is 160, you get 640" |
+| Components | CMP-26 with uses, live example "Buyer pays 800, your fee is 160, you get 640"; grant rows with "Pause", "Resume", "End" and "Extend" |
 | Data | PAY-E03 |
-| Actions | PAY-P15, PAY-P16, PAY-P17, PAY-P19 |
+| Actions | PAY-P15, PAY-P16, PAY-P17, PAY-P19, PAY-P74 |
 | States | Empty: "Make a code for a group, an event or a launch." |
 | Features | PAY-F03 |
 
@@ -921,10 +926,10 @@ Bank details are entered on the partner's page only.
 | Access | `payments.discount.manage` |
 | From / to | TRS-S21 in its finance view / [stay] saved rules; PAY-S02 applies them at checkout |
 | Layout | LT-LIST |
-| Components | CMP-26 with funder, uses, cost so far; form with the fields of PAY-S12 plus "Paid by" and reason |
+| Components | CMP-26 with funder, uses, cost so far; form with the fields of PAY-S12 plus "Paid by" and reason; "Pause", "Resume", "End" and "Extend" with a reason |
 | Data | PAY-E03 |
-| Actions | PAY-P18, PAY-P19 |
-| States | Above the limit: "Waiting for a second person." |
+| Actions | PAY-P18, PAY-P19, PAY-P73, PAY-P74 |
+| States | Above the limit: "Waiting for a second person." Ended: "This has ended. Make a new one." |
 | Features | PAY-F03 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
@@ -991,7 +996,7 @@ Bank details are entered on the partner's page only.
 | Route | staff `/finance/reconciliation`, `/finance/ledger`, `/finance/periods/{periodId}` |
 | Purpose | Find differences, correct by reversal, close the month |
 | Access | `payments.ledger.read`; actions by `payments.reconciliation.run`, `payments.ledger.adjust`, `payments.period.close`, `payments.ledger.export` |
-| From / to | TRS-S21 in its finance view, PAY-S16, PAY-S19 / [stay] the chain view of one payment on this screen |
+| From / to | TRS-S21 in its finance view, PAY-S16, PAY-S19 / [stay] the chain view of one payment on this screen; PAY-S20 |
 | Layout | LT-DASH for the day; LT-LIST for exceptions and entries; period as checklist |
 | Components | Three-column totals (ledger, partner, bank), exception table with age and owner, chain view, CMP-26 |
 | Data | PAY-E11, PAY-E17, PAY-E20, PAY-E21 |
@@ -1034,3 +1039,24 @@ Bank details are entered on the partner's page only.
 | PAY-S19.adviser_note | Confirmed by the tax adviser | Text area | Yes | Empty | 10–1000 | Add who confirmed this rate and when | — |
 | PAY-S19.credit_limit | Credit limit | Money | Credit | Requested | Above 0 | Enter an amount | — |
 | PAY-S19.credit_reason | Reason for the decision | Text area | Credit | Empty | 10–500 | Explain the decision | The organization sees it |
+
+### PAY-S20 Unmatched transfers
+
+| Aspect | Specification |
+| --- | --- |
+| Route | staff `/finance/transfers` |
+| Purpose | Decide money that matches no invoice, in time |
+| Access | `payments.reconciliation.run`; decisions `payments.ledger.adjust` with a second person |
+| From / to | TRS-S21 in its finance view, PAY-S18 / PAY-S18 chain view |
+| Layout | LT-LIST, decision panel |
+| Components | CMP-26 with amount, payer, reference, due date; suggested invoices; "Allocate", "Return", "Keep as customer credit"; approval row for the second person |
+| Data | PAY-E22, PAY-E15, PAY-E19 |
+| Actions | PAY-P76, PAY-P77 |
+| States | Empty: "No transfers to decide." Waiting: "Waiting for a second person." Overdue rows are marked by text |
+| Features | PAY-F09 |
+
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| PAY-S20.decision | What happens to the money? | Radio | Yes | None | Allocate, return, credit | Choose one | Credit needs a known customer |
+| PAY-S20.allocations | Invoices and amounts | List | To allocate | Suggested | Not above the unmatched sum | The amounts are higher than the transfer | — |
+| PAY-S20.reason | Reason | Text area | Yes | Empty | 10–500 | Explain why | Audit |

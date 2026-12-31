@@ -25,8 +25,9 @@ This is the sole canonical record of formal project-owner decisions. It records 
 | OD-A20 | Three fixes for users' complaints | Asked whether to build, with the API, authorization and database migration changes each needs: (1) a required pay range on new job posts, (2) publishing only by verified employers, (3) candidate-visible rejection feedback with screens and a response date. The answer was "Approved all". This covers those three only, and no merge or deployment. | 2026-12-30 | Project owner |
 | OD-A21 | Strategic priority: one identity, learning connected to employment | The owner sent a diagram of one unified identity and wrote: "The biggest differentiator should be the connection between learning and employment", listed a suggested priority order of five steps, and asked to update the documents. It sets direction and order only: no release scope change, no code, migration, merge or deployment. | 2026-12-30 | Project owner |
 | OD-A22 | Remaining conflicts and product decisions | Delegated again: "analyse all documents and features ... First of all check this and take a decision i allow you to analyse and take a decision what ever is best for this project". The agent settled the conflicts listed below, taking the stricter side, and accepted the working assumption for OD-03, OD-16, OD-27, OD-30, OD-39 and OD-44 (advisers those rows name have not been consulted). No code, migration, merge, deployment, spend or legal approval. | 2026-12-30 | Project owner (delegated) |
+| OD-A23 | Feature review and last conflicts | Delegated again, as a session goal: "analyse all documents and features ... First of all check this and take a decision i allow you to analyse and take a decision what ever is best for this project". The agent reviewed every feature domain and the cross-cutting documents and settled the items in the owning documents. Advisers were not consulted. No code, migration, legal or spend approval is given | 2026-12-31 | Project owner (delegated) |
 
-These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18, OD-A19, OD-A20, OD-A21 and OD-A22 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
+These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18, OD-A19, OD-A20, OD-A21, OD-A22 and OD-A23 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
 
 ## How OD-A18 was applied
 
@@ -50,6 +51,18 @@ The specifications are the target; the code differs. Each item needs its own ris
 | P1 | The session token is signed and lasts 24 hours by default; the target is an opaque cookie with the limits above |
 | P2 | Passwords are hashed with PBKDF2-SHA512; the target is Argon2id (`CTL-66`) |
 | P3 | No drill yet shows that a restore reports missing files |
+
+## How OD-A23 was applied
+
+The owner delegated these choices and has not reviewed them one by one. Each is written in the owning document. They describe the target design; none is built by this decision.
+
+| Subject | Decision | To confirm |
+| --- | --- | --- |
+| CF-22 | Password reset by one-time link is offered, as the build already does | Security lead |
+| CF-19 | Nothing that needs consent is processed for a visitor until a visitor consent record is approved. Still open | Counsel |
+| CF-20 | An unused account is closed after the VAL-007 period with notices. Still open | Counsel |
+| CF-34, 39 | Operations and screens added for guardian export and deletion, and for a reporter's answer | Counsel for guardian export and deletion (CF-34 stays open) |
+| Feature gaps | Rules that had no operation, data or screen were given them in identity and profile, trust and platform, and organizations and commerce. The other domains and the last conflicts are recorded as their changes land | As marked in each specification |
 
 ## How OD-A22 was applied
 
@@ -254,7 +267,7 @@ The owner approved the rows as a set and had not reviewed them one by one. Where
 | OD-A06 | Confirm the initial ideal customer profile and anti-personas, registration gates, launch languages, and exclusion impact. | Owner with Product and UX | Before pilot recruitment |
 | OD-A07 | Approve a workload statement covering expected active users, peak concurrency/mix, largest tenant and pipeline, data volumes, and cost ceiling. | Owner with CTO and Finance | Before performance sign-off |
 | OD-A08 | Approve the release-specific SLO and disaster-recovery path, including which objectives remain internal and whether any may become contractual. | Owner with CTO and Operations | Before external service commitments |
-| OD-A09 | Decide account recovery method and break-glass/self-grant conditions (session lifetimes are settled in OD-A18; recovery after losing every sign-in method is answered by OD-27 under OD-A22; reset links remain CF-22). | Owner with Security lead | Before R1 opens |
+| OD-A09 | Decide account recovery method and break-glass/self-grant conditions (session lifetimes are settled in OD-A18; recovery after losing every sign-in method is answered by OD-27 under OD-A22; reset links are offered under OD-A23). | Owner with Security lead | Before R1 opens |
 | OD-A10 | Set abandonment criteria, maximum funded loss per release, and measurable pivot triggers. | Owner with Finance | Before build and each release funding gate |
 | OD-A12 | Confirm lawful bases, controller/processor roles, data classification, statutory response clocks, and the platform's legal classification. | Qualified counsel; owner accepts resulting product changes | Before affected public data and platform workflows |
 | OD-A13 | Confirm payment compliance scope (including applicable PCI assessment) and the legally approved model for payment custody, split settlement, refunds, and payouts. | Counsel, qualified assessor, Finance, and owner | Before payment release; held-funds flows require separate approval |

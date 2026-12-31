@@ -23,7 +23,7 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | Edge cases | Author deletes content during the report; the subject is in a private community; reporter and reported are in the same running interview; reporter is under 18 (contact by an adult is at least S1); mass reporting |
 | Depends on | IDN-F02 |
 | Integrations (INT and event IDs) | INT-35, INT-40; consumes SOC-V02, MSG-V01; the block is stored by SOC as SOC-E03 and announced by SOC-V03. The block record is needed from R1, before the rest of SOC-F01 |
-| Screens / Data / API (IDs) | TRS-S01, TRS-S02 / TRS-E01, TRS-E02 / TRS-P01, TRS-P02, TRS-P03 |
+| Screens / Data / API (IDs) | TRS-S01, TRS-S02 / TRS-E01, TRS-E02 / TRS-P01, TRS-P02, TRS-P03, TRS-P12 |
 
 | ID | The system must |
 | --- | --- |
@@ -36,6 +36,7 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F01.R7 | Show each reporter whether the report is received, being reviewed or decided, with the outcome in general words ("We removed it", "We found no violation") |
 | TRS-F01.R8 | Accept a public report without an account after the email is confirmed by a code, at most 5 a day for each address (config) |
 | TRS-F01.R9 | Own person-level block and mute in R1: a block follows TRS-B27, and mute hides content without telling the other person; SOC-F07 and COM features use this block and do not define another (GAP-519) |
+| TRS-F01.R10 | Show a reporter a question put to them in "My reports" with an answer form and its due time, without showing anything about the reported person (CF-39) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -47,3 +48,4 @@ Reporting must take less than a minute and must not ask the reporter to know the
 | TRS-F01.A6 | Given a notice about removed content, when the reported person reads it or calls the API, then no response field identifies a reporter | TRS-F01.T6 | security |
 | TRS-F01.A7 | Given a keyboard and a screen reader, when a person opens, completes and closes the report dialog, then focus returns to the menu that opened it and the result is announced | TRS-F01.T7 | accessibility |
 | TRS-F01.A8 | Given an R1 account, when the person blocks another, then contact stops without any R3 feature | TRS-F01.T8 | security |
+| TRS-F01.A9 | Given a question to the reporter, when they open "My reports" and answer in time, then the answer is on the case and the question shows as answered | TRS-F01.T9 | E2E |
