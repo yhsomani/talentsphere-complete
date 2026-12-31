@@ -70,7 +70,7 @@ Periods are assumptions until counsel confirms them ([open decisions](../05-proj
 
 | Class | Rule |
 | --- | --- |
-| RT-ACC | Kept while the account exists. Removed within 30 days after deletion is confirmed |
+| RT-ACC | Kept while the account exists. Removed within 30 days after deletion is confirmed. An account unused for the VAL-007 period is closed through the same path |
 | RT-HIRE | Kept 24 months after the application closes, then anonymized. Removed earlier when the person asks and no legal duty prevents it |
 | RT-EDU | Institution records follow the institution's contract. Default 7 years after leaving, then removed or returned |
 | RT-FIN | Kept 8 years after the financial year, with personal fields reduced to what tax law needs |
