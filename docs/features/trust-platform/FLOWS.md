@@ -225,7 +225,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/maintenance/error; preserve safe case draft and retry or contact support"]
  G -->|Retry| E
  F -->|Yes| H["TRS-S05 — Case"]
- H --> I["User/system action: TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13"]
+ H --> I["User/system action: TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, CAR-P42"]
  I --> J{Required inputs and policy conditions valid?}
  J -->|No| K["Show source-defined field validation; preserve safe response; no decision/write"]
  K --> H
