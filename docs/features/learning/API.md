@@ -107,6 +107,8 @@ Operations and events of the LRN domain. Common rules are in the [API specificat
 | LRN-P66 | GET `/v1/staff/learning/quality-reviews` | Review queue | STF:`learning.quality_review.decide` | `status`, `kind`, `language`, `overdue`; sort `due_at` | 200 list, `conflict` bool | — | RL-READ |
 | LRN-P67 | POST `/v1/staff/learning/quality-reviews/{reviewId}/claim` | Claim, release or save items | STF:`learning.quality_review.decide`; ORG:`learning.course.approve` for kind `organization` | `action` claim, release, save; `items`? | 200 review, differences, automatic results | 403 `rule_violated` LRN-B36 conflict; 409 claimed | RL-WRITE, IM |
 | LRN-P68 | POST `/v1/staff/learning/quality-reviews/{reviewId}/decision` | Decide | As LRN-P67, by the claimant | `decision`, `items` all keys, `summary` 20–3,000 | 200 review | 422 item or comment missing | RL-WRITE, IK, `learning.quality_review.decide` |
+| LRN-P109 | POST `/v1/teaching/course-versions/{versionId}/appeal` | Appeal a rejected version, once | CRS:`learning.course.submit` | `statement` text(3000) | 201 appeal with `due_at` | 409 not rejected or already appealed | RL-WRITE, IK, `learning.quality_review.appeal` |
+| LRN-P110 | POST `/v1/staff/learning/quality-reviews/{reviewId}/appeal-decision` | Decide the appeal | STF:`learning.quality_review.decide`; ORG:`learning.course.approve` for kind `organization`; never the first reviewer | `outcome` upheld, changed, reversed; `answer` text(3000) | 200 review | 403 `rule_violated` first reviewer; 409 already decided | RL-WRITE, IK, `learning.quality_review.appeal_decide` |
 
 For kind `organization` the two operations are also served at `/v1/orgs/{orgId}/quality-reviews/{reviewId}/…`, because organization approvers have no staff access.
 
