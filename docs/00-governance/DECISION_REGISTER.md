@@ -25,7 +25,7 @@ This is the sole canonical record of formal project-owner decisions. It records 
 | OD-A20 | Three fixes for users' complaints | Asked whether to build, with the API, authorization and database migration changes each needs: (1) a required pay range on new job posts, (2) publishing only by verified employers, (3) candidate-visible rejection feedback with screens and a response date. The answer was "Approved all". This covers those three only, and no merge or deployment. | 2026-12-30 | Project owner |
 | OD-A21 | Strategic priority: one identity, learning connected to employment | The owner sent a diagram of one unified identity and wrote: "The biggest differentiator should be the connection between learning and employment", listed a suggested priority order of five steps, and asked to update the documents. It sets direction and order only: no release scope change, no code, migration, merge or deployment. | 2026-12-30 | Project owner |
 | OD-A22 | Remaining conflicts and product decisions | Delegated again: "analyse all documents and features ... First of all check this and take a decision i allow you to analyse and take a decision what ever is best for this project". The agent settled the conflicts listed below, taking the stricter side, and accepted the working assumption for OD-03, OD-16, OD-27, OD-30, OD-39 and OD-44 (advisers those rows name have not been consulted). No code, migration, merge, deployment, spend or legal approval. | 2026-12-30 | Project owner (delegated) |
-| OD-A23 | Feature review and last conflicts | Delegated again, as a session goal: "analyse all documents and features ... First of all check this and take a decision i allow you to analyse and take a decision what ever is best for this project". The agent reviewed every feature domain and the cross-cutting documents and settled the items in the owning documents. Advisers were not consulted. No code, migration, legal or spend approval is given | 2026-12-31 | Project owner (delegated) |
+| OD-A23 | Feature review and last conflicts | Delegated again, as a session goal: "analyse all documents and features ... First of all check this and take a decision i allow you to analyse and take a decision what ever is best for this project". The agent reviewed every feature domain and the cross-cutting documents and settled what is listed under "How OD-A23 was applied". Advisers were not consulted. No code, migration, legal or spend approval is given | 2026-12-31 | Project owner (delegated) |
 
 These, the generated-index part of OD-A11, OD-A16, OD-A17, OD-A18, OD-A19, OD-A20, OD-A21, OD-A22 and OD-A23 are the only OD-A decisions recorded as approved in this register. The remaining OD-A items below are open.
 
@@ -61,14 +61,15 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-22 | Password reset by one-time link is offered, as the build already does | Security lead |
 | CF-19 | Nothing that needs consent is processed for a visitor until a visitor consent record is approved. Still open | Counsel |
 | CF-20 | An unused account is closed after the VAL-007 period with notices. Still open | Counsel |
-| CF-34, 39 | Operations and screens added for guardian export and deletion, and for a reporter's answer | Counsel for guardian export and deletion (CF-34 stays open) |
-| CF-33, 38 | Operations and screens added for review of a rejection and the employer referral setting (off by default) | — |
+| CF-33, 34, 38, 39 | Operations and screens added for review of a rejection, guardian export and deletion, the employer referral setting (off by default) and a reporter's answer | Counsel for guardian actions |
 | CF-47, 49 | Second-person approval operations for organizations; a booked exam moves or cancels once up to 48 hours before, with full refund | Finance for refunds |
 | CF-59 | Mock interview feedback stays with the recipient, without the author's name | Counsel |
 | CF-128 | Narrow grants: minors follow organizations only; a mentor applicant manages the own application; community permissions follow the community role. No hiring manager grant is added | Security lead |
 | CF-141, 142 | Staff action values listed; storage added for moderation records, course appeals and licence claims | Architect |
+| Feature gaps | Rules that had no operation, data or screen were given them in all nine domains, including the minors' project sharing block, the mentor safeguarding check, the guardian purchase limit and breach records | Owners of each domain |
+| Payment test | One stream, RVS-01, invoiced outside the product; legal entity and tax advice first | Finance, counsel |
+| Sequencing | ORG-F05 moves to INI-05 and SKL-F06 to INI-06; INI-16 and INI-18 are Must; release gates name OD-A04, A05, A06 and A10; no country opens to minors before CAM-F10 | Owner |
 | Removed or deferred | In-person exam supervision is not specified for current releases; "renew" is removed from held freelance money; the second interview-experience publishing path is replaced by employer reviews | Owner |
-| Feature gaps | Rules that had no operation, data or screen were given them in identity and profile, trust and platform, organizations and commerce, jobs, skills, learning, social, portfolio and campus. The last conflicts are recorded as their changes land | As marked in each specification |
 
 ## How OD-A22 was applied
 

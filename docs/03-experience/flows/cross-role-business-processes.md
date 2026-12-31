@@ -58,8 +58,8 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  START([Process start]) --> S1["Step 1 · Actor: Recruiter or founder<br/>Writes the post with skills, pay range, place and process<br/>Control: Pay or a stated reason; discriminatory terms are stopped"]
-  S1 --> D1{Pay or a stated reason, and no discriminatory terms?}
+  START([Process start]) --> S1["Step 1 · Actor: Recruiter or founder<br/>Writes the post with skills, pay range, place and process<br/>Control: Pay range is required; discriminatory terms are stopped"]
+  S1 --> D1{Pay range given, and no discriminatory terms?}
   D1 -->|No| STOP["The post is stopped"]
   D1 -->|Yes| S2["Step 2 · Actor: Candidate<br/>Sees explained fit and applies with a snapshot and chosen evidence<br/>Control: Consent for this employer only; no minimum profile completeness"]
   S2 --> S3["Step 3 · Actor: Recruiter<br/>Reviews against stated requirements, moves or rejects<br/>Control: Named person and reason for each rejection"]
@@ -82,7 +82,7 @@ flowchart TD
 
 | Step | Responsible actor | Receiver / next actor | Action | Control | Receiver explicit in source? |
 |---|---|---|---|---|---|
-| 1 | Recruiter or founder | Candidate | Writes the post with skills, pay range, place and process | Pay or a stated reason; discriminatory terms are stopped | Sequence adjacency only; explicit handoff confirmation not stated |
+| 1 | Recruiter or founder | Candidate | Writes the post with skills, pay range, place and process | Pay range is required; discriminatory terms are stopped | Sequence adjacency only; explicit handoff confirmation not stated |
 | 2 | Candidate | Recruiter | Sees explained fit and applies with a snapshot and chosen evidence | Consent for this employer only; no minimum profile completeness | Sequence adjacency only; explicit handoff confirmation not stated |
 | 3 | Recruiter | Interviewers | Reviews against stated requirements, moves or rejects | Named person and reason for each rejection | Sequence adjacency only; explicit handoff confirmation not stated |
 | 4 | Interviewers | Hiring manager | Meet the candidate, complete scorecards alone | Others' scores stay hidden until one's own is submitted | Sequence adjacency only; explicit handoff confirmation not stated |

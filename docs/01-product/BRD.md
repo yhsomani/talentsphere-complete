@@ -314,7 +314,7 @@ flowchart TD
 
 | Step | Actor | What happens | Control |
 | --- | --- | --- | --- |
-| 1 | Recruiter or founder | Writes the post with skills, pay range, place and process | Pay or a stated reason; discriminatory terms are stopped |
+| 1 | Recruiter or founder | Writes the post with skills, pay range, place and process | Pay range is required; discriminatory terms are stopped |
 | 2 | Candidate | Sees explained fit and applies with a snapshot and chosen evidence | Consent for this employer only; no minimum profile completeness |
 | 3 | Recruiter | Reviews against stated requirements, moves or rejects | Named person and reason for each rejection |
 | 4 | Interviewers | Meet the candidate, complete scorecards alone | Others' scores stay hidden until one's own is submitted |
