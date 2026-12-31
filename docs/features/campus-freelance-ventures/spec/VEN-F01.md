@@ -10,7 +10,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Preconditions | Adult account; `founder` capability, self-activated |
 | Trigger | The person chooses "New venture" |
 | Main flow | 1. The founder names the venture and writes problem, people affected and first idea.<br>2. They add assumptions and rate risk and present certainty.<br>3. The page lists the most risky and least certain first.<br>4. For one they set a test, a measure and a limit, and start it.<br>5. They record the result and a decision: keep, change or drop.<br>6. They set milestones and invite members.<br>7. The team works through the agreement checklist |
-| Alternative flows | **From a project:** a PRJ project becomes a venture and stays linked.<br>**Pause or close:** with a short note on what was learned; the workspace stays readable to members.<br>**Export:** everything as a file |
+| Alternative flows | **From a project:** a PRJ project becomes a venture and stays linked.<br>**Pause or close:** with a short note on what was learned; the workspace stays readable to members.<br>**Reopen:** within 90 days (config) the person who was owner at closing reopens it (R9).<br>**Export:** everything as a file |
 | Result | An `active` venture with a history of tests and decisions |
 | Rules | VEN-B01, VEN-B02, VEN-B07, VEN-B08, VEN-B09, VEN-B11, VEN-B12, VEN-B14 |
 | Input | Fields of VEN-S02, VEN-S03 and VEN-S04 |
@@ -35,6 +35,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | VEN-F01.R6 | give no one outside the venture any sign that it exists until it is shared |
 | VEN-F01.R7 | let any active member export the workspace |
 | VEN-F01.R8 | Let a former owner reopen a closed venture within 90 days (config) (GAP-499) |
+| VEN-F01.R9 | For R8: record the closing time and owner; let only that person, adult and unrestricted, make it `active` again within 90 days as its owner; members who had left return only by invitation |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -44,3 +45,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | VEN-F01.A4 | Given a student venture, when the university's admin searches, then nothing shows it | VEN-F01.T4 | security |
 | VEN-F01.A5 | Given a new founder, when they create a venture, add an assumption, test it and record a decision, then the history shows all four steps | VEN-F01.T5 | E2E |
 | VEN-F01.A6 | Given a venture closed 30 days ago, when its former owner reopens it, then it is active with its records | VEN-F01.T6 | API |
+| VEN-F01.A7 | Given a venture closed 91 days ago, or a member who was not the owner, when reopening is asked, then it is refused | VEN-F01.T7 | API |

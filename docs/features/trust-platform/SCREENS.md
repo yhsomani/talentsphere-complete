@@ -133,9 +133,9 @@ flowchart LR
 | Persona and access | `trust.case.read`; decision needs `trust.case.decide`; no conflict of interest |
 | Reached from / leads to | TRS-S04, TRS-S06, TRS-S08 / TRS-S12, TRS-S19, TRS-S14, MNT-S17 |
 | Layout | LT-DETAIL, three areas: evidence, context and history, decision panel |
-| Sections and components | Clock; reports (reporter shown as "Reporter 1"); evidence with blur and version comparison (CMP-57); thread context; signals with explanations; earlier decisions; notes; information requests; confirmations by domain; decision form with notice preview; for an interview experience, "Approve", "Ask for changes" or "Reject" with a note (CAR-P42); a corrected version with "Restore" or "Refuse" and a reason |
+| Sections and components | Clock; reports (reporter shown as "Reporter 1"); evidence with blur and version comparison (CMP-57); thread context; signals with explanations; earlier decisions; notes; information requests; confirmations by domain; decision form with notice preview; a corrected version with "Restore" or "Refuse" and a reason |
 | Data | TRS-E02, TRS-E03, TRS-E05, TRS-E11 |
-| Actions | TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, CAR-P42, TRS-P70, REC-P77 |
+| Actions | TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, TRS-P70, REC-P77 |
 | Validation | TRS-F02 table; "Save decision" lists what is missing |
 | States | Held by another: "Another reviewer is working on this case." Not applied: "JOB has not confirmed yet. Trying again." Conflict: PAT-23 |
 | Small screen | Read only, with "Decide on a wider screen" |

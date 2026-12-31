@@ -34,6 +34,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PRJ-F02.R7 | From R5, serve a portfolio on a domain only after a DNS check succeeds, repeat the check weekly, and stop serving there after 14 days of failed checks with two notices before. |
 | PRJ-F02.R8 | Lock a passcode-protected link for 15 minutes after 10 wrong passcodes (config). |
 | PRJ-F02.R9 | Say before a portfolio or private link is shared that withdrawing it stops later access but cannot undo what was already read |
+| PRJ-F02.R10 | Refuse portfolio publishing and private links for an owner under 18, and answer "not found" for any link or page of such an owner (PRJ-B18). |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -44,3 +45,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PRJ-F02.A5 | Given the owner opens the page 5 times and one visitor opens it twice within an hour, when counts are read, then the count is 1. | PRJ-F02.T5 | unit |
 | PRJ-F02.A6 | Given each theme with the darkest and lightest accepted accent, when the page is checked, then no contrast, heading or focus fault is found. | PRJ-F02.T6 | accessibility |
 | PRJ-F02.A7 | Given a new private link / When the person is about to share it / Then the warning of PRJ-F02.R9 is shown | PRJ-F02.T7 | UI |
+| PRJ-F02.A8 | Given an owner aged 13 to 17, when they call PRJ-P15 or PRJ-P18 with a private project, or someone opens an older link, then the call is refused with 403, the link answers 404 and no project content is returned. | PRJ-F02.T8 | security |

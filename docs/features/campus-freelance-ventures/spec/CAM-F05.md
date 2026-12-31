@@ -23,7 +23,7 @@ With a verified employer, a drive wraps the employer's own posting and pipeline,
 | Edge cases | A record changes before the deadline: the new value applies. It changes later: the registration stays and the officer decides. Offer withdrawn by the employer: the student is free again, limits caused by it end, and closed registrations reopen where the drive still accepts, with their linked applications (CAM-F05.R12). Two offers at once: both stay open until the student decides; of two acceptances within a moment the first by time stands and the second is refused with the policy as reason. Posting closed by TRS: registration stops. A waiting list is served in order of joining and a freed place is held for 48 hours (config). |
 | Depends on | ORG-F07, REC-F02, JOB-F05 |
 | Integrations | INT-24, INT-25; consumes JOB-V02, JOB-V03, JOB-V04, REC-V01, REC-V03, REC-V04, REC-V05, ORG-V05; produces CAM-V03, CAM-V04 |
-| Screens / Data / API | CAM-S11, CAM-S12, CAM-S13, CAM-S14, CAM-S16, CAM-S17, CAM-S18, CAM-S27 / CAM-E06, CAM-E07, CAM-E08, CAM-E10, CAM-E12, CAM-E13 / CAM-P24, CAM-P25, CAM-P26, CAM-P27, CAM-P28, CAM-P29, CAM-P34, CAM-P35, CAM-P37, CAM-P38, CAM-P39, CAM-P40, CAM-P41, CAM-P42, CAM-P43, CAM-P48, CAM-P49, CAM-P74 |
+| Screens / Data / API | CAM-S11, CAM-S12, CAM-S13, CAM-S14, CAM-S16, CAM-S17, CAM-S18, CAM-S27 / CAM-E06, CAM-E07, CAM-E08, CAM-E09, CAM-E10, CAM-E12, CAM-E13 / CAM-P24, CAM-P25, CAM-P26, CAM-P27, CAM-P28, CAM-P29, CAM-P34, CAM-P35, CAM-P37, CAM-P38, CAM-P39, CAM-P40, CAM-P41, CAM-P42, CAM-P43, CAM-P48, CAM-P49, CAM-P74, CAM-P77, CAM-P53, CAM-P56 |
 
 **Policy engine.** A policy is a list of typed rules, evaluated in the order below. The first rule that blocks gives the answer. Every rule has a plain sentence that students read.
 
@@ -54,7 +54,7 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.R11 | when an employer withdraws an accepted offer before the start, free the student and reopen each registration that this acceptance closed, while the drive still accepts; list the others with the reason |
 | CAM-F05.R12 | when a participation is restored after a withdrawn offer or an upheld appeal, reopen its linked application with the same content and tell the employer that the platform or the institution reopened it; a student with another active application for the post is not given a second one |
 | CAM-F05.R13 | On drive cancellation set every participation to cancelled, release slots and rooms, restore eligibility and limits that the drive used, and send one notice (GAP-492) |
-| CAM-F05.R14 | Give a student 48 hours (config) after a no-show to explain with files, and apply a penalty only after a named officer decides (GAP-497) |
+| CAM-F05.R14 | Give a student 48 hours (config) after a no-show to explain with files, and apply a penalty only after a named officer with `campus.participation.manage` decides, with a reason, once the explanation is in or the 48 hours have passed (GAP-497) |
 | CAM-F05.R15 | Let an employer invited by the officer answer the invitation and give a contact in CAM-F05 at R3, without the R4 employer workspace (GAP-509) |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -71,3 +71,4 @@ Rules 4 and 5 can only widen what rule 3 forbids. If both are present, either on
 | CAM-F05.A10 | Given a drive with allocated slots, when it is cancelled, then slots are free, limits are restored and each student has one notice | CAM-F05.T10 | integration |
 | CAM-F05.A11 | Given a recorded no-show, when the student explains within 48 hours, then no penalty applies before the officer decides | CAM-F05.T11 | E2E |
 | CAM-F05.A12 | Given a registered employer invited in R3, when it accepts, then the drive can use its posting and contact | CAM-F05.T12 | E2E |
+| CAM-F05.A13 | Given a no-show, when the officer tries to apply the penalty within 48 hours without an explanation, then 409 is returned; after an explanation the decision and reason are stored and the student can appeal | CAM-F05.T13 | API |

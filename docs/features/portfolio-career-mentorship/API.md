@@ -11,24 +11,24 @@ The operations of PRJ-F01 and PRJ-F04 belong to R1.
 | PRJ-P01 | `GET /v1/me/projects` | Own projects | USR | `status`, `kind`, `origin_type`, `q` (100); sort `updated_at`, `title` | 200 list of cards | — | — |
 | PRJ-P02 | `POST /v1/me/projects` | Create a draft | USR `projects.project.manage` | Any PRJ-E01 content field; `title` needed | 201 project | 422 PRJ-B15 limit | IK |
 | PRJ-P03 | `GET /v1/projects/{projectId}` | Read a project | USR, by visibility, membership or an open request | — | 200 project, limited by PRJ-B03 | 404 when hidden | — |
-| PRJ-P04 | `PATCH /v1/projects/{projectId}` | Change content or visibility | USR + OWN, or PTY with `edit` for content | Changed fields | 200 project | 403 on visibility by a member; 409 when restricted | V |
-| PRJ-P05 | `POST /v1/projects/{projectId}/publish` | Publish | USR + OWN `projects.project.publish` | `visibility`, `rights_confirmed` true, `rights_text_version` | 200 project | 422 missing items, listed by field | IK, audit `project.published` |
+| PRJ-P04 | `PATCH /v1/projects/{projectId}` | Change content or visibility | USR + OWN, or PTY with `edit` for content | Changed fields | 200 project | 403 on visibility by a member, or a visibility other than `only_me` under 18 (PRJ-B18); 409 when restricted | V |
+| PRJ-P05 | `POST /v1/projects/{projectId}/publish` | Publish | USR + OWN `projects.project.publish` | `visibility`, `rights_confirmed` true, `rights_text_version` | 200 project | 422 missing items, listed by field; 403 visibility other than `only_me` under 18 (PRJ-B18) | IK, audit `project.published` |
 | PRJ-P06 | `POST /v1/projects/{projectId}/archive` | Take down | USR + OWN | — | 200 project | 409 not published | — |
 | PRJ-P07 | `DELETE /v1/projects/{projectId}` | Delete | USR + OWN | — | 204; with members, ownership is offered to those with `manage` for 30 days (PRJ-F05) | 409 when restricted by an open case | V, audit `project.deleted` |
 | PRJ-P08 | `POST /v1/projects/{projectId}/assets` | Attach an uploaded file | OWN or `edit` | `file_id`, `kind`, `caption?`, `alt_text?`, `is_decorative` | 201 asset | 409 scan not clean; 422 limit | — |
 | PRJ-P09 | `PATCH /v1/projects/{projectId}/assets/{assetId}` | Text or order | OWN or `edit` | `caption`, `alt_text`, `is_decorative`, `position` | 200 asset | — | V |
 | PRJ-P10 | `DELETE /v1/projects/{projectId}/assets/{assetId}` | Remove a file | OWN or `edit` | — | 204 | — | V |
-| PRJ-P11 | `GET /v1/public/projects/{projectId}` | Public view | PUB | — | 200 public fields | 404 unless public | Cached 5 minutes |
+| PRJ-P11 | `GET /v1/public/projects/{projectId}` | Public view | PUB | — | 200 public fields | 404 unless public, or when the owner is under 18 | Cached 5 minutes |
 | PRJ-P12 | `GET /v1/me/portfolios` | Own portfolios | USR | — | 200 list with domain state | — | — |
 | PRJ-P13 | `POST /v1/me/portfolios` | Create | USR | `name`, `page_name`, `theme`, `accent_colour?` | 201 portfolio | 409 `duplicate` page name; 422 limit | IK |
 | PRJ-P14 | `PATCH /v1/me/portfolios/{portfolioId}` | Change | USR + OWN | Name, page name, theme, colour, `sections` (20), `allow_indexing` | 200 portfolio | 409 `duplicate`; 422 contrast with `suggested_colour` | V |
-| PRJ-P15 | `POST /v1/me/portfolios/{portfolioId}/publish` | Publish | USR + OWN `projects.project.publish` | — | 200 with address | 422 no visible project | IK, audit `portfolio.published` |
+| PRJ-P15 | `POST /v1/me/portfolios/{portfolioId}/publish` | Publish | USR + OWN `projects.project.publish` | — | 200 with address | 422 no visible project; 403 under 18 (PRJ-B18) | IK, audit `portfolio.published` |
 | PRJ-P16 | `POST /v1/me/portfolios/{portfolioId}/unpublish` | Back to draft | USR + OWN | — | 200 portfolio | 409 not published | — |
-| PRJ-P17 | `GET /v1/public/people/{handle}/portfolios/{pageName}` | Public page | PUB | — | 200 sections and visible projects; 308 for an old name | 404 | Cached 1 minute |
-| PRJ-P18 | `POST /v1/me/portfolios/{portfolioId}/links` | Private link | USR + OWN | `label` (80), `expires_at`, `passcode?` (6 to 64), `include_private_project_ids[]` | 201 link with address, shown once | 422 PRJ-B13 | IK |
+| PRJ-P17 | `GET /v1/public/people/{handle}/portfolios/{pageName}` | Public page | PUB | — | 200 sections and visible projects; 308 for an old name | 404, also when the owner is under 18 | Cached 1 minute |
+| PRJ-P18 | `POST /v1/me/portfolios/{portfolioId}/links` | Private link | USR + OWN | `label` (80), `expires_at`, `passcode?` (6 to 64), `include_private_project_ids[]` | 201 link with address, shown once | 403 under 18 (PRJ-B18); 422 PRJ-B13 | IK |
 | PRJ-P19 | `GET /v1/me/portfolios/{portfolioId}/links` | List links | USR + OWN | `active` | 200 list without tokens | — | — |
 | PRJ-P20 | `DELETE /v1/me/portfolios/{portfolioId}/links/{linkId}` | Withdraw a link | USR + OWN | — | 204 | — | — |
-| PRJ-P21 | `POST /v1/public/portfolio-links/open` | Open by link | PUB | `token`, `passcode?` | 200 page data | 403 `passcode_required`; 404 expired or withdrawn; 429 after 10 wrong passcodes | `no-store` |
+| PRJ-P21 | `POST /v1/public/portfolio-links/open` | Open by link | PUB | `token`, `passcode?` | 200 page data | 403 `passcode_required`; 404 expired or withdrawn, or the owner is under 18; 429 after 10 wrong passcodes | `no-store` |
 | PRJ-P22 | `GET /v1/me/portfolios/{portfolioId}/views` | Counts | USR + OWN | `from`, `to` (90 days), `group_by=project,link` | 200 days and counts | — | — |
 | PRJ-P23 | `POST /v1/projects/{projectId}/source-links` | Add a link | OWN or `edit`; `projects.source.connect` | `kind`, `url`, `connected_account_id?`, `visible_signals[]` | 202 link `pending` | 422 unsafe or private address; 422 limit | RL-HEAVY |
 | PRJ-P24 | `POST /v1/projects/{projectId}/source-links/{linkId}/check` | Check now, or change shown signals | Person who added it | `visible_signals?` | 202 link | 429 more than one check an hour | RL-HEAVY |
@@ -132,16 +132,21 @@ Unless stated, access is `USR` with `OWN` and `career.goal.manage`; a record of 
 | CAR-P14 | `POST /v1/me/career-plans/{planId}/proposals` | Ask for a new proposal | USR | `hours_per_week?`, `target_month?` | 200 proposal with changes and reasons | — | RL-HEAVY |
 | CAR-P15 | `POST /v1/me/career-plans/{planId}/proposals/{proposalId}/apply` | Accept all, some or none | USR | `accept_change_ids[]` | 200 plan | 409 proposal ended or plan changed | IK |
 | CAR-P16 | `GET /v1/me/career-goals/{goalId}/readiness` | Readiness by dimension | USR | — | 200 six dimensions, no total | 409 exploring goal | — |
-| CAR-P17 | `GET /v1/public/career-paths` | Find paths | PUB | `from_role`, `to_role`, `country`, `field`; sort `people_count`, `title` | 200 list | — | RL-SEARCH |
-| CAR-P18 | `GET /v1/public/career-paths/{pathId}` | One path | PUB | — | 200 path; under 18 without job links | 404 | — |
+| CAR-P17 | `GET /v1/public/career-paths` | Find paths | PUB | `from_role`, `to_role`, `country`, `field`; sort `people_count`, `title` | 200 list of published paths only | — | RL-SEARCH |
+| CAR-P18 | `GET /v1/public/career-paths/{pathId}` | One path | PUB | — | 200 path; under 18 without job links | 404, also for a draft or retired path | — |
+| CAR-P43 | `GET /v1/staff/career-paths` | Editorial paths to work on | STF:`career.path.manage` | `status=draft,published,retired`, `country`, `review_due` | 200 list | — | — |
+| CAR-P44 | `POST /v1/staff/career-paths` | Draft an editorial path | STF:`career.path.manage` | `from_role_id?`, `to_role_id`, `country`, `typical_changes`, `legal_requirements?`, `sources[]` | 201 draft | 409 a draft for this route exists; 422 a figure sent, or no source | IK, audit `career.path.drafted` |
+| CAR-P45 | `PATCH /v1/staff/career-paths/{pathId}` | Change a draft | STF:`career.path.manage`, the author | Fields of CAR-P44 | 200 draft | 403 not the author; 409 not a draft | V, audit `career.path.edited` |
+| CAR-P46 | `POST /v1/staff/career-paths/{pathId}/approve` | Approve and publish | STF:`career.path.manage`, not the author | — | 200 path; any published path on the same route is retired | 403 author; 409 not a draft | V, IK, audit `career.path.approved` |
+| CAR-P47 | `POST /v1/staff/career-paths/{pathId}/retire` | Retire a path or discard a draft | STF:`career.path.manage` | `reason` (20 to 1,000) | 200 | 409 already retired, or `histories` basis | V, IK, audit `career.path.retired` |
 | CAR-P19 | `GET /v1/me/interview-preparations` | Preparations | USR, 18 or older | `open` | 200 | — | — |
 | CAR-P20 | `POST /v1/me/interview-preparations` | Start | USR, 18 or older | One of `interview_id`, `job_posting_id`, `role_profile_id`; `interview_at?`, `goal_id?` | 201 with checklist | 409 `duplicate` | IK |
 | CAR-P21 | `PATCH /v1/me/interview-preparations/{prepId}` | Save checklist, examples, questions | USR | CAR-E09 fields | 200 | — | V |
 | CAR-P22 | `DELETE /v1/me/interview-preparations/{prepId}` | Delete | USR | — | 204 | — | V |
-| CAR-P23 | `GET /v1/interview-experiences` | Read experiences | USR, 18 or older | `organization_id` or `role_family_id` (one needed), `quarter_after` | 200 list without author | — | — |
-| CAR-P24 | `POST /v1/me/interview-experiences`; `GET` of the same route returns own entries with state and requested changes | Share | USR, 18 or older | CAR-E08 fields, `submit` | 201 | 409 process still open, with `possible_from`; 422 names or test items found, with positions | IK |
-| CAR-P25 | `PATCH /v1/me/interview-experiences/{experienceId}` | Edit a draft or requested change | USR | Fields, `submit` | 200 | 409 already published | V |
-| CAR-P26 | `POST /v1/me/interview-experiences/{experienceId}/withdraw` | Withdraw | USR | — | 200 | — | — |
+| CAR-P23 | `GET /v1/interview-experiences` | Replaced by JOB-P32 (`type=interview`) | — | — | — | Replaced by JOB-F08 (GAP-522); not built. | — |
+| CAR-P24 | `POST /v1/me/interview-experiences` | Replaced by JOB-P33 | — | — | — | Replaced by JOB-F08 (GAP-522); not built. | — |
+| CAR-P25 | `PATCH /v1/me/interview-experiences/{experienceId}` | Replaced by JOB-P34 | — | — | — | Replaced by JOB-F08 (GAP-522); not built. | — |
+| CAR-P26 | `POST /v1/me/interview-experiences/{experienceId}/withdraw` | Replaced by JOB-P35 | — | — | — | Replaced by JOB-F08 (GAP-522); not built. | — |
 | CAR-P27 | `GET /v1/me/offer-comparisons` | Comparisons | USR `career.offer_comparison.manage` | `id?`, `format=json,csv` | 200 with computed totals | — | `no-store` |
 | CAR-P28 | `POST /v1/me/offer-comparisons` | Create | same | `name`, `factors[]`, `offers[]` (5), `offer_ids[]` to copy own offers | 201 | 404 offer is not the person's | IK |
 | CAR-P29 | `PATCH /v1/me/offer-comparisons/{comparisonId}` | Change or refresh a copy | same | Fields, `refresh_offer_id?` | 200 | — | V |
@@ -157,7 +162,7 @@ Unless stated, access is `USR` with `OWN` and `career.goal.manage`; a record of 
 | CAR-P39 | `PUT /v1/me/career-plans/{planId}/sharing` | Share or stop | USR `career.plan.share` | `account_id` or null, `level=read,suggest` | 200 | 422 person is neither the mentor in a booking nor an adviser of the person's institution | audit `career_plan.shared` |
 | CAR-P40 | `GET /v1/career-plans/{planId}` | Read a shared plan | PTY `career.plan.read` | — | 200 goal title, items; no reason, limits or notes | 404 after the end | — |
 | CAR-P41 | `POST /v1/me/career-plans/{planId}/state` | Pause or resume | USR | `action=pause,resume`, `until?` | 200 | 409 | — |
-| CAR-P42 | `POST /v1/staff/interview-experiences/{experienceId}/decide` | Review | STF:`trust.case.decide` | `decision=approve,changes,reject`, `note` | 200 `held` or `published` | 409 | audit `interview_experience.decided` |
+| CAR-P42 | `POST /v1/staff/interview-experiences/{experienceId}/decide` | Replaced by employer review moderation (TRS-F02) | — | — | — | Replaced by JOB-F08 (GAP-522); not built. | — |
 
 Example, CAR-P06:
 
@@ -218,7 +223,7 @@ POST /v1/me/offer-comparisons
 | ID | Method and route | Purpose | Access | Request | Success response | Particular errors | Rate / IK / audit |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | MNT-P01 | `GET /v1/me/mentor-profile` | Own profile and missing steps | USR | — | 200 | 404 none | — |
-| MNT-P02 | `PUT /v1/me/mentor-profile` | Create or change | USR `mentorship.offering.manage` | MNT-E01 editable fields | 200; new topics or scope of an approved mentor go to review while the old ones stay | 422 topic without proof; 422 MNT-B04 with position | V when it exists |
+| MNT-P02 | `PUT /v1/me/mentor-profile` | Create or change | USR `mentorship.offering.manage` | MNT-E01 editable fields | 200; new topics or scope of an approved mentor go to review while the old ones stay | 422 topic without proof; 422 MNT-B04 with position; 422 `minors_check_*` is staff-only | V when it exists |
 | MNT-P03 | `POST /v1/me/mentor-profile/submit` | Submit | USR | `terms_version` | 200 `submitted` | 422 missing parts; 409 within 30 days of refusal | IK |
 | MNT-P04 | `POST /v1/me/mentor-profile/state` | Pause, resume or stop | USR | `action=pause,resume,close`, `until?`, `confirm_cancel_count?` | 200 | 409 count of future bookings changed | IK, audit `mentor.state_changed` |
 | MNT-P05 | `GET /v1/staff/mentor-reviews` | Queue of applications and quality reviews | STF:`mentorship.mentor.review` | `type=application,renewal,quality,safety,problem`, `status`; sort `submitted_at`, `priority` | 200 | — | audit read |
@@ -271,6 +276,11 @@ POST /v1/me/offer-comparisons
 | MNT-P52 | `POST /v1/staff/mentors/{mentorId}/state` | Pause, suspend or restore | STF:`mentorship.mentor.review`; safety cases STF:`mentorship.safeguarding.handle` | `action`, `reason`, `case_id?`, `cancel_bookings` | 200 | 403 own profile; 422 `cancel_bookings` false on a safety suspension. Only the safeguarding permission clears the block on sessions with minors | IK, audit `mentor.restricted` |
 | MNT-P53 | `GET /v1/orgs/{orgId}/mentorship-programmes/{programmeId}/sessions` | Session dates for supervisors | ORG: named supervisor | `from`, `to` | 200 times and pairs, no questions | — | audit read |
 | MNT-P54 | `GET /v1/mentoring-sessions/{sessionId}/export` | Own copy of shared notes | PTY | `format=pdf,html` | 200 file | — | RL-HEAVY |
+| MNT-P55 | `POST /v1/staff/mentors/{mentorId}/minors-check` | Record the further safeguarding check for minors | STF:`mentorship.safeguarding.handle`; step-up | `outcome=passed,failed,withdrawn`, `checked_on`, `valid_until` (when `passed`), `reference` (120), `reason` (20 to 1,000) | 200 | 403 own profile; 422 `valid_until` past or more than 12 months after `checked_on` (config, to be confirmed by counsel) | IK, audit `mentor.minors_check_recorded` |
+| MNT-P56 | `POST /v1/bookings/{bookingId}/shares` | Share one own item with the mentor | PTY: mentee | `item_type=resume,mock_result,project`, `item_id` | 201 share with `expires_at` | 403 under 18; 404 not the mentee's item; 409 booking not `requested` or `confirmed`, or ended over 7 days (config) | IK, audit `booking.item_shared` |
+| MNT-P57 | `DELETE /v1/bookings/{bookingId}/shares/{shareId}` | Revoke | PTY: mentee | — | 204; the next read fails | 404 | audit `booking.item_share_revoked` |
+| MNT-P58 | `GET /v1/bookings/{bookingId}/shares`, `/{shareId}` | List shares; open one item | PTY: mentee lists; mentor of this booking lists and opens live shares | — | 200 item read at request time | 404 revoked, expired, booking cancelled, blocked or not a party | `no-store`, audit the mentor's read |
+| MNT-P59 | `POST /v1/bookings/{bookingId}/remedy` | Choose after both were absent or the room failed (MNT-B13) | PTY: mentee | `choice=refund,new_time`, `starts_at` (new time) | 200 booking | 409 not waiting for a choice, deadline passed or slot taken | IK, audit `booking.remedy_chosen` |
 
 Example, MNT-P13 then MNT-P14:
 

@@ -33,6 +33,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | CAM-F06.R6 | never show the institution that a student applied to a job outside a drive, unless the student adds that result |
 | CAM-F06.R7 | remind the student 24 hours and 2 hours (config) before a deadline or slot, within their notification settings |
 | CAM-F06.R8 | Let a student withdraw from a drive after seeing the consequence and the penalty rule, and register again until the deadline (GAP-496) |
+| CAM-F06.R9 | For R8: before the deadline, register again on the same participation only with a new, unticked sharing consent and a chosen résumé; keep the policy version by CAM-B17 and every penalty, and reopen the linked application |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -42,3 +43,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | CAM-F06.A4 | Given a missing mark, when the student asks for a record check and the record is corrected before the deadline, then the drive shows eligible without a new request | CAM-F06.T4 | integration |
 | CAM-F06.A5 | Given an offer, when the student opens it, then the answer date and the registrations that would end are shown before the accept action | CAM-F06.T5 | UI |
 | CAM-F06.A6 | Given an open drive with a registration, when the student withdraws before the deadline, then they can register again | CAM-F06.T6 | E2E |
+| CAM-F06.A7 | Given a withdrawn registration, when the student registers again without a new consent, or after the deadline, then it is refused | CAM-F06.T7 | API |

@@ -182,7 +182,7 @@ stateDiagram-v2
   in_progress --> withdrawn
   registered --> removed: officer, with reason and appeal
   accepted --> offer_lapsed: offer ended before start
-  withdrawn --> registered: closed by an acceptance that ended
+  withdrawn --> registered: closed by an acceptance that ended, or registers again before the deadline
   removed --> registered: appeal upheld
   accepted --> [*]
   declined --> [*]
@@ -499,6 +499,7 @@ stateDiagram-v2
     v_paused --> v_active
     v_active --> v_closed
     v_paused --> v_closed
+    v_closed --> v_active: reopened by the owner at closing, within 90 days
   }
   state "Member" as M {
     [*] --> invited

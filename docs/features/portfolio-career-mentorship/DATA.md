@@ -41,7 +41,7 @@ One described piece of work of any kind.
 | confidentiality? | enum(open,limited,confidential) | Needed to publish |
 | ai_use? | enum(none,assisted,substantial,not_stated) | Needed to publish |
 | ai_use_note? | text(500) | 20 or more for `assisted` and `substantial` |
-| visibility | enum(only_me,link,signed_in,public) | Default `only_me` |
+| visibility | enum(only_me,link,signed_in,public) | Default `only_me`; only `only_me` for an owner under 18 (PRJ-B18) |
 | team_enabled | bool | Default false; from R3 |
 | team_ended_at? | timestamptz | Set when teamwork ends |
 | conversation_id? | ref(MSG-E01) | Team conversation |
@@ -342,7 +342,6 @@ erDiagram
   ACCOUNT ||--o{ CAREER_GOAL : sets
   ACCOUNT ||--o{ OFFER_COMPARISON : keeps
   ACCOUNT ||--o{ ASSISTANT_CONVERSATION : keeps
-  ACCOUNT ||--o{ INTERVIEW_EXPERIENCE : writes
 ```
 
 ### CAR-E01 CareerGoal
@@ -480,19 +479,22 @@ A step between two role profiles, from data or editors.
 | confidence | enum(low,medium,higher,editorial) | From people_count |
 | typical_changes | json | Skills, training, licence, trade-offs |
 | legal_requirements? | json | With source and date |
-| editor_account_id?, reviewed_on? | ref(IDN-E01), date | Editorial review every 12 months |
+| editor_account_id?, reviewed_on? | ref(IDN-E01), date | The author; only the author changes a draft. Editorial review every 12 months, by a new draft |
+| approved_by? | ref(IDN-E01) | Required to publish `editorial`; never equal to editor_account_id |
+| retired_at? | timestamptz | Set once; a retired row is never shown or published again |
+| sources? | json | Required for `editorial`: name and date of each |
 | published | bool | |
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (from_role_id, to_role_id, country, basis) |
+| Unique | (from_role_id, to_role_id, country, basis): one published row and one draft (not published, not retired) |
 | Relationships | None to persons |
 | Indexes | (from_role_id, country), (to_role_id, country) |
 | Life cycle | Replaced monthly for `histories` |
 | Privacy class | P0; no person can be found from it |
 | Retention | Last 24 months |
 | On erasure | Not personal; the next computation leaves the person out |
-| Audit | Editorial change |
+| Audit | Draft, edit, approval, retirement |
 
 ### CAR-E06 OutcomeCheckIn
 
@@ -545,32 +547,7 @@ Private comparison of up to 5 offers.
 
 ### CAR-E08 InterviewExperience
 
-An anonymous account of an interview process. Added to the register because it is reviewed and published on its own.
-
-| Attribute | Type | Rule |
-| --- | --- | --- |
-| author_account_id | ref(IDN-E01) | P3, never returned to others |
-| organization_id | ref(ORG-E01) | |
-| role_family_id | ref(SKL-E03) | |
-| application_id? | ref(JOB-E05) | P3; shows that it took place |
-| quarter | text(6) | Such as 2026Q4 |
-| rounds | json | Up to 8 of `{type, minutes_band, topics[]}` |
-| answer_time? | enum(under_1_week,1_to_2_weeks,3_to_4_weeks,over_4_weeks,none) | |
-| text? | text(2000) | 50 or more |
-| language | lang | |
-| review_note? | text(500) | To the author |
-| status | enum(draft,in_review,changes_requested,rejected,held,published,withdrawn,restricted) | |
-
-| Aspect | Value |
-| --- | --- |
-| Unique | (author_account_id, application_id) |
-| Relationships | No public link to the author |
-| Indexes | (organization_id, status) |
-| Life cycle | draft → in_review → changes_requested, rejected, held or published; held ↔ published; in_review, changes_requested, held or published → withdrawn; published ↔ restricted |
-| Privacy class | Text P0 when published; author and application P3 |
-| Retention | 36 months after publishing |
-| On erasure | DEL-ERASE |
-| Audit | Review decision |
+Replaced (GAP-522). An interview experience is a JOB-E07 employer review of type `interview` ([JOB-F08](../jobs-recruitment/spec/JOB-F08.md)); this entity is not built and the identifier is not reused.
 
 ### CAR-E09 InterviewPreparation
 
@@ -632,6 +609,7 @@ erDiagram
   MENTORING_SESSION ||--|{ BOOKING : "has a seat for"
   MENTORING_SESSION ||--o{ SESSION_NOTE : records
   BOOKING ||--o| MENTOR_REVIEW : "can receive"
+  BOOKING ||--o{ BOOKING_SHARE : "may share"
   MENTORSHIP_PROGRAMME ||--o{ PROGRAMME_PARTICIPANT : has
   MENTORSHIP_PROGRAMME ||--o{ PROGRAMME_MATCH : pairs
   PROGRAMME_PARTICIPANT ||--o{ PROGRAMME_MATCH : "is part of"
@@ -654,7 +632,9 @@ A person's approved role as mentor.
 | languages | lang[] | |
 | declarations | json | Employer, paid interests, products, confirmed_at |
 | identity_check_id | ref(CRD-E06) | |
-| minors_check_valid_until? | date | P3; only for programmes with minors |
+| minors_check_valid_until? | date | P3; only for programmes with minors. Set only by MNT-P55, never by the mentor; empty, past or `failed` or `withdrawn` means not checked |
+| minors_check_outcome?, minors_check_reference? | enum(passed,failed,withdrawn), text(120) | P3; staff only; written by MNT-P55 |
+| minors_check_decided_by?, minors_check_decided_at? | ref(IDN-E01), timestamptz | The person with `mentorship.safeguarding.handle` |
 | terms_version, terms_accepted_at | text(20), timestamptz | |
 | paused_until? | date | |
 | submitted_at?, decided_by?, decided_at?, decision_reason? | timestamptz, ref(IDN-E01), timestamptz, text(1000) | |
@@ -727,6 +707,8 @@ One mentee's seat in one session.
 | proposed_times? | json | Up to 3 from the mentor |
 | conversation_id?, calendar_event_id? | ref(MSG-E01), ref(PLT-E17) | |
 | end_kind? | enum(mentee_cancelled,mentor_cancelled,mentor_no_show,both_absent,technical,minimum_not_reached,problem_settled,safety,account_closed) | |
+| remedy_choose_by? | timestamptz | 72 hours (config) after the notice for `both_absent` or `technical`; the booking stays `confirmed` until then |
+| remedy_choice? | enum(refund,new_time,default_refund) | `default_refund` when the time passes. A new time keeps the price and order line and does not count in `moves_by_mentee` |
 | refund_percent? | int | 0 to 100 |
 | problem_state | enum(none,open,with_staff,settled) | Default `none` |
 | problem_text?, problem_at? | text(2000), timestamptz | P3 |
@@ -912,3 +894,27 @@ A person's place in a programme. Added to the register because joining, preferen
 | Retention | With the programme |
 | On erasure | DEL-ANON |
 | Audit | Removal |
+
+### MNT-E10 BookingShare
+
+One item the mentee lets the mentor of one booking read. Nothing is copied.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| booking_id | fk(MNT-E03) | |
+| mentee_account_id | ref(IDN-E01) | 18 or older; owner of the item |
+| item_type | enum(resume,mock_result,project) | |
+| item_id | uuid | Read from its owner domain at each request |
+| expires_at | timestamptz | 7 days (config) after the session ends; follows a move |
+| revoked_at? | timestamptz | |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | (booking_id, item_type, item_id) where not revoked |
+| Relationships | Belongs to MNT-E03 |
+| Indexes | (booking_id) |
+| Life cycle | Live until revoked, expired or the booking is cancelled, declined or expired |
+| Privacy class | P3 |
+| Retention | Removed 90 days (config) after `expires_at` |
+| On erasure | DEL-ERASE |
+| Audit | Share, revoke, mentor read |

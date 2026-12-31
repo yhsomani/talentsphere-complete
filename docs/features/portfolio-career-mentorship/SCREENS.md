@@ -78,7 +78,7 @@ flowchart LR
 | PRJ-S02.confidentiality | May the details be shown? | Radio | Publish | — | Open, limited, confidential | Choose what may be shown | Each option explains its effect |
 | PRJ-S02.ai_use | Did you use AI tools? | Radio | Publish | — | None, for help, for a large part, prefer not to say | Choose an answer | |
 | PRJ-S02.ai_use_note | What did the tool do, and what did you do? | Text area | If used | — | 20 to 500 | Describe both parts in at least 20 characters | |
-| PRJ-S02.visibility | Who can see it | Radio | Yes | Only me | 4 values | — | Shows when the profile rule is narrower |
+| PRJ-S02.visibility | Who can see it | Radio | Yes | Only me | 4 values | — | Shows when the profile rule is narrower. Under 18: only "Only me" |
 | PRJ-S02.rights_confirmed | I have the right to show this, and it reveals nothing I promised to keep private | Checkbox | Publish | Off | Must be on | Confirm this before you publish | |
 
 ### PRJ-S03 Project page
@@ -129,7 +129,7 @@ flowchart LR
 | PRJ-S04.link_label | Who is this link for? | Text | Yes | — | 1 to 80 | Give the link a name | PRJ-E09 `label` |
 | PRJ-S04.link_expires_at | Works until | Date | Yes | 30 days | 1 to 180 days ahead | Choose a date within 180 days | PRJ-E09 `expires_at` |
 | PRJ-S04.link_passcode | Passcode (optional) | Text | No | — | 6 to 64 | Use at least 6 characters | Not shown again |
-| PRJ-S04.link_private_projects | Private projects this link may show | Checkboxes | No | None | Own projects | — | PRJ-E09 |
+| PRJ-S04.link_private_projects | Private projects this link may show | Checkboxes | No | None | Own projects | — | PRJ-E09. Under 18: no link fields and no publish; "Sharing by link is for people 18 or older." |
 | PRJ-S04.custom_domain | Your domain (optional) | Text | No | — | Valid domain | We can't find the DNS record yet | From R5 |
 
 ### PRJ-S05 Portfolio page
@@ -343,6 +343,7 @@ flowchart LR
   C03 --> C04
   C01 --> C07[CAR-S07 Readiness]
   C05[CAR-S05 Path explorer] --> C06[CAR-S06 Path step]
+  C13[CAR-S13 Editorial paths]
   C06 --> C02
   C04 --> C08[CAR-S08 Interview preparation]
   C08 --> C09[CAR-S09 Interview experiences]
@@ -479,7 +480,7 @@ flowchart LR
 | Sections and components | Legal needs first; what usually changes; time range; trade-offs; "How we know this" |
 | Data | CAR-E05 |
 | Actions | Load (CAR-P18), set as goal (CAR-P02), save to exploring goal (CAR-P03) |
-| States | Editorial: "Written by our editors, not from data. Checked on {date}." |
+| States | Editorial: "Written by our editors, not from data. Checked on {date}." Retired: "This path is no longer published." |
 | Accessibility extras | Ranges are written in words |
 | Analytics events | `path_saved` |
 | Features | CAR-F04 |
@@ -513,8 +514,8 @@ flowchart LR
 | Reached from / leads to | Interview page, application, CAR-S04 / practice, mock interview, CAR-S09 |
 | Layout | LT-DETAIL |
 | Sections and components | Time left; checklist with source; examples; questions to ask; what others said; note after the interview |
-| Data | CAR-E09, CAR-E08 |
-| Actions | List and start (CAR-P19, CAR-P20), save (CAR-P21), delete (CAR-P22), share experience |
+| Data | CAR-E09, JOB-E07 |
+| Actions | List and start (CAR-P19, CAR-P20), save (CAR-P21), delete (CAR-P22), share experience (opens JOB-S09) |
 | States | Empty: "Choose an interview, a job or a role and we make a short list." Under 24 hours: "Four things are enough for now." |
 | Small screen | Checklist first |
 | Accessibility extras | Time left is text and does not count aloud |
@@ -537,26 +538,17 @@ flowchart LR
 
 | Aspect | Specification |
 | --- | --- |
-| Route | `/interviews/experiences`, `/interviews/experiences/new` |
-| Purpose | Read and share how interviews went |
+| Route | `/interviews/experiences`; `/interviews/experiences/new` redirects to JOB-S09 |
+| Purpose | Read published interview reviews of JOB-F08 and start one |
 | Persona and access | Signed in, 18 or older |
-| Reached from / leads to | CAR-S08, JOB-S06 for a closed application / [stay] read and own entries on this screen; [return] CAR-S08 |
-| Layout | LT-LIST; the form in LT-FORM |
-| Sections and components | Filters by organization and role family; entries with quarter, rounds, topics, "Interview took place on TalentSphere"; own entries with state |
-| Data | CAR-E08 |
-| Actions | Read (CAR-P23), share (CAR-P24), edit (CAR-P25), withdraw (CAR-P26), report |
-| States | Below 3: "Not enough people have shared yet. We wait for 3 to protect them." Own held entry: "Held until enough people have shared, to protect you." |
-| Analytics events | `experience_shared`, without the organization |
+| Reached from / leads to | CAR-S08, JOB-S06 for a closed application / JOB-S09 to share; [return] CAR-S08 |
+| Layout | LT-LIST |
+| Sections and components | Organization picker, filters by role family and year; published interview reviews with role family and year only; "Share your experience". The form and own entries are on JOB-S09. There is no form here (GAP-522) |
+| Data | JOB-E07 |
+| Actions | Read (JOB-P32, `type=interview`), share (opens JOB-S09), report |
+| States | Below 3: "Not enough people have shared yet. We wait for 3 to protect them." |
+| Analytics events | `experience_share_started`, without the organization |
 | Features | CAR-F06 |
-
-| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CAR-S09.organization_id | Organization | Organization picker | Yes | From application | Listed | Choose the organization | |
-| CAR-S09.role_family_id | Role family | Combobox | Yes | From application | Taxonomy | Choose the nearest role | |
-| CAR-S09.quarter | When | Select | Yes | — | Last 8 quarters | Choose a quarter | |
-| CAR-S09.rounds | Rounds | Repeating: type, length, topics | Yes | — | 1 to 8 | Add at least one round | |
-| CAR-S09.answer_time | How long until an answer? (optional) | Select | No | — | 5 values | — | |
-| CAR-S09.text | What would help others? (optional) | Text area | No | — | 50 to 2,000; no names, no test items | Please remove the name of a person | Place marked |
 
 ### CAR-S10 Offer comparison
 
@@ -651,6 +643,35 @@ flowchart LR
 | CAR-S12.plan_helped | Did your plan help? (optional) | Radio | No | — | Yes, partly, no | — | Hidden for a break or no answer |
 | CAR-S12.missing_text | What was missing? (optional) | Text area | No | — | 500 | — | |
 | CAR-S12.allow_group_use | Use my answer in group figures of 10 or more people | Checkbox | No | Off | — | — | PAT-15 |
+
+### CAR-S13 Editorial paths
+
+| Aspect | Specification |
+| --- | --- |
+| Route | Staff host `/career-paths` |
+| Purpose | Draft, approve and retire editorial paths |
+| Persona and access | STF:`career.path.manage`; the author cannot approve |
+| Reached from / leads to | Staff navigation / CAR-S06 |
+| Layout | LT-LIST with an editor panel |
+| Sections and components | Drafts, published with review due, retired; editor; sources; author and approver |
+| Data | CAR-E05 |
+| Actions | List (CAR-P43), draft (CAR-P44), change own draft (CAR-P45), approve (CAR-P46), retire or discard (CAR-P47) |
+| Validation | Role from the taxonomy; at least one source; no figures |
+| States | Empty: "No paths here." No permission: refused. Own draft: "Another editor must approve this." Conflict: reload, keeping the typed text |
+| Small screen | List, then editor |
+| Accessibility extras | Status is written as text |
+| Analytics events | None |
+| Features | CAR-F04 |
+
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| CAR-S13.from_role | From role | Picker | No | Starting out | Taxonomy | Choose a role from the list | |
+| CAR-S13.to_role | To role | Picker | Yes | — | Taxonomy | Choose a role from the list | |
+| CAR-S13.country | Country | Select | Yes | — | Country list | Choose a country | |
+| CAR-S13.typical_changes | What usually changes | Text area | Yes | — | 2,000 | Say what usually changes | Skills, training, licence, trade-offs |
+| CAR-S13.legal_requirements | Legal needs | Text area | No | — | 1,000; source and date | Give the source and date | |
+| CAR-S13.sources | Sources | List | Yes | — | 1 to 10, each with a date | Add at least one source | |
+| CAR-S13.retire_reason | Why retire it? | Text area | Yes, to retire | — | 20 to 1,000 | Give a reason | |
 
 ## MNT — Mentorship and guidance
 
@@ -783,8 +804,8 @@ flowchart LR
 | Reached from / leads to | MNT-S04, MNT-S14, MNT-S15 / PAY-S02 checkout, MNT-S07, PLT-S20 |
 | Layout | LT-FOCUS, PAT-12 |
 | Sections and components | Slot picker with both local times (CMP-50); hold end as a time; question; price summary; refund steps as dates |
-| Data | MNT-E03 |
-| Actions | Slots (MNT-P12), hold (MNT-P13), submit (MNT-P14), seat (MNT-P45) |
+| Data | MNT-E03, MNT-E10 |
+| Actions | Slots (MNT-P12), hold (MNT-P13), submit (MNT-P14), seat (MNT-P45), share an item (MNT-P56) |
 | States | Taken: "This time was just taken. These are free:" with three. Hold ended: "We gave the time back. Your text is saved." Refused: "This mentor can't take this booking." |
 | Small screen | Days, then times |
 | Accessibility extras | Slots are a list of buttons; the hold is announced once at the start and 2 minutes before the end |
@@ -798,6 +819,7 @@ flowchart LR
 | MNT-S05.question | What would you like to talk about? | Text area | Yes; optional for groups | — | 20 to 1,000 | Write at least 20 characters | |
 | MNT-S05.question_anonymous | Hide my name beside the question | Checkbox | No | Off | Groups | — | The mentor can see the name |
 | MNT-S05.plan_shared | Let the mentor read my plan | Checkbox | No | Off | Needs a plan | — | Ends 30 days after the last booking |
+| MNT-S05.shared_items | Also share (optional) | Checkboxes: résumé, mock result, project | No | None | Own items; 18 or older | — | MNT-P56 after the booking is sent; ends 7 days after the session |
 
 ### MNT-S06 Bookings
 
@@ -825,9 +847,9 @@ flowchart LR
 | Persona and access | Parties; supervisor reads times |
 | Reached from / leads to | MNT-S06, notification / MNT-S08, MSG-S02 thread, PAY-S04 order |
 | Layout | LT-DETAIL |
-| Sections and components | Both local times; state timeline (CMP-41); question; shared plan; payment state; dialogs Move, Cancel, Problem, Report conduct (CMP-48) |
-| Data | MNT-E03, MNT-E04 |
-| Actions | Load (MNT-P17), move (MNT-P18, MNT-P19), quote and cancel (MNT-P20, MNT-P21), problem (MNT-P29), report (MNT-P51), attendance (MNT-P24) |
+| Sections and components | Both local times; state timeline (CMP-41); question; shared plan; payment state; shared items; refund-or-new-time choice with its end date; dialogs Move, Cancel, Problem, Report conduct (CMP-48) |
+| Data | MNT-E03, MNT-E04, MNT-E10 |
+| Actions | Load (MNT-P17), move (MNT-P18, MNT-P19), quote and cancel (MNT-P20, MNT-P21), problem (MNT-P29), report (MNT-P51), attendance (MNT-P24), shared items (MNT-P56, MNT-P57, MNT-P58), choose refund or new time (MNT-P59) |
 | States | Cancel dialog: "You get back {amount} ({percent}%). After {time} it is {next}%." Quote changed: the new amount and a new confirmation. Problem with staff: the decision date. Decided: the refund, the reason and "Appeal" |
 | Small screen | "Join" fixed when open |
 | Accessibility extras | Amount is read before the button |
@@ -843,6 +865,8 @@ flowchart LR
 | MNT-S07.report_category | What happened? | Radio | Report | — | Disrespect, harassment, unsafe with a minor, asks for contact or payment outside, promise of a job, other | Choose one | "They will not learn who reported" |
 | MNT-S07.report_details | Details | Text area | Report | — | 2,000 | — | |
 | MNT-S07.block | Also block this person | Checkbox | No | Off | — | — | |
+| MNT-S07.shared_items | Items the mentor can read | List with "Share an item" and "Stop sharing" | No | None | Own items; 18 or older | This is no longer shared | Mentee edits; mentor sees "Open" only |
+| MNT-S07.remedy | The session did not happen. What would you like? | Radio: full refund, new time | Choice | — | Before the shown date; a free slot | Choose before {date} | No answer means a full refund |
 
 ### MNT-S08 Session room
 
@@ -1060,9 +1084,9 @@ flowchart LR
 | Persona and access | STF:`mentorship.mentor.review`; safety: `mentorship.safeguarding.handle`; step-up sign-in |
 | Reached from / leads to | TRS-S21, TRS-S05 / TRS-S05, TRS-S15 |
 | Layout | LT-LIST with preview |
-| Sections and components | Queue by priority and age; one page with proof, declarations, checks, history and facts behind signals; decision panel |
+| Sections and components | Queue by priority and age; one page with proof, declarations, checks, history and facts behind signals; decision panel; minors safeguarding check panel, shown only with `mentorship.safeguarding.handle`, with the current outcome and end date |
 | Data | MNT-E01, MNT-E08, TRS-E02 |
-| Actions | Queue (MNT-P05), decide (MNT-P06), pause, suspend or restore (MNT-P52), decide a booking problem (MNT-P29) |
+| Actions | Queue (MNT-P05), decide (MNT-P06), pause, suspend or restore (MNT-P52), decide a booking problem (MNT-P29), record the minors check (MNT-P55, safeguarding permission only) |
 | States | Own application: "You can't decide your own case." Safety items show the end of the 72 hours for adults, and that the block on sessions with minors has no end until decided |
 | Small screen | Reading only; decisions need a medium or wide screen |
 | Analytics events | None; access is in the audit log |
@@ -1075,3 +1099,6 @@ flowchart LR
 | MNT-S17.reason | Reason for the person | Text area | Yes | — | 20 to 1,000 | Give a reason in plain words | Sent as written; for a booking problem, to both sides |
 | MNT-S17.cancel_bookings | Cancel future bookings | Checkbox | No | Off; on and locked for safety | — | — | Full refunds |
 | MNT-S17.refund_percent | Refund | Number | Booking problem | — | 0 to 100% | Enter 0 to 100 | Due date shown; 5 working days (config) |
+| MNT-S17.minors_check_outcome | Safeguarding check for minors | Radio | Panel | — | Passed, failed, withdrawn | Choose an outcome | `mentorship.safeguarding.handle` only |
+| MNT-S17.minors_check_dates | Checked on, valid until | Dates | Panel | — | Valid until within 12 months (config); needed when passed | Enter a date within 12 months | |
+| MNT-S17.minors_check_reference | Reference and reason | Text, text area | Panel | — | 120; 20 to 1,000 | Give the reference and reason | Never shown to the mentor |

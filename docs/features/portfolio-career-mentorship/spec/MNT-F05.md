@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | A mentor is the mentee's direct manager: never proposed, and manual pairing warns. A mentee turns 18 during the programme: supervision ends after they are told. Guardian withdraws consent: sessions stop at once. |
 | Depends on | MNT-F04, ORG-F03. |
 | Integrations (INT and event IDs) | INT-25, INT-38, INT-40; MNT-V01, MNT-V02; consumes ORG-V03, ORG-V05, IDN-V05; INT-37, INT-39 |
-| Screens / Data / API | MNT-S08, MNT-S12, MNT-S13, MNT-S14 / MNT-E06, MNT-E07, MNT-E09 / MNT-P30, MNT-P31, MNT-P32, MNT-P33, MNT-P34, MNT-P35, MNT-P36, MNT-P37, MNT-P38, MNT-P39, MNT-P40, MNT-P53 |
+| Screens / Data / API | MNT-S08, MNT-S12, MNT-S13, MNT-S14 / MNT-E06, MNT-E07, MNT-E09 / MNT-P30, MNT-P31, MNT-P32, MNT-P33, MNT-P34, MNT-P35, MNT-P36, MNT-P37, MNT-P38, MNT-P39, MNT-P40, MNT-P53, MNT-P55 (staff, MNT-S17) |
 
 | ID | The system must |
 | --- | --- |
@@ -30,6 +30,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | MNT-F05.R3 | Offer opt-out from automatic matching at sign-up and at any later time, with the same access to mentors. |
 | MNT-F05.R4 | Refuse a session with a minor when consent, mentor check, supervisor or platform room is missing. |
 | MNT-F05.R5 | Show organizers sessions held and participation, never questions, notes or problem texts. |
+| MNT-F05.R6 | Count a mentor as passing the further safeguarding check only while a `passed` result recorded by a named person with `mentorship.safeguarding.handle` (MNT-P55) is within its end date; the mentor cannot write it. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -37,3 +38,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | MNT-F05.A2 | Given a mentee opted out, when matching runs, then they are in no proposal. | MNT-F05.T2 | unit |
 | MNT-F05.A3 | Given a minor's session without a supervisor, when it is booked, then it is refused. | MNT-F05.T3 | security |
 | MNT-F05.A4 | Given 8 participants, when the report is opened, then satisfaction figures are suppressed. | MNT-F05.T4 | unit |
+| MNT-F05.A5 | Given a mentor who sends the check date through MNT-P02, or whose check is withdrawn or past its end date, when a session with a minor is booked, then it is refused. | MNT-F05.T5 | security |

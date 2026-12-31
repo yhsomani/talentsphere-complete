@@ -58,6 +58,7 @@ flowchart TD
  CAR_S10["CAR-S10 Offer comparison"]
  CAR_S11["CAR-S11 Career assistant"]
  CAR_S12["CAR-S12 Outcome check-in"]
+ CAR_S13["CAR-S13 Editorial paths"]
  CAR_S01 --> CAR_S02
  CAR_S01 --> CAR_S03
  CAR_S01 --> CAR_S04
@@ -642,7 +643,7 @@ flowchart TD
 ### FLOW-CAR-S09 — CAR-S09: Interview experiences
 
 **Source:** [CAR-S09 specification](SCREENS.md#car-s09-interview-experiences)
-**Validation:** Field constraints in source.
+**Validation:** This screen has no form; JOB-S09 validates a review.
 
 ```mermaid
 flowchart TD
@@ -654,14 +655,14 @@ flowchart TD
  F -->|No| G["Loading/timeout/offline/error; retain safe draft and retry or inspect state"]
  G -->|Retry| E
  F -->|Yes| H["CAR-S09 — Interview experiences"]
- H --> I["Action surface: Read (CAR-P23), share (CAR-P24), edit (CAR-P25), withdraw (CAR-P26), report"]
+ H --> I["Action surface: Read (JOB-P32), share (opens JOB-S09), report"]
  I --> J{Input, policy, and state preconditions valid?}
  J -->|No| K["Show source validation; preserve safe entries; do not mutate the object"]
  K --> H
  J -->|Yes| L["Perform authorized operation and record actor/consent where required"]
  L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/expiry| N["Show accurate outcome; protect money, evidence and records; safe retry/status check"]
- M --> O["Next, depending on the action (screen inventory): [stay] read and own entries on this screen; [return] CAR-S08"]
+ M --> O["Next, depending on the action (screen inventory): JOB-S09 to share; [return] CAR-S08"]
  H --> P["Back/cancel: CAR-S08"]
  H --> Q{Session, booking/payment and consent remain valid?}
  Q -->|No| R["Re-authenticate or recheck state; do not repeat a payment, booking or share blindly"]
@@ -747,6 +748,28 @@ flowchart TD
  L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/conflict/expiry| N["Show accurate outcome; protect money, evidence and records; safe retry/status check"]
  M --> O["Next, depending on the action (screen inventory): CAR-S01, PRO-S02"]
+ H --> P["Back/cancel to prior safe context"]
+```
+
+### FLOW-CAR-S13 — CAR-S13: Editorial paths
+
+**Source:** [CAR-S13 specification](SCREENS.md#car-s13-editorial-paths)
+**Validation:** Field constraints in source.
+
+```mermaid
+flowchart TD
+ A([Start]) --> B["Entry (screen inventory): Staff navigation"]
+ B --> C{Holds career.path.manage?}
+ C -->|No| D["Refuse without disclosing drafts"]
+ C -->|Yes| H["CAR-S13 — Editorial paths"]
+ H --> I["Action surface: List (CAR-P43), draft (CAR-P44), change own draft (CAR-P45), approve (CAR-P46), retire or discard (CAR-P47)"]
+ I --> Q{"Approving: is the viewer the author?"}
+ Q -->|Yes| R["Refused: another editor must approve"]
+ R --> H
+ Q -->|No, or another action| L["Perform authorized operation; record actor and audit"]
+ L -->|Success| M["Success: show the confirmed status"]
+ L -->|Failure/conflict| N["Keep the typed text; reload and retry"]
+ M --> O["Next: CAR-S06 for a published path"]
  H --> P["Back/cancel to prior safe context"]
 ```
 
@@ -878,7 +901,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/offline/error; retain safe draft and retry or inspect state"]
  G -->|Retry| E
  F -->|Yes| H["MNT-S05 — Booking"]
- H --> I["Action surface: Slots (MNT-P12), hold (MNT-P13), submit (MNT-P14), seat (MNT-P45)"]
+ H --> I["Action surface: Slots (MNT-P12), hold (MNT-P13), submit (MNT-P14), seat (MNT-P45), share an item (MNT-P56)"]
  I --> J{Input, policy, and state preconditions valid?}
  J -->|No| K["Show source validation; preserve safe entries; do not mutate the object"]
  K --> H
@@ -934,7 +957,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/offline/error; retain safe draft and retry or inspect state"]
  G -->|Retry| E
  F -->|Yes| H["MNT-S07 — Booking page"]
- H --> I["Action surface: Load (MNT-P17), move (MNT-P18, MNT-P19), quote and cancel (MNT-P20, MNT-P21), problem (MNT-P29), report (MNT-P51), attendance (MNT-P24)"]
+ H --> I["Action surface: Load (MNT-P17), move (MNT-P18, MNT-P19), quote and cancel (MNT-P20, MNT-P21), problem (MNT-P29), report (MNT-P51), attendance (MNT-P24), shared items (MNT-P56, MNT-P57, MNT-P58), choose refund or new time (MNT-P59)"]
  I --> J{Input, policy, and state preconditions valid?}
  J -->|No| K["Show source validation; preserve safe entries; do not mutate the object"]
  K --> H
@@ -1204,7 +1227,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/offline/error; retain safe draft and retry or inspect state"]
  G -->|Retry| E
  F -->|Yes| H["MNT-S17 — Mentor review queue"]
- H --> I["Action surface: Queue (MNT-P05), decide (MNT-P06), pause, suspend or restore (MNT-P52), decide a booking problem (MNT-P29)"]
+ H --> I["Action surface: Queue (MNT-P05), decide (MNT-P06), pause, suspend or restore (MNT-P52), decide a booking problem (MNT-P29), record the minors check (MNT-P55)"]
  I --> J{Input, policy, and state preconditions valid?}
  J -->|No| K["Show source validation; preserve safe entries; do not mutate the object"]
  K --> H

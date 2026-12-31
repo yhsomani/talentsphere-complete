@@ -484,7 +484,7 @@ flowchart TD
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
   READY -->|Yes| SCREEN["CAM-S11 — Drives"]
-  SCREEN --> SURFACE["User interaction surface: CAM-E06, CAM-E13 · CAM-P24, CAM-P25, CAM-P50"]
+  SCREEN --> SURFACE["User interaction surface: CAM-E06, CAM-E09, CAM-E13 · CAM-P24, CAM-P25, CAM-P50, CAM-P53"]
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN
@@ -639,7 +639,7 @@ flowchart TD
   READY -->|No| LOADERR["Loading, timeout or service error: show retry; do not show a false success"]
   LOADERR -->|Retry| LOAD
   READY -->|Yes| SCREEN["CAM-S16 — Drive page"]
-  SCREEN --> SURFACE["User interaction surface: CAM-E06, CAM-E07, CAM-E08 · CAM-P31, CAM-P32, CAM-P33, CAM-P36, CAM-P44, CAM-P47"]
+  SCREEN --> SURFACE["User interaction surface: CAM-E06, CAM-E07, CAM-E08 · CAM-P31, CAM-P32, CAM-P33, CAM-P36, CAM-P44, CAM-P47, CAM-P77"]
   SURFACE --> VALID{Field and business validation passes?}
   VALID -->|No| INVALID["Show field-level errors from source constraints; retain safe entries"]
   INVALID --> SCREEN

@@ -267,7 +267,7 @@ stateDiagram-v2
   restricted --> active: TRS reversal
   active --> archived: owner archives or no owner
   archived --> active: owner restores, or takeover confirmed, within 12 months
-  archived --> deleted: owner deletes or 12 months
+  archived --> deleted: owner schedules deletion and the export window ends, or 12 months
   restricted --> deleted: TRS decision
   deleted --> [*]
 ```

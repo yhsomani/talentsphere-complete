@@ -29,7 +29,7 @@ A project is a piece of work described well enough that another person can judge
 | PRJ-B15 | A person can have 3 portfolios and 100 projects (config). A project can hold 20 assets of up to 50 MB each and one video of up to 500 MB (config). | Starting assumptions on storage cost |
 | PRJ-B16 | Project feedback has three parts: what works, what I question, one next step. It has no score and is never evidence. | Feedback helps a person improve; scores would turn it into rating |
 | PRJ-B17 | Unpaid opportunities may be posted by individuals for shared non-commercial projects, by maintainers of open-source work, and by verified non-profit bodies and institutions. A for-profit organization must use a paid job, internship or brief. | Prevents unpaid work dressed as volunteering |
-| PRJ-B18 | People aged 13 to 17 can create projects only with visibility `only_me`, plus sharing inside a course or a supervised programme. They cannot post or answer opportunities. | Shared age decision |
+| PRJ-B18 | People aged 13 to 17 can create projects only with visibility `only_me`, plus sharing inside a course or a supervised programme. No other visibility, no portfolio publishing and no private portfolio link is allowed, and a link or page of an owner who is under 18 does not open. They cannot post or answer opportunities. | Shared age decision |
 
 ### Life cycles
 
@@ -176,11 +176,11 @@ CAR turns "what should I do next?" into a small number of honest answers. It kee
 | CAR-B09 | A plan never punishes. A passed date is shown as "Date passed" with four choices: move, make smaller, skip, done. There are no streaks, no red marks and no lost progress. | Interruptions are normal: care, illness, exams, work |
 | CAR-B10 | The system proposes plan changes; the person accepts all, some or none. Nothing in a plan changes without that, except the state of a linked item the person finished elsewhere. | The plan belongs to the person |
 | CAR-B11 | Total planned hours a week stay within the hours the person gave. A proposal that does not fit moves the end date and says so. | An impossible plan is not a plan |
-| CAR-B12 | Paths state their source, sample size, period, spread and one confidence label. Fewer than 10 people: not shown as data. 10 to 29: `low`. 30 to 99: `medium`. 100 or more: `higher` (config). Written by editors: `editorial`, with no figures. | Privacy floor and honest uncertainty |
+| CAR-B12 | Paths state their source, sample size, period, spread and one confidence label. Fewer than 10 people: not shown as data. 10 to 29: `low`. 30 to 99: `medium`. 100 or more: `higher` (config). Written by editors: `editorial`, with no figures, published only after a second editor, never the author, approves. | Privacy floor and honest uncertainty |
 | CAR-B13 | Readiness has six dimensions with a state and reasons each. No total, average, order between people or employer view exists. | Shared decision |
 | CAR-B14 | Offer comparisons are visible to their owner only. They are never used by hiring, pay insight, recommendations or analytics. | Pay and private reasons are sensitive |
 | CAR-B15 | An offer total separates certain money, conditional money and things without a money value. Equity is never valued by the system. | A single large figure misleads |
-| CAR-B16 | An interview experience is written and published only as a JOB-F08 interview review. It names no person, quotes no assessment item and shows the quarter, not the date. Preparation shows the reviews of an organization only when 3 are published (config). | One publishing path; protects the author, the interviewers and tests |
+| CAR-B16 | An interview experience is written and published only as a JOB-F08 interview review. It names no person, quotes no assessment item and shows the year only, not the date. Preparation shows the reviews of an organization only when 3 are published (config). | One publishing path; protects the author, the interviewers and tests |
 | CAR-B17 | The assistant drafts and explains. It cannot apply, send, publish, book, buy, change a goal or estimate the chance of being hired. | AI policy |
 | CAR-B18 | Check-ins are optional, hold at most 3 questions, and end after two without an answer. Answers enter group figures only with consent and at 10 people or more. | Useful learning without pressure |
 | CAR-B19 | People aged 13 to 17 get goals of the kind `explore` and path pages without pay figures or job links. The assistant, offers, experiences and outcome check-ins are for 18 and older. | Shared age decision |
@@ -247,27 +247,10 @@ stateDiagram-v2
   }
 ```
 
-Interview experience (CAR-E08) and outcome check-in (CAR-E06):
+Outcome check-in (CAR-E06). Interview experiences follow the employer review life cycle of JOB-F08:
 
 ```mermaid
 stateDiagram-v2
-  state "Interview experience" as exp {
-    [*] --> exp_draft
-    exp_draft --> in_review
-    in_review --> changes_requested
-    changes_requested --> in_review
-    in_review --> rejected
-    in_review --> held: fewer than 3 for the organization
-    in_review --> exp_published
-    held --> exp_published
-    exp_published --> held: fewer than 3 remain
-    exp_published --> exp_withdrawn: by the author
-    held --> exp_withdrawn
-    in_review --> exp_withdrawn
-    changes_requested --> exp_withdrawn
-    exp_published --> exp_restricted: trust decision
-    exp_restricted --> exp_published: reversed
-  }
   state "Outcome check-in" as chk {
     [*] --> scheduled
     scheduled --> asked
@@ -312,7 +295,7 @@ MNT lets a person get time with someone who has done the thing they want to do, 
 | MNT-B10 | The mentee may move a booking twice up to 24 hours before the start, to any free slot. The mentor can only propose other times; the mentee accepts, or cancels with a full refund. | The person who paid keeps the choice |
 | MNT-B11 | Cancelling by the mentee: full refund until 24 hours before; 50% until 2 hours before; then none. Within 1 hour after booking and more than 2 hours before the start: full. The mentor may always give more. | Default rule of PAY-B25, plus a short time to correct a mistake (config) |
 | MNT-B12 | Cancelling or not coming by the mentor: full refund at any time, and the mentee is offered the next free times. | Fault of the mentor |
-| MNT-B13 | No-show: a person who has not joined 15 minutes after the start (config) while the other is present. Mentee absent: no refund, the mentor is paid. Both absent, or a room failure of more than 10 minutes: full refund or a free new time, by the mentee's choice. | Clear facts from room records |
+| MNT-B13 | No-show: a person who has not joined 15 minutes after the start (config) while the other is present. Mentee absent: no refund, the mentor is paid. Both absent, or a room failure of more than 10 minutes: full refund or a free new time, by the mentee's choice, made within 72 hours (config) of the notice; without a choice the refund is made. A group seat is refunded in full. | Clear facts from room records |
 | MNT-B14 | Two sessions missed or cancelled under 24 hours by the mentor in 30 days (config) stop new bookings until a named person decides, within 72 hours. Existing bookings stay, because this quality stop is not a safety stop (MNT-B20). | Same limit as the `mentor` capability |
 | MNT-B15 | A mentee who misses 3 free sessions in 90 days can hold one open free booking at a time for 30 days (config). They are told why and until when. | Protects volunteers without shutting anyone out |
 | MNT-B16 | Money is released by PAY 4 days after the session, after the 72-hour reporting window has closed. A problem reported within 72 hours after the end pauses the release until it is settled. If the parties do not settle, a named staff member decides a refund of 0 to 100% within 5 working days (config), gives both sides the reason, and either side can appeal. | PAY-B18 |
@@ -379,7 +362,8 @@ stateDiagram-v2
   awaiting_payment --> confirmed: order paid
   awaiting_payment --> expired
   expired --> confirmed: late payment, slot still free
-  confirmed --> cancelled: by a party, both absent, technical fault, minimum missed or safety
+  confirmed --> cancelled: by a party, both absent or technical fault (refund chosen or no choice in time), minimum missed or safety
+  confirmed --> confirmed: new time chosen after both absent or technical fault
   confirmed --> completed: session took place
   confirmed --> mentee_no_show
   confirmed --> mentor_no_show
