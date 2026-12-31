@@ -10,3 +10,4 @@ Authoritative home for thresholds, limits and safety/security/SLA values that se
 | VAL-004 | UX & Accessibility | Minimum viewport width | 320 px at 200% text zoom | PROPOSED | UX & Accessibility |
 | VAL-005 | Reliability | Incident clock start | Starts at incident declaration; supplier delay logged as defect | PROPOSED | Reliability & Ops |
 | VAL-006 | Governance | Agent reading budget | `< 8 KB` for root rules; load `SSOT.md` + `AGENTS.md` + owning anchors | DECIDED (Eng) | Governance |
+| VAL-007 | Privacy & Retention | Unused account closure | 36 months without sign-in (range 24 to 60), notices 60 and 30 days before, then the deletion path; to be confirmed by counsel | PROPOSED | Privacy |

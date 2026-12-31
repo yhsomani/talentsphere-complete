@@ -208,6 +208,7 @@ Found by review on 2026-12-26, 2026-12-28 and 2026-12-29. None is decided here: 
 | --- | --- | --- | --- |
 | CF-19 | A visitor's consent needs no account, but the consent record requires one. Interim rule (OD-A23): nothing that needs consent is processed for a visitor. Open: whether a visitor consent record may be added | Security §8.15; IDN-E10; PLT-P45 | Product owner with counsel |
 | CF-20 | Every class of data has an end, but accounts were kept without one. Interim rule (OD-A23): VAL-007 closes an unused account. Open: counsel confirms the period and notices. The same confirmation covers the other values marked "to be confirmed by counsel" in the feature specifications | Security §8.16; retention class RT-ACC; VAL-007 | Counsel |
+| CF-34 | A guardian is offered export and deletion for a child. Interim rule (OD-A23): the operations and screens are specified and stay unreleased. Open: counsel confirms what a guardian may receive or ask to delete | IDN-F09.R14; IDN-S18; IDN-W34, IDN-W42 | Counsel |
 | CF-33 | A candidate can ask for a review of a rejection on JOB-S06, but no candidate operation sends the request | JOB-S06; REC-P30 | Product owner |
 | CF-38 | Referrals need the employer to allow them; no setting or screen holds that rule | JOB-F11; `jobs.referral.manage` | Product owner |
 | CF-47 | Organization two-person approvals (waivers, large issues) have no approve operation or screen; only staff approvals do | LRN-P37; CRD-P16; ASM-P22; TRS-P41 | Product owner with security lead |
