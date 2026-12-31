@@ -21,13 +21,13 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | The time zone of the window is shown in the organizer's and the person's zone. A person is assigned twice through two groups: one assignment. A question is retired after publishing: new papers skip it if the pool stays large enough, otherwise the author must act |
 | Depends on | ASM-F01 |
 | Integrations | INT-09, INT-10, INT-11, INT-40; no outgoing events |
-| Screens / Data / API | ASM-S06, ASM-S07 / ASM-E03, ASM-E04, ASM-E05 / ASM-P18, ASM-P19, ASM-P20, ASM-P21, ASM-P22, ASM-P23, ASM-P24, ASM-P25, ASM-P26 |
+| Screens / Data / API | ASM-S06, ASM-S07 / ASM-E03, ASM-E04, ASM-E05 / ASM-P18, ASM-P19, ASM-P20, ASM-P21, ASM-P22, ASM-P23, ASM-P24, ASM-P25, ASM-P26, ASM-P72 |
 
 | ID | The system must |
 | --- | --- |
 | ASM-F05.R1 | Build papers from fixed questions and from selection rules by skill, type and difficulty |
 | ASM-F05.R2 | Check the draft for missing keys, thin pools, unreachable pass mark, missing text alternatives and total length before publishing |
-| ASM-F05.R3 | Create an immutable version on publishing and keep started attempts on their version |
+| ASM-F05.R3 | Publish a platform exam only after a second named person approves, and create an immutable version on publishing and keep started attempts on their version |
 | ASM-F05.R4 | Require a stated AI mode, monitoring mode and result visibility; there is no silent default at publishing |
 | ASM-F05.R5 | Assign to people, groups or a hiring stage, once per person, with a window, an attempt limit and a message |
 | ASM-F05.R6 | Let the author take a trial attempt that is excluded from statistics and results |
@@ -40,3 +40,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ASM-F05.A3 | Given a person is in two assigned groups, when the assignment is sent, then one assignment and one message exist | ASM-F05.T3 | integration |
 | ASM-F05.A4 | Given a member without the permission, when they publish through the API, then the answer is 403 | ASM-F05.T4 | security |
 | ASM-F05.A5 | Given no AI mode is chosen, when the author publishes, then the field is named as missing | ASM-F05.T5 | UI |
+| ASM-F05.A6 | Given a platform exam, when the person who asked to publish approves it, then it is refused and the version stays unpublished | ASM-F05.T6 | security |

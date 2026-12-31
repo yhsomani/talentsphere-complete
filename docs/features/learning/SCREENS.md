@@ -142,9 +142,9 @@ flowchart LR
 | Persona and access | Learner; USR |
 | Reached from / leads to | [rail] Learn, My learning; PLT-S03 / LRN-S06, LRN-S13, LRN-S30, LRN-S31, LRN-S34, LRN-S37, LRN-S08, LRN-S09, LRN-S18 |
 | Layout | LT-DASH |
-| Sections and components | Continue; due soon (tests, assignments, reviews to give, sessions); active, completed and ended courses; paths; practice due; version offers; aid applications |
+| Sections and components | Continue; due soon (tests, assignments, reviews to give, sessions); active, completed and ended courses; paths; practice due; version offers; aid applications; assignment card for a course already started: who assigned it, due date, what the organization would see, "Link" and "Keep private" ("They will see it as not started"); course announcements with "edited" or "retracted", "Report" (CMP-48) and "Switch off for this course" |
 | Data | LRN-E05, LRN-E09, LRN-E20, LRN-E21 |
-| Actions | LRN-P07, LRN-P28, LRN-P19; leave a course LRN-P09 with PAT-10; take or keep a version LRN-P10 after the list of differences |
+| Actions | LRN-P07, LRN-P28, LRN-P19; leave a course LRN-P09 with PAT-10; take or keep a version LRN-P10 after the list of differences; accept or refuse an assignment LRN-P99; announcements LRN-P105, switch off LRN-P77 |
 | States | Empty: "Courses you start appear here. Pick a skill you want to show, and we list courses that end in proof." with "Find a course". Ended access: "Access ended on 4 June. Your notes and results are still here." |
 | Small screen | Continue card first |
 | Accessibility extras | Progress as text, not only a bar |
@@ -162,9 +162,9 @@ flowchart LR
 | Persona and access | Learner with open access; staff in preview |
 | Reached from / leads to | LRN-S05, LRN-S03 / [next] next lesson, LRN-S07, LRN-S08, LRN-S10, LRN-S17, LRN-S30, ASM-S04, LRN-S18, PLT-S09, PLT-S13; [external] an outside tool launched inside the player (INT-52) |
 | Layout | LT-PLAYER; content, outline right, tools tabs below: Transcript, Notes, Questions, Material |
-| Sections and components | CMP-52 player (speed, quality, audio only, captions); reading view with text size; sandboxed frame for interactive, embedded and external content with the provider's name; completion line that states what is missing, for example "Watch 4 more minutes or read the transcript"; learning helper CMP-45 with source links; offline switch |
+| Sections and components | CMP-52 player (speed, quality, audio only, captions); reading view with text size; sandboxed frame for interactive, embedded and external content with the provider's name; completion line that states what is missing, for example "Watch 4 more minutes or read the transcript"; learning helper CMP-45 with source links; offline switch; "Report a problem" with the lesson |
 | Data | LRN-E03, LRN-E04, LRN-E05, LRN-E06, LRN-E14 |
-| Actions | Load LRN-P11; progress LRN-P12; confirm LRN-P13; launch LRN-P14; note LRN-P49; ask LRN-P45 |
+| Actions | Load LRN-P11; progress LRN-P12; confirm LRN-P13; launch LRN-P14; note LRN-P49; ask LRN-P45; report LRN-P102 |
 | Validation | "I have read this" is active after the time floor, with the remaining time shown |
 | States | Media preparing: "This video is still being prepared. You can read the transcript." Offline: "Offline. Your progress is kept on this device and sent later." Tool failed: "The tool did not answer. Try again." Access ended: LRN-S05 text |
 | Small screen | Content first; outline and tools in tabs; picture stays while reading the transcript |
@@ -200,9 +200,9 @@ flowchart LR
 | Persona and access | Learner; `learning.submission.create` |
 | Reached from / leads to | LRN-S06, LRN-S05 / LRN-S09 |
 | Layout | LT-FORM; side column with rubric, due date and rules |
-| Sections and components | Task; rubric CMP-43 read-only; dates and late rule with an example deduction; editor; CMP-14 files; CMP-41 timeline: submitted, reviews, grade, with latest dates; result by criterion; similarity panel with passages and "This is an indicator, not a finding"; request buttons |
+| Sections and components | Task; rubric CMP-43 read-only; dates and late rule with an example deduction; editor; CMP-14 files; CMP-41 timeline: submitted, reviews, grade, with latest dates; result by criterion; similarity panel with passages and "This is an indicator, not a finding"; request buttons; for a listed team member "Confirm my part" or "Remove my name" |
 | Data | LRN-E07, LRN-E08, LRN-E09 |
-| Actions | Load LRN-P15; autosave LRN-P16; submit LRN-P17 (PAT-10); requests LRN-P18; rate a review LRN-P20 |
+| Actions | Load LRN-P15; autosave LRN-P16; submit LRN-P17 (PAT-10); requests LRN-P18; rate a review LRN-P20; confirm LRN-P16, remove own name LRN-P108 |
 | States | Receipt: "Submitted on 10 February at 18:20. 10 points are deducted because it was late." Closed: "Closed on 12 March. You can ask for an extension." Waiting for a grader: the date by which the grade is due; a capstone past it shows "Another grader now has your work." Ungraded: "Nobody graded this in time. It counts as done, without points, and your other work decides the score." |
 | Small screen | Rubric opens as a sheet |
 | Accessibility extras | Rubric as a table with headers; deadline in words and time zone |
@@ -421,7 +421,7 @@ flowchart LR
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| LRN-S30.name_source | Name on the certificate | Radio: profile name, verified legal name | Yes | Profile name | Name must exist | "Add a name to your profile first" | To CRD |
+| LRN-S30.name_source | Name on the certificate | Radio: profile name, profile name marked verified by a matching identity check | Yes | Profile name | Name must exist | "Add a name to your profile first" | To CRD |
 | LRN-S30.show_score | Show my score on the certificate | Switch | If graded | Off | — | — | To CRD |
 
 ### LRN-S31 My progress
@@ -457,8 +457,8 @@ flowchart LR
 | Persona and access | Student; USR |
 | Reached from / leads to | LRN-S05 / CRD-S02 when the transcript is issued; [stay] request and error-report states on this screen |
 | Layout | LT-DETAIL |
-| Sections and components | Awarding body first; terms with courses, credits, grades; replaced records closed below their correction; total against required; requests |
-| Data | LRN-E17, LRN-E18 |
+| Sections and components | Awarding body first; terms with courses, credits, grades; replaced records closed below their correction; total against required; requests; own error reports with the date an answer is due, then the answer |
+| Data | LRN-E17, LRN-E18, LRN-E27 |
 | Actions | LRN-P83; transcript and error report LRN-P84 |
 | States | Empty: "Your institution has not recorded credit yet." Requested: "Your institution's transcript is being prepared. We will tell you when it is ready." |
 | Small screen | Terms as cards |
@@ -493,6 +493,7 @@ flowchart LR
 | LRN-S37.front | Question | Text area | For an own card | Empty | 1 to 500 | "Write a question" | |
 | LRN-S37.back | Answer | Text area | For an own card | Empty | 1 to 500 | "Write the answer" | |
 | LRN-S37.daily_cards | Cards a day | Number | Yes | 20 | 5 to 100 | "Enter 5 to 100" | `settings` |
+| LRN-S37.reminder_days | Remind me on | Checkboxes | No | None | Days of the week | — | `settings`; no day chosen, no reminder |
 
 ### LRN-S38 Financial aid
 
@@ -528,9 +529,9 @@ flowchart LR
 | Persona and access | Instructor, faculty |
 | Reached from / leads to | IDN-S09 context switch / LRN-S28, LRN-S17, LRN-S19, LRN-S32, LRN-S16 |
 | Layout | LT-DASH |
-| Sections and components | Work by due time with counts; sessions of 7 days; support list entry; courses with figures; earnings card by PAY (personal context only); set-up steps for new instructors |
+| Sections and components | Work by due time with counts; sessions of 7 days; support list entry; courses with figures; earnings card by PAY (personal context only); set-up steps for new instructors; sent announcements with "Edit" and "Retract" |
 | Data | LRN-E08, LRN-E13, LRN-E16, LRN-E12 |
-| Actions | LRN-P51, LRN-P21, LRN-P44; announcement LRN-P78 |
+| Actions | LRN-P51, LRN-P21, LRN-P44; announcement LRN-P78, edit or retract LRN-P104 |
 | States | Empty: "Nothing is waiting. Your next session is on Tuesday." Earnings: "Earnings can't be loaded now" with "Try again" |
 | Small screen | Work first |
 | Accessibility extras | Due times in words |
@@ -541,6 +542,7 @@ flowchart LR
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | LRN-S27.subject | Subject of the announcement | Text | Yes | Empty | 3 to 120 | "Write a subject" | |
 | LRN-S27.text | Announcement | Text area | Yes | Empty | 10 to 3,000 | "Write a message of at least 10 characters" | |
+| LRN-S27.promotes_purchase | This asks learners to buy something | Checkbox | No | Off | — | — | Not sent to people under 18 |
 
 ### LRN-S19 Courses
 
@@ -663,7 +665,7 @@ flowchart LR
 | Layout | LT-FORM |
 | Sections and components | Preview at three widths; problem list with links; differences with CMP-57 and affected learners; reviewer's points by lesson; due time; publish card |
 | Data | LRN-E02, LRN-E16 |
-| Actions | LRN-P61, LRN-P62; appeal (TRS-F03) |
+| Actions | LRN-P61, LRN-P62; "Appeal" after a rejection (LRN-P109) |
 | States | Sent: "Sent. You will have an answer by Thursday 14 May." Changes: "3 points to change. Each one links to its place." Published: "Your course is online." |
 | Analytics events | `course_submitted`, `course_published` |
 | Features | LRN-F11, LRN-F12 |
@@ -832,9 +834,9 @@ flowchart LR
 | Persona and access | `learning.analytics.read`; names need `learning.learner.read` |
 | Reached from / leads to | LRN-S19, LRN-S27 / LRN-S20, message |
 | Layout | LT-DASH |
-| Sections and components | Starts and completion with definitions; where learners stop, by lesson; difficulty of graded items; support list: name, reason in words, since when, "Write"; learners with progress; replies to reviews |
+| Sections and components | Starts and completion with definitions; where learners stop, by lesson; difficulty of graded items; support list: name, reason in words, since when, "Write"; learners with progress; replies to reviews; per learner "One more attempt" with a reason (`learning.submission.grade`), showing how many of 2 are used; "Waive an item" naming a second person; "Waiting for your approval" list of waivers; "Revoke completion" for a completed learner, with a preview of the certificate and evidence effect; lesson problem reports with lesson and version, "Mark handled" |
 | Data | LRN-E05, LRN-E06, LRN-E15 |
-| Actions | LRN-P75, LRN-P76, LRN-P78, LRN-P72 |
+| Actions | LRN-P75, LRN-P76, LRN-P78, LRN-P72, LRN-P24, waive LRN-P37, approve or refuse LRN-P101, revoke LRN-P100, LRN-P103 |
 | States | Small group: "Too few learners to show. Figures appear from 10." Support list empty: "Nobody needs a message now." |
 | Small screen | Support list first |
 | Accessibility extras | CMP-54 with a table view |
@@ -844,6 +846,12 @@ flowchart LR
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | LRN-S32.reply | Reply to the review | Text area | Yes | Empty | 1 to 2,000 | "Write a reply" | Public |
+| LRN-S32.extra_attempt_reason | Reason for one more attempt | Text area | For an extra attempt | Empty | Up to 500 | "Give a reason" | At most 2 for a lesson (config) |
+| LRN-S32.waiver_second_person | Who confirms? | Person picker | For a waiver | None | Holds `learning.completion.override`; not yourself | "Choose another person" | |
+| LRN-S32.waiver_reason | Reason for the waiver | Text area | For a waiver | Empty | 20 to 1,000 | "Give a reason" | The learner is told |
+| LRN-S32.revoke_reason_kind | Why revoke? | Radio | To revoke | None | Grade changed, attempt voided, rules broken | "Choose a reason" | |
+| LRN-S32.revoke_reason | Explain | Text area | To revoke | Empty | 20 to 1,000 | "Give a reason" | The learner sees it, with the appeal link |
+| LRN-S32.report_note | Note on a lesson report | Text | No | Empty | Up to 500 | "Use at most 500 characters" | |
 
 ### LRN-S26 Instructor page
 
@@ -898,7 +906,7 @@ flowchart LR
 | Layout | LT-PLAYER; course as a learner sees it, checklist right |
 | Sections and components | Differences CMP-57; automatic results; the 10 items; places picked from the course; earlier rounds; decision |
 | Data | LRN-E16, LRN-E02 |
-| Actions | Save LRN-P67; decide LRN-P68 |
+| Actions | Save LRN-P67; decide LRN-P68; on an appeal, a different reviewer upholds, changes or reverses with an answer (LRN-P110) |
 | States | Claim ended: "This review went back to the queue after 2 working days without changes." |
 | Small screen | Not offered; says so |
 | Accessibility extras | Checklist by keyboard while the video plays |
@@ -923,8 +931,8 @@ flowchart LR
 | Reached from / leads to | [rail] Learning, Programmes; ORG-S12 / LRN-S14, ORG-S13 |
 | Layout | LT-FORM; tabs Structure, Batches, Credit |
 | Sections and components | "Awarding body: (institution)"; terms with courses and credits; scale; approval card; missing grades by faculty member; proposed credit with bulk approval (PAT-06); corrections; error reports with due date |
-| Data | LRN-E17, LRN-E18 |
-| Actions | LRN-P79, LRN-P80, LRN-P81, LRN-P82, LRN-P83 |
+| Data | LRN-E17, LRN-E18, LRN-E27 |
+| Actions | LRN-P79, LRN-P80, LRN-P81, LRN-P82, LRN-P83, LRN-P106, answer LRN-P107 |
 | States | Not verified: "Only a verified institution can give credit. Finish verification first." Own proposal: "Another person must approve this." |
 | Small screen | Reading |
 | Accessibility extras | Tables with headers for terms and scale |
@@ -946,6 +954,8 @@ flowchart LR
 | LRN-S33.grade_label | Final grade | Select for each student | For credit | From the score | Label of the scale | "Choose a grade" | Proposal |
 | LRN-S33.source_institution | Recognized from | Text | For recognized credit | Empty | 3 to 200 | "Name the institution" | |
 | LRN-S33.correction_reason | Reason for the correction | Text area | For a correction | Empty | 20 to 500 | "Give a reason" | Kept with both records |
+| LRN-S33.report_outcome | Result of the report | Radio | To answer | None | Corrected, unchanged | "Choose a result" | Corrected needs the new record |
+| LRN-S33.report_answer | Answer to the student | Text area | To answer | Empty | 20 to 2,000 | "Write at least 20 characters" | |
 
 ### LRN-S35 Import and export
 

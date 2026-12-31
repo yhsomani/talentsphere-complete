@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | A changed device clock has no effect. The window closes during an attempt: the attempt keeps its full time unless the conditions said that all stop together. The browser lacks a function: the lobby says so before the clock starts |
 | Depends on | ASM-F05 |
 | Integrations | INT-09, INT-10, INT-11, INT-40, INT-42; ASM-V01 |
-| Screens / Data / API | ASM-S08, ASM-S09, ASM-S20, ASM-S22 / ASM-E05, ASM-E06, ASM-E07, ASM-E14 / ASM-P27, ASM-P28, ASM-P29, ASM-P30, ASM-P31, ASM-P32, ASM-P33, ASM-P49, ASM-P50, ASM-P51, ASM-P52 |
+| Screens / Data / API | ASM-S08, ASM-S09, ASM-S20, ASM-S22, ASM-S07 / ASM-E05, ASM-E06, ASM-E07, ASM-E14, ASM-E15 / ASM-P27, ASM-P28, ASM-P29, ASM-P30, ASM-P31, ASM-P32, ASM-P33, ASM-P49, ASM-P50, ASM-P51, ASM-P52, ASM-P66, ASM-P67, ASM-P26, ASM-P68, ASM-P69, ASM-P70 |
 
 | ID | The system must |
 | --- | --- |

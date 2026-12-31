@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | The submitted version is frozen; editing means taking it back. A claim expires after 2 working days (config) without work. After two refusals on the same point another reviewer takes the third round |
 | Depends on | LRN-F11; TRS-F02 |
 | Integrations | INT-35; publishes LRN-V01, LRN-V07; consumes TRS-V01 and TRS-V02; INT-41 |
-| Screens / Data / API | LRN-S19, LRN-S22, LRN-S24, LRN-S25 / LRN-E16, LRN-E02 / LRN-P61, LRN-P62, LRN-P65, LRN-P66, LRN-P67, LRN-P68 |
+| Screens / Data / API | LRN-S19, LRN-S22, LRN-S24, LRN-S25 / LRN-E16, LRN-E02 / LRN-P61, LRN-P62, LRN-P65, LRN-P66, LRN-P67, LRN-P68, LRN-P109, LRN-P110 |
 
 Review checklist. Items marked "auto" are checked by the system before a person looks. The key is stored with each result.
 
@@ -46,7 +46,7 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F12.R4 | Require a checklist item, a place and a reason for every requested change |
 | LRN-F12.R5 | Publish approved versions atomically: page, new enrolments and offers to learners use the same version, and search follows within 60 seconds |
 | LRN-F12.R6 | Sample at least 5% (config) of minor versions within 14 days |
-| LRN-F12.R7 | Allow an appeal of a rejection to a different reviewer through TRS-F03 |
+| LRN-F12.R7 | Allow one appeal of a rejection, decided by a different reviewer under the appeal rules of TRS-F03 and kept on the version review (LRN-P109, LRN-P110) |
 | LRN-F12.R8 | Require a reason and show the count of affected learners before a sold course is paused or withdrawn, tell them, and keep their access or refund under LRN-B45 (GAP-486) |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -58,3 +58,4 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F12.A5 | Given an instructor, when they call the decision operation, then it is refused | LRN-F12.T5 | security |
 | LRN-F12.A6 | Given a claimed review, when the author takes the version back, then the version is `draft`, the review is `cancelled` and the reviewer is told | LRN-F12.T6 | integration |
 | LRN-F12.A7 | Given a sold course, when the owner withdraws it, then learners are told and keep access or get a refund under LRN-B45 | LRN-F12.T7 | E2E |
+| LRN-F12.A8 | Given a rejected version, when the author appeals, then a reviewer other than the first decides and the statement, outcome and answer are kept with the review | LRN-F12.T8 | integration |

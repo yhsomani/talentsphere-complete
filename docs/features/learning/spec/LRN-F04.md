@@ -23,7 +23,7 @@ A quiz (ungraded) and a course test (graded) are normal ASM assessments with a s
 | Edge cases | The learner opens the next lesson before the result arrived: LRN asks ASM directly. A voided attempt (ASM-V03) stops counting and progress is recalculated. A corrected question leads to rescoring; the learner keeps a pass already shown. Extra time for an accommodation comes from ASM |
 | Depends on | LRN-F03; ASM-F05, ASM-F06, ASM-F07 |
 | Integrations | INT-10; consumes ASM-V01, ASM-V02, ASM-V03 |
-| Screens / Data / API | LRN-S07 / LRN-E04, LRN-E06 / LRN-P11, LRN-P14 |
+| Screens / Data / API | LRN-S07, LRN-S32 / LRN-E04, LRN-E06 / LRN-P11, LRN-P14, LRN-P24 |
 
 | ID | The system must |
 | --- | --- |
@@ -41,3 +41,4 @@ A quiz (ungraded) and a course test (graded) are normal ASM assessments with a s
 | LRN-F04.A3 | Given ASM-V02 delivered twice, when it is processed, then one result is stored | LRN-F04.T3 | integration |
 | LRN-F04.A4 | Given an attempt voided after completion of the course, when the rule is no longer met, then learner and instructor are told and a named person decides before any certificate is withdrawn | LRN-F04.T4 | integration |
 | LRN-F04.A5 | Given a failed course test with attempts left, when feedback is shown, then explanations of weak areas appear without the correct options | LRN-F04.T5 | UI |
+| LRN-F04.A6 | Given a learner with 2 extra attempts, when course staff give a third, then it is refused | LRN-F04.T6 | API |

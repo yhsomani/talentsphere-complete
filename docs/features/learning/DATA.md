@@ -22,6 +22,9 @@ erDiagram
   ENROLMENT ||--o| COURSE_REVIEW : writes
   ENROLMENT ||--o{ LEARNER_NOTE : holds
   ENROLMENT ||--o{ REVIEW_CARD : practises
+  ENROLMENT ||--o{ LESSON_REPORT : files
+  COURSE ||--o{ ANNOUNCEMENT : sends
+  ACADEMIC_PROGRAMME ||--o{ ACADEMIC_RECORD_REPORT : receives
   COURSE ||--o{ COURSE_QUESTION : has
   COURSE ||--o{ LIVE_SESSION : schedules
   COHORT ||--o{ LIVE_SESSION : schedules
@@ -33,7 +36,7 @@ erDiagram
   TOOL_REGISTRATION ||--o{ LESSON : launches
 ```
 
-LRN-E21 to LRN-E24 are additions to the entity register.
+LRN-E21 to LRN-E27 are additions to the entity register.
 
 ## LRN — Learning
 
@@ -184,6 +187,7 @@ One person's participation in one course.
 | `status` | enum(active,completed,withdrawn) | Default active |
 | `access_state` | enum(open,ended) | Open while one grant is open |
 | `grants` | json[] child table `access_grants` | `source` enum(free,purchase,subscription,org_assigned,aid,cohort,programme), `source_ref` uuid?, `org_id`?, `opened_at`, `expires_at`?, `closed_at`?, `close_reason`? |
+| `assignment_links` | json[] | Assignment over a personal enrolment: `assignment_ref`, `org_id`, `due_on`?, `state` enum(pending,accepted,refused), `asked_at`, `answered_at`?. A grant opens only on `accepted` |
 | `progress_pct` | decimal(5,2) | Share of required items |
 | `score_pct`? | decimal(5,2) | Weighted score, P3 |
 | `last_lesson_id`? | fk(LRN-E04) | |
@@ -191,9 +195,9 @@ One person's participation in one course.
 | `completion_basis`? | enum(completed,graded) | |
 | `credential_id`? | ref(CRD-E02) | |
 | `offered_version_id`? | fk(LRN-E02) | Open offer of a major version |
-| `settings` | json | `weekly_goal_minutes`?, `paused_until`?, `support_sharing` bool default true, `practice_enabled` bool default false, `daily_cards` default 20 |
+| `settings` | json | `weekly_goal_minutes`?, `paused_until`?, `support_sharing` bool default true, `practice_enabled` bool default false, `daily_cards` default 20, `reminder_days` enum(mon,tue,wed,thu,fri,sat,sun)[] default empty, `announcements_off` bool default false |
 | `early_warning`? | json | `signal` enum(inactive,behind_schedule,failing), `raised_at`, `shared_at`?, `cleared_at`? |
-| `revoked`? | json | `by`, `reason`, `at` when a completion was revoked |
+| `revoked`? | json | `by`, `reason_kind` enum(grade_changed,attempt_voided,breach), `reason`, `at` when a completion was revoked |
 | `free_cohort_change_at`? | timestamptz | Set when the learner uses the one free change; a forced change does not set it |
 
 | Aspect | Value |
@@ -224,9 +228,9 @@ What the server credits for one lesson.
 | `steps`? | json | Interactive or project steps with state and time |
 | `attempt_refs`? | json[] | `attempt_id` ref(ASM-E06), `score_pct`, `evaluation_version`, `voided` |
 | `counted_score_pct`? | decimal(5,2) | After the attempt rule |
-| `waiver`? | json | `by`, `second_person`, `reason` |
+| `waiver`? | json | `by`, `second_person`, `reason`, `state` enum(pending,approved,refused,expired), `asked_at`, `decided_at`?. `second_person` is never `by`; pending ends after 7 days (config); only `approved` completes the lesson |
 | `completed_at`? | timestamptz | Device time, limited by server time |
-| `extra_attempt`? | json | `by`, `reason`, `at`; one at most, added to `max_attempts` |
+| `extra_attempts`? | json[] | `by`, `reason`, `at`; at most 2 (config), each adds one to `max_attempts` |
 
 | Aspect | Value |
 | --- | --- |
@@ -285,7 +289,7 @@ A learner's work and its grade.
 | `links` | text(2048)[] | Up to 10 |
 | `reflection`? | text(3000) | Required for projects |
 | `declaration` | json | `own_work` bool, `sources` text(2000)?, `ai_use` text(1000)? |
-| `team` | json[] | `account_id`, `part` text(300), `confirmed_at`?; without it the part shows "not confirmed" |
+| `team` | json[] | `account_id`, `part` text(300), `confirmed_at`?; without it the part shows "not confirmed". A declined person is removed from the list; the removal (account, time) is kept in the audit record |
 | `due_at`?, `extended_until`? | timestamptz | `extension` holds giver and private reason |
 | `submitted_at`? | timestamptz | Server time |
 | `grade_due_at`? | timestamptz | For a named grader: 10 days after submission (config, LRN-B25) |
@@ -522,6 +526,7 @@ A check of one version by a named reviewer.
 | `items` | json[] | `key` of the checklist, `result` enum(met,not_met,not_applicable), `place`?, `comment`? |
 | `decision`? | enum(approved,changes_requested,rejected) | |
 | `summary`? | text(3000) | |
+| `appeal`? | json | Appeal of a rejection (LRN-F12.R7): `statement` text(3000), `filed_by`, `filed_at`, `reviewer_id` (never the first reviewer), `due_at`, `outcome`? enum(upheld,changed,reversed), `answer`? text(3000), `decided_at`? |
 
 | Aspect | Value |
 | --- | --- |
@@ -753,3 +758,77 @@ The public teaching page of a person.
 | Retention | RT-ACC |
 | On erasure | DEL-ERASE |
 | Audit | Hide and restore |
+
+### LRN-E25 LessonReport
+
+A learner's report of a problem in a lesson.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `enrolment_id` | fk(LRN-E05) | Reporter; never returned to course staff |
+| `lesson_id`, `course_version_id` | fk(LRN-E04), fk(LRN-E02) | Version at the time of the report |
+| `kind` | enum(media,captions_or_transcript,file,content,other) | |
+| `text` | text(1000) | |
+| `status` | enum(open,handled) | |
+| `handled_by`?, `handled_at`?, `note`? | ref(IDN-E01), timestamptz, text(500) | |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | None |
+| Relationships | Enrolment, lesson |
+| Indexes | (`course_version_id`, `status`) |
+| Life cycle | open → handled |
+| Privacy class | P2 |
+| Retention | 12 months after handling (config) |
+| On erasure | DEL-ERASE |
+| Audit | None |
+
+### LRN-E26 Announcement
+
+A message from course staff to learners.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `course_id` | fk(LRN-E01) | |
+| `author_id` | ref(IDN-E01) | |
+| `audience` | json | `kind` enum(all,cohort,learners), `ids`? |
+| `subject`, `text` | text(120), text(3000) | |
+| `promotes_purchase` | bool | Never delivered or shown to a person under 18 |
+| `sent_at`, `edited_at`?, `retracted_at`? | timestamptz | Retracted text is hidden from learners |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | None |
+| Relationships | Course |
+| Indexes | (`course_id`, `sent_at`) |
+| Life cycle | sent → edited → retracted; sent → retracted |
+| Privacy class | P2 |
+| Retention | As the course |
+| On erasure | Author DEL-ANON; learner ids removed from `audience` |
+| Audit | Send, edit, retract |
+
+### LRN-E27 AcademicRecordReport
+
+A student's report of an error in the academic record.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `org_id`, `programme_id` | ref(ORG-E01), fk(LRN-E17) | |
+| `account_id` | ref(IDN-E01) | The student |
+| `text` | text(2000) | |
+| `answer_by` | date | `correction_days` of the programme, 15 working days by default |
+| `status` | enum(open,answered) | Overdue is read from `answer_by` |
+| `outcome`?, `answer`? | enum(corrected,unchanged), text(2000) | |
+| `correction_record_id`? | fk(LRN-E18) | Needed for `corrected` |
+| `answered_by`?, `answered_at`? | ref(IDN-E01), timestamptz | |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | None |
+| Relationships | Programme, credit record |
+| Indexes | (`org_id`, `status`, `answer_by`) |
+| Life cycle | open → answered |
+| Privacy class | P3 |
+| Retention | RT-EDU |
+| On erasure | DEL-OWNER |
+| Audit | Answer |

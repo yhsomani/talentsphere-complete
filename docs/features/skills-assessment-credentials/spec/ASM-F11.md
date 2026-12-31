@@ -30,6 +30,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ASM-F11.R3 | Label the simulator as AI at all times and base its feedback on the text of the answers, never on voice, face or mood |
 | ASM-F11.R4 | Keep all mock interview data out of evidence, applications, recruiter search and organization reports |
 | ASM-F11.R5 | Provide report, block and leave on the room screen at all times |
+| ASM-F11.R6 | When a person deletes a session or their account, keep the feedback they wrote for a partner with that partner and remove the author name (to be confirmed by counsel) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -37,3 +38,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ASM-F11.A2 | Given a person of 16 with guardian consent, when they ask for a peer interview, then it is not offered | ASM-F11.T2 | security |
 | ASM-F11.A3 | Given a finished simulator session, when the ledger and applications are checked, then nothing was added | ASM-F11.T3 | integration |
 | ASM-F11.A4 | Given the AI service is unavailable, when a session starts, then the fixed question list is offered | ASM-F11.T4 | E2E |
+| ASM-F11.A5 | Given feedback written for a partner, when the author deletes the account, then the partner still reads it and no author name is shown | ASM-F11.T5 | integration |

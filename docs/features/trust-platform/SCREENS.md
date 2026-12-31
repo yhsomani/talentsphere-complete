@@ -282,7 +282,7 @@ flowchart LR
 | Layout | LT-LIST with thread and side column |
 | Sections and components | Queue; thread; internal notes in another colour and with a label; ticket-safe facts; "Ask for access" dialog; view log |
 | Data | TRS-E06, TRS-E07 |
-| Actions | TRS-P23, TRS-P24, TRS-P25, TRS-P26, TRS-P29 |
+| Actions | TRS-P23, TRS-P24, TRS-P25, TRS-P26, TRS-P29; on a did-not-start dispute ticket, REC-P77 |
 | Validation | Access field table |
 | States | Empty: "No tickets are waiting." Access refused: "The person did not agree. Continue without access." |
 | Small screen | Answering works |

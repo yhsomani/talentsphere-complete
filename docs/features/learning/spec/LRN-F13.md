@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | A restricted instructor: the page is hidden, learners keep access, and a co-author or the organization takes over support; if nobody can for 14 days, the course is withdrawn under LRN-B45. A verified claim is revoked: it leaves the page within 60 seconds |
 | Depends on | LRN-F11; PAY-F06; CRD-F04 |
 | Integrations | PAY interface for the earnings summary; consumes CRD-V02, CRD-V03, PAY-V04; INT-41 |
-| Screens / Data / API | LRN-S26, LRN-S27, LRN-S32 / LRN-E24 / LRN-P04, LRN-P21, LRN-P44, LRN-P51, LRN-P69 |
+| Screens / Data / API | LRN-S26, LRN-S27, LRN-S32, LRN-S05 / LRN-E24, LRN-E26 / LRN-P04, LRN-P21, LRN-P44, LRN-P51, LRN-P69, LRN-P78, LRN-P104, LRN-P105 |
 
 | ID | The system must |
 | --- | --- |
@@ -39,3 +39,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | LRN-F13.A3 | Given a submission due in 1 day and a question due in 2 days, when the list opens, then the submission comes first | LRN-F13.T3 | unit |
 | LRN-F13.A4 | Given PAY does not answer, when the dashboard opens, then all other parts load and the earnings card offers "Try again" | LRN-F13.T4 | integration |
 | LRN-F13.A5 | Given a course announcement, when the author retracts it, then learners see that it was retracted | LRN-F13.T5 | security |
+| LRN-F13.A6 | Given a learner under 18 and one who switched announcements off, when an announcement that promotes a purchase is sent, then neither receives it | LRN-F13.T6 | security |

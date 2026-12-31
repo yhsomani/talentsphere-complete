@@ -23,7 +23,7 @@ An institution remains the only source of academic authority. LRN carries its st
 | Edge cases | Institution loses verification: no new records; old ones stay with the date. It leaves the platform: records are returned or kept under RT-EDU. Programme rules change: a batch keeps the rules of its intake |
 | Depends on | LRN-F07; ORG-F07; CRD-F02 |
 | Integrations | Consumes ORG-V05; INT-04. Transfer to a national credit system only with the institution's own access |
-| Screens / Data / API | LRN-S33, LRN-S34 / LRN-E17, LRN-E18 / LRN-P79, LRN-P80, LRN-P81, LRN-P82, LRN-P83, LRN-P84 |
+| Screens / Data / API | LRN-S33, LRN-S34 / LRN-E17, LRN-E18, LRN-E27 / LRN-P79, LRN-P80, LRN-P81, LRN-P82, LRN-P83, LRN-P84, LRN-P106, LRN-P107 |
 
 | ID | The system must |
 | --- | --- |
@@ -40,3 +40,4 @@ An institution remains the only source of academic authority. LRN carries its st
 | LRN-F17.A2 | Given a recorded grade, when it is changed, then a second record exists, names the first and holds the reason | LRN-F17.T2 | integration |
 | LRN-F17.A3 | Given the person who submitted a programme, when they approve it, then it is refused | LRN-F17.T3 | security |
 | LRN-F17.A4 | Given a transcript, when it is verified publicly, then the institution is the awarding body and TalentSphere appears only as the delivery service | LRN-F17.T4 | E2E |
+| LRN-F17.A5 | Given an error report, when the institution answers, then the student reads the answer and, where corrected, sees the new record below the replaced one | LRN-F17.T5 | E2E |

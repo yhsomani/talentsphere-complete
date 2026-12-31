@@ -158,7 +158,7 @@ An assessment definition has one purpose: `practice`, `course`, `hiring`, `insti
 | ASM-B16 | Results are released: practice at once; course, validation and contest when scoring is final; hiring when the employer releases them and at the latest when the application closes. The person always gets their own outcome and section results | No one is judged on a result they cannot see |
 | ASM-B17 | A regrade writes a new evaluation. A corrected key or a regrade that the person asked for can raise a released score, never lower it. A lower score after release needs an upheld integrity review or a grading error confirmed by two people | People may already have relied on the result |
 | ASM-B18 | A validation exam can be retaken after 14 days, at most 4 times in 12 months (config). The best valid pass counts. Failed attempts are visible only to the person | Prevents memorizing; protects learners |
-| ASM-B19 | Monitoring has three modes: `open` (none), `standard` (browser signals listed below) and `controlled` (identity check, plus a recorded screen and camera reviewed by a person, or a supervised place). Recording needs separate consent. A person who refuses recording is offered a supervised place where one exists, or the standard form. There is no emotion, gaze, voice or face analysis | Proportionality; emotion analysis is excluded by shared decision |
+| ASM-B19 | Monitoring has three modes: `open` (none), `standard` (browser signals listed below) and `controlled` (identity check, plus a recorded screen and camera reviewed by a person). Recording needs separate consent. A person who refuses recording is offered the standard form. In-person supervised places are not specified. There is no emotion, gaze, voice or face analysis | Proportionality; emotion analysis is excluded by shared decision |
 | ASM-B20 | An integrity signal is an indicator. It never changes a score, a stage or an account by itself. Only a named reviewer can void an attempt, with a written reason. This rule governs voiding because of an integrity signal; voiding for a recorded platform incident and crediting lost time follow ASM-P26 and ASM-F06.R13. | Signals are often innocent |
 | ASM-B21 | The person hears about a review within 1 working day, has 7 days to explain, and gets a decision within 10 working days after that. They can appeal within 14 days to a different person (all config) | Fair hearing |
 | ASM-B22 | Each test states one AI mode: `ai_open` (any tool, use must be described), `ai_platform` (only the platform assistant, whose use is logged and shown to the grader) or `ai_none`. During `ai_none` the AI service refuses the person's requests in every part of the platform | The rule must be the same everywhere and known in advance |
@@ -420,6 +420,7 @@ stateDiagram-v2
   [*] --> unverified: uploaded by the holder
   awaiting_claim --> active: recipient claims it
   awaiting_claim --> lapsed: 180 days unclaimed
+  awaiting_claim --> cancelled: issuer cancels or "This is not me"
   unverified --> active: check passed
   active --> suspended: serious doubt under review
   suspended --> active: doubt removed

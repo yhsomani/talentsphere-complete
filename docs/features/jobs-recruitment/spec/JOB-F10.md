@@ -9,7 +9,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | User story | JOB-F10.U1 As a recruiter I promote an urgent job for a fixed price and see the result.<br>JOB-F10.U2 As a job seeker I can tell which results are paid |
 | Preconditions | Post is open |
 | Trigger | "Promote" on a post |
-| Main flow | 1. The recruiter picks a package: number of days and audience by role and place.<br>2. The page shows price, tax, what the label looks like and what promotion does not change.<br>3. They pay through PAY.<br>4. The campaign starts when payment is confirmed.<br>5. The report shows impressions, opens and applications |
+| Main flow | 1. The recruiter picks a package: number of days and audience by role and place.<br>2. The page shows price, tax, what the label looks like and what promotion does not change.<br>3. They pay through PAY.<br>4. The campaign starts when payment is confirmed; with a later start date it is `scheduled` and a daily job starts it on that date.<br>5. The report shows impressions, opens and applications |
 | Alternative flows | Post pauses: the campaign pauses and unused days are kept.<br>Post closes early or is removed: unused days are refunded for the part not delivered (GEN-B47) |
 | Result | Labelled placement for the bought days |
 | Rules | JOB-B22 |
@@ -30,7 +30,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | JOB-F10.R3 | start a campaign only after PAY-V01 and start it once when the event repeats |
 | JOB-F10.R4 | target only by role, skill and place, never by age, sex or other protected facts |
 | JOB-F10.R5 | report results as counts, with person groups under 10 hidden |
-| JOB-F10.R6 | Give a paid promotion with a future date the state scheduled, start it on the date, and refund it in full when cancelled before the start (GAP-477) |
+| JOB-F10.R6 | Give a paid promotion with a future date the state scheduled, start it on the date, and refund it in full when cancelled before the start (GAP-477). A scheduled campaign also ends with a full refund when the post closes or is removed before the start; on the start date a post that is not open makes the campaign `paused` |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

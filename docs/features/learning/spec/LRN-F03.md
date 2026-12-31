@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Two devices at once: ranges are merged and the later position wins. Device clock changed: offline credit is limited by server time between download and upload. A patch replaces a lesson: completion stays. Speed 3x: allowed, credited as 2x |
 | Depends on | LRN-F02; PLT-F06; PLT-F08 for offline |
 | Integrations | PLT-F06 for renditions and signed addresses; INT-52 for external tools; INT-42 for the learning helper |
-| Screens / Data / API | LRN-S06 / LRN-E03, LRN-E04, LRN-E05, LRN-E06 / LRN-P08, LRN-P11, LRN-P12, LRN-P13, LRN-P14 |
+| Screens / Data / API | LRN-S06, LRN-S32 / LRN-E03, LRN-E04, LRN-E05, LRN-E06, LRN-E25 / LRN-P08, LRN-P11, LRN-P12, LRN-P13, LRN-P14, LRN-P102, LRN-P103 |
 
 Lesson types: `video`, `audio`, `reading`, `interactive`, `download`, `embedded`, `external_tool`, `quiz`, `test`, `assignment`, `project`, `live`.
 

@@ -35,3 +35,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | LRN-F19.A1 | Given a card at the 7-day step, when it is answered correctly, then it is due after 21 days; when not, then after 1 day | LRN-F19.T1 | unit |
 | LRN-F19.A2 | Given 140 overdue cards after a break, when practice opens, then the overdue cards are spread over 14 days | LRN-F19.T2 | unit |
 | LRN-F19.A3 | Given an instructor, when they open the learner's data, then no practice data exists there | LRN-F19.T3 | security |
+| LRN-F19.A4 | Given reminder days Monday and Thursday, when Tuesday has due cards, then no reminder is sent | LRN-F19.T4 | unit |

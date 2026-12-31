@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | A code job ended with `platform_error`: the score waits and the job is repeated. A grader leaves: items return to the queue after 48 hours (config). A regrade crosses the pass mark upwards: evidence and credentials are created; the earlier result stays in the history |
 | Depends on | ASM-F06 |
 | Integrations | INT-07, INT-08, INT-09, INT-10, INT-11; ASM-V02, ASM-V03 |
-| Screens / Data / API | ASM-S07, ASM-S10, ASM-S11, ASM-S12 / ASM-E07, ASM-E09 / ASM-P34, ASM-P35, ASM-P36, ASM-P37, ASM-P38, ASM-P39, ASM-P40, ASM-P65 |
+| Screens / Data / API | ASM-S07, ASM-S10, ASM-S11, ASM-S12 / ASM-E07, ASM-E09 / ASM-P34, ASM-P35, ASM-P36, ASM-P37, ASM-P38, ASM-P39, ASM-P40, ASM-P65, ASM-P71 |
 
 | ID | The system must |
 | --- | --- |
@@ -45,3 +45,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ASM-F07.A5 | Given an open integrity review, when scoring ends, then no ASM-V02 is sent and the person sees "Result on hold" with the reason | ASM-F07.T5 | integration |
 | ASM-F07.A6 | Given ASM-V02 for evaluation 2 arrives before evaluation 1, when consumers process both, then evaluation 2 stays current | ASM-F07.T6 | integration |
 | ASM-F07.A7 | Given an answer not graded on time, when the due time passes, then it is escalated and the person has a new date | ASM-F07.T7 | integration |
+| ASM-F07.A8 | Given a second missed grading date on a paid exam, when the person chooses a refund, then PAY is asked once to refund the order in full | ASM-F07.T8 | integration |

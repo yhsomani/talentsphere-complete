@@ -372,13 +372,14 @@ The rules that a set of attempts follows.
 | pass_percent? | decimal(5,2) | 1 to 100 |
 | ai_mode | enum(ai_open, ai_platform, ai_none) | No default |
 | monitoring_mode | enum(open, standard, controlled) | No default |
-| supervision | enum(none, recorded, in_person) | Not `none` for `controlled` |
+| supervision | enum(none, recorded) | Not `none` for `controlled` |
 | result_view | enum(outcome, sections, answers) | At least `outcome` |
 | signal_threshold | json | Per signal, from configuration |
 | graders_per_item | int | 1 or 2; 2 for validation |
 | outline? | json | Topics with weights; validation |
 | status | enum(draft, validated, published, superseded, retired) | |
 | published_by?, published_at? | ref(IDN-E01), timestamptz | |
+| publish_approval? | json | Platform exams: `requested_by`, `second_person` (never the requester), `state` enum(pending, approved, refused, expired), `decided_at`?. Expires after 7 days (config) or when the draft changes |
 
 | Aspect | Value |
 | --- | --- |
@@ -406,6 +407,10 @@ The right of one person to take one test in a window.
 | conditions_accepted_at? | timestamptz | |
 | evidence_consent | enum(not_asked, yes, no) | Hiring |
 | status | enum(assigned, in_use, completed, declined, expired, cancelled) | |
+| time_requests | child table | `id`, `text`, `until`?, `status` enum(open, granted, refused), `answered_by`?, `answered_at`? |
+| changes | json[] | `by`, `what`, `reason`, `at` for extend, reopen, attempts, cancel |
+| window_move? | json | `old_closes_at`, `new_closes_at`, `reason`, `moved_by` (person or job), `at`; `appeal`?: `reason`, `filed_at`, `due_at`, `outcome`?, `answer`?, `decided_by`?, `decided_at`? |
+| booking? | json | Validation exams: `form`, `order_id`?, `changed_at`?, `change` enum(moved, cancelled)?, `missed` bool, `exception` enum(platform_fault, accommodation)? |
 
 | Aspect | Value |
 | --- | --- |
@@ -529,6 +534,9 @@ One scoring of an attempt.
 | protected | bool | Kept higher by ASM-B17 |
 | reason? | text(2000) | For every cause except `first` |
 | status | enum(pending, auto_scored, awaiting_person, second_grader, adjudication, final, superseded) | |
+| grade_due_at? | timestamptz | Open answers: 10 working days after submission (config) |
+| missed_count | int | Default 0. Each miss sets a new date, tells the person and escalates |
+| remedy_choice?, remedy_chosen_at? | enum(refund, free_retake), timestamptz | Offered from the second miss; grading goes on until a choice is made |
 | finalized_by?, finalized_at? | ref(IDN-E01), timestamptz | |
 
 | Aspect | Value |
@@ -609,7 +617,7 @@ A shared room for a mock or a live interview.
 | meeting_room_id? | ref(PLT-E19) | Audio and video |
 | document_state | json reference | Shared code or canvas |
 | private_notes | child table | `author_id`, `criterion`, `text`; live only |
-| feedback | child table | Mock only: `from`, `to`, four areas of 20 to 2,000 characters |
+| feedback | child table | Mock only: `from`, `to`, four areas of 20 to 2,000 characters; `from` is cleared when the author deletes the session or the account |
 | recording_consent | child table | Per participant; default no |
 | status | enum(seeking, scheduled, open, live, ended, no_show, cancelled) | |
 | handed_over_at? | timestamptz | Live: passed to REC once |
@@ -622,7 +630,7 @@ A shared room for a mock or a live interview.
 | Life cycle | Interview room diagram |
 | Privacy class | P3 |
 | Retention | Mock: 90 days or when the person deletes it. Live: RT-HIRE |
-| On erasure | Mock DEL-ERASE; live as the hiring record |
+| On erasure | Mock DEL-ERASE, except feedback the person wrote for a partner: kept with the recipient, author removed (to be confirmed by counsel); live as the hiring record |
 | Audit | `assessment.interview_room.end` for live rooms |
 
 ### ASM-E13 PracticeProgress
@@ -656,7 +664,7 @@ A confidential adjustment for tests. Added to the register because it has its ow
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | account_id | ref(IDN-E01) | |
-| kind | enum(extra_time_25, extra_time_50, extra_time_other, breaks, screen_reader_format, written_instead_of_spoken, supervised_place, other) | |
+| kind | enum(extra_time_25, extra_time_50, extra_time_other, breaks, screen_reader_format, written_instead_of_spoken, other) | |
 | scope | enum(all_tests, one_assignment) | |
 | assignment_id? | fk(ASM-E05) | |
 | extra_percent?, break_minutes? | int | 0 to 200; 0 to 60 |
@@ -727,7 +735,7 @@ A signed statement, or an outside document that the holder added.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | holder_account_id? | ref(IDN-E01) | Empty while `awaiting_claim` |
-| recipient_hash? | text(64) | Keyed hash of the address; contact encrypted, P4 |
+| recipient_hash? | text(64) | Keyed hash of the address; contact encrypted, P4. Both erased when cancelled or refused |
 | origin | enum(issued, imported, uploaded) | |
 | template_id?, template_version? | fk(CRD-E01), int | Issued |
 | source_type?, source_id? | enum(course, attempt, placement, contract, event, import, manual), uuid | |
@@ -742,7 +750,7 @@ A signed statement, or an outside document that the holder added.
 | checks? | json | Import: signature, issuer_known, subject_match, status, checked_at |
 | file_ref? | ref(PLT-E07) | Upload |
 | hidden | bool | By the holder |
-| status | enum(awaiting_claim, unverified, active, suspended, expired, superseded, revoked, lapsed) | |
+| status | enum(awaiting_claim, unverified, active, suspended, expired, superseded, revoked, lapsed, cancelled). `cancelled`: the issuer cancelled or the recipient refused while awaiting claim | |
 | superseded_by_id? | fk(CRD-E02) | |
 
 | Aspect | Value |
@@ -788,8 +796,8 @@ A person asks an organization to confirm one claim.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | account_id | ref(IDN-E01) | |
-| claim_type, claim_id, claim_version | enum(employment, education), uuid, int | |
-| snapshot | json | Organization name, title or degree, start and end dates |
+| claim_type, claim_id, claim_version | enum(employment, education, licence), uuid, int | Licence: `claim_id` is the profile item (PRO-E04) |
+| snapshot | json | Organization name, title, degree or licence name, start and end dates; for a licence also its number (P3) |
 | route | enum(platform_org, external_contact, named_manager, documents, hire_on_platform) | |
 | verifier_org_id? | ref(ORG-E01) | |
 | contact? | text(254) | P4; removed 30 days after closing |
@@ -855,6 +863,7 @@ The result of a check by an outside provider.
 | method | enum(document_automatic, document_video, official_token) | |
 | document_country? | country | No type, number or image |
 | name_match? | enum(match, partial, no_match) | |
+| legal_name? | text(160) | Name on the document, encrypted. Erased when `name_match` is decided, and at the latest 30 days after the check started (config; period to be confirmed by counsel) |
 | is_adult? | bool | |
 | repeated_person | bool | Provider's mark; opens a case |
 | decided_by? | ref(IDN-E01) | Exceptions |
@@ -950,3 +959,50 @@ A public signing key of an issuer. Added to the register because old signatures 
 | Retention | As long as any credential signed with it |
 | On erasure | Not personal |
 | Audit | `credentials.signing_key.rotate` |
+
+### ASM-E15 QuestionReport
+
+A test taker's report of a faulty question.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| attempt_id | fk(ASM-E06) | Never shown to graders as identity |
+| item_key, question_version_id | text, ref | |
+| text | text(1000) | |
+| status | enum(open, handled) | |
+| handled_by?, note? | ref(IDN-E01), text(500) | |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | None |
+| Relationships | Attempt, question version |
+| Indexes | `(question_version_id, status)` |
+| Life cycle | open → handled |
+| Privacy class | P2 |
+| Retention | As the attempt |
+| On erasure | As the attempt |
+| Audit | None |
+
+### CRD-E10 BulkCredentialAction
+
+A bulk revocation that waits for a second person.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| org_id | ref(ORG-E01) | |
+| credential_ids | ref(CRD-E02)[] | 51 to 1,000 |
+| reason_class, reason | enum, text(1000) | |
+| requested_by, second_person | ref(IDN-E01) | Never the same person |
+| state | enum(pending, approved, refused, expired) | Expires after 7 days (config) |
+| decided_at? | timestamptz | |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | One pending action per credential |
+| Relationships | Credentials |
+| Indexes | `(org_id, state)` |
+| Life cycle | pending → approved, refused or expired |
+| Privacy class | P2 |
+| Retention | RT-AUD |
+| On erasure | DEL-KEEP |
+| Audit | `credentials.credential.revoke` |

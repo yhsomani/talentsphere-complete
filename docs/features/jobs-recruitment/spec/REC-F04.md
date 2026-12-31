@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Withdrawal during the test: the employer never gets the result.<br>Test withdrawn by its author: open assignments may finish, new ones are refused.<br>Attempt voided: "No valid result", and a new attempt if the review allows it |
 | Depends on | REC-F02, ASM-F06 |
 | Integrations | INT-09; consumes ASM-V01, ASM-V02, ASM-V03, ASM-V04 |
-| Screens / Data / API | REC-S04, REC-S06 / REC-E04, ASM-E05 / REC-P15, REC-P16, REC-P17 |
+| Screens / Data / API | REC-S04, REC-S06 / REC-E04, ASM-E05 / REC-P15, REC-P16, REC-P17, REC-P70 |
 
 | ID | The system must |
 | --- | --- |
@@ -30,7 +30,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | REC-F04.R3 | read a result from ASM for each view, show it by skill with its conditions, and store no copy of a score |
 | REC-F04.R4 | offer the same test under the same conditions to everyone in a stage, and list who did not get it |
 | REC-F04.R5 | keep adjustment requests and integrity signals out of every recruitment response |
-| REC-F04.R6 | Tell both sides when a test invitation expires, and let the recruiter extend it once or cancel it with a reason (GAP-467) |
+| REC-F04.R6 | Tell both sides when a test invitation expires, and let the recruiter extend it once or cancel it with a reason (GAP-467). REC checks each invitation at its due date, and the extension or cancellation changes the ASM assignment through INT-09 |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

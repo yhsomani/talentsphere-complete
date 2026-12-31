@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Double click or lost connection: the idempotency key returns the first result.<br>Evidence revoked between preview and submit: the person confirms again without it.<br>Account restricted: drafts stay, submission is blocked with the appeal link.<br>Employer blocked by the person: a warning that applying shares their data with that employer |
 | Depends on | JOB-F01, PRO-F04, SKL-F03, PLT-F06 |
 | Integrations | INT-19, INT-37; publishes JOB-V03; consumes SKL-V02, PLT-V01 |
-| Screens / Data / API | JOB-S04 / JOB-E05, JOB-E06 / JOB-P22, JOB-P25, JOB-P26, JOB-P27, JOB-P29 |
+| Screens / Data / API | JOB-S04, JOB-S06 / JOB-E05, JOB-E06 / JOB-P22, JOB-P25, JOB-P26, JOB-P27, JOB-P29, JOB-P55 |
 
 The snapshot contains: name and chosen contact channels, chosen profile sections as text, the résumé version and its file hash, chosen evidence with level, status and date, answers with the question text, the post version, the accepted notice version, and the time. The form never asks for, and the snapshot never adds, sex, date of birth, photo, religion, caste, marital status, pay expectation, private notes, fit results or activity on the platform. If a person puts such details in a résumé file, the file is sent unchanged and the preview says that they are not needed.
 
@@ -38,7 +38,7 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F05.R9 | ask no question about protected characteristics or current pay in the application form |
 | JOB-F05.R10 | say in the submission preview, before "Submit", that a later withdrawal stops the employer's access but cannot undo what was already read, and which parts stay in the employer's record after withdrawal: that the person applied, the dates, and the team's notes, scorecards and decisions until REC-B27 ends them (wording pending counsel confirmation) |
 | JOB-F05.R11 | remind the person, where a file is added as proof, to remove personal data of other people before sending it |
-| JOB-F05.R12 | Let the applicant replace one attached file once, only before anyone in the employer organization has opened the application, keeping the first version in the record (GAP-466) |
+| JOB-F05.R12 | Let the applicant replace one attached file once, only before anyone in the employer organization has opened the application, keeping the first version in the record (GAP-466). The file is the résumé file of the snapshot; after any team member opened or exported the application the answer is a refusal. The first version is not shown to the employer |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -52,3 +52,4 @@ The snapshot contains: name and chosen contact channels, chosen profile sections
 | JOB-F05.A8 | Given the submission preview / When it opens / Then both sentences of JOB-F05.R10 are shown before "Submit" | JOB-F05.T8 | UI |
 | JOB-F05.A9 | Given an application form / When the person adds a file as proof / Then the reminder about other people's data is shown before it is sent | JOB-F05.T9 | UI |
 | JOB-F05.A10 | Given a submitted application nobody has opened, when the person replaces the file, then the employer sees the new file only | JOB-F05.T10 | security |
+| JOB-F05.A11 | Given an application a team member has opened, or one already replaced, when the person replaces the file, then the answer is 409 and the snapshot is unchanged | JOB-F05.T11 | integration |
