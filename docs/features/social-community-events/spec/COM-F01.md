@@ -10,7 +10,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Preconditions | COM-B02 is met |
 | Trigger | "Create a community"; "Join" |
 | Main flow | 1. The owner enters name, purpose, type, topics and rules. <br>2. The system creates default spaces. <br>3. The owner writes the starting threads and invites people. <br>4. The owner lists the community. <br>5. A person reads purpose and rules, agrees and joins. <br>6. They choose a notification level |
-| Alternative flows | Private: request with answers to up to 3 questions; a moderator approves. Invitation by link or name. Institution: members come from records. Transfer ownership, archive, restore |
+| Alternative flows | Private: request with answers to up to 3 questions; a moderator approves. Invitation by link or name. Institution: members come from records. Transfer ownership, archive, restore; delete an archived community (R11) |
 | Result | An active community with an accountable owner |
 | Rules | COM-B01, COM-B02, COM-B03, COM-B04, COM-B05, COM-B17, COM-B18, COM-B19 |
 | Input | Community details, questions, invitations, role changes |
@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | A join request is approved twice: one membership. The last owner tries to leave: they must name a successor or archive. A moderator personally blocks a member: another moderator handles that member |
 | Depends on | SOC-F03 |
 | Integrations | INT-38, INT-40, INT-41; produces COM-V01, COM-V03; consumes ORG-V03, ORG-V05, IDN-V04, TRS-V01, TRS-V02 |
-| Screens / Data / API | COM-S01, COM-S02, COM-S03, COM-S09, COM-S10 / COM-E01, COM-E02 / COM-P01, COM-P02, COM-P03, COM-P04, COM-P05, COM-P06, COM-P07, COM-P08, COM-P09, COM-P10, COM-P11, COM-P36 |
+| Screens / Data / API | COM-S01, COM-S02, COM-S03, COM-S09, COM-S10 / COM-E01, COM-E02 / COM-P01, COM-P02, COM-P03, COM-P04, COM-P05, COM-P06, COM-P07, COM-P08, COM-P09, COM-P10, COM-P11, COM-P36, COM-P41, COM-P42 |
 
 | ID | The system must |
 | --- | --- |
@@ -50,4 +50,5 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | COM-F01.A9 | Given an ownerless archived community, when a former moderator asks in month 3 and staff confirm, then it is `active` with that person as owner | COM-F01.T9 | integration |
 | COM-F01.A10 | Given a community with 9 active members, when the owner opens the figures, then the number is suppressed | COM-F01.T10 | API |
 | COM-F01.A11 | Given a member suspended for 10 more days who left, when they join again, then they are suspended until the same date | COM-F01.T11 | API |
-| COM-F01.A12 | Given an archived paid community, when the owner deletes it, then members are told, can export and get refunds | COM-F01.T12 | E2E |
+| COM-F01.A12 | Given an archived paid community, when the owner deletes it, when they pass step-up and confirm, then members are told the date, can export for 14 days (config), renewals stop, unused paid time is refunded and only then is it deleted | COM-F01.T12 | E2E |
+| COM-F01.A13 | Given an active community, a moderator, or an owner without step-up, when deletion is asked, then it is refused and nothing is scheduled | COM-F01.T13 | security |

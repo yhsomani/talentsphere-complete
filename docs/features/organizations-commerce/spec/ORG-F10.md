@@ -31,7 +31,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ORG-F10.R4 | Compute fit for the employee's own eyes; reviewers get only what the employee included |
 | ORG-F10.R5 | Open an internal role to employees for the set head start of 0 to 30 days before the public post goes live |
 | ORG-F10.R6 | Keep each succession entry with author, job-related reason and review date, and log every view |
-| ORG-F10.R7 | Let either side withdraw an accepted internal move before its start date, and tell open applicants when the role is filled or closed (GAP-476) |
+| ORG-F10.R7 | Let either side (the employee, or a named reviewer with a reason) withdraw an accepted internal move before its agreed start date, reopen the role, change no workforce record, and tell open applicants when the role is filled or closed (GAP-476) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -40,3 +40,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | ORG-F10.A3 | Given a 10-day head start, when an outside visitor searches on day 5, then the role is not found | ORG-F10.T3 | integration |
 | ORG-F10.A4 | Given a succession list, when an `org_owner` who is not a viewer opens it, then the answer is 404 | ORG-F10.T4 | security |
 | ORG-F10.A5 | Given an accepted internal move not yet started, when the employee withdraws, then the role reopens and reviewers are told | ORG-F10.T5 | integration |
+| ORG-F10.A6 | Given an accepted move whose start date has come, when either side tries to withdraw, then it is refused | ORG-F10.T6 | API |

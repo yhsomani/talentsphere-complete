@@ -39,9 +39,9 @@ flowchart LR
 | INI-13 | Campus and institutions | R3 | BO-5 | Must | High |
 | INI-14 | Mentorship | R3 | BO-7 | Must | Medium |
 | INI-15 | Participation of minors | R3 | BO-5, BO-9 | Must | High |
-| INI-16 | Events and competitions | R3 to R4 | BO-6 | Should | Medium |
+| INI-16 | Events and competitions | R3 to R4 | BO-6 | Must | Medium |
 | INI-17 | Enterprise hiring | R4 | BO-3, BO-8 | Should | High |
-| INI-18 | Enterprise learning and workforce | R4 | BO-5, BO-8 | Should | High |
+| INI-18 | Enterprise learning and workforce | R4 | BO-5, BO-8 | Must | High |
 | INI-19 | Developer platform and mobile | R4 | BO-10 | Should | High |
 | INI-20 | Freelance marketplace | R5 | BO-7, BO-8 | Must | High |
 | INI-21 | Ventures | R5 | BO-2, BO-6 | Should | Medium |
@@ -107,9 +107,9 @@ Tasks for these initiatives are in the backlog files; the table states what the 
 | ID | Scope and features | Dependencies and prerequisites | Deliverables | Main risks | Acceptance | Exit |
 | --- | --- | --- | --- | --- | --- | --- |
 | INI-03 | IDN-F01 to IDN-F08, ORG-F01, ORG-F02, TRS-F06, TRS-F07 ([backlog](../features/identity-profile/BACKLOG.md)) | INI-02; age, notice and consent text approved | Accounts, sessions, contexts, permissions, consent, export, deletion, staff access, audit | Account takeover; incomplete erasure | E2E-01 passes | Security test finds no open severity 1 or 2 |
-| INI-04 | PLT-F01, PLT-F06 in R0; PLT-F02, PLT-F03, PLT-F05, PLT-F09, PLT-F11, PLT-F12, PLT-F13 in R1 ([backlog](../features/trust-platform/BACKLOG.md)) | INI-02 | Notifications, files, search, home, analytics, scheduling, languages, help | Every domain waits for it: build the interface first, then depth | Two domains use each service without special cases | Freshness and delivery within NFR |
-| INI-05 | PRO-F01 to PRO-F07, SKL-F01 to SKL-F03, SKL-F06, CRD-F01, CRD-F04, PRJ-F01, PRJ-F04, CAR-F01 ([profile](../features/identity-profile/BACKLOG.md), [skills](../features/skills-assessment-credentials/BACKLOG.md), [portfolio](../features/portfolio-career-mentorship/BACKLOG.md)) | INI-03, INI-04; taxonomy source and licence decided | Profile, résumé, skills, evidence, verification, projects, goal | Too much typing before value; organizations do not answer | A new person has a useful profile and one supported skill in their first session | Median time to a first useful profile meets the target set in INI-01 |
-| INI-06 | JOB-F01 to JOB-F06, REC-F02, REC-F03, REC-F05 to REC-F08, ORG-F04 to ORG-F06, MSG-F01 to MSG-F03, MSG-F05, the block and mute part of SOC-F01 (SOC-W01, SOC-W02) ([jobs](../features/jobs-recruitment/BACKLOG.md), [organizations](../features/organizations-commerce/BACKLOG.md), [messaging](../features/social-community-events/BACKLOG.md)) | INI-05, INI-07 | Posting, search, application, pipeline, interviews, offers, messages | Fake employers; empty marketplace; applicants without an answer | E2E-02 and E2E-03 pass | A closed pilot completes real hires, and every applicant had an outcome |
+| INI-04 | PLT-F01, PLT-F06 in R0; PLT-F02, PLT-F03, PLT-F09, PLT-F11, PLT-F12, PLT-F13 in R1; PLT-F05 in R2 ([backlog](../features/trust-platform/BACKLOG.md)) | INI-02 | Notifications, files, search, home, analytics, scheduling, languages, help | Every domain waits for it: build the interface first, then depth | Two domains use each service without special cases | Freshness and delivery within NFR |
+| INI-05 | PRO-F01 to PRO-F07, SKL-F01 to SKL-F03, ORG-F05, CRD-F01, CRD-F04, PRJ-F01, PRJ-F04, CAR-F01 ([profile](../features/identity-profile/BACKLOG.md), [skills](../features/skills-assessment-credentials/BACKLOG.md), [portfolio](../features/portfolio-career-mentorship/BACKLOG.md)) | INI-03, INI-04, and TRS-F02 from INI-07 for organization verification; taxonomy source and licence decided | Profile, résumé, skills, evidence, verification, projects, goal | Too much typing before value; organizations do not answer | A new person has a useful profile and one supported skill in their first session | Median time to a first useful profile meets the target set in INI-01 |
+| INI-06 | JOB-F01 to JOB-F06, REC-F02, REC-F03, REC-F05 to REC-F08, ORG-F04, ORG-F06, SKL-F06, MSG-F01 to MSG-F03, MSG-F05, the block and mute part of SOC-F01 (SOC-W01, SOC-W02) ([jobs](../features/jobs-recruitment/BACKLOG.md), [organizations](../features/organizations-commerce/BACKLOG.md), [messaging](../features/social-community-events/BACKLOG.md)) | INI-05, INI-07 | Posting, search, application, pipeline, interviews, offers, messages | Fake employers; empty marketplace; applicants without an answer | E2E-02 and E2E-03 pass | A closed pilot completes real hires, and every applicant had an outcome |
 | INI-07 | TRS-F01 to TRS-F05, TRS-F08 to TRS-F10 ([backlog](../features/trust-platform/BACKLOG.md)) | INI-03; trained staff; grievance process approved | Reports, cases, appeals, fraud signals, support, privacy operations | Launching before the team can respond | E2E-04 passes; response targets are met in a rehearsal | Cover for every day of operation is in place |
 | INI-08 | LRN-F01 to LRN-F07, LRN-F10 to LRN-F16 ([backlog](../features/learning/BACKLOG.md)) | INI-04, INI-09 for graded work, INI-10 for paid courses | Catalogue, player, assignments, projects, paths, studio, review, certificates | Weak content; media cost | E2E-05 and E2E-07 pass | First reviewed courses close real gaps from live postings |
 | INI-09 | ASM-F01 to ASM-F09, ASM-F13, CRD-F02, CRD-F03, CRD-F05, CRD-F06, REC-F04 ([backlog](../features/skills-assessment-credentials/BACKLOG.md)) | INI-05; outside sandbox test | Question bank, workspace, execution, delivery, evaluation, appeals, credentials | Sandbox escape; leaked items; unfair items | E2E-06 and E2E-08 pass; escape suite passes | Item quality reviewed on real attempts |
@@ -131,11 +131,11 @@ Tasks for these initiatives are in the backlog files; the table states what the 
 
 | Gate | Conditions |
 | --- | --- |
-| R0 → R1 build | E2E-01; isolation suite; timed restore; rollback; staff access with audit |
-| R1 opens to a closed group | INI-05, INI-06 and INI-07 accepted; outside security test with no open severity 1 or 2; legal texts approved; support and moderation cover |
+| R0 → R1 build | E2E-01; isolation suite; timed restore; rollback; staff access with audit; OD-A05 and OD-A10 decided |
+| R1 opens to a closed group | INI-05, INI-06 and INI-07 accepted; outside security test with no open severity 1 or 2; legal texts approved; support and moderation cover; OD-A04 and OD-A06 decided; legal entity and tax advice in place before the first payment-test invoice |
 | R1 opens publicly | Pilot exit conditions; service objectives met for 4 weeks; every applicant in the pilot had an outcome |
 | R2 opens | Sandbox test by an outside specialist; money rehearsal month; content review team ready |
-| R3 opens | Moderation capacity proven; child-safety review; institution agreement |
+| R3 opens | Moderation capacity proven; child-safety review; institution agreement; no country opens to people under 18 before CAM-F10 (R4) is released there (IDN-F09.R13) |
 | R4 opens | Outside isolation test; enterprise contract and data terms; support hours agreed |
 | R5 opens | Held-funds approval; dispute team; country and labour advice |
 
@@ -151,6 +151,7 @@ flowchart TD
   I3 --> I5[INI-05 Profile and evidence]
   I4 --> I5
   I3 --> I7[INI-07 Trust]
+  I7 --> I5
   I5 --> I6[INI-06 Hiring loop]
   I7 --> I6
   I5 --> I9[INI-09 Assessment]

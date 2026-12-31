@@ -32,7 +32,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | TRS-F03.R5 | Show the target date from the first moment and tell the person before it is missed, with a new date |
 | TRS-F03.R6 | Report the reversal rate by reason, language and action type to the quality view |
 | TRS-F03.R7 | Offer "Add proof" or "Ask for review" on every automatic hold, state a target of 1 working day (config) and tell the person the outcome (GAP-451) |
-| TRS-F03.R8 | Name the rule in the notice when a job post or employer review is refused before publishing, and allow an appeal to a different reviewer (GAP-471) |
+| TRS-F03.R8 | Name the rule in the notice when a job post or employer review is refused before publishing, record it as a moderation action `refuse_publication` that the appeal (TRS-E04) names, and allow an appeal to a different reviewer (GAP-471) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

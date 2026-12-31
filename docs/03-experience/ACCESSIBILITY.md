@@ -96,10 +96,10 @@ Disability is never asked for in registration, never inferred, and never a filte
 | Matter | Rule |
 | --- | --- |
 | Before | Rules, length, tools allowed and format can be read without a time limit. A practice test with the same functions is available |
-| Extra time | 25% or 50% on request, without documents (ASM-B12, config). Other adjustments: breaks that stop the clock, no limit for each section, other formats, a reader or writer, another day, a supervised place |
+| Extra time | 25% or 50% on request, without documents (ASM-B12, config). Other adjustments: breaks that stop the clock, no limit for each section, other formats, a reader or writer, another day |
 | Time | Can be hidden. Announcements at half, 10, 5 and 1 minute, which can be turned off except the one at 5 minutes. No countdown sound |
 | Assistive tools | Allowed in every monitoring mode. Tool windows, a change of window by a tool, looking away or unusual typing rhythm are not treated as signs of cheating. Reviewers are trained for this |
-| Controlled mode | If camera or screen recording does not work with a person's tool or condition, the supervised place or an agreed form is offered. The strength of the evidence follows the conditions, not the disability |
+| Controlled mode | If camera or screen recording does not work with a person's tool or condition, an agreed form is offered. The strength of the evidence follows the conditions, not the disability |
 | Questions | Each question is checked for access before use. One that cannot be made accessible has an equal replacement of the same skill and difficulty |
 | Lost connection | The rules of ASM-B08 and ASM-B10; the state of saving is in words |
 | Break of a tool | Time lost to a fault of our screen is credited by the support desk |

@@ -27,7 +27,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | --- | --- |
 | CAM-F02.R1 | create exactly one placement for each accepted internship offer, even when the event arrives twice |
 | CAM-F02.R2 | keep every agreement version with the confirming person and time, and require all confirmations on the same version |
-| CAM-F02.R3 | keep a placement out of `active` until all confirmations and a named supervisor exist |
+| CAM-F02.R3 | keep a placement out of `active` until all confirmations and a named supervisor exist (for a self-arranged internship, the supervisor who confirmed by link) |
 | CAM-F02.R4 | accept one log for each placement and calendar week, editable until acknowledged |
 | CAM-F02.R5 | show a log older than 7 days (config) without review as "Not reviewed" and remind the supervisor at most twice |
 | CAM-F02.R6 | send issue kinds harassment, discrimination and safety to TRS within 1 minute and show the reporter emergency guidance and a reference number |

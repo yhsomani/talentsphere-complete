@@ -788,7 +788,7 @@ flowchart TD
  F -->|No| G["Loading/offline/timeout/error; preserve draft and retry safely"]
  G -->|Retry| E
  F -->|Yes| H["COM-S03 — Community home"]
- H --> I["User interaction: Join, ask, accept or decline an invitation, leave, notification level: COM-P03, COM-P07, COM-P10, COM-P12, COM-P36"]
+ H --> I["User interaction: Join, ask, accept or decline an invitation, leave, notification level: COM-P03, COM-P07, COM-P10, COM-P12, COM-P36, export own content (COM-P42)"]
  I --> J{Input, visibility and business rules valid?}
  J -->|No| K["Show field-specific errors; retain safe entries; no publication/send"]
  K --> H
@@ -949,7 +949,7 @@ flowchart TD
  F -->|No| G["Loading/offline/timeout/error; preserve draft and retry safely"]
  G -->|Retry| E
  F -->|Yes| H["COM-S09 — Community settings"]
- H --> I["User interaction: COM-P04, COM-P05, COM-P06, COM-P11, COM-P13, COM-P14, COM-P34, COM-P38"]
+ H --> I["User interaction: COM-P04, COM-P05, COM-P06, COM-P11, COM-P13, COM-P14, COM-P34, COM-P38, delete (COM-P41)"]
  I --> J{Input, visibility and business rules valid?}
  J -->|No| K["Show field-specific errors; retain safe entries; no publication/send"]
  K --> H
@@ -1110,7 +1110,7 @@ flowchart TD
  F -->|No| G["Loading/offline/timeout/error; preserve draft and retry safely"]
  G -->|Retry| E
  F -->|Yes| H["EVT-S04 — My events"]
- H --> I["User interaction: EVT-P13, EVT-P14, EVT-P15, EVT-P21, EVT-P58"]
+ H --> I["User interaction: EVT-P13, EVT-P14, EVT-P15, EVT-P21, EVT-P58, EVT-P63, EVT-P65, EVT-P67"]
  I --> L["Perform action; recheck audience, membership and moderation state"]
  L -->|Success| M["Success: show the confirmed result of this action"]
  L -->|Failure/blocked| N["Explain failure without leaking restricted data; no false send/publish/paid state; safe retry"]
@@ -1132,7 +1132,7 @@ flowchart TD
  F -->|No| G["Loading/offline/timeout/error; preserve draft and retry safely"]
  G -->|Retry| E
  F -->|Yes| H["EVT-S05 — Event editor"]
- H --> I["User interaction: EVT-P02, EVT-P04, EVT-P05, EVT-P08, EVT-P09, EVT-P10, EVT-P11, EVT-P52, EVT-P55"]
+ H --> I["User interaction: EVT-P02, EVT-P04, EVT-P05, EVT-P08, EVT-P09, EVT-P10, EVT-P11, EVT-P52, EVT-P55, EVT-P66"]
  I --> J{Input, visibility and business rules valid?}
  J -->|No| K["Show field-specific errors; retain safe entries; no publication/send"]
  K --> H
@@ -1157,7 +1157,7 @@ flowchart TD
  F -->|No| G["Loading/offline/timeout/error; preserve draft and retry safely"]
  G -->|Retry| E
  F -->|Yes| H["EVT-S06 — Organizer desk"]
- H --> I["User interaction: EVT-P50, EVT-P16, EVT-P60, EVT-P20, EVT-P54, EVT-P06, EVT-P07"]
+ H --> I["User interaction: EVT-P50, EVT-P16, EVT-P60, EVT-P20, EVT-P54, EVT-P06, EVT-P07, EVT-P64, EVT-P65, EVT-P68"]
  I --> J{Input, visibility and business rules valid?}
  J -->|No| K["Show field-specific errors; retain safe entries; no publication/send"]
  K --> H

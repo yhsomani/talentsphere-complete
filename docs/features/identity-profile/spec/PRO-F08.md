@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Writer's account is erased: the text is removed, because it is theirs. Connection ends later: the text stays, both can still remove it. Paid or traded praise is reported to TRS. Writer edits a shown text: it goes back to the person for approval |
 | Depends on | SOC-F01, PRO-F02 |
 | Integrations (INT and event IDs) | INT-35, INT-40; produces PRO-V01; consumes SOC-V03, TRS-V01, IDN-V04 |
-| Screens / Data / API (IDs) | PRO-S13, PRO-S14 / PRO-E09 / PRO-P38, PRO-P39, PRO-P40, PRO-P41, PRO-P42, PRO-P43 |
+| Screens / Data / API (IDs) | PRO-S13, PRO-S14 / PRO-E09 / PRO-P38, PRO-P39, PRO-P40, PRO-P41, PRO-P42, PRO-P43, PRO-P51, PRO-P52 |
 
 | ID | The system must |
 | --- | --- |
@@ -41,3 +41,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PRO-F08.A4 | Given two members recommend each other 10 days apart, when either is shown, then the label "Recommended each other" is present | PRO-F08.T4 | integration |
 | PRO-F08.A5 | Given a writer who submits twice in two tabs, when both run, then one recommendation exists | PRO-F08.T5 | API |
 | PRO-F08.A6 | Given a reference shared with an application, when the person revokes it, then the employer's next read does not return it | PRO-F08.T6 | security |
+| PRO-F08.A7 | Given an open request, when the person cancels it, then the writer can no longer submit it | PRO-F08.T7 | API |

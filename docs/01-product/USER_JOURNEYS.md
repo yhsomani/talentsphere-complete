@@ -467,7 +467,7 @@ flowchart LR
 | Step | What the person does | What the system does | Features | Moment that matters |
 | --- | --- | --- | --- | --- |
 | 1 | Writes the job | Offers a structure and skill suggestions; saves a draft before any check | ORG-F01, JOB-F01, SKL-F06 | He gets something done in the first ten minutes |
-| 2 | Adds pay | Explains why it is required and what happens if he gives a reason instead | JOB-F01 | — |
+| 2 | Adds pay | Explains why a pay range is required | JOB-F01 | — |
 | 3 | Proves that the firm is real | Asks for the least documents; says how long it takes; keeps the draft | ORG-F05 | The check feels normal, not hostile |
 | 4 | Publishes | Shows the post as candidates see it, and a link to share | JOB-F01, ORG-F06 | Free within the stated limit |
 | 5 | Reads applications | Shows answers and evidence for each requirement; order is by date unless he picks another, and the reason is visible | REC-F02, REC-F03, SKL-F03 | He can judge 30 people in an hour without a hidden ranking |

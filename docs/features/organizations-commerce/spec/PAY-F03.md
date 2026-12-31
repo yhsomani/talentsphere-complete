@@ -23,7 +23,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | Edge cases | Last use claimed by two buyers: one gets it, the other sees that the code is used up. Refund: the use is given back while the code is active. Buying one's own course with a code: refused. Guessing codes: limited to 10 tries per hour. Sponsor sees numbers, and names only of people who agreed |
 | Depends on | PAY-F02 |
 | Integrations | INT-28; LRN-F20 reads grants |
-| Screens / Data / API | PAY-S02, PAY-S12, PAY-S15 / PAY-E03 / PAY-P13, PAY-P14, PAY-P15, PAY-P16, PAY-P17, PAY-P18, PAY-P19, PAY-P20 |
+| Screens / Data / API | PAY-S02, PAY-S12, PAY-S15 / PAY-E03 / PAY-P13, PAY-P14, PAY-P15, PAY-P16, PAY-P17, PAY-P18, PAY-P19, PAY-P20, PAY-P73, PAY-P74 |
 
 | ID | The system must |
 | --- | --- |
@@ -33,6 +33,7 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F03.R4 | Record the funder on the order line and compute commission by PAY-B07 |
 | PAY-F03.R5 | Return a specific reason for a refused code, except that an unknown and a private code give the same answer |
 | PAY-F03.R6 | Stop a grant when its balance is used, and tell the sponsor at 80% and 100% |
+| PAY-F03.R7 | Let finance pause, resume, end or extend a platform code, and the sponsor or finance do the same for a grant, with a reason; an end date stays within 12 months of the start; a second person approves resuming or extending a platform-funded one above the limit; orders already holding a use finish |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -40,3 +41,5 @@ A discount lowers a price. A grant is money or places that a sponsor gives to na
 | PAY-F03.A2 | Given one use left and 20 checkouts at once, when all apply the code, then one succeeds | PAY-F03.T2 | integration |
 | PAY-F03.A3 | Given an expired order, when 30 minutes have passed, then its reserved use is free again | PAY-F03.T3 | integration |
 | PAY-F03.A4 | Given 11 wrong codes in an hour, when the next is tried, then the answer is 429 | PAY-F03.T4 | security |
+| PAY-F03.A5 | Given a paused grant, when a buyer applies it, then it is refused, and when it is resumed, then it applies again | PAY-F03.T5 | integration |
+| PAY-F03.A6 | Given an ended grant, when someone extends it, then it is refused | PAY-F03.T6 | API |

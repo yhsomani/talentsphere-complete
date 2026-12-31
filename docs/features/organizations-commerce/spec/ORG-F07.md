@@ -23,7 +23,7 @@ An institution's file is often a spreadsheet with mistakes in it. The import the
 | Edge cases | Same student twice in one file: both rows are errors. Student number reused for another person: shown as a changed name and needs a tick per row. Two imports at once on the same batch: the second waits and re-checks its preview before writing. Record changed between preview and confirmation: that row is held back. Person already linked in another institution: allowed, and neither sees the other. Before IDN-F09 is live, rows with an age under 18 are errors |
 | Depends on | ORG-F02 |
 | Integrations | INT-25, INT-40, ORG-V05, ORG-V03 for faculty |
-| Screens / Data / API | ORG-S12, ORG-S13, ORG-S14, ORG-S15 / ORG-E08, ORG-E09, ORG-E10, ORG-E14 / ORG-P36, ORG-P37, ORG-P38, ORG-P39, ORG-P40, ORG-P41, ORG-P42, ORG-P43, ORG-P44, ORG-P45, ORG-P46, ORG-P47, ORG-P48, ORG-P49, ORG-P50, ORG-P51, ORG-P52 |
+| Screens / Data / API | ORG-S12, ORG-S13, ORG-S14, ORG-S15 / ORG-E08, ORG-E09, ORG-E10, ORG-E14 / ORG-P36, ORG-P37, ORG-P38, ORG-P39, ORG-P40, ORG-P41, ORG-P42, ORG-P43, ORG-P44, ORG-P45, ORG-P46, ORG-P47, ORG-P48, ORG-P49, ORG-P50, ORG-P51, ORG-P52, ORG-P73 |
 
 | ID | The system must |
 | --- | --- |
@@ -37,7 +37,7 @@ An institution's file is often a spreadsheet with mistakes in it. The import the
 | ORG-F07.R8 | On `graduated`, `left` or `transferred`: set the end date, publish ORG-V05, end sponsored seats at the end of the paid period or after 30 days, whichever is sooner, and stop showing the person's profile data to the institution |
 | ORG-F07.R9 | Limit `faculty` to the batches they are assigned to |
 | ORG-F07.R10 | Give the student a dispute action on every field, and escalate a dispute to the owner when it is open for 30 days |
-| ORG-F07.R11 | Let an admin void a never-claimed student record with a reason and remove its personal data (GAP-474) |
+| ORG-F07.R11 | Let an admin void a never-claimed student record with a reason, erase its personal data here and in import rows and pending invitations, keep only the record ID, reason, actor and time, and refuse a record that any person has accepted (GAP-474) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -49,3 +49,4 @@ An institution's file is often a spreadsheet with mistakes in it. The import the
 | ORG-F07.A6 | Given a student who graduates, when 30 days pass, then sponsored seats have ended, their account and certificates remain, and new profile changes are not visible to the institution | ORG-F07.T6 | E2E |
 | ORG-F07.A7 | Given a cell with `=HYPERLINK(...)`, when the error file is opened, then the cell is plain text | ORG-F07.T7 | security |
 | ORG-F07.A8 | Given a record created for the wrong person and not claimed, when the admin voids it, then the personal data is gone and the void is logged | ORG-F07.T8 | security |
+| ORG-F07.A9 | Given a record that a student has linked, when the admin tries to void it, then it is refused | ORG-F07.T9 | API |

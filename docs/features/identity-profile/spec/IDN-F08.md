@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Legal hold: held records stay, access is restricted, and the person is told unless the law forbids it. Active applications: the employer sees "Paused by the candidate" during the grace period, and they are withdrawn when it ends. Messages stay for the other people under "Former member". A new registration with the same contact after erasure is a new account. Erasure is applied again after any restore from a backup. A correction of an organization's record goes to the organization's owner, by support ticket until a queue and a screen exist. |
 | Depends on | IDN-F07, PLT-F06; from R1, the staff work queue in TRS-F10 |
 | Integrations (INT and event IDs) | INT-36, INT-40; produces IDN-V03, IDN-V04 |
-| Screens / Data / API (IDs) | IDN-S15, IDN-S16, IDN-S24 / IDN-E11 / IDN-P53, IDN-P54, IDN-P55, IDN-P56, IDN-P57, IDN-P58, IDN-P59 |
+| Screens / Data / API (IDs) | IDN-S15, IDN-S16, IDN-S24 / IDN-E01, IDN-E11 / IDN-P53, IDN-P54, IDN-P55, IDN-P56, IDN-P57, IDN-P58, IDN-P59, IDN-P90, IDN-P91 |
 
 | ID | The system must |
 | --- | --- |
@@ -38,6 +38,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | IDN-F08.R11 | Store what each nominee may ask for (closing, export or both), accept the nominee's request without an account, act only after two staff members have checked the proof, refuse what was not allowed and offer what was, and give the nominee no sign-in and no message text (proof accepted: pending counsel confirmation) |
 | IDN-F08.R12 | Offer pause: hide the profile, stop new messages and invitations and optional notices, keep everything, keep running obligations, and resume on the next confirmed request (GAP-505) |
 | IDN-F08.R13 | At R0 handle deletion exceptions and referrals of IDN-F08.R8 through a support ticket to `staff_privacy`; the TRS-F10 queue extends this from R1 (GAP-518) |
+| IDN-F08.R14 | After counsel confirms VAL-007, and not before, close an account unused for that period through the deletion path, with notices 60 and 30 days before; a sign-in stops it. A hold, money owed or held, a running obligation or being the only owner of an organization stops the closure (CF-20) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -53,3 +54,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | IDN-F08.A10 | Given a payout dispute open for 30 days, when staff approve partial erasure, then only the named payment records stay and the person sees the reason and end date | IDN-F08.T10 | integration |
 | IDN-F08.A11 | Given an active account, when the person pauses it, then others cannot find or message it and resuming restores it | IDN-F08.T11 | E2E |
 | IDN-F08.A12 | Given an R0 deletion blocked for 30 days, when the daily job runs, then a support ticket with the duty named reaches staff_privacy | IDN-F08.T12 | integration |
+| IDN-F08.A13 | Given VAL-007 is not confirmed, or a hold or held money exists, when the daily job runs, then no unused account is closed | IDN-F08.T13 | integration |

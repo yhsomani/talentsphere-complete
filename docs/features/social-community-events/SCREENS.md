@@ -458,7 +458,7 @@ flowchart LR
 | Persona and access | Adults |
 | Reached from / leads to | MSG-S01 / MSG-S02 |
 | Layout | LT-LIST; tabs Received, Sent |
-| Sections and components | Card with text, who it is, what you share, account age; recruiter label with organization, job and pay; group invitations with "Join" and "Refuse" |
+| Sections and components | Card with text, who it is, what you share, account age; recruiter label with organization, job and pay; the named project; group invitations with "Join" and "Refuse" |
 | Data | MSG-E04 |
 | Actions | Accept, decline, decline and block, report, take back: MSG-P11, MSG-P12, MSG-P13, MSG-P25, MSG-P26 |
 | Validation | — |
@@ -492,6 +492,7 @@ flowchart LR
 | MSG-S04.recipient | To | People picker | Yes | From address | 1, or 2 to 49 for a group | "Choose who you want to write to" | |
 | MSG-S04.title | Group name | Text field | For a group | — | 1 to 80 | "Give the group a name" | |
 | MSG-S04.body | Message | Text area | Not for a group | — | Direct 5,000; request 20 to 500 without links | "A first message needs 20 to 500 characters and no links" | |
+| MSG-S04.project_id | About which project? (optional) | Select | No | From the project page | Recipient's projects you can see; request only | "That project is not available" | |
 
 ### MSG-S05 Message settings
 
@@ -648,9 +649,9 @@ flowchart LR
 | Layout | LT-DETAIL; before joining: purpose, rules, owner, activity; after: new threads and open questions |
 | Sections and components | Join panel with rules, space list, pinned threads, owner's check list for a draft |
 | Data | COM-E01, COM-E02, COM-E03, COM-E04 |
-| Actions | Join, ask, accept or decline an invitation, leave, notification level, take over an ownerless community: COM-P03, COM-P05, COM-P06, COM-P07, COM-P10, COM-P12, COM-P36 |
+| Actions | Join, ask, accept or decline an invitation, leave, notification level, take over an ownerless community: COM-P03, COM-P05, COM-P06, COM-P07, COM-P10, COM-P12, COM-P36, COM-P42 |
 | Validation | Rules accepted |
-| Loading, empty, error, success | Requested: "Your request was sent. You'll hear when a moderator answers." Barred: "You can join again on {date}." Suspended: the end date and "Leave"; leaving does not shorten it. Archived: "This community is closed. You can still read it"; without an owner, a former moderator or member sees "Ask to take it over". Offer: "This community has no owner. Will you take it over?" |
+| Loading, empty, error, success | Requested: "Your request was sent. You'll hear when a moderator answers." Barred: "You can join again on {date}." Suspended: the end date and "Leave"; leaving does not shorten it. Archived: "This community is closed. You can still read it"; without an owner, a former moderator or member sees "Ask to take it over". Deletion scheduled: "This community will be deleted on {date}. Download your posts." (COM-P42). Offer: "This community has no owner. Will you take it over?" |
 | Small screen | Join button fixed |
 | Accessibility extras | None beyond the default |
 | Analytics events | `community_joined`, `community_left` |
@@ -802,7 +803,7 @@ flowchart LR
 | Layout | LT-SETTINGS: About, Figures, Rules, Spaces, Invitations, Paid membership, Alumni, Transfer and close |
 | Sections and components | Fields of COM-S02 to edit; space list with move buttons; invitation links; batches to invite; "Figures" with groups under 10 shown as "Fewer than 10" |
 | Data | COM-E01, COM-E03 |
-| Actions | COM-P04 (also reads figures), COM-P05, COM-P06, COM-P11, COM-P13, COM-P14, COM-P34, COM-P38 |
+| Actions | COM-P04 (also reads figures), COM-P05, COM-P06, COM-P11, COM-P13, COM-P14, COM-P34, COM-P38, COM-P41 |
 | Validation | A change from private to public states "Older threads stay visible to members only" |
 | Loading, empty, error, success | Listing refused: the missing items as a list. Transfer: "Waiting for {name} to accept" |
 | Small screen | Section list as its own page |
@@ -823,6 +824,7 @@ flowchart LR
 | COM-S09.refund_rule | Refund rule | Text area | Paid | Template | 20 to 500 | "State your refund rule" | |
 | COM-S09.free_space_ids | Spaces everyone can read | Multi-select | No | None | Own spaces | — | |
 | COM-S09.starts_on | Starts on | Date | Paid | In 30 days | 30 days or more when there are members | "Give members 30 days' notice" | |
+| COM-S09.delete_confirm | Type the community name to delete it | Text field | To delete | — | Exact name; archived only | "Type the name exactly" | Second factor; shows member count, export end date and refunds |
 
 ### COM-S10 Members and directory
 
@@ -965,9 +967,9 @@ flowchart LR
 | Persona and access | The registered person |
 | Reached from / leads to | EVT-S01, calendar / EVT-S08, EVT-S09, EVT-S12, EVT-S14 |
 | Layout | LT-LIST; Upcoming, Waiting, Past |
-| Sections and components | Ticket with code, place in the waiting list, offer with end time, attendance record, dispute |
+| Sections and components | Ticket with code, place in the waiting list, offer with end time, attendance record, dispute; organizer announcements with "Report"; removal reason with "Contest" (20 to 500, 14 days); per sponsor "Share my name and email with {sponsor}", off, with "Stop sharing" and "Already shared details cannot be taken back"; no sponsor choice under 18 |
 | Data | EVT-E04, EVT-E05 |
-| Actions | EVT-P13, EVT-P14, EVT-P15, EVT-P21, EVT-P58 |
+| Actions | EVT-P13, EVT-P14, EVT-P15, EVT-P21, EVT-P58, EVT-P63, EVT-P65, EVT-P67 |
 | Validation | Dispute text 20 to 500 |
 | Loading, empty, error, success | Empty: "Events you register for appear here with your ticket. Find an event." Cancel dialog shows the exact refund. Postponed: "No new date yet. You can cancel for a full refund." |
 | Small screen | Ticket fills the screen and works offline |
@@ -986,7 +988,7 @@ flowchart LR
 | Layout | LT-FORM: About, Sessions, Tickets, People, Rules and results, Check |
 | Sections and components | Sections by kind; list of missing facts; preview |
 | Data | EVT-E01, EVT-E02, EVT-E03, EVT-E09 |
-| Actions | EVT-P02, EVT-P04, EVT-P05, EVT-P08, EVT-P09, EVT-P10, EVT-P11, EVT-P52, EVT-P55, EVT-P62 (draft only) |
+| Actions | EVT-P02, EVT-P04, EVT-P05, EVT-P08, EVT-P09, EVT-P10, EVT-P11, EVT-P52, EVT-P55, EVT-P62 (draft only), EVT-P66 |
 | Validation | Full check on publish |
 | Loading, empty, error, success | Autosave for drafts. After publishing, a change of time says "{n} people will be told" before saving. Postponing without a date says "Paid attendees can cancel for a full refund. Without a new date in 90 days the event is cancelled and refunded" |
 | Small screen | One section at a time |
@@ -997,6 +999,7 @@ flowchart LR
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | EVT-S05.kind | Kind of event | Radio cards | Yes | — | 6 kinds; EVT-B01 | "Your account can hold free events only" | Fixed after publishing |
+| EVT-S05.sponsors | Sponsors | Organization picker | No | None | Verified organizations | "Choose a verified organization" | EVT-P66 |
 | EVT-S05.format | Format | Radio | Yes | Online | 3 options | — | |
 | EVT-S05.title | Title | Text field | Yes | — | 10 to 120 | "Enter a title of at least 10 characters" | |
 | EVT-S05.description | Description | Rich text | Yes | — | 50 to 10,000 | "Describe the event" | |
@@ -1039,12 +1042,12 @@ flowchart LR
 | --- | --- |
 | Route | `/o/{orgHandle}/events`, `/o/{orgHandle}/events/{eventId}` |
 | Purpose | Run an event before, during and after |
-| Persona and access | `events.registration.read` and event roles |
+| Persona and access | `events.registration.read` and event roles; sponsor staff with `events.registration.export` see only their consented contacts |
 | Reached from / leads to | [rail] Presence / EVT-S05, EVT-S07, EVT-S08, EVT-S11 |
 | Layout | LT-DASH; then table of registrations (CMP-26) |
 | Sections and components | Needs action (approvals, disputes, scans to review), places taken, waiting list, registrations, attendance, change and cancel |
-| Data | EVT-E01, EVT-E04, EVT-E05 |
-| Actions | EVT-P50, EVT-P16, EVT-P60, EVT-P20, EVT-P54, EVT-P06, EVT-P07 |
+| Data | EVT-E01, EVT-E04, EVT-E05, EVT-E12, EVT-E13, EVT-E14 |
+| Actions | EVT-P50, EVT-P16, EVT-P60, EVT-P20, EVT-P54, EVT-P06, EVT-P07, EVT-P64, EVT-P65, EVT-P68 |
 | Validation | Reasons as below |
 | Loading, empty, error, success | Empty: "No one has registered yet. Share the event." Cancel: "This cancels {n} registrations and refunds {amount}. It can't be undone" with second factor (PAT-08, PAT-16) |
 | Small screen | Table becomes cards |
@@ -1057,6 +1060,11 @@ flowchart LR
 | EVT-S06.reason | Reason people will read | Text area | To cancel or decline | — | 20 to 500 | "Explain in at least 20 characters" | |
 | EVT-S06.new_times | New date | Date and time per session | To postpone | — | Future, or "Not decided yet" | "Choose a new time" | |
 | EVT-S06.export_purpose | Why do you need the list? | Text field | To export | — | 10 to 200 | "State the purpose" | Second factor, logged |
+| EVT-S06.announce_states | Send to | Checkboxes | To announce | Confirmed | At least one | "Choose who gets it" | |
+| EVT-S06.announce_text | Announcement | Text area | To announce | — | 20 to 1,000; 3 a day | "You can send 3 a day" | |
+| EVT-S06.no_marketing | This is about the event, not marketing | Checkbox | To announce | Off | Must be on | "Confirm this" | Recipients get a report link |
+| EVT-S06.contest_outcome | Contest: keep or reinstate, with reason | Radio and text | To decide | — | Not the remover; 20 to 500 | "Another person must decide" | |
+| EVT-S06.sponsor_export_purpose | Why do you need the contacts? | Text field | Sponsor export | — | 10 to 200 | "State the purpose" | Sponsor staff, second factor; consented adults only |
 
 ### EVT-S07 Check-in
 

@@ -266,9 +266,9 @@ flowchart LR
 | Access | `assessment.question.manage` |
 | From / to | ASM-S01 / ASM-S03 |
 | Layout | LT-FORM, **autosave**, with a "View as test taker" pane |
-| Sections | Prompt, answer, tests, skills, hints, explanation, checks; version comparison (CMP-57) |
+| Sections | Prompt, answer, tests, skills, hints, explanation, checks; version comparison (CMP-57); reports from test takers, "Mark handled" |
 | Data | ASM-E02 |
-| Actions | Save ASM-P04; run the solution ASM-P10; submit ASM-P05 |
+| Actions | Save ASM-P04; run the solution ASM-P10; submit ASM-P05, ASM-P67 |
 | States | Submit fails: the failing test is opened. Approved version: read-only with "Make a new version" |
 | Small screen | One section at a time; code sections advise a wide screen |
 | Accessibility | Option rows add and move by keyboard |
@@ -363,9 +363,9 @@ flowchart LR
 | Access | `assessment.definition.manage`; publish `assessment.definition.publish` |
 | From / to | ASM-S01, JOB-S13, LRN-S20 / ASM-S07, ASM-S21 |
 | Layout | LT-FORM, **autosave**, summary with length, skills, warnings |
-| Sections | Basics; sections and questions; rules; results; checks; trial |
+| Sections | Basics; sections and questions; rules; results; checks; trial; for a platform exam "Who confirms?" and "Waiting for your approval" |
 | Data | ASM-E03, ASM-E04 |
-| Actions | ASM-P18, ASM-P19, ASM-P20, ASM-P21, ASM-P22, ASM-P23 |
+| Actions | ASM-P18, ASM-P19, ASM-P20, ASM-P21, ASM-P22, ASM-P23, ASM-P72 |
 | States | Empty list: "Build a short test from reviewed questions, or start from a role template." Published: read-only with "Make a new version" |
 | Small screen | One section at a time |
 | Accessibility | Questions move by menu |
@@ -390,6 +390,7 @@ flowchart LR
 | ASM-S06.monitoring_mode | Monitoring | Radio | Yes | None chosen | Controlled only for exams | "Choose a monitoring mode" | Lists what is collected |
 | ASM-S06.result_view | What the person sees | Radio | Yes | Section results | 3 values | — | |
 | ASM-S06.evidence_allowed | Can become evidence | Switch | No | Off | ASM-F05.R7 | "Add a pass mark and at least 10 questions for this skill" | Hiring, institution |
+| ASM-S06.second_person | Who confirms? | Person picker | Platform exam | — | Holds publish permission; not yourself | "Choose another person" | |
 
 ### ASM-S07 Assignments and results
 
@@ -400,7 +401,7 @@ flowchart LR
 | Access | `assessment.assignment.create`; results `assessment.attempt.read` |
 | From / to | ASM-S06, hiring pipeline / result, ASM-S14 |
 | Layout | LT-LIST with table (CMP-26) |
-| Sections | Assign dialog; states; released results; "On hold" without reason |
+| Sections | Assign dialog; states; released results; "On hold" without reason; per person extend, reopen, credit time, void and cancel with a reason; requests for more time |
 | Data | ASM-E05, ASM-E06, ASM-E09 |
 | Actions | ASM-P24, ASM-P25, ASM-P26, ASM-P40; release ASM-P37 (PAT-06) |
 | States | Empty: "Nobody has this test yet. Assign people or a group." |
@@ -416,6 +417,7 @@ flowchart LR
 | ASM-S07.closes_at | Closes | Date and time | Hiring | 7 days | Test plus longest adjustment | "Leave at least 4 hours for this test" | |
 | ASM-S07.attempts_allowed | Attempts | Number | Yes | 1 | 1 to 5 | "Enter 1 to 5" | |
 | ASM-S07.message | Message | Text area | No | Template | Up to 1,000 | — | |
+| ASM-S07.change_reason | Reason for the change | Text area | For a change | — | 10 to 500 | "Give a reason" | The person reads it |
 
 ### ASM-S08 Test lobby
 
@@ -426,9 +428,9 @@ flowchart LR
 | Access | The assigned person |
 | From / to | Invitation, ASM-S20, ASM-S13 / ASM-S09, ASM-S22, CRD-S11 |
 | Layout | LT-FOCUS |
-| Sections | Who asks and why; length, sections, marking; help allowed; what is recorded, how long, who sees the result; retake rule; device check; recording consent (PAT-15); adjustment link; "Decline this test" |
+| Sections | Who asks and why; length, sections, marking; help allowed; what is recorded, how long, who sees the result; retake rule; device check; recording consent (PAT-15); adjustment link; "Decline this test"; "Ask for more time"; where the window moved: old and new date, the reason and "Appeal" |
 | Data | ASM-E05, ASM-E04 |
-| Actions | ASM-P27; accept or decline ASM-P28; start ASM-P29 |
+| Actions | ASM-P27; accept or decline ASM-P28; start ASM-P29; ask ASM-P68, appeal ASM-P69 |
 | Validation | Conditions box: "Confirm that you read the conditions". Recording box only for controlled mode, unticked |
 | States | Not open yet: date in own zone and "Add to calendar". Closed: who to contact |
 | Small screen | "Start" fixed at the bottom with the length |
@@ -445,9 +447,9 @@ flowchart LR
 | Access | The assigned person, one live session |
 | From / to | ASM-S08 / [stay] receipt, ASM-S10, ASM-S04 |
 | Layout | LT-PLAYER without navigation; timer bar (CMP-58) |
-| Sections | Question; answer area by type; outline with answered, open and flagged; saved time; summary before submitting; receipt |
+| Sections | Question; answer area by type; outline with answered, open and flagged; saved time; summary before submitting; receipt; "Report this question", which does not stop the clock |
 | Data | ASM-E06, ASM-E07 |
-| Actions | ASM-P30, ASM-P31, ASM-P32, ASM-P33 |
+| Actions | ASM-P30, ASM-P31, ASM-P32, ASM-P33, ASM-P66 |
 | Validation | By type; open questions are listed before submitting, never blocked |
 | States | Offline: "You are offline. Keep working; we save when you are back." Elsewhere: "This test is open on another device. Continue here?" Time over: "Time is over. Your answers were submitted." |
 | Small screen | One question; outline in a sheet |
@@ -464,11 +466,11 @@ flowchart LR
 | Access | The person |
 | From / to | Notice, ASM-S20 / CRD-S02, SKL-S02, ASM-S05, ASM-S15, SOC-S06 |
 | Layout | LT-DETAIL |
-| Sections | Outcome, sections, comments, answers if allowed; conditions; badge; "Keep as evidence?" for hiring; "Ask for a check" |
+| Sections | Outcome, sections, comments, answers if allowed; conditions; badge; "Keep as evidence?" for hiring; "Ask for a check"; late grading: the new date, and after a second miss "Refund" or "Free retake" |
 | Data | ASM-E09 |
-| Actions | ASM-P34; regrade ASM-P39; keep evidence ASM-P65 |
+| Actions | ASM-P34; regrade ASM-P39; keep evidence ASM-P65, remedy ASM-P71 |
 | Validation | Reason 30 to 2,000 characters: "Tell us which answer and why" |
-| States | Waiting: "Example Ltd will release this by 12 March at the latest." On hold: "We are looking at this attempt" and link to ASM-S15. Not passed: section results and the next date, only visible to the person |
+| States | Waiting: "Example Ltd will release this by 12 March at the latest." On hold: "We are looking at this attempt" and link to ASM-S15. Not passed: section results and the next date, only visible to the person; late: "Grading is late. The new date is 12 March." |
 | Small screen | Outcome first |
 | Accessibility | Charts have text values |
 | Analytics | `result_viewed`, `regrade_requested` |
@@ -483,7 +485,7 @@ flowchart LR
 | Access | `assessment.attempt.grade` |
 | From / to | PLT-S03 / ASM-S12 |
 | Layout | LT-LIST |
-| Sections | Groups by test and question; age; round; regrade requests |
+| Sections | Groups by test and question; age; round; regrade requests; due date on each item, overdue first |
 | Data | ASM-E09 |
 | Actions | ASM-P35 |
 | States | Empty: "Nothing to grade." |
@@ -499,9 +501,9 @@ flowchart LR
 | Access | Assigned grader |
 | From / to | ASM-S11 / [next] next answer, or ASM-S11 when none waits |
 | Layout | LT-DETAIL: answer; rubric in the side column, **autosave** |
-| Sections | Blind label; answer view by type; criteria; pinned comments; AI draft panel (CMP-45) marked as draft; "I know this person" |
+| Sections | Blind label; answer view by type; criteria; pinned comments; AI draft panel (CMP-45) marked as draft; "I know this person"; reports on this question |
 | Data | ASM-E07, ASM-E09 |
-| Actions | ASM-P36, ASM-P37; correct a key ASM-P38 with preview |
+| Actions | ASM-P36, ASM-P37; correct a key ASM-P38 with preview; reports ASM-P67 |
 | States | Code run failed on the platform: "Score waits; the run is repeated" |
 | Small screen | Tabs Answer and Rubric |
 | Accessibility | Canvas answers show the outline beside the drawing |
@@ -525,9 +527,9 @@ flowchart LR
 | Access | Public to read; adults book |
 | From / to | SKL-S03, CAR-S04 / PAY-S02, ASM-S08, CRD-S11, ASM-S22 |
 | Layout | LT-LIST, then LT-DETAIL |
-| Sections | Outline with weights; comparison of standard and controlled form (PAT-13); price; badge preview; own next date |
+| Sections | Outline with weights; comparison of standard and controlled form (PAT-13); price; badge preview; own next date; own booking with "Move" and "Cancel", the deadline for both, and what a late cancellation or no show costs, shown before booking |
 | Data | ASM-E03, ASM-E04 |
-| Actions | ASM-P41, ASM-P42 |
+| Actions | ASM-P41, ASM-P42, ASM-P73 |
 | Validation | Form choice needed: "Choose standard or controlled" |
 | States | Empty: "No exam for this skill yet. Practice or a project can show it too." Waiting time: "You can take this again from 12 March" |
 | Small screen | Comparison as two cards |
@@ -603,7 +605,7 @@ flowchart LR
 | Access | Adults |
 | From / to | ASM-S05, interview preparation / ASM-S18, mentor booking |
 | Layout | LT-FORM, then list |
-| Sections | Partner choice (peer, mentor, simulator labelled AI); form; upcoming; past feedback |
+| Sections | Partner choice (peer, mentor, simulator labelled AI); form; upcoming; past feedback; a deleted author shows as "A former partner"; delete states that feedback you wrote stays with your partner without your name |
 | Data | ASM-E12 |
 | Actions | ASM-P53, ASM-P54, ASM-P55 |
 | States | Empty: "Practise once before it counts. Nobody else can see that you did." No match: "Nobody is free at these times yet. Add two more times or start with the simulator." |
@@ -670,8 +672,8 @@ flowchart LR
 | Layout | LT-LIST |
 | Sections | Due, In progress with remaining time, Waiting for a result, Finished |
 | Data | ASM-E05, ASM-E06, ASM-E09 |
-| Actions | ASM-P27, ASM-P61 |
-| States | Empty: "Tests you are asked to take, or choose to take, appear here." Action "Browse exams" |
+| Actions | ASM-P27, ASM-P61, ASM-P68; change a booking ASM-P73 |
+| States | Empty: "Tests you are asked to take, or choose to take, appear here." Action "Browse exams"; expired: "Ask to reopen" |
 | Analytics | `tests_opened` |
 | Features | ASM-F13, ASM-F06 |
 
@@ -704,7 +706,7 @@ flowchart LR
 | Layout | LT-FORM; decision view LT-LIST |
 | Sections | "Employers and graders never see this"; form; current adjustments with "End" |
 | Data | ASM-E14 |
-| Actions | ASM-P49, ASM-P50; decide ASM-P51, ASM-P52 |
+| Actions | ASM-P49, ASM-P50; decide ASM-P51, ASM-P52; decide a window appeal ASM-P70 |
 | States | Empty: "Need more time, breaks or another format? Extra time of 25% or 50% is given at once." |
 | Accessibility | Highest care: tested with people who use the feature |
 | Features | ASM-F06 |
@@ -893,9 +895,9 @@ flowchart LR
 | Access | `credentials.credential.read`; change `credentials.credential.revoke` |
 | From / to | [rail] Learning, Certificates / CRD-S13 |
 | Layout | LT-LIST with preview |
-| Sections | Search by name or code; status; history; action dialog showing who is affected (PAT-08, PAT-16) |
+| Sections | Search by name or code; status; history; action dialog showing who is affected (PAT-08, PAT-16); for a credential awaiting claim "Cancel" and "Change address"; bulk revocations waiting for the second person |
 | Data | CRD-E02, CRD-E03 |
-| Actions | CRD-P15, CRD-P16, CRD-P17, CRD-P18, CRD-P19 |
+| Actions | CRD-P15, CRD-P16, CRD-P17, CRD-P18, CRD-P19, cancel or re-address CRD-P49, approve a bulk revoke CRD-P48 |
 | States | Empty: "Nothing issued yet." Over 50: "A second person must confirm this." |
 | Analytics | `credential_status_changed` |
 | Features | CRD-F02, CRD-F06 |
@@ -908,21 +910,23 @@ flowchart LR
 | CRD-S06.corrected_name | Corrected name | Text | Correct | Present | 1 to 160 | "Enter a name" | |
 | CRD-S06.corrected_dates | Corrected dates | Dates | Correct | Present | Issue before expiry | "Check the dates" | |
 | CRD-S06.review_by | Decide by | Date | Suspend | In 14 days | Up to 30 days | "Choose a date within 30 days" | |
+| CRD-S06.new_email | New address | Email | To change address | — | A valid address | "Enter a valid address" | The old link stops |
+| CRD-S06.second_person | Who confirms? | Person picker | Revoke over 50 | — | Holds revoke permission; not yourself | "Choose another person" | |
 
 ### CRD-S07 Public check
 
 | Aspect | Specification |
 |---|---|
-| Route | `/verify`, `/verify/{code}` |
+| Route | `/verify`, `/verify/{code}`, `/verify/not-me/{token}` |
 | Purpose | Answer "is this valid today?" to anyone |
 | Access | Public, not indexed |
 | From / to | [link] QR code or link, [footer] / CRD-S02 for the holder, ORG-S10 |
 | Layout | LT-FOCUS |
-| Sections | Code field; status in words; name, title, issuer, dates, criteria, conditions, evidence level explained; "Compare the name with the document"; genuine address note; "Report a problem" |
+| Sections | Code field; status in words; name, title, issuer, dates, criteria, conditions, evidence level explained; "Compare the name with the document"; genuine address note; "Report a problem"; on the not-me link from a claim email: issuer and title, "This is not me" with a confirm step, no account |
 | Data | CRD-E02, CRD-E07 |
-| Actions | CRD-P21, CRD-P24; keys for outside checkers CRD-P22, CRD-P23 |
+| Actions | CRD-P21, CRD-P24; keys for outside checkers CRD-P22, CRD-P23; refuse a claim CRD-P50 |
 | Validation | Code 26 letters or digits; spaces, hyphens and case ignored. Report text up to 1,000 characters |
-| States | Valid, "Was valid until", "On hold", "Revoked on", "Replaced", "The holder has ended this link", "We don't know this code. Check for typing mistakes." |
+| States | Valid, "Was valid until", "On hold", "Revoked on", "Replaced", "The holder has ended this link", "We don't know this code. Check for typing mistakes."; after refusal: "We cancelled this invitation and erased your address." |
 | Small screen | Status fills the first view |
 | Accessibility | Works without scripts; status is the first text after the heading |
 | Analytics | `credential_checked` with status only, no code |
@@ -933,7 +937,7 @@ flowchart LR
 | Aspect | Specification |
 |---|---|
 | Route | `/credentials/verify`, `/credentials/verify/{requestId}` |
-| Purpose | Have a job or degree confirmed, and find another way if nobody answers |
+| Purpose | Have a job, degree or licence confirmed, and find another way if nobody answers |
 | Access | Signed-in person |
 | From / to | Claim on the profile, CRD-S01 / CRD-S01, CRD-S12 |
 | Layout | LT-FORM: claim, route, consent, follow |
@@ -947,7 +951,7 @@ flowchart LR
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 |---|---|---|---|---|---|---|---|
-| CRD-S08.claim_id | Job or degree | Select | Yes | From the page | Organization, title and dates filled | "Add the dates to this job first" | |
+| CRD-S08.claim_id | Job, degree or licence | Select | Yes | From the page | Organization, title and dates filled | "Add the dates to this job first" | |
 | CRD-S08.route | How | Radio | Yes | Organization | Routes open for this claim | "Choose a way" | |
 | CRD-S08.contact | Work email of a contact | Email | External, manager | — | Not a free-mail domain | "Use an address at the organization" | Staff check the domain |
 | CRD-S08.contact_relation | Who is this? | Select | Manager | — | Former manager, HR, registrar | "Choose who this is" | |
@@ -1024,7 +1028,7 @@ flowchart LR
 |---|---|---|---|---|---|---|---|
 | CRD-S11.country | Country of your document | Select | Yes | Account country | Open countries | "Choose a country" | |
 | CRD-S11.method | How | Radio | Yes | Automatic | Listed for the country | "Choose a way" | At least 2 document types |
-| CRD-S11.legal_name | Name on the document | Text | Yes | Profile name | 1 to 160 | "Enter the name as on the document" | Compared, then only the match is kept |
+| CRD-S11.legal_name | Name on the document | Text | Yes | Profile name | 1 to 160 | "Enter the name as on the document" | Erased once the match is decided, at the latest after 30 days |
 | CRD-S11.consent | I agree to this check | Checkbox | Yes | Off | Ticked | "We need your agreement" | |
 
 ### CRD-S12 Dispute

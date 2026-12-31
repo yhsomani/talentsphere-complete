@@ -483,6 +483,7 @@ erDiagram
 | `source` | enum(person,recruiter_outreach) | |
 | `outreach_id?` | ref(REC-E12) | For recruiter outreach |
 | `org_id?`, `job_id?` | ref(ORG-E01), ref(JOB-E01) | Shown to the recipient |
+| `project_id?` | ref(PRJ-E01) | A project of the recipient that the sender can see; checked at send and at each read |
 | `body` | text(500) | 20 or more |
 | `state` | enum(pending,accepted,declined,expired,cancelled) | |
 | `expires_at` | timestamptz | 30 days (config) |
@@ -561,6 +562,7 @@ erDiagram
 | `pending_owner_account_id`? | ref(IDN-E01) | Hand-over offered and not yet answered |
 | `ownerless_since`? | timestamptz | Starts the offers and the 30 days of COM-B04 |
 | `takeover_request`? | json | Ownerless archived community: `account_id`, `requested_at`, `decided_by`?, `decided_at`? (COM-B04) |
+| `deletion_requested_at`?, `delete_after`? | timestamptz | Set by COM-P41; `delete_after` is at least 14 days (config) after the member notice |
 
 | Aspect | Value |
 | --- | --- |
@@ -743,10 +745,14 @@ A local moderation decision with its appeal. Added to the register: TRS-E03 hold
 | `subject_type`, `subject_id` | enum(thread,reply,library_item,membership), uuid | |
 | `subject_account_id` | ref(IDN-E01) | Person concerned |
 | `action` | enum(no_action,warn,hide,remove,lock,suspend,remove_member,escalate) | |
-| `rule_no` | int | Rule of the community; not for `no_action` |
+| `rule_no` | int | Rule of the community; not for `no_action` or an automatic escalation |
 | `reason` | text(1000) | 20 or more; sent to the person |
 | `days?` | int | 1 to 90 for `suspend` |
-| `decided_by` | ref(IDN-E01) | |
+| `decided_by?` | ref(IDN-E01) | Empty only for an automatic escalation (COM-F05.R1, R2) |
+| `created_at`, `ends_at?` | timestamptz | `created_at` starts the 30 days to appeal |
+| `escalated_at?`, `escalation_comment?`, `case_ref?` | timestamptz, text(1000), text(40) | Set once when sent to TRS (COM-P32 or automatic) |
+| `appealed_at?`, `appeal_decided_at?` | timestamptz | |
+| `trs_action_id?` | ref(TRS-E03) | The platform decision that replaced this one (COM-F05.R7) |
 | `state` | enum(active,under_appeal,upheld,reversed,ended) | |
 | `appeal_text?`, `appeal_decided_by?`, `appeal_reason?` | text(1000), ref(IDN-E01), text(1000) | Decider differs from `decided_by` |
 
@@ -778,6 +784,9 @@ erDiagram
   EVENT ||--o| LEADERBOARD : shows
   EVENT ||--o{ FAIR_BOOTH : hosts
   FAIR_BOOTH ||--o{ FAIR_QUEUE_ENTRY : queues
+  EVENT ||--o{ EVENT_ANNOUNCEMENT : sends
+  EVENT ||--o{ EVENT_SPONSOR : lists
+  EVENT_SPONSOR ||--o{ SPONSOR_CONTACT_CONSENT : receives
 ```
 
 ### EVT-E01 Event
@@ -894,6 +903,9 @@ erDiagram
 | `access_needs?` | text(500) | P4; seen by named staff; removed 7 days after the event |
 | `ticket_secret_hash?` | text(64) | |
 | `cancel_reason?` | enum(person,organizer,event_changed,event_cancelled,refunded,erased) | |
+| `removal_reason?`, `removed_by?`, `removed_at?` | text(500), ref(IDN-E01), timestamptz | Organizer removal of a paid registration; the reason is shown to the person |
+| `contest_text?`, `contested_at?` | text(500), timestamptz | P3 |
+| `contest_outcome?`, `contest_reason?`, `contest_decided_by?` | enum(uphold,reinstate), text(500), ref(IDN-E01) | Decider differs from `removed_by` |
 
 | Aspect | Value |
 | --- | --- |
@@ -1086,3 +1098,67 @@ One visitor's place at one booth. Added to the register: it has its own life cyc
 | Retention | 90 days after the fair; an agreed contact moves to REC |
 | On erasure | DEL-ERASE |
 | Audit | None |
+
+### EVT-E12 EventAnnouncement
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `event_id` | fk(EVT-E01) | |
+| `sent_by` | ref(IDN-E01) | |
+| `states` | enum(confirmed,held,offered,waitlisted,awaiting_approval)[] | At least one |
+| `text` | text(1000) | 20 or more; no marketing |
+| `sent_at`, `recipient_count` | timestamptz, int | 3 a day for an event at most (config) |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | — |
+| Relationships | Event |
+| Indexes | `(event_id, sent_at)` |
+| Life cycle | None; written once |
+| Privacy class | P2 |
+| Retention | 24 months after the event |
+| On erasure | DEL-ANON |
+| Audit | `events.event.announced` |
+
+### EVT-E13 EventSponsor
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `event_id` | fk(EVT-E01) | |
+| `org_id` | ref(ORG-E01) | Verified organization |
+| `state` | enum(listed,removed) | |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | `(event_id, org_id)` |
+| Relationships | Event, consents |
+| Indexes | `event_id`, `org_id` |
+| Life cycle | listed ↔ removed |
+| Privacy class | P0 |
+| Retention | As the event |
+| On erasure | Not personal |
+| Audit | `events.event.sponsors_changed` |
+
+### EVT-E14 SponsorContactConsent
+
+One participant's choice for one sponsor. No record means no sharing.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `sponsor_id` | fk(EVT-E13) | |
+| `registration_id` | fk(EVT-E04) | |
+| `account_id` | ref(IDN-E01) | 18 or older |
+| `shared_fields` | enum(name,email)[] | As shown when consenting |
+| `text_version` | text(20) | |
+| `consented_at`, `withdrawn_at?` | timestamptz | |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | `(sponsor_id, account_id)` |
+| Relationships | Sponsor, registration |
+| Indexes | `sponsor_id` where not withdrawn |
+| Life cycle | given → withdrawn → given |
+| Privacy class | P2 |
+| Retention | 24 months after the event; lawful basis and period to be confirmed by counsel |
+| On erasure | DEL-ERASE |
+| Audit | Consent, withdrawal, export |

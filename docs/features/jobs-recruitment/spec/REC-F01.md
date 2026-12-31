@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Band changed after approval: approval starts again.<br>All approvers left: the owner is asked to name one.<br>Organization without the policy: the record is approved at creation and this screen shows only team and openings |
 | Depends on | ORG-F03 |
 | Integrations | INT-38, INT-40; consumes ORG-V03 |
-| Screens / Data / API | REC-S02 / REC-E01, REC-E02 / REC-P01, REC-P02, REC-P03, REC-P04, REC-P05, REC-P06, REC-P07 |
+| Screens / Data / API | REC-S02 / REC-E01, REC-E02 / REC-P01, REC-P02, REC-P03, REC-P04, REC-P05, REC-P06, REC-P07, REC-P69 |
 
 | ID | The system must |
 | --- | --- |
@@ -30,7 +30,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | REC-F01.R3 | ask for a new approval when openings or the pay band rise after approval |
 | REC-F01.R4 | mark the requisition filled when accepted offers equal openings, and offer to close the post and answer the remaining candidates |
 | REC-F01.R5 | reduce the filled count and return the requisition to `approved` when an accepted offer ends before the start, without a new approval if openings and pay band are unchanged |
-| REC-F01.R6 | Show the affected post, candidates and open offers before a requisition is held or cancelled, and require a choice to keep or withdraw each open offer (GAP-463) |
+| REC-F01.R6 | Show the affected post, candidates and open offers before a requisition is held or cancelled, and require a choice to keep or withdraw each open offer (GAP-463); an offer that is sent and unanswered must be withdrawn (REC-P36) or named as kept, and accepted offers are not changed |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

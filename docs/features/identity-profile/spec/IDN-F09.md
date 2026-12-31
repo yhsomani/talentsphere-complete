@@ -25,7 +25,7 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | Edge cases | Guardians disagree: the stricter setting applies. A teen reports the guardian or feels unsafe: the report goes to trust staff and is not shown to the guardian. A school asks for many students: each still needs a guardian; the school's list never replaces consent. Guardian deletes their account: treated as withdrawal, with 30 days to replace. Teen moves to a country where teen accounts are off: restricted, export offered |
 | Depends on | IDN-F07, TRS-F02, CRD-F05 |
 | Integrations (INT and event IDs) | INT-36, INT-37, INT-40; produces IDN-V02, IDN-V05, IDN-V06; consumes CRD-V03 |
-| Screens / Data / API (IDs) | IDN-S17, IDN-S18, IDN-S19, IDN-S20 / IDN-E01, IDN-E06, IDN-E10, IDN-E12 / IDN-P61, IDN-P62, IDN-P63, IDN-P64, IDN-P65, IDN-P66, IDN-P67, IDN-P68, IDN-P84 |
+| Screens / Data / API (IDs) | IDN-S17, IDN-S18, IDN-S19, IDN-S20 / IDN-E01, IDN-E06, IDN-E10, IDN-E11, IDN-E12 / IDN-P61, IDN-P62, IDN-P63, IDN-P64, IDN-P65, IDN-P66, IDN-P67, IDN-P68, IDN-P84, IDN-P87, IDN-P92, IDN-P93, IDN-P94, IDN-P95 |
 
 | ID | The system must |
 | --- | --- |
@@ -42,6 +42,7 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | IDN-F09.R11 | Let a school ask a guardian for permission in a request that names the school and separates school purposes from platform purposes, each accepted or refused on its own (GAP-502) |
 | IDN-F09.R12 | Remind the guardian of an open invitation once at day 7 (config), the single rule that journeys follow (GAP-512) |
 | IDN-F09.R13 | Keep the teen-account switch of every country off until CAM-F10 is released for it, in addition to the gates of IDN-B02 (GAP-524) |
+| IDN-F09.R14 | Let an active guardian request an export and deletion for the linked teen only, tell the teen of each request, build the guardian's copy only from an allow-list (account, profile, learning progress, consents and orders), never message text, private notes, answers, reports, blocks, mutes, safety cases, sessions or security events; require every active guardian to confirm a deletion; let the teen object, which sends the request to trust staff and stops erasure until they decide; cancel a pending request when the link ends or the teen turns 18; and hand the guardian nothing after the link ends (CF-34; what a guardian may receive or ask to delete is to be confirmed by counsel) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -56,3 +57,6 @@ The teen starts the process, or a guardian sends the teen a link. In both cases 
 | IDN-F09.A9 | Given a school request, when the guardian refuses the school purpose, then the platform consent is unchanged | IDN-F09.T9 | security |
 | IDN-F09.A10 | Given an invitation 7 days old, when the daily job runs, then one reminder is sent | IDN-F09.T10 | integration |
 | IDN-F09.A11 | Given a country without CAM-F10, when a 15-year-old tries to register, then registration is refused as under IDN-B02 | IDN-F09.T11 | integration |
+| IDN-F09.A12 | Given an active link, when the guardian requests an export, then the teen is told and the file holds only the allow-listed sections, with no message, report, block, safety case or security event | IDN-F09.T12 | security |
+| IDN-F09.A13 | Given a guardian without an active link to a teen, when they ask for that teen's export or deletion, then the answer is 404 | IDN-F09.T13 | security |
+| IDN-F09.A14 | Given two active guardians, when one asks to delete the teen's account and the teen objects or the other has not confirmed, then nothing is erased | IDN-F09.T14 | security |

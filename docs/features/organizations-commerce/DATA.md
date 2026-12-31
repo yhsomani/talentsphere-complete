@@ -99,6 +99,7 @@ One person in one organization.
 | `state` | enum(active, suspended, ended) | |
 | `primary_unit_id` | fk(OrgUnit) | Default root |
 | `position`? | text(120) | |
+| `listed_on_page` | bool | Default false; only the member changes it |
 | `role_summary` | text(40)[] | Read copy of role keys. Grants themselves are IDN-E08 |
 | `source` | enum(creator, invitation, directory, offer) | |
 | `ends_on`? | date | Access ends at the end of that day |
@@ -282,9 +283,9 @@ What the institution records about one student. It is not the person's profile.
 | `account_id`? | ref(Account) | Only after the person accepted |
 | `link_state` | enum(none, invited, linked, declined) | |
 | `student_number` | text(40) | |
-| `full_name`, `email`? | text(160), text(320) | |
+| `full_name`, `email`? | text(160), text(320) | Emptied, with number, birth date, grade and disputes, when `voided` |
 | `birth_date`? | date | P3. Used for the age rule and matching |
-| `state` | enum(active, on_leave, graduated, left, transferred) | Default `active` |
+| `state` | enum(active, on_leave, graduated, left, transferred, voided) | Default `active` |
 | `state_reason`?, `ended_on`? | text(200), date | Date required for the last three |
 | `grade`? | decimal(5,2) | P3. In the programme's scale |
 | `open_backlogs`? | int | P3 |
@@ -298,7 +299,7 @@ What the institution records about one student. It is not the person's profile.
 | Life cycle | Feature specification |
 | Privacy class | P3 |
 | Retention | RT-EDU |
-| On erasure | DEL-OWNER; the account link is removed at once |
+| On erasure | DEL-OWNER; the account link is removed at once; a `voided` record keeps only its ID, reason, actor and time |
 | Audit | Every change with field names |
 
 ### ORG-E11 TrainingAssignment
@@ -422,6 +423,7 @@ An employee's confidential interest in an internal opportunity. Added to the reg
 | `included_skill_ids` | ref(PersonSkill)[] | Chosen by the person |
 | `application_id`? | ref(Application) | For roles with a posting |
 | `state` | enum(submitted, in_discussion, accepted, not_selected, withdrawn) | |
+| `start_on`? | date | Agreed start date, set with `accepted`. The workforce record changes on that day; until then either side can withdraw, which returns a `filled` opportunity to `open` |
 | `manager_release_at`? | timestamptz | Set only by the person |
 
 | Aspect | Value |
@@ -587,6 +589,7 @@ One purchase by one buyer.
 | `state` | enum(draft, awaiting_approval, awaiting_payment, on_account, paid, partly_refunded, refunded, cancelled, expired) | |
 | `cause` | enum(purchase, renewal, change, add_seats) | |
 | `subscription_id`? | fk(Subscription) | |
+| `quote_id`? | fk(Invoice) | The accepted quote; unique, so one order per quote |
 | `net_total`, `discount_total`, `tax_total`, `gross_total` | money | Equal to the sum of the lines |
 | `billing_snapshot` | json | Name, address, tax number at sale. P2 |
 | `po_number`? | text(40) | |
@@ -596,7 +599,7 @@ One purchase by one buyer.
 
 | Aspect | Value |
 | --- | --- |
-| Unique | `number` |
+| Unique | `number`; `quote_id` |
 | Relationships | Lines, attempts, invoices |
 | Indexes | `(buyer_id, created_at)`; `(state, expires_at)` |
 | Life cycle | Feature specification |
@@ -901,6 +904,7 @@ A fiscal document: invoice, credit note, commission invoice or statement.
 | `lines`, `tax_summary` | json | Copied from order lines |
 | `total`, `amount_due` | money | |
 | `po_number`?, `due_on`? | text(40), date | |
+| `valid_until`? | date | Quotes only; no acceptance after it |
 | `state` | enum(draft, issued, part_paid, paid, overdue, credited, written_off) | |
 | `write_off`? | json | Reason, evidence files, two people, date; the amount stays visible |
 | `issued_at`? | timestamptz | |
@@ -1065,3 +1069,29 @@ One signed message from the payment partner, stored before it is processed. Adde
 | Retention | Body 90 days; other fields RT-FIN |
 | On erasure | DEL-KEEP |
 | Audit | Manual replay |
+
+### PAY-E22 BankTransfer
+
+A transfer received from a customer, and what was done with any part that matched no invoice.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `legal_entity`, `bank_ref` | text(20), text(80) | From the bank file or partner message |
+| `amount`, `unmatched_amount` | money | `unmatched_amount` is never above `amount` |
+| `received_on`, `due_on` | date | `due_on` 10 working days after receipt (config; pending finance confirmation) |
+| `payer_name`, `payer_reference`? | text(200), text(140) | P2 |
+| `billing_account_id`? | fk(BillingAccount) | Empty when the customer is unknown |
+| `state` | enum(matched, unmatched, waiting_for_second, allocated, returned, held_credit) | |
+| `allocations` | child list | `invoice_id`, `amount` |
+| `decided_by`?, `approved_by`?, `reason`? | ref(Account), ref(Account), text(500) | Two different people |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | `(legal_entity, bank_ref)` |
+| Relationships | Billing account, invoices, ledger entries |
+| Indexes | `(state, due_on)`; `billing_account_id` |
+| Life cycle | matched, or unmatched → waiting_for_second → allocated, returned or held_credit; a refused approval returns to unmatched |
+| Privacy class | P3 |
+| Retention | RT-FIN |
+| On erasure | DEL-KEEP |
+| Audit | Every decision and approval |

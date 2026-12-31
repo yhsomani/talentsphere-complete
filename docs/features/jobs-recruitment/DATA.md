@@ -197,7 +197,7 @@ A person's application to one posting, and the status shown to that person.
 
 ### JOB-E06 ApplicationSnapshot
 
-What the candidate sent. Not changed, except for revocation marks and the replacement of a file by "Removed for privacy" after an upheld privacy report (PLT-F06).
+What the candidate sent. Not changed, except for revocation marks, one replacement of the résumé file by the applicant before anyone in the employer organization has opened the application (JOB-F05.R12), and the replacement of a file by "Removed for privacy" after an upheld privacy report (PLT-F06).
 
 | Attribute | Type | Rule |
 | --- | --- | --- |
@@ -206,6 +206,7 @@ What the candidate sent. Not changed, except for revocation marks and the replac
 | `contact` | json | `email`?, `phone`?; at least one |
 | `profile_sections` | json | Chosen sections as text with source IDs |
 | `resume_version_id`?, `resume_file_id`?, `resume_sha256`? | ref(ResumeVersion), ref(FileObject), char(64) | A frozen file copy. `privacy_removed_at`? on a removed file |
+| `replaced_resume`? | json | The first version: `resume_version_id`, `resume_file_id`, `resume_sha256`, `replaced_at`. Never shown to the employer; kept and erased as the snapshot. Set once, under the same lock as the first opening (REC-E04 `first_opened_at`) and any export |
 | `evidence` | json[] | `evidence_id`, `skill_id`, `level` E0 to E4, `status`, `observed_on`, `source_name`, `revoked_at`?; at most 10 |
 | `answers` | json[] | `question_id`, `question_text`, `answer`, `provided` bool |
 | `cover_note`? | text(3000) | — |
@@ -240,7 +241,8 @@ A person's review of work or an interview process.
 | `good_text`, `improve_text` | text(3000) | Each at least 50 |
 | `role_family`, `city_group`, `year` | text(80), text(80), int | The only context shown |
 | `publish_after`? | date | Weekly batch or the author's delay of at most 90 days |
-| `reply`? | json | `text` text(2000), `author_id`, `status`, `published_at` |
+| `reply`? | json | `text` text(2000), `author_id`, `status` enum(in_review, published, refused), `refused_rule`?, `published_at` |
+| `pending_edit`? | json | `ratings`, `good_text`, `improve_text`, `state` enum(in_review, changes_requested), `submitted_at`. Replaces the published text on approval; the published version stays visible until then |
 
 | Aspect | Value |
 | --- | --- |
@@ -321,16 +323,16 @@ Paid, labelled visibility for one posting.
 | --- | --- | --- |
 | `posting_id` | fk(JobPosting) | — |
 | `package_product_id`, `order_id`? | ref(Product), ref(Order) | — |
-| `status` | enum(draft, awaiting_payment, active, paused, completed, stopped, cancelled) | — |
+| `status` | enum(draft, awaiting_payment, scheduled, active, paused, completed, stopped, cancelled) | — |
 | `days_bought`, `days_used` | int | 1 to 60; used never above bought |
 | `starts_on`, `ended_at`? | date, timestamptz | — |
 | `audience` | json | `role_ids`, `skill_ids`, `places` only |
 | `impressions`, `opens`, `applications` | int | Counts, groups under 10 hidden on output |
-| `stop_reason`? | enum(employer, post_closed, trust_action, refunded) | — |
+| `stop_reason`? | enum(employer, post_closed, trust_action, refunded, cancelled_before_start) | — |
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (`posting_id`) where status in awaiting_payment, active, paused; (`order_id`) |
+| Unique | (`posting_id`) where status in awaiting_payment, scheduled, active, paused; (`order_id`) |
 | Relationships | Posting, PAY order |
 | Indexes | (`status`, `starts_on`) |
 | Life cycle | See the PromotionCampaign diagram |
@@ -367,6 +369,26 @@ One posting in one outside channel or feed.
 | On erasure | DEL-OWNER |
 | Audit | `jobs.distribution.manage` |
 
+### JOB-E12 ReferralSetting
+
+Whether an organization allows referrals.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `referrals_allowed` | bool | Default false |
+| `changed_by`?, `changed_at`? | ref(Account), timestamptz | — |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | (`org_id`) |
+| Relationships | Organization; read by the referral operations and the job page |
+| Indexes | (`org_id`) |
+| Life cycle | Off until turned on; either way at any time |
+| Privacy class | P1 |
+| Retention | While the organization exists |
+| On erasure | DEL-OWNER; the name DEL-ANON |
+| Audit | `jobs.referral.manage` |
+
 ## REC: Recruitment
 
 ```mermaid
@@ -383,11 +405,12 @@ erDiagram
   TALENT_POOL ||--o{ POOL_MEMBER : has
   POOL_MEMBER |o--o{ OUTREACH_MESSAGE : "is contacted by"
   CLIENT_ENGAGEMENT ||--o{ CANDIDATE_SUBMISSION : allows
+  CLIENT_ENGAGEMENT ||--o{ CLIENT_REVIEW_LINK : shares
   CANDIDATE_SUBMISSION |o--o| CANDIDATE_RECORD : "leads to"
   REQUISITION ||--o{ EQUALITY_RESPONSE : "is measured by"
 ```
 
-REC-E14, REC-E15 and REC-E16 are additions to the entity register. A submission has its own consent and ownership period. An adjustment request and an equality answer need a stricter class than the records they relate to.
+REC-E14, REC-E15, REC-E16 and REC-E17 are additions to the entity register. A submission has its own consent and ownership period. An adjustment request and an equality answer need a stricter class than the records they relate to.
 
 ### REC-E01 Requisition
 
@@ -486,7 +509,7 @@ One candidate in one requisition, as the employer works on them.
 | `owner_id`? | ref(Account) | Recruiter in charge. No operation sets it, notes or internal tags yet, so none of the three is offered until one is specified (OD-A22) |
 | `next_update_on`? | date | Required on hold, at most 30 days ahead |
 | `screening_flags` | json[] | `question_id`, `state` enum(check_needed, confirmed, overridden), `by`, `at`, `note` |
-| `assessment_refs` | json[] | `assignment_id`, `state` enum(invited, started, submitted, evaluated, declined, expired, under_review, no_valid_result). No score |
+| `assessment_refs` | json[] | `assignment_id`, `state` enum(invited, started, submitted, evaluated, declined, expired, under_review, no_valid_result). `due_at`, `extended_at`?, `cancel_reason`?. No score |
 | `notes` | child list | `author_id`, `text` text(5000), `created_at`, `edited_at`?; class P3 |
 | `scheduled_messages` | child list | `message_id`, `text` text(5000), `template_key`?, `send_at`, `author_id`, `state` enum(scheduled, sent, cancelled, stopped); class P3 |
 | `earlier_record_ids` | uuid[] | Earlier applications in this organization |
@@ -641,7 +664,7 @@ One version of the terms offered.
 | `components` | json[] | `name`, `amount`, `period`, `guaranteed` bool |
 | `start_date`, `probation_months`? | date, int | Probation 0 to 12 |
 | `notice_period_days`? | int | 0 to 180 |
-| `conditions` | json[] | `condition_id`, `text`, `due_on`, `state` enum(open, met, waived), `paid_by` always employer |
+| `conditions` | json[] | `condition_id`, `text`, `due_on`, `state` enum(open, met, not_met, waived), `paid_by` always employer; `not_met_at`?, `response_due_on`?, `candidate_response`? text(2000), `responded_at`?, `decision`? {`outcome` enum(met, waived, offer_ends), `decided_by`, `reason`, `decided_at`}. Overdue is derived: open and past `due_on` |
 | `benefits`? | text(2000) | — |
 | `letter_file_id`?, `letter_sha256`? | ref(FileObject), char(64) | — |
 | `answer_by` | date | 3 to 60 days ahead; can only move later |
@@ -653,6 +676,7 @@ One version of the terms offered.
 | `end_reason_code`?, `end_reason_text`?, `ended_by`? | enum(budget, position_removed, condition_not_met, false_information, candidate_choice, did_not_start, other), text(1000), enum(employer, candidate) | For withdrawn and ended |
 | `pay_insight_consent_id`? | ref(ConsentRecord) | JOB-F09.R3 |
 | `handover` | json | `state` enum(not_ready, ready, sent, unknown, confirmed, failed, cancelled), `handover_id`, `receiver`, `receiver_ref`, `missing_fields`, `started` bool? |
+| `not_started`? | json | `recorded_by` enum(employer, candidate), `account_id`, `text`, `recorded_at`, `dispute_text`?, `disputed_at`?, `taken_back_at`? (REC-F07.R10) |
 
 | Aspect | Value |
 | --- | --- |
@@ -838,3 +862,28 @@ Voluntary group data for fairness figures, kept apart from the application.
 | Retention | Removed 90 days after the requisition closes; group counts stay |
 | On erasure | DEL-ERASE |
 | Audit | Run of the aggregation job |
+
+### REC-E17 ClientReviewLink
+
+A link that lets one contact of a client without an account read the candidates who confirmed that client and job.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `engagement_id` | fk(ClientEngagement) | No `client_org_id`; `proof_checked_at` set |
+| `requisition_id` | fk(Requisition) | In the engagement's scope |
+| `recipient_email` | text(254) | One named contact |
+| `token_hash`, `code_hash`?, `code_expires_at`? | char(64), char(64), timestamptz | The token and code are never stored in clear; a code lasts 10 minutes (config) |
+| `expires_at` | timestamptz | Default 14 days, at most 30 (config), never after the engagement end |
+| `created_by`, `revoked_at`?, `revoked_by`? | ref(Account), timestamptz, ref(Account) | — |
+| `openings` | child list | `opened_at`, `result` enum(shown, code_sent, refused), `candidate_submission_ids[]` |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | (`token_hash`) |
+| Relationships | Engagement, requisition |
+| Indexes | (`engagement_id`, `requisition_id`); (`expires_at`) |
+| Life cycle | Active until `expires_at`, revocation or the end of the engagement |
+| Privacy class | P3 |
+| Retention | 24 months after the engagement ends; how long a contact without an account may be kept is to be confirmed by counsel |
+| On erasure | `recipient_email` DEL-ERASE; openings DEL-ANON |
+| Audit | `recruitment.submission.create` for create and revoke; each opening in the access log |

@@ -70,7 +70,7 @@ Personas are in the [BRD](BRD.md), and their journeys in [user journeys](USER_JO
 
 | Audience | Needs from the product | Main domains |
 | --- | --- | --- |
-| School students aged 13 to 17 (from R3; disabled until legal, guardian-consent, staffed safeguarding, and independent-review gates pass) | Explore safely, without being recruited, profiled, or exposed to adult networking | CAR, LRN, CAM |
+| School students aged 13 to 17 (from R3, and in no country before CAM-F10 in R4; disabled until legal, guardian-consent, staffed safeguarding, and independent-review gates pass) | Explore safely, without being recruited, profiled, or exposed to adult networking | CAR, LRN, CAM |
 | College and university students | Practical proof, internships, placement | LRN, ASM, PRJ, CAM |
 | Fresh graduates and job seekers | Be seen on ability, know their status | PRO, SKL, JOB |
 | Working professionals | Stay current, move up, keep proof when leaving an employer | PRO, LRN, CAR, SOC |

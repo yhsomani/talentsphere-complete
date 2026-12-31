@@ -99,7 +99,7 @@ flowchart TD
 | Path | From campus home, CAM-S08, a notice → CAM-S05, CAM-S06, CAM-S07, CAM-S09, CAM-S10, CAM-S23 |
 | Sections | Header with status, dates, supervisor; "Next" card with one due item; tabs Plan (agreement, versions), Log (timeline, hours, goal progress, "Not reviewed" tag), People, Files, Result (evaluation state, record); side column "Report a problem" always visible to the intern |
 | Data · actions | CAM-E02, CAM-E03, CAM-E04, CAM-E11 · CAM-P05, CAM-P06, CAM-P07, CAM-P10, CAM-P12, CAM-P15, CAM-P16, CAM-P18 |
-| States | Empty log: "Write a few lines each week. It takes about five minutes and supports your record later." Waiting: "Example Ltd still has to confirm version 2". Ended early: last day, and "Ask the host to confirm your dates" |
+| States | Empty log: "Write a few lines each week. It takes about five minutes and supports your record later." Waiting: "Example Ltd still has to confirm version 2". Ended early: last day, and "Ask the host to confirm your dates". Self-arranged and unconfirmed: "If your host does not confirm by {date}, we record it from your logs as reported by you"; without a log, "Add a weekly log so that we can record it" |
 | Extras | Small: "Next" card first, problem report in the page menu. Analytics: `placement_action_done` with the action code |
 | Features | CAM-F02, CAM-F03, CAM-F09 |
 
@@ -252,7 +252,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | Purpose, access | Run the season · `campus.drive.read`; "New drive" with `campus.drive.manage` |
 | Path | From [rail] Placement → CAM-S12, CAM-S13, CAM-S14, CAM-S18, CAM-S19, CAM-S21, CAM-S08 |
 | Sections | Today's rounds; needs action (appeals due, slots not given, results missing, offers to confirm); drives by status; season selector; counts seeking, opted out, undecided, placed |
-| Data · actions | CAM-E06, CAM-E13 · CAM-P24, CAM-P25, CAM-P50 |
+| Data · actions | CAM-E06, CAM-E09, CAM-E13 · CAM-P24, CAM-P25, CAM-P50, CAM-P53 |
 | States | Empty: "Publish a placement policy, then create your first drive. Students see both." with "Write policy". The dialog "Record offers you know of" adds up to 200 rows and says "These count as placed only when the student confirms" |
 | Features | CAM-F05, CAM-F08 |
 
@@ -264,6 +264,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | CAM-S11.kind | Kind | Radio | Yes | Job | Job, internship | "Choose one" | — |
 | CAM-S11.fixed_pay | Fixed yearly pay | Money | No | — | > 0 | "Enter an amount or leave it empty" | — |
 | CAM-S11.accepted_on | Accepted on | Date | No | — | Not in the future | "Choose a date up to today" | — |
+| CAM-S11.invite_employer | Invite employer: organization and contact | Picker and group | To invite | — | Name and email | "Enter a name and an email" | R3; CAM-P53 with `invite` |
 
 ### CAM-S12 Drive set-up
 
@@ -307,7 +308,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | Route, layout | `/o/{org}/placement/drives/{driveId}` · LT-BOARD by round, with table view |
 | Purpose, access | Run rounds, slots and attendance · `campus.participation.manage`; exceptions `campus.eligibility.override` |
 | Path | From CAM-S11 → CAM-S12, CAM-S18 |
-| Sections | Round tabs; participants with slot and attendance; "Give slots" with a trial run; attendance by list or code scan; results (from REC, read only, or entry with the decider's name); "Admit by exception", "Remove"; export for an unregistered employer |
+| Sections | Round tabs; participants with slot and attendance; "Give slots" with a trial run; attendance by list or code scan; results (from REC, read only, or entry with the decider's name); "Admit by exception", "Remove"; no-shows with the student's explanation, "Excuse" or "Apply penalty"; export for an unregistered employer |
 | Data · actions | CAM-E07, CAM-E08 · CAM-P34, CAM-P35, CAM-P37, CAM-P38, CAM-P39, CAM-P40, CAM-P74 |
 | States | Missing results: "4 results are missing, so nothing is released yet". Empty: "Students appear here when they register" |
 | Extras | Small: attendance list with large switches; offline marks are kept and sent later with their time. Accessibility: moving a student has a menu. Analytics: `drive_round_released` |
@@ -319,6 +320,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | CAM-S13.result | Result | Radio per student | Institution drives | — | Passed, not passed | "Enter a result for each student" | — |
 | CAM-S13.decided_by_name | Who at the employer decided? | Text | With results | — | 2–120 | "Name the person who decided" | — |
 | CAM-S13.reason | Reason | Text area | Exception, removal | — | 30–500 | "Write at least 30 characters" | Student reads the reason for a removal |
+| CAM-S13.absence_decision | No-show decision | Radio | To decide | — | Excuse, apply penalty; reason 30–500 | "Choose and give a reason" | After the explanation or 48 hours |
 | CAM-S13.purpose | Purpose of the export | Text | Export | — | 10–300 | "Say what the list is for" | Step-up |
 | CAM-S13.recipient_name | Recipient | Text | Export | Contact | 2–120 | "Name the recipient" | — |
 
@@ -368,8 +370,8 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | Route, layout | `/campus/drives/{driveId}` · LT-DETAIL |
 | Purpose, access | Decide, register and follow one drive · `campus.drive.join` |
 | Path | From CAM-S15 → offer in REC, CAM-S17 |
-| Sections | Role, fixed and variable pay, bond, place; "Can I join?" with one line per rule and the recorded value; what the employer will receive; rounds timeline (CMP-41) with own slot (CMP-50), attendance, result; policy result before acceptance with the list of registrations that end; number of exceptions; contact |
-| Data · actions | CAM-E06, CAM-E07, CAM-E08 · CAM-P31, CAM-P32, CAM-P33, CAM-P36, CAM-P44, CAM-P47 |
+| Sections | Role, fixed and variable pay, bond, place; "Can I join?" with one line per rule and the recorded value; what the employer will receive; rounds timeline (CMP-41) with own slot (CMP-50), attendance, result; for an absence "Explain why you missed it" until the shown time, then the decision and reason with "Appeal"; policy result before acceptance with the list of registrations that end; number of exceptions; contact; after withdrawal and before the deadline "Register again" with the consent unticked |
+| Data · actions | CAM-E06, CAM-E07, CAM-E08 · CAM-P31, CAM-P32, CAM-P33, CAM-P36, CAM-P44, CAM-P47, CAM-P77 |
 | States | Not eligible: rule, value, "Ask for a record check". Not selected: "Not selected after the technical round. Example Ltd decided on 2027-01-14". Unregistered employer: "This employer is not on TalentSphere. Your placement office passes on your data" |
 | Extras | Accessibility: rule lines read "met", "not met" or "not known". Analytics: `drive_registered` |
 | Features | CAM-F05, CAM-F06 |
@@ -379,6 +381,7 @@ The action "Add an internship I arranged myself" opens a dialog with the fields 
 | CAM-S16.resume_version_id | Résumé | Select | Yes | Last used | Own version | "Choose a résumé" | — |
 | CAM-S16.answers | Questions from the employer | As set in the post | As set | — | JOB rules | JOB messages | — |
 | CAM-S16.share_consent | Share the listed data with (employer) | Consent control (CMP-47) | Yes | Off | Must be on | "The employer needs these details to consider you" | Names each field |
+| CAM-S16.explanation | Why did you miss it? | Text area and files | No | — | 30–2,000; 5 files | "Write at least 30 characters" | Until 48 hours after the no-show |
 
 ### CAM-S17 Season and record
 
@@ -1009,7 +1012,7 @@ flowchart TD
 | Purpose, access | See what is known, tested and next · members; adviser reads only |
 | Path | From VEN-S01 → VEN-S03, VEN-S04, VEN-S09 |
 | Sections | Idea; assumptions, most risky and least certain first, with both ratings; test log; milestones from PRJ; people; "Shared with: nobody"; export; pause or close |
-| Data · actions | VEN-E01, VEN-E03 · VEN-P03, VEN-P04, VEN-P05, VEN-P08, VEN-P32 |
+| Data · actions | VEN-E01, VEN-E03 · VEN-P03, VEN-P04, VEN-P05, VEN-P08, VEN-P32 (VEN-P05 also reopens: "Reopen" for the owner at closing, until the shown date) |
 | States | No assumptions: "What must be true for this to work? Start with one claim." |
 | Extras | Small: assumptions first |
 | Features | VEN-F01 |

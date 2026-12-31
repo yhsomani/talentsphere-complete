@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | The template changes after issue: earlier credentials keep their version. The same event arrives twice: one credential. The issuer is restricted between event and signing: nothing is issued and the holder sees who must act |
 | Depends on | CRD-F01, ORG-F05 |
 | Integrations | INT-04, INT-08, INT-26, INT-32, INT-33; CRD-V01, ORG-V02 |
-| Screens / Data / API | CRD-S02, CRD-S04, CRD-S05, CRD-S06 / CRD-E01, CRD-E02, CRD-E09 / CRD-P10, CRD-P11, CRD-P12, CRD-P13, CRD-P14, CRD-P15, CRD-P22, CRD-P47 |
+| Screens / Data / API | CRD-S02, CRD-S04, CRD-S05, CRD-S06, CRD-S07 / CRD-E01, CRD-E02, CRD-E09 / CRD-P10, CRD-P11, CRD-P12, CRD-P13, CRD-P14, CRD-P15, CRD-P22, CRD-P47, CRD-P49, CRD-P50 |
 
 | ID | The system must |
 | --- | --- |

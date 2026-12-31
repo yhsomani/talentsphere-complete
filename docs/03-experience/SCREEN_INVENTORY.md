@@ -11,8 +11,8 @@
 | --- | --- |
 | Product domains | 22 |
 | Catalogued features | 214 |
-| Screen specifications | 405 |
-| Unique screen IDs | 405 |
+| Screen specifications | 409 |
+| Unique screen IDs | 409 |
 | Release distribution | R0 14; R1 49; R2 52; R3 50; R4 34; R5 15 |
 
 <!-- /generated:census -->
@@ -29,22 +29,22 @@ User journeys: 27 ([user journeys](../01-product/USER_JOURNEYS.md)). Business pr
 | --- | ---: | ---: | --- |
 | ASM | 13 | 23 | [ASM screens](../features/skills-assessment-credentials/SCREENS.md) |
 | CAM | 10 | 28 | [CAM screens](../features/campus-freelance-ventures/SCREENS.md) |
-| CAR | 9 | 12 | [CAR screens](../features/portfolio-career-mentorship/SCREENS.md) |
+| CAR | 9 | 13 | [CAR screens](../features/portfolio-career-mentorship/SCREENS.md) |
 | COM | 7 | 11 | [COM screens](../features/social-community-events/SCREENS.md) |
 | CRD | 7 | 14 | [CRD screens](../features/skills-assessment-credentials/SCREENS.md) |
 | EVT | 8 | 15 | [EVT screens](../features/social-community-events/SCREENS.md) |
 | FRL | 8 | 19 | [FRL screens](../features/campus-freelance-ventures/SCREENS.md) |
-| IDN | 10 | 24 | [IDN screens](../features/identity-profile/SCREENS.md) |
+| IDN | 10 | 25 | [IDN screens](../features/identity-profile/SCREENS.md) |
 | JOB | 12 | 17 | [JOB screens](../features/jobs-recruitment/SCREENS.md) |
 | LRN | 20 | 39 | [LRN screens](../features/learning/SCREENS.md) |
 | MNT | 7 | 17 | [MNT screens](../features/portfolio-career-mentorship/SCREENS.md) |
 | MSG | 5 | 7 | [MSG screens](../features/social-community-events/SCREENS.md) |
 | ORG | 11 | 23 | [ORG screens](../features/organizations-commerce/SCREENS.md) |
-| PAY | 10 | 19 | [PAY screens](../features/organizations-commerce/SCREENS.md) |
+| PAY | 10 | 20 | [PAY screens](../features/organizations-commerce/SCREENS.md) |
 | PLT | 14 | 29 | [PLT screens](../features/trust-platform/SCREENS.md) |
 | PRJ | 7 | 12 | [PRJ screens](../features/portfolio-career-mentorship/SCREENS.md) |
 | PRO | 10 | 16 | [PRO screens](../features/identity-profile/SCREENS.md) |
-| REC | 14 | 21 | [REC screens](../features/jobs-recruitment/SCREENS.md) |
+| REC | 14 | 22 | [REC screens](../features/jobs-recruitment/SCREENS.md) |
 | SKL | 7 | 9 | [SKL screens](../features/skills-assessment-credentials/SCREENS.md) |
 | SOC | 11 | 15 | [SOC screens](../features/social-community-events/SCREENS.md) |
 | TRS | 10 | 25 | [TRS screens](../features/trust-platform/SCREENS.md) |
@@ -64,7 +64,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | IDN-S02 | Confirm contact | IDN | R0 | IDN-F01 | Visitor with an open registration in this browser | /join/confirm | IDN-S01 / PRO-S01, the page the person came from, or IDN-S19 | [Spec](../features/identity-profile/SCREENS.md#idn-s02-confirm-contact) |
 | IDN-S03 | Sign in | IDN | R0 | IDN-F02 | Everyone | /sign-in?next= | [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2; none at R0, IDN-F02.R1); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page | [Spec](../features/identity-profile/SCREENS.md#idn-s03-sign-in) |
 | IDN-S04 | Second step | IDN | R0 | IDN-F02, IDN-F03 | Person who passed the first step, or a signed-in person | /sign-in/second-step; as a dialog it has no address | IDN-S03, any +SU action / [return] the wanted page from the next parameter of IDN-S03, or [stay] the same action continued on the calling screen; TRS-S21 after a staff sign-in | [Spec](../features/identity-profile/SCREENS.md#idn-s04-second-step) |
-| IDN-S05 | Recover account | IDN | R0 | IDN-F04 | Anyone | /recover, /recover/{recoveryId}, /recover/cancel | IDN-S03, a security notice / IDN-S06 after success | [Spec](../features/identity-profile/SCREENS.md#idn-s05-recover-account) |
+| IDN-S05 | Recover account | IDN | R0 | IDN-F04 | Anyone | /recover, /recover/{recoveryId}, /recover/cancel, /reset-password | IDN-S03, a security notice / IDN-S06 after success | [Spec](../features/identity-profile/SCREENS.md#idn-s05-recover-account) |
 | IDN-S06 | Security settings | IDN | R0 | IDN-F03 | Signed-in person; changes need step-up | /settings/security | [person menu], PLT-S01 security notice, [any] duty banner / IDN-S07, IDN-S08 | [Spec](../features/identity-profile/SCREENS.md#idn-s06-security-settings) |
 | IDN-S07 | Sessions and activity | IDN | R0 | IDN-F02, IDN-F03 | Signed-in person; one alert can be answered from a notice link without signing in | /settings/security/activity | IDN-S06, notice / IDN-S05 after "This wasn't me" | [Spec](../features/identity-profile/SCREENS.md#idn-s07-sessions-and-activity) |
 | IDN-S08 | Join two accounts | IDN | R0 | IDN-F03 | Signed-in adult or minor with step-up | /settings/security/join-accounts | IDN-S06 when a contact is in use, help / IDN-S06; after a join request, TRS-S20 shows its progress | [Spec](../features/identity-profile/SCREENS.md#idn-s08-join-two-accounts) |
@@ -84,6 +84,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | IDN-S22 | User sync | IDN | R4 | IDN-F10 | identity.sso.manage | /o/{orgHandle}/settings/connections/sign-in/sync | IDN-S21, PLT-S01 / ORG-S05 | [Spec](../features/identity-profile/SCREENS.md#idn-s22-user-sync) |
 | IDN-S23 | Organization sign-in | IDN | R4 | IDN-F10 | Person sent back by an identity system | /sign-in/organization | IDN-S03 / [external] the organization's identity provider (INT-48), then ORG-S02; IDN-S06 | [Spec](../features/identity-profile/SCREENS.md#idn-s23-organization-sign-in) |
 | IDN-S24 | Account status | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | /account-status | IDN-S03 / IDN-S05, IDN-S15, TRS-S03 for an appeal | [Spec](../features/identity-profile/SCREENS.md#idn-s24-account-status) |
+| IDN-S25 | New terms | IDN | R0 | IDN-F07 | Signed-in person whose accepted version is older than a material version | /terms/review | [system] next visit or a blocked write / the page the person came from, IDN-S15, IDN-S16, IDN-S18 | [Spec](../features/identity-profile/SCREENS.md#idn-s25-new-terms) |
 | PRO-S01 | Welcome | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | /welcome | IDN-S02, PLT-S03 reminder / [return] the task that brought the person; otherwise the page of the first intent chosen: JOB-S01, LRN-S01, CAR-S01, PRO-S02 or ORG-S01; PRO-S03, PRO-S04 and SKL-S01 inside the steps | [Spec](../features/identity-profile/SCREENS.md#pro-s01-welcome) |
 | PRO-S02 | My profile | PRO | R1 | PRO-F02 | Owner | /profile | [rail] Me, Profile; PLT-S03 / PRO-S03, PRO-S04, PRO-S08, PRO-S11, PRO-S13, PRO-S15, PRO-S16, MNT-S01, ORG-S15, PRJ-S01, SKL-S01 | [Spec](../features/identity-profile/SCREENS.md#pro-s02-my-profile) |
 | PRO-S03 | Entry form | PRO | R1 | PRO-F02 | Owner | /profile/{section}/new, /profile/{section}/{entryId} | PRO-S02, PRO-S01, a suggestion / PRO-S02 | [Spec](../features/identity-profile/SCREENS.md#pro-s03-entry-form) |
@@ -138,7 +139,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | CRD-S04 | Templates | CRD | R2 | CRD-F02 | credentials.template.read, credentials.template.manage | /o/{orgHandle}/credentials/templates, /{templateId} | [rail] Learning, Certificates / CRD-S05 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s04-templates) |
 | CRD-S05 | Issue | CRD | R2 | CRD-F02 | credentials.credential.issue with step-up | /o/{orgHandle}/credentials/issue | CRD-S04 / CRD-S06 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s05-issue) |
 | CRD-S06 | Issued register | CRD | R2 | CRD-F02, CRD-F06 | credentials.credential.read; change credentials.credential.revoke | /o/{orgHandle}/credentials, /{credentialId} | [rail] Learning, Certificates / CRD-S13 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s06-issued-register) |
-| CRD-S07 | Public check | CRD | R2 | CRD-F03 | Public, not indexed | /verify, /verify/{code} | [link] QR code or link, [footer] / CRD-S02 for the holder, ORG-S10 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s07-public-check) |
+| CRD-S07 | Public check | CRD | R2 | CRD-F03 | Public, not indexed | /verify, /verify/{code}, /verify/not-me/{token} | [link] QR code or link, [footer] / CRD-S02 for the holder, ORG-S10 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s07-public-check) |
 | CRD-S08 | Ask for verification | CRD | R1 | CRD-F04 | Signed-in person | /credentials/verify, /credentials/verify/{requestId} | Claim on the profile, CRD-S01 / CRD-S01, CRD-S12 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s08-ask-for-verification) |
 | CRD-S09 | Verification inbox | CRD | R1 | CRD-F04 | credentials.verification.respond | /o/{orgHandle}/verifications | PLT-S01, PLT-S03 / [next] next request, or the empty inbox when none waits | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s09-verification-inbox) |
 | CRD-S10 | Answer by link | CRD | R1 | CRD-F04 | Holder of a single-use link | /verify/answer/{token} | [email] single-use link / [stay] thank-you state; ORG-S01 for organization sign-up | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s10-answer-by-link) |
@@ -223,7 +224,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | EVT-S03 | Register | EVT | R3 | EVT-F02 | Signed in; ages 13 to 17 by EVT-B28 | /events/{eventId}/{slug}/register | EVT-S02, offer message / PAY-S02 checkout, EVT-S04, PLT-S20 | [Spec](../features/social-community-events/SCREENS.md#evt-s03-register) |
 | EVT-S04 | My events | EVT | R3 | EVT-F02, EVT-F03 | The registered person | /events?mine=1, /events/{eventId}/{slug}/ticket | EVT-S01, calendar / EVT-S08, EVT-S09, EVT-S12, EVT-S14 | [Spec](../features/social-community-events/SCREENS.md#evt-s04-my-events) |
 | EVT-S05 | Event editor | EVT | R3 | EVT-F01, EVT-F02, EVT-F05, EVT-F06, EVT-F08 | events.event.manage; publish events.event.publish | /o/{orgHandle}/events/new, /o/{orgHandle}/events/{eventId}/edit; personal host /communities/{communitySlug}/events/new | [rail] Presence, COM-S03 / EVT-S02, EVT-S06 | [Spec](../features/social-community-events/SCREENS.md#evt-s05-event-editor) |
-| EVT-S06 | Organizer desk | EVT | R3 | EVT-F01, EVT-F02, EVT-F03 | events.registration.read and event roles | /o/{orgHandle}/events, /o/{orgHandle}/events/{eventId} | [rail] Presence / EVT-S05, EVT-S07, EVT-S08, EVT-S11 | [Spec](../features/social-community-events/SCREENS.md#evt-s06-organizer-desk) |
+| EVT-S06 | Organizer desk | EVT | R3 | EVT-F01, EVT-F02, EVT-F03 | events.registration.read and event roles; sponsor staff with events.registration.export see only their consented contacts | /o/{orgHandle}/events, /o/{orgHandle}/events/{eventId} | [rail] Presence / EVT-S05, EVT-S07, EVT-S08, EVT-S11 | [Spec](../features/social-community-events/SCREENS.md#evt-s06-organizer-desk) |
 | EVT-S07 | Check-in | EVT | R3 | EVT-F03 | Accepted check_in staff | /o/{orgHandle}/events/{eventId}/check-in | EVT-S06 / [return] EVT-S06 | [Spec](../features/social-community-events/SCREENS.md#evt-s07-check-in) |
 | EVT-S08 | Live event room | EVT | R3 | EVT-F04 | Registered; hosts with events.session.host | /events/{eventId}/{slug}/live/{sessionId} | EVT-S04, calendar / resources and recording on EVT-S02 | [Spec](../features/social-community-events/SCREENS.md#evt-s08-live-event-room) |
 | EVT-S09 | Team and entry | EVT | R3 | EVT-F05 | Registered participants | /events/{eventId}/{slug}/team | EVT-S04 / team thread MSG-S02, EVT-S13, project | [Spec](../features/social-community-events/SCREENS.md#evt-s09-team-and-entry) |
@@ -266,11 +267,12 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | REC-S14 | Find people | REC | R2 | REC-F09 | recruitment.search.use, plan with search | /o/{orgHandle}/talent | Navigation, REC-S03 / REC-S15 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s14-find-people) |
 | REC-S15 | Pools and outreach | REC | R2 | REC-F10 | recruitment.pool.manage, recruitment.outreach.send | /o/{orgHandle}/talent/pools, /o/{orgHandle}/talent/pools/{poolId}, tab Messages | REC-S14 / messages, REC-S04 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s15-pools-and-outreach) |
 | REC-S16 | Employer contact | REC | R2 | REC-F09, REC-F10 | Signed-in adults, own data | /settings/employer-contact | PLT-S01, [person menu] settings / MSG-S01, JOB-S02, REC-S20 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s16-employer-contact) |
-| REC-S17 | Hiring settings | REC | R1, R4 | REC-F11, REC-F08 | recruitment.workflow.manage; messages with recruitment.template.manage | /o/{orgHandle}/settings/hiring (Process, Scorecards, Messages, Approval) | ORG-S07 / REC-S03 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s17-hiring-settings) |
+| REC-S17 | Hiring settings | REC | R1, R4 | REC-F11, REC-F08, JOB-F11 | recruitment.workflow.manage; messages with recruitment.template.manage; referrals with jobs.referral.manage | /o/{orgHandle}/settings/hiring (Process, Scorecards, Messages, Approval, Referrals) | ORG-S07 / REC-S03 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s17-hiring-settings) |
 | REC-S18 | Hiring reports | REC | R2 | REC-F12 | recruitment.analytics.read | /o/{orgHandle}/reports/hiring | [rail] Reports / REC-S13, JOB-S12 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s18-hiring-reports) |
 | REC-S19 | Clients and submissions | REC | R4 | REC-F13 | recruitment.client.manage, recruitment.submission.create; UJ-16 | /o/{orgHandle}/clients, /o/{orgHandle}/clients/{engagementId} | [rail] Hiring, Clients / REC-S03, JOB-S13 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s19-clients-and-submissions) |
 | REC-S20 | Confirm submission | REC | R1, R4 | REC-F13, REC-F02 | The named person, 18 or over | /submissions/{submissionId} | Notification, email invitation, REC-S16 / JOB-S04 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s20-confirm-submission) |
 | REC-S21 | Hire handover | REC | R4 | REC-F14 | recruitment.handover.send | /o/{orgHandle}/candidates/{candidateId}/handover | REC-S11 / [stay] sent state on this screen; [external] the receiving HR system through INT-51; REC-S04 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s21-hire-handover) |
+| REC-S22 | Client reviewer page | REC | R4 | REC-F13 | The holder of the link who can read the code sent to the named address | /review/{token} | Invitation email / none | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s22-client-reviewer-page) |
 | CAM-S01 | Internships | CAM | R2 | CAM-F01 | public; save needs sign-in | /internships | From JOB-S01 with the internship filter, PLT-S04, CAM-S15 → CAM-S02 | [Spec](../features/campus-freelance-ventures/SCREENS.md#cam-s01-internships) |
 | CAM-S02 | Internship page | CAM | R2, R3 | CAM-F01, CAM-F03 | public | /jobs/{jobId}/{slug} with a terms block | From CAM-S01, [link] a shared or direct link → JOB-S04 to apply; [return] CAM-S01 | [Spec](../features/campus-freelance-ventures/SCREENS.md#cam-s02-internship-page) |
 | CAM-S03 | Internship terms | CAM | R2 | CAM-F01 | campus.internship.manage; staff decision block for campus.internship.review on the staff host at /cases/internships/{termsId} | Step "Internship terms" in /o/{org}/jobs/{jobId} | From JOB-S13 job editing → the preview step of JOB-S13; unpaid → [stay] waiting state until the staff decision on the staff block of this screen, then JOB-S14 | [Spec](../features/campus-freelance-ventures/SCREENS.md#cam-s03-internship-terms) |
@@ -348,10 +350,11 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | CAR-S06 | Path step | CAR | R3 | CAR-F04 | As CAR-S05 | /career/paths/{pathId} | CAR-S05 / CAR-S02, role page | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s06-path-step) |
 | CAR-S07 | Readiness | CAR | R2 | CAR-F05 | Owner | /career/readiness with goal in the address | CAR-S01, CAR-S03 / one action for each dimension, through CAR-S04 or the linked LRN-S03, ASM-S08, PRJ-S02, MNT-S05 or JOB-S02 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s07-readiness) |
 | CAR-S08 | Interview preparation | CAR | R3 | CAR-F06 | Owner, 18 or older | /interviews/prepare, /interviews/prepare/{prepId} | Interview page, application, CAR-S04 / practice, mock interview, CAR-S09 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s08-interview-preparation) |
-| CAR-S09 | Interview experiences | CAR | R3 | CAR-F06 | Signed in, 18 or older | /interviews/experiences, /interviews/experiences/new | CAR-S08, JOB-S06 for a closed application / [stay] read and own entries on this screen; [return] CAR-S08 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s09-interview-experiences) |
+| CAR-S09 | Interview experiences | CAR | R3 | CAR-F06 | Signed in, 18 or older | /interviews/experiences; /interviews/experiences/new redirects to JOB-S09 | CAR-S08, JOB-S06 for a closed application / JOB-S09 to share; [return] CAR-S08 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s09-interview-experiences) |
 | CAR-S10 | Offer comparison | CAR | R3 | CAR-F07 | Owner, 18 or older | /offers/compare, /offers/compare/{comparisonId} | REC-S12, JOB-S05 / REC-S12 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s10-offer-comparison) |
 | CAR-S11 | Career assistant | CAR | R3 | CAR-F08 | 18 or older with consent | /career/assistant, /career/assistant/{conversationId} | "Explain this" on CAR-S03 and CAR-S04, CAR-S01 / CAR-S04, résumé drafts | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s11-career-assistant) |
 | CAR-S12 | Outcome check-in | CAR | R3 | CAR-F09 | Owner, 18 or older; turning off works from the message without sign-in | /career/check-ins/{checkInId} | [email], PLT-S01 / CAR-S01, PRO-S02 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s12-outcome-check-in) |
+| CAR-S13 | Editorial paths | CAR | R3 | CAR-F04 | STF:career.path.manage; the author cannot approve | Staff host /career-paths | Staff navigation / CAR-S06 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#car-s13-editorial-paths) |
 | MNT-S01 | Mentor application | MNT | R3 | MNT-F01 | Adult with a public profile | /mentor/apply; after approval /mentor/profile | [header] create menu, PRO-S02 / MNT-S02, CRD-S11 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#mnt-s01-mentor-application) |
 | MNT-S02 | Offerings and availability | MNT | R3 | MNT-F01, MNT-F03 | mentorship.offering.manage | /mentor/offerings, /mentor/availability | MNT-S01, MNT-S10 / seller account, MNT-S16 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#mnt-s02-offerings-and-availability) |
 | MNT-S03 | Find a mentor | MNT | R3 | MNT-F02 | Signed-in people of 18 or older | /mentors | Network, CAR-S03, CAR-S04 / MNT-S04, MNT-S15 | [Spec](../features/portfolio-career-mentorship/SCREENS.md#mnt-s03-find-a-mentor) |
@@ -411,6 +414,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | PAY-S17 | Sellers and payouts | PAY | R2 | PAY-F06 | payments.payout.read, payments.payout.hold, payments.payout.release, payments.seller_account.review, payments.commission.manage; write off payments.ledger.adjust | staff /finance/payouts, /finance/payouts?tab=sellers, /finance/payouts?tab=commission | TRS-S21 in its finance view / [stay] the seller record tab of this screen; PAY-S11 shows the seller their payouts | [Spec](../features/organizations-commerce/SCREENS.md#pay-s17-sellers-and-payouts) |
 | PAY-S18 | Books and month end | PAY | R2 | PAY-F10 | payments.ledger.read; actions by payments.reconciliation.run, payments.ledger.adjust, payments.period.close, payments.ledger.export | staff /finance/reconciliation, /finance/ledger, /finance/periods/{periodId} | TRS-S21 in its finance view, PAY-S16, PAY-S19 / [stay] the chain view of one payment on this screen | [Spec](../features/organizations-commerce/SCREENS.md#pay-s18-books-and-month-end) |
 | PAY-S19 | Tax and documents | PAY | R2, R4 | PAY-F05, PAY-F09 | payments.tax_rule.manage; registers payments.ledger.export; credit payments.credit.decide | staff /finance/documents, /finance/documents?tab=rules, /finance/documents?tab=credit | TRS-S21 in its finance view / PAY-S18 | [Spec](../features/organizations-commerce/SCREENS.md#pay-s19-tax-and-documents) |
+| PAY-S20 | Unmatched transfers | PAY | R2 | PAY-F09 | payments.reconciliation.run; decisions payments.ledger.adjust with a second person | staff /finance/transfers | TRS-S21 in its finance view, PAY-S18 / PAY-S18 chain view | [Spec](../features/organizations-commerce/SCREENS.md#pay-s20-unmatched-transfers) |
 | TRS-S01 | Report dialog | TRS | R1 | TRS-F01 | Everyone; public form without account | Dialog over any page; public form at /help/report | [any] Report in any item menu, PLT-S24 for the public form / TRS-S02 | [Spec](../features/trust-platform/SCREENS.md#trs-s01-report-dialog) |
 | TRS-S02 | Safety centre | TRS | R1 | TRS-F01, TRS-F03, TRS-F05 | Signed-in person; stays open for a suspended account | /settings/safety | [person menu], PLT-S01 notices, CAM-S07, MSG-S07, TRS-S01 / TRS-S03, TRS-S13, SOC-S02 | [Spec](../features/trust-platform/SCREENS.md#trs-s02-safety-centre) |
 | TRS-S03 | Decision and appeal | TRS | R1 | TRS-F02, TRS-F03 | Affected person; organization member with trust.appeal.create | /settings/safety/decisions/{actionId}; organization /o/{orgHandle}/settings/decisions/{actionId}; signed link for a banned person | Notice, TRS-S02 / TRS-S09 | [Spec](../features/trust-platform/SCREENS.md#trs-s03-decision-and-appeal) |
@@ -432,7 +436,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | TRS-S19 | Organization (staff) | TRS | R1 | TRS-F08 | organizations.organization.read; actions by their permission | staff /organizations, /organizations/{orgId} | TRS-S05, TRS-S08 / TRS-S14, ORG verification | [Spec](../features/trust-platform/SCREENS.md#trs-s19-organization-staff) |
 | TRS-S20 | Merge accounts | TRS | R1 | TRS-F08 | Person with both accounts and step-up; staff identity.account.merge | staff /accounts/merges/{mergeId}; person /settings/account/merge/{mergeId} | TRS-S12, TRS-S10 / TRS-S14 | [Spec](../features/trust-platform/SCREENS.md#trs-s20-merge-accounts) |
 | TRS-S21 | Staff home and dashboard | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | staff / | [staff sign-in] IDN-S03 on the staff host with IDN-S04 / [staff rail] by role: TRS-S04, TRS-S06, TRS-S11, TRS-S12, TRS-S14, TRS-S15, TRS-S16, TRS-S22, TRS-S25, LRN-S24, ORG-S09, CRD-S14, MNT-S17, SKL-S08, PAY-S14, PAY-S15, PAY-S16, PAY-S17, PAY-S18, PAY-S19, PLT-S14, PLT-S27, PLT-S28, PLT-S29 | [Spec](../features/trust-platform/SCREENS.md#trs-s21-staff-home-and-dashboard) |
-| TRS-S22 | Privacy desk | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage | staff /privacy, /privacy/holds | TRS-S21 / TRS-S14, TRS-S23 | [Spec](../features/trust-platform/SCREENS.md#trs-s22-privacy-desk) |
+| TRS-S22 | Privacy desk | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage; trust.incident.manage for breach records | staff /privacy, /privacy/holds | TRS-S21 / TRS-S14, TRS-S23 | [Spec](../features/trust-platform/SCREENS.md#trs-s22-privacy-desk) |
 | TRS-S23 | Grievances and demands | TRS | R1 | TRS-F10 | trust.grievance.handle | staff /privacy/grievances, /privacy/grievances/{grievanceId} | TRS-S22 / TRS-S05, TRS-S14 | [Spec](../features/trust-platform/SCREENS.md#trs-s23-grievances-and-demands) |
 | TRS-S24 | Grievance form and transparency page | TRS | R1 | TRS-F10 | Public | /policies/grievance, /transparency | [footer] / [stay] complaint reference and transparency report on this screen; TRS-S18 for policy text | [Spec](../features/trust-platform/SCREENS.md#trs-s24-grievance-form-and-transparency-page) |
 | TRS-S25 | Staff access | TRS | R0 | TRS-F06 | identity.staff_role.manage; read trust.audit.read | staff /access | TRS-S21 / TRS-S14 | [Spec](../features/trust-platform/SCREENS.md#trs-s25-staff-access) |
@@ -482,7 +486,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | IDN-F04 | Account recovery | R0 | IDN-S05 |
 | IDN-F05 | Capabilities and context switching | R0 | IDN-S09 |
 | IDN-F06 | Permission and delegation service | R0 | IDN-S10, IDN-S11, IDN-S12, IDN-S13 |
-| IDN-F07 | Consent and preference centre | R0 | IDN-S14 |
+| IDN-F07 | Consent and preference centre | R0 | IDN-S14, IDN-S25 |
 | IDN-F08 | Data export, correction and account deletion | R0 | IDN-S15, IDN-S16, IDN-S24 |
 | IDN-F09 | Guardian-linked accounts | R3 | IDN-S17, IDN-S18, IDN-S19, IDN-S20 |
 | IDN-F10 | Enterprise sign-in and provisioning | R4 | IDN-S21, IDN-S22, IDN-S23 |
@@ -584,7 +588,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | JOB-F08 | Employer reviews | R4 | JOB-S08, JOB-S09 |
 | JOB-F09 | Pay insight | R4 | JOB-S10 |
 | JOB-F10 | Job promotion | R2 | JOB-S01, JOB-S15 |
-| JOB-F11 | Referrals | R4 | JOB-S02, JOB-S11 |
+| JOB-F11 | Referrals | R4 | JOB-S02, JOB-S11, REC-S17 |
 | JOB-F12 | External job distribution and import | R4 | JOB-S14, JOB-S16 |
 | REC-F01 | Requisitions and approval | R4 | REC-S02 |
 | REC-F02 | Hiring pipeline | R1 | REC-S01, REC-S03, REC-S04, REC-S20 |
@@ -598,7 +602,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | REC-F10 | Talent pools and outreach | R2 | REC-S15, REC-S16 |
 | REC-F11 | Workflow configuration | R4 | REC-S17 |
 | REC-F12 | Recruitment analytics | R2 | JOB-S06, REC-S18 |
-| REC-F13 | Agency recruiting | R4 | REC-S19, REC-S20 |
+| REC-F13 | Agency recruiting | R4 | REC-S19, REC-S20, REC-S22 |
 | REC-F14 | Hire handover | R4 | REC-S21 |
 | CAM-F01 | Internship marketplace | R2 | CAM-S01, CAM-S02, CAM-S03 |
 | CAM-F02 | Internship agreement and tracking | R3 | CAM-S04, CAM-S05, CAM-S06, CAM-S07, CAM-S08, CAM-S15 |
@@ -632,7 +636,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | CAR-F01 | Career goals | R1 | CAR-S01, CAR-S02 |
 | CAR-F02 | Skill gap view | R2 | CAR-S03 |
 | CAR-F03 | Career plan | R2 | CAR-S04 |
-| CAR-F04 | Career path explorer | R3 | CAR-S05, CAR-S06 |
+| CAR-F04 | Career path explorer | R3 | CAR-S05, CAR-S06, CAR-S13 |
 | CAR-F05 | Readiness view | R2 | CAR-S07 |
 | CAR-F06 | Interview preparation | R3 | CAR-S08, CAR-S09 |
 | CAR-F07 | Offer comparison | R3 | CAR-S10 |
@@ -664,7 +668,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | PAY-F06 | Seller accounts, commissions and payouts | R2 | PAY-S10, PAY-S11, PAY-S17 |
 | PAY-F07 | Held funds and milestone release | R5 | PAY-S13, PAY-S16 |
 | PAY-F08 | Refunds, disputes and chargebacks | R2 | PAY-S04, PAY-S05, PAY-S16 |
-| PAY-F09 | Invoices and tax documents | R2 | PAY-S04, PAY-S08, PAY-S09, PAY-S19 |
+| PAY-F09 | Invoices and tax documents | R2 | PAY-S04, PAY-S08, PAY-S09, PAY-S19, PAY-S20 |
 | PAY-F10 | Ledger, reconciliation and reporting | R2 | PAY-S18 |
 | TRS-F01 | Reporting and blocking | R1 | TRS-S01, TRS-S02 |
 | TRS-F02 | Moderation cases | R1 | TRS-S03, TRS-S04, TRS-S05, TRS-S07 |

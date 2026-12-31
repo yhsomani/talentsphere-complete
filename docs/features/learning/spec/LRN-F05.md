@@ -23,7 +23,7 @@ Peer review makes graded work possible at low prices, and fails when peers disap
 | Edge cases | Few peers: fallback times apply. Author withdraws while under review: reviews already given still count for the reviewers. Reviewer recognizes the author: "I know whose work this is" returns it without penalty. Empty or copied reviews are discarded and replaced. Reviewer restricted: open reviews go to others |
 | Depends on | LRN-F03; ASM-F07 (rubric component); PLT-F06 |
 | Integrations | INT-05; PLT-V01 for file scans; similarity service behind an LRN adapter; TRS-F03 for appeals |
-| Screens / Data / API | LRN-S08, LRN-S09, LRN-S21, LRN-S28 / LRN-E07, LRN-E08, LRN-E09 / LRN-P15, LRN-P16, LRN-P17, LRN-P18, LRN-P19, LRN-P20, LRN-P21, LRN-P22, LRN-P23, LRN-P24, LRN-P59 |
+| Screens / Data / API | LRN-S08, LRN-S09, LRN-S21, LRN-S28 / LRN-E07, LRN-E08, LRN-E09 / LRN-P15, LRN-P16, LRN-P17, LRN-P18, LRN-P19, LRN-P20, LRN-P21, LRN-P22, LRN-P23, LRN-P24, LRN-P59, LRN-P108 |
 
 | ID | The system must |
 | --- | --- |

@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Clocks change between booking and session: the instant stays; the shown local time follows the zone. Payment and expiry cross: MNT-B08. A quote is read at 24 hours and 30 seconds before the start and used later: the rule at the moment of cancelling applies, and a changed amount needs a new confirmation. One side blocks the other: the booking is offered for cancelling with a full refund. Mentor account restricted: all future bookings are cancelled with full refund. |
 | Depends on | MNT-F01, PAY-F02, PLT-F11. |
 | Integrations (INT and event IDs) | INT-29, INT-40, INT-50; MNT-V01, MNT-V03; consumes PAY-V01, PAY-V02, SOC-V03, IDN-V02. |
-| Screens / Data / API | MNT-S02, MNT-S05, MNT-S06, MNT-S07 / MNT-E03 / MNT-P12, MNT-P13, MNT-P14, MNT-P15, MNT-P16, MNT-P17, MNT-P18, MNT-P19, MNT-P20, MNT-P21 |
+| Screens / Data / API | MNT-S02, MNT-S05, MNT-S06, MNT-S07 / MNT-E03, MNT-E10 / MNT-P12, MNT-P13, MNT-P14, MNT-P15, MNT-P16, MNT-P17, MNT-P18, MNT-P19, MNT-P20, MNT-P21, MNT-P56, MNT-P57, MNT-P58 |
 
 | ID | The system must |
 | --- | --- |
@@ -36,6 +36,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | MNT-F03.R9 | Apply the limit of MNT-B15 and tell the mentee the reason and the end date |
 | MNT-F03.R10 | Let a mentee share chosen items, such as a résumé or a mock result, with the mentor of one booking, revocable and ending 7 days (config) after the session (GAP-506) |
 | MNT-F03.R11 | When a mentor cancels, offer the next free times and up to 3 other mentors with the same topic (GAP-513) |
+| MNT-F03.R12 | For R10: only an adult mentee shares, only their own résumé, mock result or project, only the mentor of that booking reads, and no supervisor or other person does. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -51,3 +52,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | MNT-F03.A10 | Given a mentee in Delhi and a mentor in Berlin, when either opens the booking, the reminder or the calendar entry, then both local times are shown | MNT-F03.T10 | E2E |
 | MNT-F03.A11 | Given a shared résumé, when the mentee revokes it, then the mentor's next read fails | MNT-F03.T11 | security |
 | MNT-F03.A12 | Given a mentor cancellation, when the mentee opens the notice, then free times and up to 3 mentors are shown | MNT-F03.T12 | E2E |
+| MNT-F03.A13 | Given a share, when another mentor, a supervisor or the same mentor after 7 days or after cancellation reads it, then the answer is 404; a mentee under 18 who tries to share gets 403. | MNT-F03.T13 | security |

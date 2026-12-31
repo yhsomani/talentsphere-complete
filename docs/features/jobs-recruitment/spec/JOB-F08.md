@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Small employer: with fewer than 10 confirmed members the author is warned that they may be recognized, and can delay publication by up to 90 days.<br>Employment later disputed: the review is suspended until CRD decides.<br>Author deletes the account: the review stays as "Former member" unless they withdraw it first |
 | Depends on | CRD-F04, TRS-F02, TRS-F03 |
 | Integrations | INT-35; consumes CRD-V03, REC-V02, TRS-V01, TRS-V02 |
-| Screens / Data / API | JOB-S08, JOB-S09 / JOB-E07 / JOB-P32, JOB-P33, JOB-P34, JOB-P35, JOB-P36 |
+| Screens / Data / API | JOB-S08, JOB-S09 / JOB-E07 / JOB-P32, JOB-P33, JOB-P34, JOB-P35, JOB-P36, JOB-P56 |
 
 | ID | The system must |
 | --- | --- |
@@ -39,3 +39,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | JOB-F08.A3 | Given 9 published reviews / When a visitor opens the page / Then reviews are readable and no average is shown | JOB-F08.T3 | unit |
 | JOB-F08.A4 | Given a removed review and a successful appeal / When the action is reversed / Then the review is visible again with its original date | JOB-F08.T4 | integration |
 | JOB-F08.A5 | Given a published review with a pending edit, when a visitor opens it, then the published version is shown | JOB-F08.T5 | integration |
+| JOB-F08.A6 | Given a refused reply, when the employer edits and sends it again, then it is moderated again and the review stays unchanged | JOB-F08.T6 | API |

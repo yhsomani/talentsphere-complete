@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Two people take the last seat at once; payment arrives late; capacity is lowered below the confirmed number (refused); an offer and a cancellation cross; the person is erased (seat freed, order kept by PAY) |
 | Depends on | EVT-F01, PAY-F02 |
 | Integrations | INT-30, INT-40, INT-50; produces EVT-V02; consumes PAY-V01, PAY-V02, IDN-V04 |
-| Screens / Data / API | EVT-S02, EVT-S03, EVT-S04, EVT-S05, EVT-S06 / EVT-E03, EVT-E04 / EVT-P10, EVT-P11, EVT-P12, EVT-P13, EVT-P14, EVT-P15, EVT-P16, EVT-P54, EVT-P60, EVT-P61 |
+| Screens / Data / API | EVT-S02, EVT-S03, EVT-S04, EVT-S05, EVT-S06 / EVT-E03, EVT-E04, EVT-E12 / EVT-P10, EVT-P11, EVT-P12, EVT-P13, EVT-P14, EVT-P15, EVT-P16, EVT-P54, EVT-P60, EVT-P61, EVT-P63, EVT-P64, EVT-P65 |
 
 | ID | The system must |
 | --- | --- |
@@ -35,6 +35,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | EVT-F02.R8 | Show an applicant for a ticket that needs approval the date by which the organizer must answer, and decline the request with the reason "no answer" after 7 days or 24 hours before the start, whichever is first (config), telling the person; take no request that needs approval later than that |
 | EVT-F02.R9 | When an organizer removes a paid registration, refund it in full, give the reason and offer a way to contest (GAP-494) |
 | EVT-F02.R10 | Let organizers send announcements by registration state, at most 3 a day (config), without marketing content and with a report link (GAP-498) |
+| EVT-F02.R11 | For R9: take one contest within 14 days (config), have a different person with `events.registration.manage` decide it with a reason within 7 days (config), and offer support (TRS-F05) when nobody else can or the time passes. |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -49,3 +50,5 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | EVT-F02.A9 | Given a request without an answer for 7 days, when the timer runs, then it is `declined` with the reason "no answer" and the person is told | EVT-F02.T9 | integration |
 | EVT-F02.A10 | Given a paid registration, when the organizer removes it, then the person is refunded and can contest | EVT-F02.T10 | integration |
 | EVT-F02.A11 | Given a registered and a waiting person, when the organizer announces to registered people, then only registered people get it | EVT-F02.T11 | integration |
+| EVT-F02.A12 | Given a contested removal, when the person who removed decides it, then the answer is 403 | EVT-F02.T12 | security |
+| EVT-F02.A13 | Given 3 announcements today, when a fourth is sent, then the answer is 429 and nobody receives it | EVT-F02.T13 | API |

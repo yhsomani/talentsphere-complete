@@ -56,7 +56,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Layout | LT-DETAIL: header, main text, side column with fit and employer facts |
 | Sections and components | Summary with pay or "Pay not stated" on old posts; "Apply"; description; requirements; selection steps and reply time; benefits; "Ask for adjustments" contact; fit (CMP-38, PAT-18); employer facts and reply record; "Confirmed open on"; registration reference for work abroad; report and share |
 | Data | JOB-E01, JOB-E02, ORG page data |
-| Actions | Read JOB-P13; fit JOB-P14; save JOB-P15; apply JOB-P22; "Set as my goal" (CAR-F01); ask for a referral JOB-P43; report (CMP-48) |
+| Actions | Read JOB-P13; fit JOB-P14; save JOB-P15; apply JOB-P22; "Set as my goal" (CAR-F01); ask for a referral JOB-P43 (shown only when the employer allows referrals); report (CMP-48) |
 | Loading, empty, error, success | No profile data: "Add your skills to see what you already meet." Closed: "This job closed on 9 February 2027. Here are open jobs like it." Fit error: "We could not compare your profile now. You can still apply." |
 | Small screen | "Apply" fixed at the bottom; fit is a section after the summary |
 | Accessibility extras | Fit values as text with a symbol; each reason linked to its requirement |
@@ -144,11 +144,11 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Persona and access | The candidate |
 | Reached from / leads to | JOB-S05, notifications / REC-S08, REC-S12, ASM-S08 for a test, MSG-S02 for messages, CAR-S09, PLT-S20, PRJ-S03 |
 | Layout | LT-DETAIL: status and next step, then tabs What you sent, Messages, Job |
-| Sections and components | Status timeline (CMP-41, PAT-22) with the wording table of the features part; reply date; thread (CMP-53); snapshot; feedback; "Ask for adjustments"; voluntary equality questions; dialogs "Withdraw", "Ask to delete", "Ask for a review of the decision"; "Withdraw the adjustment request"; "Download a copy" of what was sent |
+| Sections and components | Status timeline (CMP-41, PAT-22) with the wording table of the features part; reply date; thread (CMP-53); snapshot; feedback; "Ask for adjustments"; voluntary equality questions; dialogs "Withdraw", "Ask to delete", "Ask for a review of the decision"; "Withdraw the adjustment request"; "Download a copy" of what was sent; "Replace file", shown only while the employer has not opened the application and no replacement was made |
 | Data | JOB-E05, JOB-E06, REC data through JOB |
-| Actions | JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application) |
+| Actions | JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request REC-P73, answered by REC-P30, JOB-P29 (own copy of a finished application), JOB-P55 |
 | Validation | Reminder only 3 days after the reply date |
-| Loading, empty, error, success | Late: "The employer planned to answer by 26 January. That date has passed." Withdrawn: "You withdrew. The employer can no longer open your résumé." Organization restricted: "This employer is under review. Do not pay or send documents." Ended by the platform: "This application closed without a decision." |
+| Loading, empty, error, success | Late: "The employer planned to answer by 26 January. That date has passed." Withdrawn: "You withdrew. The employer can no longer open your résumé." Organization restricted: "This employer is under review. Do not pay or send documents." Too late to replace: "The employer has opened your application, so the file cannot be changed." Review asked: "You asked for a review on 14 January. Another person will answer." Test invitation ended: "Your test invitation ended on 14 January." with the new date if extended, or the reason if cancelled. Ended by the platform: "This application closed without a decision." |
 | Accessibility extras | Timeline is a list with dates; status changes announced |
 | Analytics events | `application_withdrawn`, `application_reminder_sent`, `adjustment_requested` |
 | Features | JOB-F06, REC-F05, REC-F12 |
@@ -162,6 +162,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | JOB-S06.request_text | More detail (optional) | Text area | No | Empty | 2,000 | "Shorten the text to 2,000 characters" | "You do not need to name a condition" |
 | JOB-S06.equality_answers | Equality questions (optional) | Radio groups | No | None | Each has "Prefer not to say" | — | "The employer never sees your answers." REC-E16 |
 | JOB-S06.review_text | Why should this be looked at again? | Text area | Yes | Empty | 20 to 2,000 | "Tell us in at least 20 characters" | `review_request` of REC-E08 |
+| JOB-S06.replacement_file | New résumé file | Picker or file | Replace | None | PDF or DOCX, 10 MB; once | "Choose a PDF or DOCX of up to 10 MB" | "You can replace the file once" |
 
 ### JOB-S07 Suggested jobs
 
@@ -190,8 +191,8 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Layout | LT-LIST |
 | Sections and components | Topic averages with counts; reviews newest first with "Confirmed employee" or "Confirmed candidate"; reply; report (CMP-48); how reviews work |
 | Data | JOB-E07 |
-| Actions | JOB-P32, JOB-P36 |
-| Loading, empty, error, success | Empty: "No reviews yet. People who worked or interviewed here can write one." Under the floor: "Averages appear from 10 reviews." |
+| Actions | JOB-P32, JOB-P36, JOB-P56 |
+| Loading, empty, error, success | Empty: "No reviews yet. People who worked or interviewed here can write one." Under the floor: "Averages appear from 10 reviews." Employer, refused reply: "Your reply was not published." with the rule and "Edit and send again". |
 | Analytics events | `review_opened`, `review_reported` |
 | Features | JOB-F08 |
 
@@ -211,7 +212,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Sections and components | "Yours", with Correct and Withdraw |
 | Data | JOB-E07 |
 | Actions | JOB-P33, JOB-P34, JOB-P35 |
-| Loading, empty, error, success | Not eligible: "To review this employer, verify that you worked there or interviewed through TalentSphere." Sent: "We check your review within 3 working days. It is published without your name." |
+| Loading, empty, error, success | Not eligible: "To review this employer, verify that you worked there or interviewed through TalentSphere." Sent: "We check your review within 3 working days. It is published without your name." Editing a published review: "Your published review stays visible until the change is approved." |
 | Accessibility extras | Ratings are radio groups with words |
 | Analytics events | `review_submitted` |
 | Features | JOB-F08 |
@@ -264,7 +265,7 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Sections and components | Person cards (CMP-56); statement preview; dialogs "Ask" and "Refer" |
 | Data | JOB-E09 |
 | Actions | JOB-P43, JOB-P44, JOB-P45, JOB-P49 |
-| Loading, empty, error, success | Asked: "Ask someone who knows your work at a company you want to join." Declined: "Not able to refer you." |
+| Loading, empty, error, success | Asked: "Ask someone who knows your work at a company you want to join." Declined: "Not able to refer you." Off: "This employer does not take referrals." |
 | Analytics events | `referral_requested`, `referral_given` |
 | Features | JOB-F11 |
 
@@ -393,8 +394,8 @@ The filter fields and their defaults are the table under JOB-F02. Each filter is
 | Sections and components | Packages, example with "Promoted" label, "What promotion does not change", refund rule, results table |
 | Data | JOB-E10 |
 | Actions | JOB-P40, JOB-P41, JOB-P42 |
-| Loading, empty, error, success | "Promotion starts when your payment is confirmed." |
-| Analytics events | `promotion_ordered`, `promotion_stopped` |
+| Loading, empty, error, success | "Promotion starts when your payment is confirmed." Scheduled: "Starts on 3 February. Cancel before then for a full refund." |
+| Analytics events | `promotion_ordered`, `promotion_stopped`, `promotion_cancelled` |
 | Features | JOB-F10 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
@@ -500,7 +501,7 @@ flowchart LR
 | Reached from / leads to | [rail] Hiring, Requisitions; PLT-S01 approval notice / JOB-S13 |
 | Layout | LT-LIST; one record in LT-FORM with the approval timeline (CMP-41) |
 | Data | REC-E01, REC-E02 |
-| Actions | REC-P01, REC-P02, REC-P03, REC-P04, REC-P05, REC-P06, REC-P07 |
+| Actions | REC-P01, REC-P02, REC-P03, REC-P04, REC-P05, REC-P06, REC-P07, REC-P69, REC-P36 |
 | Loading, empty, error, success | Empty: "Ask for a role here. After approval you can post it without retyping." Own request: "You asked for this role, so someone else must approve it." |
 | Analytics events | `requisition_submitted`, `requisition_decided` |
 | Features | REC-F01 |
@@ -522,6 +523,7 @@ flowchart LR
 | REC-S02.approver_ids | Approvers in order | Member picker | If approval is on | By policy | 1 to 5, not the requester | "Choose someone other than yourself" | — |
 | REC-S02.decision | Decision | Radio group | Approver | None | Approve, send back, refuse | "Choose a decision" | Approver only |
 | REC-S02.decision_reason | Reason | Text area | Unless approve | Empty | 10 to 1,000 | "Give a reason" | Approver only |
+| REC-S02.open_offers | Open offers | Radio group per offer: keep or withdraw | Hold or cancel | None | One choice for each | "Choose keep or withdraw for each offer" | Shown with the post and candidate counts (REC-P69); withdraw uses REC-P36 |
 
 ### REC-S03 Pipeline
 
@@ -562,10 +564,10 @@ flowchart LR
 | Persona and access | Hiring team; interviewers see the pack only |
 | Reached from / leads to | REC-S03, REC-S05, REC-S13 / REC-S06, REC-S07, REC-S10, REC-S11 |
 | Layout | LT-DETAIL: header with stage and reply date; tabs Application, Tests, Interviews, Messages, Notes, History |
-| Sections and components | Snapshot with sent date and post version; requirements with the evidence sent and "Not provided"; evidence badges (CMP-36) with "Revoked" mark; referral or agency statement; earlier applications; notes; history (CMP-41); "Previous" and "Next" in the current order |
+| Sections and components | Snapshot with sent date and post version; requirements with the evidence sent and "Not provided"; evidence badges (CMP-36) with "Revoked" mark; referral or agency statement; on the Tests tab "Extend once" and "Cancel invitation"; earlier applications; notes; history (CMP-41); "Previous" and "Next" in the current order |
 | Data | REC-E04, REC-E05, JOB-E06, REC-E06, REC-E08 |
-| Actions | REC-P09, REC-P10, REC-P12, REC-P13, REC-P14, REC-P16, REC-P18, REC-P39 |
-| Loading, empty, error, success | Withdrawn: "This person withdrew on 14 January. Their résumé and contact details are closed." Test under review: "Result under review." |
+| Actions | REC-P09, REC-P10, REC-P12, REC-P13, REC-P14, REC-P16, REC-P18, REC-P39, REC-P70 |
+| Loading, empty, error, success | Withdrawn: "This person withdrew on 14 January. Their résumé and contact details are closed." Test under review: "Result under review." Test expired: "This invitation ended without an attempt." |
 | Small screen | Tabs become a select; next step fixed at the bottom |
 | Accessibility extras | "What was sent" uses headings per section; keys J and K move between candidates and can be turned off |
 | Analytics events | `candidate_opened`, `note_added` |
@@ -577,6 +579,8 @@ flowchart LR
 | REC-S04.adjustment_status | Adjustment | Radio group | Adjustment contact | None | Arranged, partly, not possible | "Choose an answer" | Hidden from others |
 | REC-S04.arrangement | What is arranged | Text | If arranged or partly | Empty | 5 to 500 | "Describe the arrangement" | Interviewers see this |
 | REC-S04.answer_reason | Reason and alternative | Text area | If partly or not possible | Empty | 20 to 1,000 | "Give the reason and an alternative" | Candidate sees this |
+| REC-S04.test_due_at | New date for the test | Date and time | Extend | 7 days ahead | 2 to 30 days; one extension | "This invitation was already extended" | Candidate is told |
+| REC-S04.test_cancel_reason | Why cancel the invitation? | Text | Cancel | Empty | 10 to 500 | "Give a reason" | Candidate sees it |
 
 ### REC-S05 Screening checks
 
@@ -748,9 +752,9 @@ flowchart LR
 | Persona and access | `recruitment.offer.read` and `recruitment.candidate.read_pay`; prepare, approve, send and withdraw by permission |
 | Reached from / leads to | REC-S10, REC-S01 / REC-S12, REC-S21 |
 | Layout | LT-LIST; one offer in LT-FORM with candidate's view (PAT-28) |
-| Sections and components | Differences from the post and earlier versions (CMP-57); approval timeline; change request; step-up (PAT-16); dialog "Withdraw" (PAT-08) |
+| Sections and components | Differences from the post and earlier versions (CMP-57); approval timeline; change request; conditions with state, due date, "Mark not met", the candidate's response and the decision; "Did not start" with any dispute; step-up (PAT-16); dialog "Withdraw" (PAT-08) |
 | Data | REC-E09 |
-| Actions | REC-P31, REC-P32, REC-P33, REC-P34, REC-P35, REC-P36 |
+| Actions | REC-P31, REC-P32, REC-P33, REC-P34, REC-P35, REC-P36, REC-P71, REC-P72 |
 | Loading, empty, error, success | Empty: "Offers appear here after a decision." Own offer: "You prepared this offer, so someone else must approve it." |
 | Analytics events | `offer_submitted`, `offer_approved`, `offer_sent`, `offer_withdrawn` (never with pay) |
 | Features | REC-F07 |
@@ -776,6 +780,9 @@ flowchart LR
 | REC-S11.end_reason_code | Reason for withdrawing | Select | Withdraw | None | List | "Choose a reason" | — |
 | REC-S11.end_reason_text | Explanation to the candidate | Text area | Withdraw | Empty | 20 to 1,000 | "Explain this to the candidate" | — |
 | REC-S11.second_person_id | Second person | Member picker | After acceptance | None | May withdraw offers, not yourself | "Choose another person" | They confirm with step-up |
+| REC-S11.condition_outcome | Outcome of the condition | Radio group | After "not met" | None | Met, waived, offer ends; after the response or its time | "Wait for the response, then choose" | Step-up |
+| REC-S11.condition_reason | Reason for the outcome | Text area | With the outcome | Empty | 20 to 1,000 | "Give a reason" | Candidate sees it |
+| REC-S11.not_started_text | What happened? | Text area | Did not start, or dispute | Empty | 20 to 1,000 | "Describe what happened" | Candidate sees it |
 
 ### REC-S12 Offer to the candidate
 
@@ -786,7 +793,7 @@ flowchart LR
 | Persona and access | The candidate |
 | Reached from / leads to | Notification, JOB-S06 / JOB-S06, CAR-S10 offer comparison |
 | Layout | LT-DETAIL in plain sections: Pay, Work, Dates, Conditions, Letter |
-| Sections and components | "Answer by" with zone; what changed since the last version and since the post; "Accept", "Ask for a change", "Decline" with equal weight; confirmation with step-up (PAT-16); legal name, asked with acceptance |
+| Sections and components | "Answer by" with zone; what changed since the last version and since the post; "Accept", "Ask for a change", "Decline" with equal weight; confirmation with step-up (PAT-16); legal name, asked with acceptance; a condition marked "not met" with "Respond" and its last day; after the start date "I did not start" or "Dispute" |
 | Data | REC-E09 |
 | Actions | REC-P37, REC-P38 |
 | Loading, empty, error, success | Accepted: "You accepted on 25 January. A copy is in your files." Replaced: "The employer sent a new version. This one is no longer valid." Employer restricted: the application is paused; the candidate can withdraw or decline but cannot accept (CF-72, JOB-F06.R9) |
@@ -800,6 +807,8 @@ flowchart LR
 | REC-S12.accept_confirm | "I accept version 2 of this offer" | Checkbox | Accept | Not ticked | Must be ticked | "Confirm that you accept" | Then step-up |
 | REC-S12.pay_insight_consent | "Use this pay in group figures without my name" | Checkbox | No | Not ticked | — | — | Separate consent |
 | REC-S12.end_text | Reason (optional) | Text | No | Empty | 1,000 | "Shorten to 1,000 characters" | Decline or end after acceptance |
+| REC-S12.condition_response | Your response | Text area | Respond | Empty | 20 to 2,000; within 5 working days | "Write at least 20 characters" | A named person reads it before deciding |
+| REC-S12.not_started_text | What happened? | Text area | Did not start, or dispute | Empty | 20 to 1,000 | "Describe what happened" | Employer sees it |
 
 ### REC-S13 Replies due
 
@@ -899,19 +908,19 @@ flowchart LR
 
 | Aspect | Specification |
 | --- | --- |
-| Route | `/o/{orgHandle}/settings/hiring` (Process, Scorecards, Messages, Approval) |
+| Route | `/o/{orgHandle}/settings/hiring` (Process, Scorecards, Messages, Approval, Referrals) |
 | Purpose | Shape the process within the fairness rules |
-| Persona and access | `recruitment.workflow.manage`; messages with `recruitment.template.manage` |
+| Persona and access | `recruitment.workflow.manage`; messages with `recruitment.template.manage`; referrals with `jobs.referral.manage` |
 | Reached from / leads to | ORG-S07 / REC-S03 |
 | Layout | LT-SETTINGS |
-| Sections and components | Stage list with type and "Candidate sees"; automations; topics; templates with sample; versions; stage map for running jobs |
-| Data | REC-E03 |
-| Actions | REC-P40, REC-P41, REC-P52, REC-P53, REC-P54 |
+| Sections and components | "Allow referrals" switch; stage list with type and "Candidate sees"; automations; topics; templates with sample; versions; stage map for running jobs |
+| Data | REC-E03, JOB-E12 |
+| Actions | REC-P40, REC-P41, REC-P52, REC-P53, REC-P54, JOB-P54 |
 | Validation | REC-F11 validation; problems block publishing |
 | Loading, empty, error, success | Refused automation: "A rule cannot reject people. You can remind a recruiter instead." Published: "New jobs use version 3. 4 running jobs stay on version 2." |
 | Accessibility extras | Order changed with buttons as well as by drag |
 | Analytics events | `workflow_published` |
-| Features | REC-F11, REC-F08 |
+| Features | REC-F11, REC-F08, JOB-F11 |
 
 | ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -926,6 +935,7 @@ flowchart LR
 | REC-S17.template_body | Message | Text area | Yes | Default | 20 to 5,000; known fields | "The field {salary} does not exist" | — |
 | REC-S17.offer_approval | Offer approval | Radio group | Yes | When a second person can approve | List | — | "Never" needs an owner |
 | REC-S17.stage_map | Old stage to new stage | Mapping table | To apply | By type | Every used stage | "Choose a stage for Phone call" | — |
+| REC-S17.referrals_allowed | Allow referrals for our jobs | Switch | Yes | Off | — | — | Turning it off keeps referrals already given |
 
 ### REC-S18 Hiring reports
 
@@ -953,9 +963,9 @@ flowchart LR
 | Persona and access | `recruitment.client.manage`, `recruitment.submission.create`; UJ-16 |
 | Reached from / leads to | [rail] Hiring, Clients / REC-S03, JOB-S13 |
 | Layout | LT-LIST with detail |
-| Sections and components | Engagements; jobs in scope; submissions with state and "Counts until"; the candidate's view of a submission |
-| Data | REC-E13, REC-E14 |
-| Actions | REC-P58, REC-P59, REC-P60, REC-P61, REC-P62 |
+| Sections and components | Engagements; jobs in scope; submissions with state and "Counts until"; the candidate's view of a submission; for a client without an account, "Invite a reviewer", the list of links with expiry and openings, and "Revoke" |
+| Data | REC-E13, REC-E14, REC-E17 |
+| Actions | REC-P58, REC-P59, REC-P60, REC-P61, REC-P62, REC-P74, REC-P75 |
 | Loading, empty, error, success | Empty: "Add a client to work on its jobs." Refused: "Not available for submission." |
 | Analytics events | `engagement_proposed`, `submission_sent` |
 | Features | REC-F13 |
@@ -971,6 +981,8 @@ flowchart LR
 | REC-S19.ownership_days | Introduction counts for (days) | Number | Yes | 180 | 30 to 365 | "Enter 30 to 365" | Both agree |
 | REC-S19.account_id | Candidate | Person picker | Submission | None | Agreed to work with the agency | "This person has not agreed to work with you" | — |
 | REC-S19.note | Note | Text area | No | Empty | 1,000 | "Shorten to 1,000 characters" | The candidate reads it first |
+| REC-S19.reviewer_email | Client contact's email | Email | Reviewer link | Empty | Valid | "Enter a valid email" | Receives the link and each code |
+| REC-S19.link_expires_on | Link ends on | Date | Reviewer link | 14 days ahead | At most 30 days, not after the engagement | "Choose a day within 30 days" | — |
 
 ### REC-S20 Confirm submission
 
@@ -981,12 +993,33 @@ flowchart LR
 | Persona and access | The named person, 18 or over |
 | Reached from / leads to | Notification, email invitation, REC-S16 / JOB-S04 |
 | Layout | LT-FOCUS |
-| Sections and components | Who asks; the client's name; job and pay; the note about you; "You already applied to this employer on 3 January" when true; what happens for 180 days; "Continue to application" and "Decline" with equal weight |
+| Sections and components | Who asks; the client's name; job and pay; the note about you; "You already applied to this employer on 3 January" when true; what happens for 180 days; for a client without an account, "A contact at this client may read what you send through an expiring link, without your contact details"; "Continue to application" and "Decline" with equal weight |
 | Data | REC-E14, JOB-E02 |
 | Actions | REC-P63 |
 | Loading, empty, error, success | Declined: "Nothing was sent to the client." Expired: "This request ended on 20 January." |
 | Analytics events | `submission_answered` |
 | Features | REC-F13, REC-F02 |
+
+### REC-S22 Client reviewer page
+
+| Aspect | Specification |
+| --- | --- |
+| Route | `/review/{token}` |
+| Purpose | A client contact without an account reads the candidates who confirmed the client and job |
+| Persona and access | The holder of the link who can read the code sent to the named address |
+| Reached from / leads to | Invitation email / none |
+| Layout | LT-FOCUS |
+| Sections and components | Code entry; job, agency and end date of the link; candidates in confirmation order with the content of REC-P76; "Contact this person through the agency" |
+| Data | REC-E17, REC-E14, JOB-E06 |
+| Actions | REC-P76 |
+| Loading, empty, error, success | Code: "We sent a code to your email." Empty: "Nobody has confirmed yet." Ended: "This link is no longer valid." |
+| Accessibility extras | Each candidate has its own heading; no time limit on reading |
+| Analytics events | `review_link_opened` (no person data) |
+| Features | REC-F13 |
+
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| REC-S22.code | Code from your email | Text | Yes | Empty | 6 digits; 10 minutes | "The code is wrong or has ended" | Paste allowed |
 
 ### REC-S21 Hire handover
 

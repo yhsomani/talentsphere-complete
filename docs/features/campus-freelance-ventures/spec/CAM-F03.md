@@ -10,7 +10,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Preconditions | The placement is `completing` |
 | Trigger | The end date passes, or the host marks the internship finished |
 | Main flow | 1. Both sides get an evaluation form.<br>2. The supervisor confirms dates, hours and goals, marks skills seen, and writes feedback.<br>3. The intern evaluates learning, mentoring, workload, stipend on time and whether they would recommend it.<br>4. When both are in, or after 14 days, both are revealed.<br>5. When the facts are confirmed the placement is `completed` and CAM-V02 is published; CRD issues the record and SKL receives evidence.<br>6. The intern may add the draft experience entry to the profile |
-| Alternative flows | **Supervisor has left:** another host member with `campus.placement.evaluate` takes over.<br>**Host silent for 14 days:** the institution confirms from the logs; the record names the institution as confirming party.<br>**No host answer and no institution:** the record is E1 "Reported by the intern, supported by logs".<br>**Error of fact:** the intern asks for a correction through CRD-F06.<br>**Conversion:** the host may open a job offer in REC; the evaluation does not depend on the answer.<br>**Ended early:** both may still evaluate; no completion record is issued |
+| Alternative flows | **Supervisor has left:** another host member with `campus.placement.evaluate` takes over.<br>**Host silent for 14 days:** the institution confirms from the logs; the record names the institution as confirming party.<br>**No host answer and no institution (self-arranged):** 14 days after the end date the system completes the placement from the logs; the record is E1 "Reported by the intern, supported by logs".<br>**Error of fact:** the intern asks for a correction through CRD-F06.<br>**Conversion:** the host may open a job offer in REC; the evaluation does not depend on the answer.<br>**Ended early:** both may still evaluate; no completion record is issued |
 | Result | Placement `completed`; credential; evidence; evaluations visible to the parties |
 | Rules | CAM-B09, CAM-B10, CAM-B11, CAM-B26 |
 | Input | Fields of CAM-S09 |
@@ -33,6 +33,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | CAM-F03.R6 | publish an employer's internship summary only from at least 10 revealed intern evaluations, without quotations |
 | CAM-F03.R7 | add the record to the profile only after the intern chooses to |
 | CAM-F03.R8 | ask the supervisor to declare a family or money tie to the intern with every evaluation. With a tie, another mentor of the host confirms the skills; with none, role, dates and skills are recorded at E1 at most |
+| CAM-F03.R9 | complete a self-arranged placement that has no institution, once it has been `completing` for 14 days (config) without a host confirmation and has at least one submitted log: `facts_source` `logs_only`, role, dates and hours from the logs at E1, no skills, record labelled "Reported by the intern, supported by logs" |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -43,3 +44,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | CAM-F03.A5 | Given 9 evaluations for an employer, when the summary is read, then figures are hidden with the reason | CAM-F03.T5 | API |
 | CAM-F03.A6 | Given the intern's account is erased, when the institution reads the placement, then name and texts are gone and only the anonymous row remains | CAM-F03.T6 | integration |
 | CAM-F03.A7 | Given a supervisor who declares a tie and a host with no other mentor, when the placement completes, then its evidence is E1 at most | CAM-F03.T7 | unit |
+| CAM-F03.A8 | Given a self-arranged placement without an institution and with logs, when 14 days pass after the end date without a host confirmation, then it is `completed` once, CAM-V02 carries `logs_only` and no skill, and without any log it stays `completing` and the intern is told to add one | CAM-F03.T8 | integration |

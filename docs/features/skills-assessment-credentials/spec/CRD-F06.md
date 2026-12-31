@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | A bulk revocation above 50 (config) needs a second person. A dispute succeeds: a corrected credential is issued and linked to the old one; the revoked record is not reopened. The issuer no longer exists: staff decide |
 | Depends on | CRD-F02 |
 | Integrations | INT-13, INT-35; CRD-V02, CRD-V04, SKL-V02 |
-| Screens / Data / API | CRD-S06, CRD-S12, CRD-S13, CRD-S14 / CRD-E03, CRD-E08, CRD-E09 / CRD-P16, CRD-P17, CRD-P18, CRD-P19, CRD-P39, CRD-P40, CRD-P41, CRD-P42, CRD-P43, CRD-P44, CRD-P47 |
+| Screens / Data / API | CRD-S06, CRD-S12, CRD-S13, CRD-S14 / CRD-E03, CRD-E08, CRD-E09, CRD-E10 / CRD-P16, CRD-P17, CRD-P18, CRD-P19, CRD-P39, CRD-P40, CRD-P41, CRD-P42, CRD-P43, CRD-P44, CRD-P47, CRD-P48 |
 
 | ID | The system must |
 | --- | --- |
@@ -36,6 +36,6 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | --- | --- | --- | --- |
 | CRD-F06.A1 | Given a revoked badge, when the public page, the profile and an open application are read within 5 minutes, then all show it as not valid | CRD-F06.T1 | E2E |
 | CRD-F06.A2 | Given a correction, when the old link is opened, then it says "Replaced" and leads to the new credential | CRD-F06.T2 | E2E |
-| CRD-F06.A3 | Given a revocation of 51 credentials by one person, when it is confirmed, then it waits for a second person | CRD-F06.T3 | security |
+| CRD-F06.A3 | Given a revocation of 51 credentials by one person, when it is confirmed, then it waits for the named second person, and the requester cannot approve it | CRD-F06.T3 | security |
 | CRD-F06.A4 | Given an issuer is silent for 10 working days, when the job runs, then the dispute is with the platform and both sides are told | CRD-F06.T4 | integration |
 | CRD-F06.A5 | Given a member without the permission, when they revoke by API, then it is refused and audited | CRD-F06.T5 | security |

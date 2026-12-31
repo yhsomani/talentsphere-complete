@@ -25,7 +25,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 
 | ID | The system must |
 | --- | --- |
-| CRD-F05.R1 | Store only the fields of CRD-B15 and reject a provider message that contains more than the agreed fields |
+| CRD-F05.R1 | Store only the fields of CRD-B15, hold the entered `legal_name` only until the name match is decided (at most 30 days, config; to be confirmed by counsel), and reject a provider message that contains more than the agreed fields |
 | CRD-F05.R2 | Explain before consent what is checked, who checks it, what is kept and what happens on refusal |
 | CRD-F05.R3 | Offer at least two document types and a manual route in every country where the feature is open |
 | CRD-F05.R4 | Show others only "Identity checked" and month and year, and only if the person's role requires it or they choose it |

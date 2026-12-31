@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Last seat given to two people at once: one succeeds. Member leaves: seat is free at once and the learner keeps finished work. Purchase order limit reached: next invoice waits for a new number and the contact is told 14 days before. Overdue: messages on day 1, 7, 14 and 30, then PAY-B36. Organization closes: unused prepaid months are credited only if the contract says so |
 | Depends on | PAY-F04, ORG-F02 |
 | Integrations | INT-27, INT-39, INT-40, PAY-V03; consumes ORG-V03, ORG-V02 |
-| Screens / Data / API | PAY-S07, PAY-S08, PAY-S09, PAY-S19 / PAY-E07, PAY-E08, PAY-E15, PAY-E19 / PAY-P29, PAY-P30, PAY-P31, PAY-P32, PAY-P33, PAY-P34, PAY-P35, PAY-P36 |
+| Screens / Data / API | PAY-S07, PAY-S08, PAY-S09, PAY-S19 / PAY-E07, PAY-E08, PAY-E15, PAY-E19 / PAY-P29, PAY-P30, PAY-P31, PAY-P32, PAY-P33, PAY-P34, PAY-P35, PAY-P36, PAY-P75 |
 
 | ID | The system must |
 | --- | --- |
@@ -33,6 +33,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PAY-F05.R6 | Send reminders on days 1, 7, 14 and 30 after the due date, block new purchases on day 30, and apply free limits on day 60, without stopping work in progress |
 | PAY-F05.R7 | Match incoming transfers by reference and amount, and place the others on a work list within 1 working day |
 | PAY-F05.R8 | Let finance write off an overdue invoice only with a reason, evidence and a second person, and keep the invoice and the written-off amount visible (pending finance confirmation) |
+| PAY-F05.R9 | Let a billing manager accept a quote until its validity date, once, as an order with the quoted lines and prices; refuse an expired, accepted or replaced quote |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
@@ -42,3 +43,5 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | PAY-F05.A4 | Given a `recruiter`, when they open invoices, then the answer is 403 | PAY-F05.T4 | security |
 | PAY-F05.A5 | Given an application for credit, when the same staff member prepares and approves it above the limit, then it is refused | PAY-F05.T5 | security |
 | PAY-F05.A6 | Given an overdue invoice, when one person writes it off alone, then it stays `overdue`. | PAY-F05.T6 | security |
+| PAY-F05.A7 | Given a quote past its validity date, when it is accepted, then the answer is `quote_expired` and no order exists | PAY-F05.T7 | API |
+| PAY-F05.A8 | Given two acceptances of one quote at once, when both run, then one order exists | PAY-F05.T8 | integration |
