@@ -61,7 +61,7 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-22 | Password reset by one-time link is offered, as the build already does | Security lead |
 | CF-19 | Nothing that needs consent is processed for a visitor until a visitor consent record is approved. Still open | Counsel |
 | CF-20 | An unused account is closed after the VAL-007 period with notices. Still open | Counsel |
-| CF-33, 34, 38, 39 | Operations and screens added for review of a rejection, guardian export and deletion, the employer referral setting (off by default) and a reporter's answer | Counsel for guardian actions |
+| CF-33, 34, 38, 39 | Operations and screens added for review of a rejection, guardian export and deletion, the employer referral setting (off by default) and a reporter's answer | Counsel for guardian actions (CF-34 stays open) |
 | CF-47, 49 | Second-person approval operations for organizations; a booked exam moves or cancels once up to 48 hours before, with full refund | Finance for refunds |
 | CF-59 | Mock interview feedback stays with the recipient, without the author's name | Counsel |
 | CF-128 | Narrow grants: minors follow organizations only; a mentor applicant manages the own application; community permissions follow the community role. No hiring manager grant is added | Security lead |
