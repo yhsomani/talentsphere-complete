@@ -536,6 +536,8 @@ flowchart LR
 
 ### CAR-S09 Interview experiences
 
+Release: experiences appear from R4, with JOB-F08 (CAR-F06.R6).
+
 | Aspect | Specification |
 | --- | --- |
 | Route | `/interviews/experiences`; `/interviews/experiences/new` redirects to JOB-S09 |

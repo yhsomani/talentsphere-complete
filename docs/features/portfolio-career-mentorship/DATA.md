@@ -487,7 +487,7 @@ A step between two role profiles, from data or editors.
 
 | Aspect | Value |
 | --- | --- |
-| Unique | (from_role_id, to_role_id, country, basis): one published row and one draft (not published, not retired) |
+| Unique | (from_role_id, to_role_id, country, basis): a partial key for each state: at most one row that is published and not retired, and at most one draft (not published, not retired); retired rows are outside it |
 | Relationships | None to persons |
 | Indexes | (from_role_id, country), (to_role_id, country) |
 | Life cycle | Replaced monthly for `histories` |

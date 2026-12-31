@@ -30,7 +30,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | CAR-F06.R3 | Show the interview reviews of an organization only when 3 are published, with year and role family only. |
 | CAR-F06.R4 | Under JOB-F08, refuse texts that contain a person's name, contact details or a protected assessment item, before human review. |
 | CAR-F06.R5 | Collect no rating of the employer here; ratings belong to JOB-F08. |
-| CAR-F06.R6 | Publish interview experiences only through JOB-F08; show its published interview reviews here and hold no second publishing path. This replaces the publishing parts of this feature and of CAR-B16 (GAP-522) |
+| CAR-F06.R6 | Publish interview experiences only through JOB-F08; show its published interview reviews here and hold no second publishing path. JOB-F08 is release R4, so until it ships this feature shows no experiences and offers no sharing; preparation itself stays R3. This replaces the publishing parts of this feature and of CAR-B16 (GAP-522) |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
