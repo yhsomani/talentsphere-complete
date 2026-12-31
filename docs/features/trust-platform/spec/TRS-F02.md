@@ -23,7 +23,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Author erases the account during a case; nobody on shift reads the language (labelled translation, then a language specialist); the subject belongs to a private assessment; the policy changed after the conduct |
 | Depends on | TRS-F01, TRS-F06 |
 | Integrations (INT and event IDs) | INT-35, INT-40; produces TRS-V01, TRS-V02; consumes ASM-V04, FRL-V04, IDN-V07 |
-| Screens / Data / API (IDs) | TRS-S03, TRS-S04, TRS-S05, TRS-S07 / TRS-E02, TRS-E03 / TRS-P04, TRS-P07, TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, TRS-P16, TRS-P17 |
+| Screens / Data / API (IDs) | TRS-S02, TRS-S03, TRS-S04, TRS-S05, TRS-S07 / TRS-E02, TRS-E03 / TRS-P04, TRS-P07, TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, TRS-P16, TRS-P17, TRS-P69, TRS-P70 |
 
 | ID | The system must |
 | --- | --- |
@@ -37,7 +37,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | TRS-F02.R8 | Apply the exposure limits of TRS-B11, and never use a reviewer's opt-out or exposure data in performance views |
 | TRS-F02.R9 | Refuse access to a case when TRS-B12 applies, and write the refused attempt to the audit log |
 | TRS-F02.R10 | End a timed action at its end time without staff work and tell the person |
-| TRS-F02.R11 | Keep a block record of the proved contacts of a permanently banned account for 24 months (config; pending counsel confirmation), disclose this in the ban notice, match it at registration, refuse with an appeal link and keep nothing else (GAP-449) |
+| TRS-F02.R11 | Keep a block record (TRS-E16) of the proved contacts of a permanently banned account for 24 months (config; pending counsel confirmation), disclose this in the ban notice, match it at registration, refuse with an appeal link and keep nothing else (GAP-449) |
 | TRS-F02.R12 | Let the author of content hidden until changed submit a corrected version, have a reviewer restore or refuse it with a reason, and stop the action clock while the review waits (GAP-450) |
 | TRS-F02.R13 | Mark a case overdue when a target passes, escalate it to the queue lead and tell the reporter that review is still open with a new date (GAP-460) |
 
@@ -53,3 +53,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | TRS-F02.A8 | Given a banned person's proved email, when someone registers with it, then registration is refused and the appeal link is shown | TRS-F02.T8 | integration |
 | TRS-F02.A9 | Given content hidden until changed, when the author submits a fix that meets the policy, then the reviewer restores it and the author is told | TRS-F02.T9 | E2E |
 | TRS-F02.A10 | Given a case past its target, when the clock job runs, then it is overdue, escalated and the reporter has one update | TRS-F02.T10 | integration |
+| TRS-F02.A11 | Given a resubmission that waits, when the hide reaches its end time, then the time does not run until the reviewer decides, and a refusal gives a reason | TRS-F02.T11 | integration |

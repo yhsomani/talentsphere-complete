@@ -39,8 +39,8 @@ FAMILIES = {
 # Removing the last IDs of a series leaves no hole in it, so the totals are
 # pinned. Change a number here in the same change that adds an ID.
 EXPECTED_COUNTS = {
-    "features": 214, "specifications": 214, "domain_rules": 620, "general_rules": 51, "entities": 286,
-    "operations": 1299, "screens": 405, "tasks": 670, "risks": 35,
+    "features": 214, "specifications": 214, "domain_rules": 621, "general_rules": 51, "entities": 292,
+    "operations": 1328, "screens": 407, "tasks": 686, "risks": 35,
     "open_decisions": 44,
 }
 POLICY_MARKERS = (

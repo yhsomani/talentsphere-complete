@@ -11,8 +11,8 @@
 | --- | --- |
 | Product domains | 22 |
 | Catalogued features | 214 |
-| Screen specifications | 405 |
-| Unique screen IDs | 405 |
+| Screen specifications | 407 |
+| Unique screen IDs | 407 |
 | Release distribution | R0 14; R1 49; R2 52; R3 50; R4 34; R5 15 |
 
 <!-- /generated:census -->
@@ -34,13 +34,13 @@ User journeys: 27 ([user journeys](../01-product/USER_JOURNEYS.md)). Business pr
 | CRD | 7 | 14 | [CRD screens](../features/skills-assessment-credentials/SCREENS.md) |
 | EVT | 8 | 15 | [EVT screens](../features/social-community-events/SCREENS.md) |
 | FRL | 8 | 19 | [FRL screens](../features/campus-freelance-ventures/SCREENS.md) |
-| IDN | 10 | 24 | [IDN screens](../features/identity-profile/SCREENS.md) |
+| IDN | 10 | 25 | [IDN screens](../features/identity-profile/SCREENS.md) |
 | JOB | 12 | 17 | [JOB screens](../features/jobs-recruitment/SCREENS.md) |
 | LRN | 20 | 39 | [LRN screens](../features/learning/SCREENS.md) |
 | MNT | 7 | 17 | [MNT screens](../features/portfolio-career-mentorship/SCREENS.md) |
 | MSG | 5 | 7 | [MSG screens](../features/social-community-events/SCREENS.md) |
 | ORG | 11 | 23 | [ORG screens](../features/organizations-commerce/SCREENS.md) |
-| PAY | 10 | 19 | [PAY screens](../features/organizations-commerce/SCREENS.md) |
+| PAY | 10 | 20 | [PAY screens](../features/organizations-commerce/SCREENS.md) |
 | PLT | 14 | 29 | [PLT screens](../features/trust-platform/SCREENS.md) |
 | PRJ | 7 | 12 | [PRJ screens](../features/portfolio-career-mentorship/SCREENS.md) |
 | PRO | 10 | 16 | [PRO screens](../features/identity-profile/SCREENS.md) |
@@ -64,7 +64,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | IDN-S02 | Confirm contact | IDN | R0 | IDN-F01 | Visitor with an open registration in this browser | /join/confirm | IDN-S01 / PRO-S01, the page the person came from, or IDN-S19 | [Spec](../features/identity-profile/SCREENS.md#idn-s02-confirm-contact) |
 | IDN-S03 | Sign in | IDN | R0 | IDN-F02 | Everyone | /sign-in?next= | [header] sign in, [any] protected link, [system] ended session / IDN-S04, IDN-S05, IDN-S23, IDN-S24; [external] a consumer sign-in provider and back (integration specification §7.2; none at R0, IDN-F02.R1); the home of the last context (PLT-S03, ORG-S02, REC-S01, or TRS-S21 on the staff host); [return] the wanted page | [Spec](../features/identity-profile/SCREENS.md#idn-s03-sign-in) |
 | IDN-S04 | Second step | IDN | R0 | IDN-F02, IDN-F03 | Person who passed the first step, or a signed-in person | /sign-in/second-step; as a dialog it has no address | IDN-S03, any +SU action / [return] the wanted page from the next parameter of IDN-S03, or [stay] the same action continued on the calling screen; TRS-S21 after a staff sign-in | [Spec](../features/identity-profile/SCREENS.md#idn-s04-second-step) |
-| IDN-S05 | Recover account | IDN | R0 | IDN-F04 | Anyone | /recover, /recover/{recoveryId}, /recover/cancel | IDN-S03, a security notice / IDN-S06 after success | [Spec](../features/identity-profile/SCREENS.md#idn-s05-recover-account) |
+| IDN-S05 | Recover account | IDN | R0 | IDN-F04 | Anyone | /recover, /recover/{recoveryId}, /recover/cancel, /reset-password | IDN-S03, a security notice / IDN-S06 after success | [Spec](../features/identity-profile/SCREENS.md#idn-s05-recover-account) |
 | IDN-S06 | Security settings | IDN | R0 | IDN-F03 | Signed-in person; changes need step-up | /settings/security | [person menu], PLT-S01 security notice, [any] duty banner / IDN-S07, IDN-S08 | [Spec](../features/identity-profile/SCREENS.md#idn-s06-security-settings) |
 | IDN-S07 | Sessions and activity | IDN | R0 | IDN-F02, IDN-F03 | Signed-in person; one alert can be answered from a notice link without signing in | /settings/security/activity | IDN-S06, notice / IDN-S05 after "This wasn't me" | [Spec](../features/identity-profile/SCREENS.md#idn-s07-sessions-and-activity) |
 | IDN-S08 | Join two accounts | IDN | R0 | IDN-F03 | Signed-in adult or minor with step-up | /settings/security/join-accounts | IDN-S06 when a contact is in use, help / IDN-S06; after a join request, TRS-S20 shows its progress | [Spec](../features/identity-profile/SCREENS.md#idn-s08-join-two-accounts) |
@@ -84,6 +84,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | IDN-S22 | User sync | IDN | R4 | IDN-F10 | identity.sso.manage | /o/{orgHandle}/settings/connections/sign-in/sync | IDN-S21, PLT-S01 / ORG-S05 | [Spec](../features/identity-profile/SCREENS.md#idn-s22-user-sync) |
 | IDN-S23 | Organization sign-in | IDN | R4 | IDN-F10 | Person sent back by an identity system | /sign-in/organization | IDN-S03 / [external] the organization's identity provider (INT-48), then ORG-S02; IDN-S06 | [Spec](../features/identity-profile/SCREENS.md#idn-s23-organization-sign-in) |
 | IDN-S24 | Account status | IDN | R0 | IDN-F02, IDN-F08 | Person whose account is not active | /account-status | IDN-S03 / IDN-S05, IDN-S15, TRS-S03 for an appeal | [Spec](../features/identity-profile/SCREENS.md#idn-s24-account-status) |
+| IDN-S25 | New terms | IDN | R0 | IDN-F07 | Signed-in person whose accepted version is older than a material version | /terms/review | [system] next visit or a blocked write / the page the person came from, IDN-S15, IDN-S16, IDN-S18 | [Spec](../features/identity-profile/SCREENS.md#idn-s25-new-terms) |
 | PRO-S01 | Welcome | PRO | R1 | PRO-F01 | Signed-in person, new or with open steps | /welcome | IDN-S02, PLT-S03 reminder / [return] the task that brought the person; otherwise the page of the first intent chosen: JOB-S01, LRN-S01, CAR-S01, PRO-S02 or ORG-S01; PRO-S03, PRO-S04 and SKL-S01 inside the steps | [Spec](../features/identity-profile/SCREENS.md#pro-s01-welcome) |
 | PRO-S02 | My profile | PRO | R1 | PRO-F02 | Owner | /profile | [rail] Me, Profile; PLT-S03 / PRO-S03, PRO-S04, PRO-S08, PRO-S11, PRO-S13, PRO-S15, PRO-S16, MNT-S01, ORG-S15, PRJ-S01, SKL-S01 | [Spec](../features/identity-profile/SCREENS.md#pro-s02-my-profile) |
 | PRO-S03 | Entry form | PRO | R1 | PRO-F02 | Owner | /profile/{section}/new, /profile/{section}/{entryId} | PRO-S02, PRO-S01, a suggestion / PRO-S02 | [Spec](../features/identity-profile/SCREENS.md#pro-s03-entry-form) |
@@ -411,6 +412,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | PAY-S17 | Sellers and payouts | PAY | R2 | PAY-F06 | payments.payout.read, payments.payout.hold, payments.payout.release, payments.seller_account.review, payments.commission.manage; write off payments.ledger.adjust | staff /finance/payouts, /finance/payouts?tab=sellers, /finance/payouts?tab=commission | TRS-S21 in its finance view / [stay] the seller record tab of this screen; PAY-S11 shows the seller their payouts | [Spec](../features/organizations-commerce/SCREENS.md#pay-s17-sellers-and-payouts) |
 | PAY-S18 | Books and month end | PAY | R2 | PAY-F10 | payments.ledger.read; actions by payments.reconciliation.run, payments.ledger.adjust, payments.period.close, payments.ledger.export | staff /finance/reconciliation, /finance/ledger, /finance/periods/{periodId} | TRS-S21 in its finance view, PAY-S16, PAY-S19 / [stay] the chain view of one payment on this screen | [Spec](../features/organizations-commerce/SCREENS.md#pay-s18-books-and-month-end) |
 | PAY-S19 | Tax and documents | PAY | R2, R4 | PAY-F05, PAY-F09 | payments.tax_rule.manage; registers payments.ledger.export; credit payments.credit.decide | staff /finance/documents, /finance/documents?tab=rules, /finance/documents?tab=credit | TRS-S21 in its finance view / PAY-S18 | [Spec](../features/organizations-commerce/SCREENS.md#pay-s19-tax-and-documents) |
+| PAY-S20 | Unmatched transfers | PAY | R2 | PAY-F09 | payments.reconciliation.run; decisions payments.ledger.adjust with a second person | staff /finance/transfers | TRS-S21 in its finance view, PAY-S18 / PAY-S18 chain view | [Spec](../features/organizations-commerce/SCREENS.md#pay-s20-unmatched-transfers) |
 | TRS-S01 | Report dialog | TRS | R1 | TRS-F01 | Everyone; public form without account | Dialog over any page; public form at /help/report | [any] Report in any item menu, PLT-S24 for the public form / TRS-S02 | [Spec](../features/trust-platform/SCREENS.md#trs-s01-report-dialog) |
 | TRS-S02 | Safety centre | TRS | R1 | TRS-F01, TRS-F03, TRS-F05 | Signed-in person; stays open for a suspended account | /settings/safety | [person menu], PLT-S01 notices, CAM-S07, MSG-S07, TRS-S01 / TRS-S03, TRS-S13, SOC-S02 | [Spec](../features/trust-platform/SCREENS.md#trs-s02-safety-centre) |
 | TRS-S03 | Decision and appeal | TRS | R1 | TRS-F02, TRS-F03 | Affected person; organization member with trust.appeal.create | /settings/safety/decisions/{actionId}; organization /o/{orgHandle}/settings/decisions/{actionId}; signed link for a banned person | Notice, TRS-S02 / TRS-S09 | [Spec](../features/trust-platform/SCREENS.md#trs-s03-decision-and-appeal) |
@@ -432,7 +434,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | TRS-S19 | Organization (staff) | TRS | R1 | TRS-F08 | organizations.organization.read; actions by their permission | staff /organizations, /organizations/{orgId} | TRS-S05, TRS-S08 / TRS-S14, ORG verification | [Spec](../features/trust-platform/SCREENS.md#trs-s19-organization-staff) |
 | TRS-S20 | Merge accounts | TRS | R1 | TRS-F08 | Person with both accounts and step-up; staff identity.account.merge | staff /accounts/merges/{mergeId}; person /settings/account/merge/{mergeId} | TRS-S12, TRS-S10 / TRS-S14 | [Spec](../features/trust-platform/SCREENS.md#trs-s20-merge-accounts) |
 | TRS-S21 | Staff home and dashboard | TRS | R1 | TRS-F09 | trust.dashboard.read; sections by role | staff / | [staff sign-in] IDN-S03 on the staff host with IDN-S04 / [staff rail] by role: TRS-S04, TRS-S06, TRS-S11, TRS-S12, TRS-S14, TRS-S15, TRS-S16, TRS-S22, TRS-S25, LRN-S24, ORG-S09, CRD-S14, MNT-S17, SKL-S08, PAY-S14, PAY-S15, PAY-S16, PAY-S17, PAY-S18, PAY-S19, PLT-S14, PLT-S27, PLT-S28, PLT-S29 | [Spec](../features/trust-platform/SCREENS.md#trs-s21-staff-home-and-dashboard) |
-| TRS-S22 | Privacy desk | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage | staff /privacy, /privacy/holds | TRS-S21 / TRS-S14, TRS-S23 | [Spec](../features/trust-platform/SCREENS.md#trs-s22-privacy-desk) |
+| TRS-S22 | Privacy desk | TRS | R1 | TRS-F10 | identity.data_request.manage; trust.legal_hold.manage; trust.incident.manage for breach records | staff /privacy, /privacy/holds | TRS-S21 / TRS-S14, TRS-S23 | [Spec](../features/trust-platform/SCREENS.md#trs-s22-privacy-desk) |
 | TRS-S23 | Grievances and demands | TRS | R1 | TRS-F10 | trust.grievance.handle | staff /privacy/grievances, /privacy/grievances/{grievanceId} | TRS-S22 / TRS-S05, TRS-S14 | [Spec](../features/trust-platform/SCREENS.md#trs-s23-grievances-and-demands) |
 | TRS-S24 | Grievance form and transparency page | TRS | R1 | TRS-F10 | Public | /policies/grievance, /transparency | [footer] / [stay] complaint reference and transparency report on this screen; TRS-S18 for policy text | [Spec](../features/trust-platform/SCREENS.md#trs-s24-grievance-form-and-transparency-page) |
 | TRS-S25 | Staff access | TRS | R0 | TRS-F06 | identity.staff_role.manage; read trust.audit.read | staff /access | TRS-S21 / TRS-S14 | [Spec](../features/trust-platform/SCREENS.md#trs-s25-staff-access) |
@@ -482,7 +484,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | IDN-F04 | Account recovery | R0 | IDN-S05 |
 | IDN-F05 | Capabilities and context switching | R0 | IDN-S09 |
 | IDN-F06 | Permission and delegation service | R0 | IDN-S10, IDN-S11, IDN-S12, IDN-S13 |
-| IDN-F07 | Consent and preference centre | R0 | IDN-S14 |
+| IDN-F07 | Consent and preference centre | R0 | IDN-S14, IDN-S25 |
 | IDN-F08 | Data export, correction and account deletion | R0 | IDN-S15, IDN-S16, IDN-S24 |
 | IDN-F09 | Guardian-linked accounts | R3 | IDN-S17, IDN-S18, IDN-S19, IDN-S20 |
 | IDN-F10 | Enterprise sign-in and provisioning | R4 | IDN-S21, IDN-S22, IDN-S23 |
@@ -664,7 +666,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | PAY-F06 | Seller accounts, commissions and payouts | R2 | PAY-S10, PAY-S11, PAY-S17 |
 | PAY-F07 | Held funds and milestone release | R5 | PAY-S13, PAY-S16 |
 | PAY-F08 | Refunds, disputes and chargebacks | R2 | PAY-S04, PAY-S05, PAY-S16 |
-| PAY-F09 | Invoices and tax documents | R2 | PAY-S04, PAY-S08, PAY-S09, PAY-S19 |
+| PAY-F09 | Invoices and tax documents | R2 | PAY-S04, PAY-S08, PAY-S09, PAY-S19, PAY-S20 |
 | PAY-F10 | Ledger, reconciliation and reporting | R2 | PAY-S18 |
 | TRS-F01 | Reporting and blocking | R1 | TRS-S01, TRS-S02 |
 | TRS-F02 | Moderation cases | R1 | TRS-S03, TRS-S04, TRS-S05, TRS-S07 |

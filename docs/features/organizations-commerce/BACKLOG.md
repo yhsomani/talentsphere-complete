@@ -54,6 +54,9 @@ Every task includes tests at the level shown, audit entries where the API part n
 | ORG-W32 | ORG-K06 | ORG-F10.U1, ORG-F10.U2, ORG-F10.U3 | Screens ORG-S21 and ORG-S22 with neutral notifications | ORG-W30, ORG-W31 | ORG-F10.A1, ORG-F10.A2 | Notification seen on a locked phone reveals nothing | M |
 | ORG-W33 | ORG-K07 | ORG-F11.U1, ORG-F11.U2 | Metric queries with floor and complementary suppression, ORG-P70, ORG-P71, monthly report | PLT-F09, ORG-W23 | ORG-F11.A1, ORG-F11.A2, ORG-F11.A3 | Property test: no small cell can be computed from any shown table | L |
 | ORG-W34 | ORG-K07 | ORG-F11.U1, ORG-F11.U2 | Screen ORG-S23 | ORG-W33 | ORG-F11.A4 | Screen reader pass on chart and table | M |
+| ORG-W35 | ORG-K02 | ORG-F06.U2 | Page listing choice per organization (ORG-P72) | ORG-W15 | ORG-F06.A5 | New member is not listed | S |
+| ORG-W36 | ORG-K03 | ORG-F07.U1 | Void a never-claimed record and erase its data (ORG-P73) | ORG-W17, ORG-W19 | ORG-F07.A8, ORG-F07.A9 | Search stored rows for the erased details | S |
+| ORG-W37 | ORG-K06 | ORG-F10.U1, ORG-F10.U2 | Withdraw an accepted move before its start date (ORG-P66, ORG-P67) | ORG-W30 | ORG-F10.A5, ORG-F10.A6 | Moved clock around the start date | S |
 
 ## PAY epics
 
@@ -106,3 +109,5 @@ Every task includes tests at the level shown, audit entries where the API part n
 | PAY-W32 | PAY-K08 | PAY-F07.U1, PAY-F07.U2 | Held funds PAY-E16: secure with fee on top, release, return, stable keys, mirror postings, PAY-V05, PAY-V06; PAY-P50, PAY-P51 | PAY-W26, FRL-F04, partner's holding product | PAY-F07.A1, PAY-F07.A2, PAY-F07.A5 | Silence from the partner after an instruction; repeated FRL-V02 | L |
 | PAY-W33 | PAY-K08 | PAY-F07.U3 | Freeze on FRL-V04, decided split with second person, holding-time warning; PAY-P52 | PAY-W32, FRL-F06 | PAY-F07.A3, PAY-F07.A4, PAY-F07.A6 | Splits of 1,000 random amounts add up | M |
 | PAY-W34 | PAY-K08 | PAY-F07.U1, PAY-F07.U2, PAY-F07.U3 | Screen PAY-S13 and held-fund part of PAY-S16 | PAY-W33 | PAY-F07.A1, PAY-F07.A3 | Client and freelancer accounts side by side | M |
+| PAY-W35 | PAY-K02 | PAY-F02.U1, PAY-F03.U2 | Beneficiary rule PAY-B38; pause, resume, end and extend codes and grants (PAY-P73, PAY-P74) | PAY-W08, PAY-W12 | PAY-F03.A5, PAY-F03.A6 | Order for a stranger's account is refused | M |
+| PAY-W36 | PAY-K07 | PAY-F05.U1, PAY-F09.U3 | Quote acceptance (PAY-P75); unmatched transfers PAY-E22, PAY-P76, PAY-P77, screen PAY-S20 | PAY-W21 | PAY-F05.A7, PAY-F05.A8, PAY-F09.A8, PAY-F09.A9, PAY-F09.A10 | Planted unmatched and excess transfers | M |

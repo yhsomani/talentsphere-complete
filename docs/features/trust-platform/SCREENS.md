@@ -66,30 +66,34 @@ flowchart LR
 | Persona and access | Signed-in person; stays open for a suspended account |
 | Reached from / leads to | [person menu], PLT-S01 notices, CAM-S07, MSG-S07, TRS-S01 / TRS-S03, TRS-S13, SOC-S02 |
 | Layout | LT-SETTINGS with tabs: My reports, Decisions, Appeals, Support access. A "Blocked and muted people" row opens SOC-S02, which owns the block list (UXF-021) |
-| Sections and components | CMP-25 rows with CMP-32 status; "Blocked and muted people" link row with the count |
+| Sections and components | CMP-25 rows with CMP-32 status; on a report with a question from us, the question, its due time and an answer form; "Blocked and muted people" link row with the count |
 | Data | TRS-E01, TRS-E03, TRS-E04, TRS-E07, SOC-E03 |
-| Actions | TRS-P02, TRS-P04, TRS-P06, TRS-P28 |
+| Actions | TRS-P02, TRS-P04, TRS-P06, TRS-P28, TRS-P12 |
 | Validation | — |
-| States | Empty reports: "You have not reported anything. Use Report in the menu of any item if something is wrong." Empty decisions: "There are no decisions about your content or account." |
+| States | Empty reports: "You have not reported anything. Use Report in the menu of any item if something is wrong." Empty decisions: "There are no decisions about your content or account." Question open: "We have a question about your report. Answer by 12 January." Answered: "Thank you. Your answer is with the reviewer." Closed: "The time to answer ended." |
 | Small screen | Tabs scroll |
 | Accessibility extras | Status is text, not colour |
 | Analytics events | None |
 | Features | TRS-F01, TRS-F03, TRS-F05 |
+
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TRS-S02.answer_text | Your answer | Text area | To answer | — | 1 to 3,000 | Write your answer | With optional files |
 
 ### TRS-S03 Decision and appeal
 
 | Aspect | Specification |
 | --- | --- |
 | Route | `/settings/safety/decisions/{actionId}`; organization `/o/{orgHandle}/settings/decisions/{actionId}`; signed link for a banned person |
-| Purpose | Explain a decision and let the person contest it |
+| Purpose | Explain a decision, also a refusal before publishing, and let the person contest it |
 | Persona and access | Affected person; organization member with `trust.appeal.create` |
 | Reached from / leads to | Notice, TRS-S02 / TRS-S09 |
 | Layout | LT-DETAIL: decision in the main column, dates and appeal in the side column |
-| Sections and components | What we decided; content concerned; rule with link to its version; facts; whether software helped; effect and end; what still works; appeal form or status (CMP-41); outside routes; a question from us with its answer form |
+| Sections and components | What we decided; content concerned; rule with link to its version; facts; whether software helped; effect and end; what still works; appeal form or status (CMP-41); for content hidden until changed, "Send the corrected version" and its state; outside routes; a question from us with its answer form |
 | Data | TRS-E03, TRS-E04, TRS-E11 |
-| Actions | TRS-P04, TRS-P05, TRS-P06, TRS-P12 |
+| Actions | TRS-P04, TRS-P05, TRS-P06, TRS-P12, TRS-P69 |
 | Validation | TRS-F03 table |
-| States | Too late: "The time to appeal ended on 9 February 2027. If you have new facts, contact support." Sent: "Your appeal is in. A person who did not take part in the decision will answer by 16 January." |
+| States | Too late: "The time to appeal ended on 9 February 2027. If you have new facts, contact support." Sent: "Your appeal is in. A person who did not take part in the decision will answer by 16 January." Resubmitted: "A reviewer is checking your change. The time limit is stopped." |
 | Small screen | Appeal button fixed at the bottom |
 | Accessibility extras | Plain-language summary first |
 | Analytics events | `appeal_sent` |
@@ -129,9 +133,9 @@ flowchart LR
 | Persona and access | `trust.case.read`; decision needs `trust.case.decide`; no conflict of interest |
 | Reached from / leads to | TRS-S04, TRS-S06, TRS-S08 / TRS-S12, TRS-S19, TRS-S14, MNT-S17 |
 | Layout | LT-DETAIL, three areas: evidence, context and history, decision panel |
-| Sections and components | Clock; reports (reporter shown as "Reporter 1"); evidence with blur and version comparison (CMP-57); thread context; signals with explanations; earlier decisions; notes; information requests; confirmations by domain; decision form with notice preview; for an interview experience, "Approve", "Ask for changes" or "Reject" with a note (CAR-P42) |
+| Sections and components | Clock; reports (reporter shown as "Reporter 1"); evidence with blur and version comparison (CMP-57); thread context; signals with explanations; earlier decisions; notes; information requests; confirmations by domain; decision form with notice preview; a corrected version with "Restore" or "Refuse" and a reason |
 | Data | TRS-E02, TRS-E03, TRS-E05, TRS-E11 |
-| Actions | TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, CAR-P42 |
+| Actions | TRS-P08, TRS-P09, TRS-P10, TRS-P11, TRS-P12, TRS-P13, TRS-P70, REC-P77 |
 | Validation | TRS-F02 table; "Save decision" lists what is missing |
 | States | Held by another: "Another reviewer is working on this case." Not applied: "JOB has not confirmed yet. Trying again." Conflict: PAT-23 |
 | Small screen | Read only, with "Decide on a wider screen" |
@@ -527,12 +531,12 @@ flowchart LR
 | --- | --- |
 | Route | staff `/privacy`, `/privacy/holds` |
 | Purpose | Finish data requests and manage holds on time |
-| Persona and access | `identity.data_request.manage`; `trust.legal_hold.manage` |
+| Persona and access | `identity.data_request.manage`; `trust.legal_hold.manage`; `trust.incident.manage` for breach records |
 | Reached from / leads to | TRS-S21 / TRS-S14, TRS-S23 |
 | Layout | LT-LIST with detail; tabs Requests, Holds, Breach records |
 | Sections and components | Deadline; state for each domain; exceptions; answer preview; hold form with count of records; breach record with reporting clocks |
-| Data | IDN-E11 by its interface, TRS-E12 |
-| Actions | TRS-P56, TRS-P57, TRS-P58, TRS-P59, TRS-P60 |
+| Data | IDN-E11 by its interface, TRS-E12, TRS-E17 |
+| Actions | TRS-P56, TRS-P57, TRS-P58, TRS-P59, TRS-P60, TRS-P67, TRS-P68 |
 | Validation | Refusal needs a listed ground |
 | States | Empty: "No requests need a person." |
 | Small screen | Read only |
@@ -547,6 +551,10 @@ flowchart LR
 | TRS-S22.legal_basis | Legal basis | Text area | Yes | — | 20 to 1,000 | State the legal basis | |
 | TRS-S22.tell_person | Tell the person | Switch | Yes | On | Off needs a ground in the basis | Explain why the person is not told | |
 | TRS-S22.review_at | Review on | Date | Yes | 180 days | At most 180 days | Choose a date within 180 days | |
+| TRS-S22.breach_title | What happened? | Text | Breach record | — | 5 to 120 | Enter at least 5 characters | |
+| TRS-S22.breach_detected_at | When was it found? | Date and time | Breach record | Now | Not in the future | Choose a past time | Starts the clocks |
+| TRS-S22.breach_data | Which data? | Checkboxes | Breach record | — | At least one | Choose the data | |
+| TRS-S22.breach_description | Describe it | Text area | Breach record | — | 20 to 5,000 | Write at least 20 characters | |
 
 ### TRS-S23 Grievances and demands
 

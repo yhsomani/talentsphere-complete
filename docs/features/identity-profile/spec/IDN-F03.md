@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Step-up expires during a long form: the form is kept and proof is asked again. A shared family phone cannot be the proved phone of two accounts. A contact change during the post-recovery hold is refused with the end time |
 | Depends on | IDN-F02 |
 | Integrations (INT and event IDs) | INT-62, INT-40; produces IDN-V07; consumes PLT-V02 to mark a contact unreachable |
-| Screens / Data / API (IDs) | IDN-S04, IDN-S06, IDN-S07, IDN-S08 / IDN-E02, IDN-E03, IDN-E11, IDN-E14 / IDN-P10, IDN-P15, IDN-P16, IDN-P17, IDN-P18, IDN-P19, IDN-P20, IDN-P21, IDN-P22, IDN-P23, IDN-P24, IDN-P25, IDN-P26, IDN-P60 |
+| Screens / Data / API (IDs) | IDN-S04, IDN-S06, IDN-S07, IDN-S08 / IDN-E02, IDN-E03, IDN-E11, IDN-E14, IDN-E15 / IDN-P10, IDN-P15, IDN-P16, IDN-P17, IDN-P18, IDN-P19, IDN-P20, IDN-P21, IDN-P22, IDN-P23, IDN-P24, IDN-P25, IDN-P26, IDN-P60, IDN-P88, IDN-P89 |
 
 | ID | The system must |
 | --- | --- |
@@ -51,3 +51,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | IDN-F03.A9 | Given a second account that holds nothing, when the person proves both, then nothing moves until a second staff member approves, and the join can be undone for 30 days | IDN-F03.T9 | integration |
 | IDN-F03.A10 | Given an account scheduled for deletion, when the owner locks it and recovers it, then it is deletion_scheduled again with the remaining time | IDN-F03.T10 | integration |
 | IDN-F03.A11 | Given two remembered devices, when the password is changed, then both must pass the second factor again | IDN-F03.T11 | security |
+| IDN-F03.A12 | Given two remembered devices, when the owner revokes one, then it must pass the second factor again and the other stays remembered | IDN-F03.T12 | API |

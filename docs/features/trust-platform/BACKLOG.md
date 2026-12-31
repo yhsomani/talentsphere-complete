@@ -52,13 +52,17 @@ Every task includes tests at the level shown, audit entries where the API part n
 | TRS-W32 | TRS-K05 | TRS-F10.U4 | Grievances and authority demands TRS-E13 with two clocks (TRS-P61, TRS-P62, TRS-P63) | TRS-W13, GEN-W05 | TRS-F10.A3 | Complaint without account, with moved clock | M |
 | TRS-W33 | TRS-K05 | TRS-F10.U4 | Transparency report with group suppression and publication (TRS-P64) | TRS-W17, TRS-W32, PLT-W21 | TRS-F10.A5 | Second person tries to work out a suppressed number | M |
 | TRS-W34 | TRS-K05 | TRS-F10.U1, TRS-F10.U2, TRS-F10.U3, TRS-F10.U4 | Screens TRS-S22, TRS-S23 and TRS-S24 | TRS-W30, TRS-W31, TRS-W32, TRS-W33 | TRS-F10.A3, TRS-F10.A4 | Privacy staff rehearse one busy day; accessibility pass on public pages | L |
+| TRS-W35 | TRS-K02 | TRS-F02.U3, TRS-F03.U1 | Resubmission of hidden content (TRS-P69, TRS-P70) and refusal before publishing as an appealable action | TRS-W14, TRS-W17 | TRS-F02.A9, TRS-F02.A11, TRS-F03.A7 | Run one of each to the end | M |
+| TRS-W36 | TRS-K02 | TRS-F02.U3 | Ban block record TRS-E16 and its match at registration | TRS-W14, IDN-W04 | TRS-F02.A8 | Stored rows hold only the hash and end date | S |
+| TRS-W37 | TRS-K01 | TRS-F01.U1 | Reporter answers a question on TRS-S02 | TRS-W13 | TRS-F01.A9 | Keyboard and screen reader | S |
+| TRS-W38 | TRS-K05 | TRS-F10.U2 | Breach records TRS-E17 (TRS-P67, TRS-P68) | TRS-W30 | TRS-F10.A8 | Moved clock past each deadline | M |
 
 ## PLT epics
 
 | Epic ID | Epic | Features | Release | Business outcome | Exit condition |
 | --- | --- | --- | --- | --- | --- |
 | PLT-K01 | Messages and files | PLT-F01, PLT-F06 | R0 | Every domain can inform people and take files safely | Provider failure drill passes; no unsafe test file reaches a reader |
-| PLT-K02 | Find and do | PLT-F02, PLT-F03, PLT-F05, PLT-F13 | R1 | People reach the next useful action or an answer quickly | 8 of 10 test people find a named job, setting and help article |
+| PLT-K02 | Find and do | PLT-F02, PLT-F03, PLT-F05, PLT-F13 | R1; PLT-F05 (command menu) R2 | People reach the next useful action or an answer quickly | 8 of 10 test people find a named job, setting and help article |
 | PLT-K03 | Measure lawfully | PLT-F09 | R1 | Decisions rest on one set of figures without watching people who refused | Metric values match sources; refusal test passes |
 | PLT-K04 | Time and language | PLT-F11, PLT-F12 | R1; own rooms R3; two-way calendar R4 | Interviews happen on time and Hindi readers lose nothing | Clock-change tests pass; main paths complete in Hindi |
 | PLT-K05 | Suggestions, AI and weak connections | PLT-F04, PLT-F07, PLT-F08 | R2 | Help that people control, on any connection | Each AI use case passed evaluation; people with a slow phone finish a module |
@@ -85,7 +89,7 @@ Every task includes tests at the level shown, audit entries where the API part n
 | PLT-W15 | PLT-K02 | PLT-F03.U1, PLT-F03.U3, PLT-F03.U5 | Saved searches PLT-E05 (PLT-P15, PLT-P16, PLT-P17, PLT-P18) and screens PLT-S04, PLT-S05 and PLT-S28 | PLT-W14 | PLT-F03.A5 | Keyboard and screen-reader pass; 8 of 10 people find a named job | M |
 | PLT-W16 | PLT-K02 | PLT-F03.U1 | Load test of search with synthetic data | PLT-W14, GEN-W19 | PLT-F03.A7 | Report with load, percentiles and hardware | S |
 | PLT-W17 | PLT-K02 | PLT-F05.U1, PLT-F05.U2 | Command list by permission PLT-P25; every page registers its actions (R2, PLT-F05.R6) | PLT-W12, IDN-W17 | PLT-F05.A1 | Compare the list with the permission service for each role | S |
-| PLT-W18 | PLT-K02 | PLT-F05.U1, PLT-F05.U2 | Overlay PLT-S07 with groups, recent items and context switch | PLT-W17, PLT-W14 | PLT-F05.A2, PLT-F05.A3 | Keyboard-only run; dangerous action asks as usual | S |
+| PLT-W18 | PLT-K02 | PLT-F05.U1, PLT-F05.U2 | Overlay PLT-S07 with groups, recent items and context switch (R2) | PLT-W17, PLT-W14 | PLT-F05.A2, PLT-F05.A3 | Keyboard-only run; dangerous action asks as usual | S |
 | PLT-W19 | PLT-K02 | PLT-F13.U1, PLT-F13.U3 | Articles PLT-E21, search by page, feedback and editor (PLT-P78, PLT-P79, PLT-P80, PLT-P81), screens PLT-S24 and PLT-S25; first 40 articles | PLT-W14, TRS-W22 | PLT-F13.A1 | Editor finds the ten most frequent empty searches | L |
 | PLT-W20 | PLT-K02 | PLT-F13.U2 | Tours with kept state PLT-P82 | PLT-W19 | PLT-F13.A2, PLT-F13.A3 | Recruiter tour with a screen reader | S |
 | PLT-W21 | PLT-K03 | PLT-F09.U1, PLT-F09.U2, PLT-F09.U3 | Event intake PLT-E11 with register, consent and property checks, rotating keys, small-group rule (PLT-P45) | IDN-W24, GEN-W15 | PLT-F09.A1, PLT-F09.A2, PLT-F09.A3, PLT-F09.A5 | Use the product after refusal and inspect storage; try to solve a hidden group | L |

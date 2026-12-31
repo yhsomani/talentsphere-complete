@@ -40,7 +40,7 @@ First metric definitions:
 
 | ID | The system must |
 | --- | --- |
-| PLT-F09.R1 | Record no behavioural event without current consent or for a person under 18 |
+| PLT-F09.R1 | Record no behavioural event without current consent for a person under 18, or for a visitor without an account (who has no consent record, CF-19) |
 | PLT-F09.R2 | Refuse events and properties that are not registered, and count refusals by name |
 | PLT-F09.R3 | Store a changing pseudonym instead of the account ID, and break the link on erasure |
 | PLT-F09.R4 | Suppress groups under 10, and totals or filter pairs that would reveal them |

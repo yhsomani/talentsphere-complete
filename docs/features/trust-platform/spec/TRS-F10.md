@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Erasure asked while a payout, dispute, S0 case or hold is open (the restriction applies at once; a hold or open S0 case keeps only what it names and the rest is erased; a payout or dispute is settled first, and after 30 days blocked staff decide within 5 working days (config) as in IDN-B33); request by a guardian; request for a person who has died or is incapable, by a nominee without an account (IDN-F08.R11: proof checked by two staff, only what was allowed, no sign-in, no message text); two requests at once |
 | Depends on | IDN-F08, TRS-F06 |
 | Integrations (INT and event IDs) | INT-36, INT-37; consumes IDN-V03, IDN-V04; produces TRS-V05; INT-60 |
-| Screens / Data / API (IDs) | TRS-S22, TRS-S23, TRS-S24 / TRS-E11, TRS-E12, TRS-E13, and IDN-E11 read through IDN / TRS-P56, TRS-P57, TRS-P58, TRS-P59, TRS-P60, TRS-P61, TRS-P62, TRS-P63, TRS-P64 |
+| Screens / Data / API (IDs) | TRS-S22, TRS-S23, TRS-S24 / TRS-E11, TRS-E12, TRS-E13, TRS-E17, and IDN-E11 read through IDN / TRS-P56, TRS-P57, TRS-P58, TRS-P59, TRS-P60, TRS-P61, TRS-P62, TRS-P63, TRS-P64, TRS-P67, TRS-P68 |
 
 | ID | The system must |
 | --- | --- |
@@ -32,7 +32,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | TRS-F10.R5 | Give a reference at once and assign a grievance to a person within 24 hours (config) |
 | TRS-F10.R6 | Record each authority demand with legal basis, scope asked, scope given and approvers |
 | TRS-F10.R7 | Build the transparency report from recorded cases, appeals, automated holds, demands and grievances, with small counts hidden as in TRS-B25 |
-| TRS-F10.R8 | Start a breach record that lists affected data, people and reporting deadlines (reported in India as 6 hours to the cyber security authority and 72 hours for the detailed report to the data protection board; assumption for counsel) |
+| TRS-F10.R8 | Start a breach record that lists affected data, people and reporting deadlines (TRS-E17; reported in India as 6 hours to the cyber security authority and 72 hours for the detailed report to the data protection board; to be confirmed by counsel) |
 | TRS-F10.R9 | When a grievance passes its answer date without an answer, escalate it to a named privacy lead (CF-155) |
 
 | ID | Given / When / Then | Test ID | Test level |
@@ -44,3 +44,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | TRS-F10.A5 | Given a category with 4 cases, when the transparency report is built, then it shows "fewer than 10" and the total cannot be used to work out the figure | TRS-F10.T5 | unit |
 | TRS-F10.A6 | Given a data request from a device first seen today, when an export is ready, then no link is sent before the identity check passes | TRS-F10.T6 | security |
 | TRS-F10.A7 | Given an unanswered grievance, when its answer date passes, then the named privacy lead is told | TRS-F10.T7 | integration |
+| TRS-F10.A8 | Given a suspected breach, when it is recorded, then it lists the data, the people and each reporting deadline, a passed deadline is shown as overdue, and someone without `trust.incident.manage` is refused | TRS-F10.T8 | integration |

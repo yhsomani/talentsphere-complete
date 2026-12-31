@@ -32,6 +32,7 @@ flowchart TD
   S17 --> S18["IDN-S18 Guardian home"]
   S19 -->|"consent given"| W
   B["18th birthday"] --> S20["IDN-S20 Now you are 18"]
+  NT["New terms"] --> S25["IDN-S25 New terms"]
 ```
 
 ### IDN-S01 Join
@@ -75,7 +76,7 @@ flowchart TD
 | Components | CMP-04 code field, resend timer, CMP-01 "Use a passkey (recommended)", CMP-03 "Use a password instead" |
 | Data | IDN-E02, IDN-E03, IDN-E04 |
 | Actions | Confirm: IDN-P03. Send again: IDN-P04. Passkey: IDN-P06. "Change address" returns to IDN-S01 with answers kept |
-| States | Always "We sent a message to a…@example.com", also when the address has an account. Code used up: "Ask for a new code" |
+| States | Always "We sent a message to a…@example.com", also when the address has an account. Code used up: "Ask for a new code" Proved contact of a banned account: "This contact can't be used to join." with "Appeal". |
 | Small screen | Code filled from the message where the phone supports it |
 | Accessibility extras | One code field, paste allowed; the timer is announced once, not each second |
 | Features | IDN-F01 |
@@ -137,16 +138,16 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 
 | Aspect | Specification |
 |---|---|
-| Route | `/recover`, `/recover/{recoveryId}`, `/recover/cancel` |
+| Route | `/recover`, `/recover/{recoveryId}`, `/recover/cancel`, `/reset-password` |
 | Purpose | Get the owner back in, and let the owner stop others |
 | Access | Anyone |
 | From / to | IDN-S03, a security notice / IDN-S06 after success |
 | Layout | LT-FOCUS with steps: contact, proof, second proof, new sign-in |
-| Components | CMP-16, list of possible proofs, waiting card with end time and "Add a second proof", CMP-41 progress |
+| Components | CMP-16, list of possible proofs, waiting card with end time and "Add a second proof", CMP-41 progress; "Forgot your password?" link form and new-password page |
 | Data | IDN-E05, IDN-E03 |
-| Actions | IDN-P27, IDN-P04, IDN-P28, IDN-P29, IDN-P30 |
+| Actions | IDN-P27, IDN-P04, IDN-P28, IDN-P29, IDN-P30, IDN-P96, IDN-P97 |
 | Validation | As IDN-S02 |
-| States | Waiting: "To protect this account we wait until 12 January, 10:30. We told every contact on it. You can close this page." No proof: "We can't return this account without proof. Our support team can't either." Cancel page: "Stopped. Check your sign-in methods now." |
+| States | Waiting: "To protect this account we wait until 12 January, 10:30. We told every contact on it. You can close this page." No proof: "We can't return this account without proof. Our support team can't either." Cancel page: "Stopped. Check your sign-in methods now." Reset asked: "If an account matches, we sent a link." Dead link: "This link no longer works. Ask for a new one." |
 | Accessibility extras | End time in words with time zone; no countdown |
 | Features | IDN-F04 |
 
@@ -167,9 +168,9 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Access | Signed-in person; changes need step-up |
 | From / to | [person menu], PLT-S01 security notice, [any] duty banner / IDN-S07, IDN-S08 |
 | Layout | LT-SETTINGS |
-| Components | "To do" list by risk; Ways to sign in; Second step; Recovery codes; Contacts; Linked providers and organizations. Rows CMP-25, dialogs CMP-17 for add, remove, codes and contact change |
-| Data | IDN-E02, IDN-E03 |
-| Actions | IDN-P15, IDN-P16, IDN-P17, IDN-P18, IDN-P19, IDN-P20, IDN-P23, IDN-P24, IDN-P25, IDN-P26, IDN-P10 |
+| Components | "To do" list by risk; Ways to sign in; Second step; Recovery codes; Contacts; Linked providers and organizations; Remembered devices with "Remove" and "Remove all". Rows CMP-25, dialogs CMP-17 for add, remove, codes and contact change |
+| Data | IDN-E02, IDN-E03, IDN-E15 |
+| Actions | IDN-P15, IDN-P16, IDN-P17, IDN-P18, IDN-P19, IDN-P20, IDN-P23, IDN-P24, IDN-P25, IDN-P26, IDN-P10, IDN-P88, IDN-P89 |
 | States | Hold after recovery: "You can change contacts again from 14 January, 09:00." Last method: "Add another way to sign in before you remove this one." |
 | Accessibility extras | QR code for the app has the key as text beside it |
 | Analytics events | `factor_added` with kind |
@@ -373,10 +374,10 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Access | Signed-in person with step-up for new requests |
 | From / to | IDN-S14 / IDN-S16, PLT-S08 |
 | Layout | LT-SETTINGS |
-| Components | Export card, correction form, objection form, nominee card, list of requests with timeline CMP-41 and a line per area |
+| Components | Export card, correction form, objection form, nominee card, pause card ("Pause my account" or "Resume", saying what stops and what keeps running), list of requests with timeline CMP-41 and a line per area |
 | Data | IDN-E11 |
-| Actions | IDN-P53, IDN-P54, IDN-P55, IDN-P56 |
-| States | Export running: "We are collecting your data. We'll tell you when it's ready, by 13 January." Partly failed: "Learning is missing. We are trying again." |
+| Actions | IDN-P53, IDN-P54, IDN-P55, IDN-P56, IDN-P90, IDN-P91 |
+| States | Export running: "We are collecting your data. We'll tell you when it's ready, by 13 January." Partly failed: "Learning is missing. We are trying again." Paused: "Your profile is hidden. Applications and bookings you already have continue." |
 | Analytics events | `export_requested` |
 | Features | IDN-F08 |
 
@@ -447,11 +448,11 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Access | Capability `guardian`, own links only |
 | From / to | IDN-S09 switcher, PLT-S01 notices / IDN-S17 for renewal, CAM-S26 |
 | Layout | LT-DASH, then LT-DETAIL per young person |
-| Components | Requests; safety notices; per person: enrolled courses, events, communities, adults who can write, settings, consents, "What Ravi knows that you can see"; "Withdraw consent"; "Export", "Ask for deletion" |
+| Components | Requests; safety notices; per person: enrolled courses, events, communities, adults who can write, settings, consents, "What Ravi knows that you can see"; "Withdraw consent"; "Export" with its state and download, "Ask for deletion" with the deletion check, "Confirm" for the other guardian's request and "Take back", a card for new terms |
 | Data | IDN-E12, IDN-E10, IDN-E11 |
-| Actions | IDN-P65, IDN-P66, IDN-P67, IDN-P62 (second guardian), IDN-P54 |
+| Actions | IDN-P65, IDN-P66, IDN-P67, IDN-P62 (second guardian), IDN-P87, IDN-P92, IDN-P93, IDN-P94, IDN-P95 |
 | Validation | Settings as in IDN-S17. Withdrawal asks for confirmation and an optional reason of 500 characters |
-| States | Empty: "No requests now. You'll hear from us if something needs you." Loosening with two guardians: "Meera also has to agree." |
+| States | Empty: "No requests now. You'll hear from us if something needs you." Loosening with two guardians: "Meera also has to agree." Export asked: "Ravi was told. Your copy holds only account, profile, learning progress, consents and orders." Deletion asked: "Ravi was told. You can take this back until 24 January." Two guardians: "Waiting for Meera to confirm. Nothing is deleted yet." Objection: "Ravi objected. Staff will decide." |
 | Features | IDN-F09 |
 
 ### IDN-S19 Waiting for guardian
@@ -573,8 +574,28 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Components | State in one sentence, date, reason, what still works, one main action |
 | Data | IDN-E01, IDN-E11 |
 | Actions | IDN-P31, IDN-P55, IDN-P56, IDN-P59, IDN-P14 |
-| States | Leaving: "Your account will be deleted on 24 January, 14:00. Nobody can see it now." with "Keep my account". Kept: "Welcome back. Everything is as it was." |
+| States | Leaving: "Your account will be deleted on 24 January, 14:00. Nobody can see it now." with "Keep my account". Kept: "Welcome back. Everything is as it was." Teen, when a guardian asked: "Your guardian asked to delete your account. You can download your data." with "I object" (IDN-P59) and without "Keep my account". After objecting: "Staff will decide. Nothing is deleted meanwhile." |
 | Features | IDN-F02, IDN-F08 |
+
+### IDN-S25 New terms
+
+| Aspect | Specification |
+|---|---|
+| Route | `/terms/review` |
+| Purpose | Accept or decline new terms |
+| Access | Signed-in person whose accepted version is older than a material version |
+| From / to | [system] next visit or a blocked write / the page the person came from, IDN-S15, IDN-S16, IDN-S18 |
+| Layout | LT-FOCUS |
+| Components | What changed, links to terms and privacy notice, "Accept" and "I don't accept" equal in weight, list of what still works |
+| Data | IDN-E01 |
+| Actions | IDN-P85, IDN-P86; guardian: IDN-P87 from IDN-S18 |
+| States | Declined: "You can still sign in, export, delete, appeal, get support, report or block someone, withdraw consent, cancel and finish what you paid for. Other changes wait until you accept." Teen: "Your guardian needs to answer. We asked them. Until then, other changes wait." |
+| Accessibility extras | Reading level for age 13 for teens |
+| Features | IDN-F07 |
+
+| ID | Label | Type | Req. | Default | Validation and limits | Error message | Notes |
+|---|---|---|---|---|---|---|---|
+| IDN-S25.decision | Do you accept the new terms? | Buttons | Yes | None | Accept or decline | Choose an answer | No preselected answer; teens cannot accept |
 
 ## PRO screens
 
@@ -808,9 +829,9 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Access | Owner |
 | From / to | PRO-S02, IDN-S14, PRO-S12 / PRO-S09, PRO-S11 |
 | Layout | LT-SETTINGS |
-| Components | Row per section with audience select and exceptions; "Who gains access" before a wider choice; hidden employers (from PRO-S12); "What always stays private"; "Hide everything" |
-| Data | PRO-E07, PRO-E08 |
-| Actions | PRO-P28, PRO-P29, PRO-P36 |
+| Components | Row per section with audience select and exceptions; "Who gains access" before a wider choice; hidden employers (from PRO-S12); "What always stays private"; "Shared with named people": add a person and a section, list, "Stop sharing"; "Hide everything" |
+| Data | PRO-E07, PRO-E08, PRO-E12 |
+| Actions | PRO-P28, PRO-P29, PRO-P36, PRO-P53, PRO-P54, PRO-P55 |
 | States | Wider: "Everyone who is signed in will see your experience." Narrower: "Hidden now. Search follows within 10 seconds; other search engines may take days." "Everything is hidden. Undo" |
 | Small screen | Select opens as a sheet with explanations |
 | Accessibility extras | Each option has a one-line description tied to it |
@@ -921,9 +942,9 @@ One form for education, experience and items; it shows the fields of the chosen 
 | Access | Adult |
 | From / to | PRO-S02, notice, application (JOB) / PRO-S14 |
 | Layout | LT-LIST with tabs received, given, requests |
-| Components | Cards with full text, relationship, state; actions show, hide, ask for a correction, share as reference; "Ask someone" dialog; openings of references |
+| Components | Cards with full text, relationship, state; actions show, hide, ask for a correction, share as reference; "Ask someone" dialog; openings of references with "Stop sharing"; "Cancel request" on an open request |
 | Data | PRO-E09 |
-| Actions | PRO-P38, PRO-P39, PRO-P41, PRO-P42, PRO-P43 |
+| Actions | PRO-P38, PRO-P39, PRO-P41, PRO-P42, PRO-P43, PRO-P51, PRO-P52 |
 | States | Empty: "Ask someone who worked with you. You decide whether it's shown." |
 | Analytics events | `recommendation_requested` |
 | Features | PRO-F08 |

@@ -39,8 +39,10 @@ The person as known to the platform. Every other domain refers to it by `account
 | `country`, `region`? | country, text(10) | Region is the ISO 3166-2 code, asked only where a switch needs it |
 | `language`, `time_zone` | lang, tz | From registration, editable |
 | `terms_version`, `terms_accepted_at` | text(20), timestamptz. Every acceptance is also kept as a consent record with purpose `terms`, so the history survives a change; TRS-E11 holds every document kind that security §12 lists. | Version from TRS-E11 |
+| `terms_declined_version`? | text(20) | Version the person or guardian declined; cleared on acceptance. A material version newer than `terms_version` limits writes (IDN-F07.R9) |
 | `two_step_required_at`? | timestamptz | When the duty in IDN-B10 began |
 | `hold_until`? | timestamptz | End of the post-recovery hold |
+| `paused_at`? | timestamptz | Set by pause (IDN-F08.R12). The state stays `active`; the profile is hidden and new messages, invitations and optional notices stop |
 | `last_seen_at`? | timestamptz | Rounded to the day |
 
 | Aspect | Value |
@@ -273,7 +275,7 @@ One decision about one purpose. Rows are only added.
 
 | Attribute | Type | Rule |
 | --- | --- | --- |
-| `account_id` | fk(Account) | The person whose data it is |
+| `account_id` | fk(Account) | The person whose data it is. A visitor has no record, so nothing that needs consent is processed for a visitor until counsel decides (CF-19) |
 | `purpose` | enum(recruiter_discovery, career_guidance, recommendations, analytics, ai_assistance, verification, talent_pool, workforce_skills, recording, external_ai_training, equality_monitoring, research, partner_sharing, pay_insight, alumni_link, terms, marketing_email, marketing_sms, model_training) | |
 | `scope_org_id`? | ref(Organization) | Required for `talent_pool` and `workforce_skills` |
 | `scope_ref`? | text(80) | Claim or session, for `verification` and `recording` |
@@ -301,6 +303,7 @@ A request about one's own data, with one line per domain.
 | Attribute | Type | Rule |
 | --- | --- | --- |
 | `account_id` | fk(Account) | |
+| `requested_by`? | fk(Account) | Set when a guardian asked for the teen (IDN-F09.R14). The guardian's copy of an export holds only the allow-listed sections of IDN-F09.R14 |
 | `kind` | enum(export, correction, deletion, merge, objection, nomination) | |
 | `state` | enum(received, action_needed, scheduled, in_progress, ready, completed, cancelled, rejected) | |
 | `areas`? | text(20)[] | Domain codes for an export; empty means all |
@@ -310,7 +313,9 @@ A request about one's own data, with one line per domain.
 | `proofs`? | json | `{account_id, method, proved_at}` list, for `merge` |
 | `nominee_name`?, `nominee_contact`? | text(120), text(320) | P3, encrypted |
 | `nominee_may`? | enum(close, export, both) | What this nominee may ask for; required with a nomination |
-| `erase_after`? | timestamptz | End of the grace period |
+| `confirmed_by`? | fk(Account)[] | Guardians who confirmed a deletion a guardian asked for |
+| `objected_at`?, `objection_outcome`? | timestamptz, enum(upheld, dismissed) | The teen's objection and the staff decision |
+| `erase_after`? | timestamptz | End of the grace period. For a guardian's request it is set, and the account hidden, only after every active guardian confirmed and no objection is open; until then the state is `action_needed` |
 | `duty_ends_on`? | date | Named by `staff_privacy` for a referred deletion, with the reason in `answer`; shown to the person |
 | `file_id`? | ref(FileObject) | Export file |
 | `due_at` | timestamptz | Promise shown to the person |
@@ -414,6 +419,50 @@ A fact that matters for the safety of an account.
 | Retention | RT-LOG; the owner sees 180 days |
 | On erasure | DEL-KEEP until RT-LOG ends, under a pseudonym |
 | Audit | Reading by staff is logged |
+
+### IDN-E15 RememberedDevice
+
+A browser or app on which the second step is skipped for 30 days.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `account_id` | fk(Account) | Never for staff or organization sign-in |
+| `token_hash` | text(64) | Only the hash is stored |
+| `device_label`, `city`? | text(120), text(80) | Derived; no exact location |
+| `remembered_at`, `expires_at` | timestamptz | 30 days |
+| `revoked_at`? | timestamptz | Set by the owner, and for all devices on password change, lock, recovery and factor removal |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | `token_hash` |
+| Relationships | Account |
+| Indexes | `account_id, revoked_at`; `expires_at` |
+| Life cycle | Active until revoked or expired; never reopens |
+| Privacy class | P3 |
+| Retention | 180 days after the end |
+| On erasure | DEL-ERASE |
+| Audit | Revocation as a security event |
+
+### IDN-E16 PasswordResetToken
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `account_id` | fk(Account) | |
+| `token_digest` | text(64) | One-way digest; the usable token is never stored |
+| `purpose` | enum(password_reset) | |
+| `created_at`, `expires_at` | timestamptz | 30 minutes (config, at most 60) |
+| `consumed_at`?, `revoked_at`? | timestamptz | Consumed in the same transaction as the password change |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | `token_digest` |
+| Relationships | Account |
+| Indexes | `account_id`; `expires_at` |
+| Life cycle | Open → consumed, revoked or expired |
+| Privacy class | P3 |
+| Retention | 24 hours after the end (config) |
+| On erasure | DEL-ERASE |
+| Audit | Request and reset, never the token |
 
 ## PRO
 
@@ -622,7 +671,7 @@ The audience of one section or one entry.
 | `profile_id` | fk(Profile) | |
 | `section` | enum(basics, photo, contact, summary, experience, education, languages, publications, achievements, volunteering, licences, links, skills, credentials, projects, recommendations) | |
 | `entry_id`? | uuid | Set for an exception of one entry |
-| `audience` | enum(public, signed_in, connections, employers_applied, connections_and_employers, institution, only_me) | Default `only_me`; `institution` for a supervised minor only. Sharing with a named person is not a value here: it is `IDN-E10` with a target |
+| `audience` | enum(public, signed_in, connections, employers_applied, connections_and_employers, institution, only_me) | Default `only_me`; `institution` for a supervised minor only. Sharing with a named person is not a value here: it is `PRO-E12` |
 | `confirmed_at`? | timestamptz | Empty until the person has chosen |
 
 | Aspect | Value |
@@ -678,15 +727,15 @@ A written opinion of a named person. Schema name `ProfileRecommendation`.
 | `period_from`, `period_to`? | date | Month precision |
 | `text`? | text(3000) | From 50 characters when submitted |
 | `use` | enum(shown, reference) | |
-| `state` | enum(requested, draft, submitted, published, hidden, declined, withdrawn, removed) | |
+| `state` | enum(requested, draft, submitted, published, hidden, declined, withdrawn, removed, cancelled) | |
 | `request_note`? | text(500) | |
 | `correction_asked` | bool | Once |
 | `is_mutual` | bool | Set by the 90-day rule |
-| `shares` | json | Child table for references: `application_id`, `shared_at`, `opened_at`[] |
+| `shares` | json | Child table for references: `application_id`, `shared_at`, `revoked_at`?, `opened_at`[] |
 
 | Aspect | Value |
 | --- | --- |
-| Unique | `(writer_account_id, subject_account_id, relationship)` unless declined, withdrawn or removed |
+| Unique | `(writer_account_id, subject_account_id, relationship)` unless declined, withdrawn, removed or cancelled |
 | Relationships | Account twice |
 | Indexes | `(subject_account_id, state)`; `(writer_account_id, state)` |
 | Life cycle | As in the feature specification |
@@ -748,3 +797,25 @@ Reads a file into proposed entries.
 | Retention | RT-EPH: file and `items` 24 hours after the end, else 30 days; the counts stay 90 days |
 | On erasure | DEL-ERASE |
 | Audit | None |
+
+### PRO-E12 NamedShare
+
+One section or entry shown to one named person, beside the level of PRO-E07.
+
+| Attribute | Type | Rule |
+| --- | --- | --- |
+| `profile_id` | fk(Profile) | |
+| `viewer_account_id` | ref(Account) | Not blocked in either direction; for a minor, already allowed to contact them |
+| `section`, `entry_id`? | as PRO-E07, uuid | |
+| `created_at`, `revoked_at`? | timestamptz | |
+
+| Aspect | Value |
+| --- | --- |
+| Unique | `(profile_id, viewer_account_id, section, entry_id)` while not revoked |
+| Relationships | Profile |
+| Indexes | `(profile_id, revoked_at)`; `viewer_account_id` |
+| Life cycle | Active → revoked |
+| Privacy class | P2 |
+| Retention | RT-ACC |
+| On erasure | DEL-ERASE, for the owner and for the viewer |
+| Audit | Create, revoke |
