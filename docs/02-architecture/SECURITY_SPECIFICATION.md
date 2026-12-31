@@ -251,7 +251,7 @@ Verification names: **auto** (runs in the pipeline), **test** (scheduled or rele
 | CTL-70 | Patch priority | Known-exploited and reachable weaknesses first, on the clocks of §9.2. Operating system, base image and file parsers follow the same clocks. A part without support has an end date | R0 | review |
 | CTL-71 | Third-party code and services | Every SDK and script, in browser, app and server, has a record of what data it sends, where, why, its owner and last review. Non-essential ones do not load before consent | R0 | auto, review |
 | CTL-72 | Delivery callbacks | Mail and message delivery callbacks are verified and stored once from R0, to the standard of CTL-19 | R0 | auto |
-| CTL-73 | Password-reset links (conditional) | If CF-22 is approved, use a 256-bit one-time token, hashed storage, a bounded lifetime, atomic single use, generic request responses, abuse limits, session revocation, notification and audit. This control does not approve link-based recovery; if CF-22 is declined, CTL-05 and the existing code-based flow remain authoritative | Only if approved under CF-22 | auto, test, monitor |
+| CTL-73 | Password-reset links | Use a 256-bit one-time token, hashed storage, a bounded lifetime, atomic single use, generic request responses, abuse limits, session revocation, notification and audit (OD-A23) | R0 | auto, test, monitor |
 
 ## 7. Data protection by class
 
@@ -276,9 +276,9 @@ Verification names: **auto** (runs in the pipeline), **test** (scheduled or rele
 - An identity-provider account is joined to an existing one only after the person has signed in to the existing one. A matching e-mail address is not enough.
 - When an organization enforces enterprise sign-in, it controls entry to its own context only. The person keeps an own way into the personal context.
 
-#### Password-reset links (conditional on CF-22)
+#### Password-reset links
 
-The product decision to offer a one-time reset link instead of relying only on the existing one-time-code and recovery flow remains open in [CF-22](../05-project-management/RISKS_AND_OPEN_DECISIONS.md#7-conflicts-between-documents-and-unresolved-source-items). This section specifies the minimum technical contract **only if the owner approves link-based reset**. It does not authorize enabling the flow.
+Reset by one-time link is offered (OD-A23), as the build already does (ADR-019). This section is its minimum technical contract.
 
 - Generate 32 cryptographically random bytes (256 bits) for each token. Encode it as an opaque URL-safe value. Store only a one-way digest of the token, its account, creation and expiry times, purpose, and consumed/revoked state. Never store the usable token.
 - Default expiry is 30 minutes (config); configuration must not exceed 60 minutes without a security decision. A token is bound to one account and one password-reset purpose. It is single-use.
@@ -461,7 +461,7 @@ Consent is not used where someone cannot freely refuse, such as an employee towa
 Also:
 
 - Each field collected has a stated purpose; what no purpose needs is not asked for.
-- Cookies and device storage are listed as essential or not. Non-essential ones start only after consent, which a visitor can give, refuse as easily, and change later. A visitor's choice is recorded without an account.
+- Cookies and device storage are listed as essential or not. Non-essential ones start only after consent, which a visitor can give, refuse as easily, and change later. Until counsel approves a consent record for people without an account, no non-essential cookie or storage is used for a visitor and no choice is asked (OD-A23).
 - Acceptance of a legal document is added, never overwritten: document, version, language, time and place of acceptance. A material change is shown for acceptance again, and what a person can do meanwhile is stated.
 - Personal data is not used to train, fine-tune or evaluate a model except as GEN-B57 allows.
 

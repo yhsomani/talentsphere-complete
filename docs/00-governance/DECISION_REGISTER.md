@@ -52,6 +52,18 @@ The specifications are the target; the code differs. Each item needs its own ris
 | P2 | Passwords are hashed with PBKDF2-SHA512; the target is Argon2id (`CTL-66`) |
 | P3 | No drill yet shows that a restore reports missing files |
 
+## How OD-A23 was applied
+
+The owner delegated these choices and has not reviewed them one by one. Each is written in the owning document. They describe the target design; none is built by this decision.
+
+| Subject | Decision | To confirm |
+| --- | --- | --- |
+| CF-22 | Password reset by one-time link is offered, as the build already does | Security lead |
+| CF-19 | Nothing that needs consent is processed for a visitor until a visitor consent record is approved. Still open | Counsel |
+| CF-20 | An unused account is closed after the VAL-007 period with notices. Still open | Counsel |
+| CF-34, 39 | Operations and screens added for guardian export and deletion, and for a reporter's answer | Counsel for guardian export and deletion |
+| Feature gaps | Rules that had no operation, data or screen were given them in identity and profile, trust and platform, and organizations and commerce. The other domains and the last conflicts are recorded as their changes land | As marked in each specification |
+
 ## How OD-A22 was applied
 
 The owner delegated these choices and has not reviewed them one by one. Each is written in the owning document. "To confirm" names who must still agree before release; OD-A22 does not replace that.
@@ -255,7 +267,7 @@ The owner approved the rows as a set and had not reviewed them one by one. Where
 | OD-A06 | Confirm the initial ideal customer profile and anti-personas, registration gates, launch languages, and exclusion impact. | Owner with Product and UX | Before pilot recruitment |
 | OD-A07 | Approve a workload statement covering expected active users, peak concurrency/mix, largest tenant and pipeline, data volumes, and cost ceiling. | Owner with CTO and Finance | Before performance sign-off |
 | OD-A08 | Approve the release-specific SLO and disaster-recovery path, including which objectives remain internal and whether any may become contractual. | Owner with CTO and Operations | Before external service commitments |
-| OD-A09 | Decide account recovery method and break-glass/self-grant conditions (session lifetimes are settled in OD-A18; recovery after losing every sign-in method is answered by OD-27 under OD-A22; reset links remain CF-22). | Owner with Security lead | Before R1 opens |
+| OD-A09 | Decide account recovery method and break-glass/self-grant conditions (session lifetimes are settled in OD-A18; recovery after losing every sign-in method is answered by OD-27 under OD-A22; reset links are offered under OD-A23). | Owner with Security lead | Before R1 opens |
 | OD-A10 | Set abandonment criteria, maximum funded loss per release, and measurable pivot triggers. | Owner with Finance | Before build and each release funding gate |
 | OD-A12 | Confirm lawful bases, controller/processor roles, data classification, statutory response clocks, and the platform's legal classification. | Qualified counsel; owner accepts resulting product changes | Before affected public data and platform workflows |
 | OD-A13 | Confirm payment compliance scope (including applicable PCI assessment) and the legally approved model for payment custody, split settlement, refunds, and payouts. | Counsel, qualified assessor, Finance, and owner | Before payment release; held-funds flows require separate approval |
