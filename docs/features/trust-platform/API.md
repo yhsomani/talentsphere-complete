@@ -112,7 +112,7 @@ A block is stored by SOC through its own operation. The report dialog calls it a
 | TRS-P15 `view`; `outcome` | uphold, change, reverse; upheld, changed, reversed |
 | TRS-P19 `result` | confirm, dismiss |
 | TRS-P41 `decision` | approve, reject |
-| TRS-P57 `action` | request_identity_check, resolve_exception, extend, refuse, complete, record_nominee_proof, open_closing, open_export, name_duty_end, approve_partial_erasure |
+| TRS-P57 `action` | request_identity_check, resolve_exception, extend, refuse, complete, record_nominee_proof, open_closing, open_export, name_duty_end, approve_partial_erasure, uphold_objection, dismiss_objection |
 | TRS-P63 `action` | assign, open_case, answer, record_demand |
 | PLT-P56 `decision` | approve, send_back |
 | PLT-P77 `decision` | approve, send_back |

@@ -313,7 +313,9 @@ A request about one's own data, with one line per domain.
 | `proofs`? | json | `{account_id, method, proved_at}` list, for `merge` |
 | `nominee_name`?, `nominee_contact`? | text(120), text(320) | P3, encrypted |
 | `nominee_may`? | enum(close, export, both) | What this nominee may ask for; required with a nomination |
-| `erase_after`? | timestamptz | End of the grace period |
+| `confirmed_by`? | fk(Account)[] | Guardians who confirmed a deletion a guardian asked for |
+| `objected_at`?, `objection_outcome`? | timestamptz, enum(upheld, dismissed) | The teen's objection and the staff decision |
+| `erase_after`? | timestamptz | End of the grace period. For a guardian's request it is set, and the account hidden, only after every active guardian confirmed and no objection is open; until then the state is `action_needed` |
 | `duty_ends_on`? | date | Named by `staff_privacy` for a referred deletion, with the reason in `answer`; shown to the person |
 | `file_id`? | ref(FileObject) | Export file |
 | `due_at` | timestamptz | Promise shown to the person |

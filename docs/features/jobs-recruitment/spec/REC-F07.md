@@ -49,7 +49,7 @@ The product records agreement to the offer. Whether that forms the employment co
 | REC-F07.A5 | Given a recruiter session / When it calls the accept operation / Then the answer is 404 | REC-F07.T5 | security |
 | REC-F07.A6 | Given an offer with 4 days left / When the employer sets an earlier date / Then the answer is 422 with REC-B19 | REC-F07.T6 | unit |
 | REC-F07.A7 | Given an organization with one member and an accepted offer / When the owner ends it with step-up / Then nothing changes for 24 hours, then the offer ends, the record says "No second person" and the candidate is told | REC-F07.T7 | integration |
-| REC-F07.A8 | Given an accepted offer past its start date, when the employer records did not start, then the candidate is told and the requisition count drops by one | REC-F07.T8 | integration |
+| REC-F07.A8 | Given an accepted offer past its start date, when the employer records did not start and a second person confirms, then the candidate is told and the requisition count drops by one | REC-F07.T8 | integration |
 | REC-F07.A9 | Given an overdue condition, when the employer marks it not met, then the candidate can respond before a named person decides | REC-F07.T9 | integration |
 | REC-F07.A10 | Given an offer approval waiting 3 working days, when the reminder job runs, then the approver is reminded and after 7 days the next level is asked | REC-F07.T10 | integration |
 | REC-F07.A11 | Given a candidate recorded as not started, when the candidate disputes it, then both statements show, trust staff are asked to decide and the employer is told | REC-F07.T11 | integration |

@@ -29,7 +29,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | REC-F13.R2 | allow one active ownership for each person and client, also under concurrent confirmations |
 | REC-F13.R3 | limit an agency to the client's jobs in the engagement and to its own candidates in them |
 | REC-F13.R4 | never tell an agency that a person already applied or was introduced by another agency |
-| REC-F13.R5 | Let an agency invite a client on another system to an expiring reviewer link that shows only candidates who confirmed that client and job, with each opening logged (GAP-507). Only for a client without an account whose written agreement staff have checked; the link is bound to one email address, which receives a one-time code at each opening; it lasts 14 days by default and 30 at most (config), ends with the engagement or on revocation, shows no contact detail, and sends no résumé file or cover note, which may carry one |
+| REC-F13.R5 | Let an agency invite a client on another system to an expiring reviewer link that shows only candidates who confirmed that client and job, with each opening logged (GAP-507). Only for a client without an account whose written agreement staff have checked; the link is bound to one email address, which receives a one-time code at each opening; it lasts 14 days by default and 30 at most (config), ends with the engagement or on revocation, shows no contact detail, and sends no résumé file or cover note, which may carry one; before confirming, the candidate is told that answers and work links are shown as written |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |

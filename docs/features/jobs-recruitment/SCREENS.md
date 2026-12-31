@@ -782,6 +782,7 @@ flowchart LR
 | REC-S11.second_person_id | Second person | Member picker | After acceptance | None | May withdraw offers, not yourself | "Choose another person" | They confirm with step-up |
 | REC-S11.condition_outcome | Outcome of the condition | Radio group | After "not met" | None | Met, waived, offer ends; after the response or its time | "Wait for the response, then choose" | Step-up |
 | REC-S11.condition_reason | Reason for the outcome | Text area | With the outcome | Empty | 20 to 1,000 | "Give a reason" | Candidate sees it |
+| REC-S11.not_started_second_person | Second person to confirm | Member picker | Recording, with two or more members | None | May withdraw offers, not yourself | "Choose another person" | They confirm with step-up; "Waiting for confirmation" until then |
 | REC-S11.not_started_text | What happened? | Text area | Did not start, or dispute | Empty | 20 to 1,000 | "Describe what happened" | Candidate sees it |
 
 ### REC-S12 Offer to the candidate

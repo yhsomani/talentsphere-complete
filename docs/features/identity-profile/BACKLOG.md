@@ -58,9 +58,10 @@ Every task includes tests at the level shown, audit entries where the API part n
 | IDN-W37 | IDN-K06 | IDN-F10.U3 | Keep person and organization apart: linking (IDN-P78), leaver flow, blocked work contact, 90-day claim | IDN-W36 | IDN-F10.A1, IDN-F10.A2, IDN-F10.A6 | Leaver rehearsal with a personal account and with none | M |
 | IDN-W38 | IDN-K06 | IDN-F10.U1, IDN-F10.U2, IDN-F10.U3 | Screens IDN-S21, IDN-S22 and IDN-S23 with set-up guides for two providers | IDN-W35, IDN-W36, IDN-W37 | IDN-F10.A1, IDN-F10.A7 | An outside administrator sets up a connection from the guide alone | M |
 | IDN-W39 | IDN-K04 | IDN-F07.U1 | New terms: accept or decline, teen waiting state, write limit (IDN-P85, IDN-P86, IDN-P87), screen IDN-S25 | IDN-W24, TRS-F07 | IDN-F07.A7, IDN-F07.A9 | Decline with a running booking; teen and guardian run | M |
-| IDN-W40 | IDN-K02 | IDN-F03.U2, IDN-F04.U1 | Remembered devices (IDN-E15, IDN-P88, IDN-P89) and password reset by link (IDN-E16, IDN-P96, IDN-P97) | IDN-W10, IDN-W15 | IDN-F03.A11, IDN-F03.A12, IDN-F04.A7, IDN-F04.A8 | The verification cases of security section 8.1 | M |
+| IDN-W40 | IDN-K02 | IDN-F03.U2, IDN-F04.U1 | Remembered devices (IDN-E15, IDN-P88, IDN-P89) and password reset by link (IDN-E16, IDN-P96, IDN-P97) | IDN-W10, IDN-W15 | IDN-F03.A11, IDN-F03.A12, IDN-F04.A7, IDN-F04.A8, IDN-F04.A9 | The verification cases of security section 8.1 | M |
 | IDN-W41 | IDN-K04 | IDN-F08.U3 | Pause and resume (IDN-P90, IDN-P91) | IDN-W27 | IDN-F08.A11 | Two-account test | S |
-| IDN-W42 | IDN-K05 | IDN-F09.U2 | Guardian export and deletion for the teen (IDN-P92, IDN-P93, IDN-P94, IDN-P95) | IDN-W26, IDN-W27, IDN-W30 | IDN-F09.A12, IDN-F09.A13 | Security test of the guardian copy | M |
+| IDN-W42 | IDN-K05 | IDN-F09.U2 | Guardian export and deletion for the teen (IDN-P92, IDN-P93, IDN-P94, IDN-P95) | IDN-W26, IDN-W27, IDN-W30 | IDN-F09.A12, IDN-F09.A13, IDN-F09.A14 | Security test of the guardian copy | M |
+| IDN-W43 | IDN-K04 | IDN-F08.U3 | Weekly job that closes unused accounts, off until VAL-007 is confirmed | IDN-W27 | IDN-F08.A13 | Moved clock; an account with a hold or held money stays | S |
 
 ## PRO epics
 

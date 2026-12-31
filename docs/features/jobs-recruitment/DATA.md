@@ -676,7 +676,7 @@ One version of the terms offered.
 | `end_reason_code`?, `end_reason_text`?, `ended_by`? | enum(budget, position_removed, condition_not_met, false_information, candidate_choice, did_not_start, other), text(1000), enum(employer, candidate) | For withdrawn and ended |
 | `pay_insight_consent_id`? | ref(ConsentRecord) | JOB-F09.R3 |
 | `handover` | json | `state` enum(not_ready, ready, sent, unknown, confirmed, failed, cancelled), `handover_id`, `receiver`, `receiver_ref`, `missing_fields`, `started` bool? |
-| `not_started`? | json | `recorded_by` enum(employer, candidate), `account_id`, `text`, `recorded_at`, `dispute_text`?, `disputed_at`?, `taken_back_at`? (REC-F07.R10) |
+| `not_started`? | json | `recorded_by` enum(employer, candidate), `account_id`, `text`, `recorded_at`, `second_person_id`?, `confirmed_at`? (an employer record takes effect then), `dispute_text`?, `disputed_at`?, `staff_outcome`? enum(upheld, removed), `taken_back_at`? (REC-F07.R10) |
 
 | Aspect | Value |
 | --- | --- |

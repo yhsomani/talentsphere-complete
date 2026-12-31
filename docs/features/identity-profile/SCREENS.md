@@ -448,11 +448,11 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Access | Capability `guardian`, own links only |
 | From / to | IDN-S09 switcher, PLT-S01 notices / IDN-S17 for renewal, CAM-S26 |
 | Layout | LT-DASH, then LT-DETAIL per young person |
-| Components | Requests; safety notices; per person: enrolled courses, events, communities, adults who can write, settings, consents, "What Ravi knows that you can see"; "Withdraw consent"; "Export" with its state and download, "Ask for deletion" with the deletion check and "Take back", a card for new terms |
+| Components | Requests; safety notices; per person: enrolled courses, events, communities, adults who can write, settings, consents, "What Ravi knows that you can see"; "Withdraw consent"; "Export" with its state and download, "Ask for deletion" with the deletion check, "Confirm" for the other guardian's request and "Take back", a card for new terms |
 | Data | IDN-E12, IDN-E10, IDN-E11 |
 | Actions | IDN-P65, IDN-P66, IDN-P67, IDN-P62 (second guardian), IDN-P87, IDN-P92, IDN-P93, IDN-P94, IDN-P95 |
 | Validation | Settings as in IDN-S17. Withdrawal asks for confirmation and an optional reason of 500 characters |
-| States | Empty: "No requests now. You'll hear from us if something needs you." Loosening with two guardians: "Meera also has to agree." Export asked: "Ravi was told. Messages, private notes and answers are not in your copy." Deletion asked: "Ravi was told. You can take this back until 24 January." |
+| States | Empty: "No requests now. You'll hear from us if something needs you." Loosening with two guardians: "Meera also has to agree." Export asked: "Ravi was told. Your copy holds only account, profile, learning progress, consents and orders." Deletion asked: "Ravi was told. You can take this back until 24 January." Two guardians: "Waiting for Meera to confirm. Nothing is deleted yet." Objection: "Ravi objected. Staff will decide." |
 | Features | IDN-F09 |
 
 ### IDN-S19 Waiting for guardian
@@ -574,7 +574,7 @@ Used at sign-in as a page and later as a step-up dialog over the running task.
 | Components | State in one sentence, date, reason, what still works, one main action |
 | Data | IDN-E01, IDN-E11 |
 | Actions | IDN-P31, IDN-P55, IDN-P56, IDN-P59, IDN-P14 |
-| States | Leaving: "Your account will be deleted on 24 January, 14:00. Nobody can see it now." with "Keep my account". Kept: "Welcome back. Everything is as it was." Teen, when a guardian asked: "Your guardian asked to delete your account. You can download your data until then." without "Keep my account". |
+| States | Leaving: "Your account will be deleted on 24 January, 14:00. Nobody can see it now." with "Keep my account". Kept: "Welcome back. Everything is as it was." Teen, when a guardian asked: "Your guardian asked to delete your account. You can download your data." with "I object" (IDN-P59) and without "Keep my account". After objecting: "Staff will decide. Nothing is deleted meanwhile." |
 | Features | IDN-F02, IDN-F08 |
 
 ### IDN-S25 New terms
