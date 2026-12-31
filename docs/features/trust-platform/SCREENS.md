@@ -513,7 +513,7 @@ flowchart LR
 | Route | staff `/` |
 | Purpose | See what needs me and how the platform is doing |
 | Persona and access | `trust.dashboard.read`; sections by role |
-| Reached from / leads to | [staff sign-in] IDN-S03 on the staff host with IDN-S04 / [staff rail] by role: TRS-S04, TRS-S06, TRS-S11, TRS-S12, TRS-S14, TRS-S15, TRS-S16, TRS-S22, TRS-S25, LRN-S24, ORG-S09, CRD-S14, MNT-S17, SKL-S08, PAY-S14, PAY-S15, PAY-S16, PAY-S17, PAY-S18, PAY-S19, PLT-S14, PLT-S27, PLT-S28, PLT-S29 |
+| Reached from / leads to | [staff sign-in] IDN-S03 on the staff host with IDN-S04 / [staff rail] by role: TRS-S04, TRS-S06, TRS-S11, TRS-S12, TRS-S14, TRS-S15, TRS-S16, TRS-S22, TRS-S25, LRN-S24, ORG-S09, CRD-S14, MNT-S17, SKL-S08, PAY-S14, PAY-S15, PAY-S16, PAY-S17, PAY-S18, PAY-S19, PAY-S20, PLT-S14, PLT-S27, PLT-S28, PLT-S29 |
 | Layout | LT-DASH |
 | Sections and components | Alerts; my work; sections Operations, Trust, Support, Career loop, Learning, Money; charts (CMP-54) with definition and time |
 | Data | PLT-E12 |

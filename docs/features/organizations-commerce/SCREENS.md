@@ -996,7 +996,7 @@ Bank details are entered on the partner's page only.
 | Route | staff `/finance/reconciliation`, `/finance/ledger`, `/finance/periods/{periodId}` |
 | Purpose | Find differences, correct by reversal, close the month |
 | Access | `payments.ledger.read`; actions by `payments.reconciliation.run`, `payments.ledger.adjust`, `payments.period.close`, `payments.ledger.export` |
-| From / to | TRS-S21 in its finance view, PAY-S16, PAY-S19 / [stay] the chain view of one payment on this screen |
+| From / to | TRS-S21 in its finance view, PAY-S16, PAY-S19 / [stay] the chain view of one payment on this screen; PAY-S20 |
 | Layout | LT-DASH for the day; LT-LIST for exceptions and entries; period as checklist |
 | Components | Three-column totals (ledger, partner, bank), exception table with age and owner, chain view, CMP-26 |
 | Data | PAY-E11, PAY-E17, PAY-E20, PAY-E21 |
