@@ -1880,7 +1880,7 @@ These consumers are in the event register, and their effect is smaller than an i
 | LRN-V07 | PLT, PAY, CAR, ORG | Sales stop; plans and assignments show "No longer offered" |
 | LRN-V08 | CRD, CAR, ORG | A revocation of the certificate opens (INT-13 follows); plan items and assignments reopen |
 | SOC-V04, COM-V03, EVT-V06, JOB-V05, PRJ-V04 | PLT, TRS | The index and calendars follow the change; edited public text is checked again |
-| COM-V04 | PAY | Renewals stop at once; unused paid time is refunded after the deletion date |
+| COM-V04 | PAY | Renewals stop at once; unused paid time is refunded, and deletion waits until the refunds are issued |
 | JOB-V05 | REC, CAM | The hiring team and drive views show the new version of the post |
 | CAM-V05 | ORG, PLT | The institution's view shows an early end, without the reason |
 | REC-V04, internship or apprenticeship | CAM | An accepted offer creates the placement from the terms that were shown with the post |
