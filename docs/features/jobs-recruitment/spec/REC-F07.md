@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Accept and withdraw at the same moment: one wins under a row lock, both see which.<br>Campus one-offer policy: a second acceptance is refused with that policy (INT-24).<br>Openings already filled: the sender is warned before sending.<br>Conditions such as background checks are listed with who pays (the employer) and by when |
 | Depends on | REC-F06 |
 | Integrations | INT-20, INT-22, INT-24; publishes REC-V03, REC-V04, REC-V06 |
-| Screens / Data / API | REC-S11, REC-S12 / REC-E09 / REC-P31, REC-P32, REC-P33, REC-P34, REC-P35, REC-P36, REC-P37, REC-P38, REC-P71, REC-P72 |
+| Screens / Data / API | REC-S11, REC-S12 / REC-E09 / REC-P31, REC-P32, REC-P33, REC-P34, REC-P35, REC-P36, REC-P37, REC-P38, REC-P71, REC-P72, REC-P77 |
 
 The product records agreement to the offer. Whether that forms the employment contract depends on the letter and the law of the country; the page says so.
 

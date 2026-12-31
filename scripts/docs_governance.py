@@ -30,7 +30,7 @@ FAMILIES = {
     "domain_rules": ("docs/features/*/SPEC.md", r"^\| ([A-Z]{3}-B\d{2}) \|"),
     "general_rules": (SOURCES["general_rules"], r"^\| (GEN-B\d{2}) \|"),
     "entities": ("docs/features/*/DATA.md", r"^### ([A-Z]{3}-E\d{2})\b"),
-    "operations": ("docs/features/*/API.md", r"^\| ([A-Z]{3}-P\d{2}) \|"),
+    "operations": ("docs/features/*/API.md", r"^\| ([A-Z]{3}-P\d{2,3}) \|"),
     "screens": ("docs/features/*/SCREENS.md", r"^### ([A-Z]{3}-S\d{2})\b"),
     "tasks": ("docs/features/*/BACKLOG.md", r"^\| ([A-Z]{3}-W\d{2}) \|"),
     "risks": (SOURCES["risks"], r"^\| (RSK-\d{2}) \|"),
@@ -40,7 +40,7 @@ FAMILIES = {
 # pinned. Change a number here in the same change that adds an ID.
 EXPECTED_COUNTS = {
     "features": 214, "specifications": 214, "domain_rules": 621, "general_rules": 51, "entities": 299,
-    "operations": 1352, "screens": 408, "tasks": 686, "risks": 35,
+    "operations": 1361, "screens": 408, "tasks": 686, "risks": 35,
     "open_decisions": 44,
 }
 POLICY_MARKERS = (
@@ -83,7 +83,7 @@ def missing_numbers(values: list[str]) -> list[str]:
     """IDs skipped in a series. Numbers are never reused, so a hole is a deletion."""
     series: dict[str, set[int]] = {}
     for value in values:
-        match = re.fullmatch(r"(.*?)(\d{2})", value)
+        match = re.fullmatch(r"(.*?)(?<!\d)(\d{2,3})", value)
         if match:
             series.setdefault(match.group(1), set()).add(int(match.group(2)))
     return [

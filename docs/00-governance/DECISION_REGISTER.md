@@ -65,6 +65,7 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-33, 38 | Operations and screens added for review of a rejection and the employer referral setting (off by default) | — |
 | CF-47, 49 | Second-person approval operations for organizations; a booked exam moves or cancels once up to 48 hours before, with full refund | Finance for refunds |
 | CF-59 | Mock interview feedback stays with the recipient, without the author's name | Counsel |
+| Supervised place | In-person exam supervision is not specified for current releases; the adjustments in the accessibility specification no longer offer a supervised place | Accessibility lead |
 | Feature gaps | Rules that had no operation, data or screen were given them in identity and profile, trust and platform, organizations and commerce, jobs, skills and learning. The other domains and the last conflicts are recorded as their changes land | As marked in each specification |
 
 ## How OD-A22 was applied
