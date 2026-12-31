@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Two employees refer the same person for one job: the candidate picks one.<br>Report of a paid referral: the referral is suspended and TRS reviews it.<br>Referrer is also the hiring manager or an interviewer: the conflict is shown to the recruiter and on that person's scorecard |
 | Depends on | SOC-F01, JOB-F05, ORG-F02 |
 | Integrations | INT-19, INT-35, INT-40; consumes ORG-V03, SOC-V03 |
-| Screens / Data / API | JOB-S02, JOB-S11 / JOB-E09 / JOB-P43, JOB-P44, JOB-P45, JOB-P49 |
+| Screens / Data / API | JOB-S02, JOB-S11, REC-S17 / JOB-E09, JOB-E12 / JOB-P43, JOB-P44, JOB-P45, JOB-P49, JOB-P54 |
 
 | ID | The system must |
 | --- | --- |
@@ -30,9 +30,11 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | JOB-F11.R3 | leave the place of a referred application in every list unchanged and show the referral as a labelled fact |
 | JOB-F11.R4 | require the declaration of family or financial ties and show it to the recruiter |
 | JOB-F11.R5 | suspend a referral during a trust review and tell the recruiter only that it is under review |
+| JOB-F11.R6 | allow a new request or referral only while the employer has turned referrals on; the setting is off by default, and turning it off keeps referrals already given |
 
 | ID | Given / When / Then | Test ID | Test level |
 | --- | --- | --- | --- |
 | JOB-F11.A1 | Given an employee whose membership ended yesterday / When they give a referral / Then the answer is 422 with JOB-B26 | JOB-F11.T1 | API |
 | JOB-F11.A2 | Given a referred and an earlier unreferred application / When the recruiter opens the default list / Then the earlier one is first | JOB-F11.T2 | integration |
 | JOB-F11.A3 | Given a declined request / When the candidate opens it / Then no reason and no other activity of the employee is shown | JOB-F11.T3 | security |
+| JOB-F11.A4 | Given an employer that never turned referrals on / When a request or a referral is sent / Then the answer is 422 and no "Ask for a referral" is shown | JOB-F11.T4 | API |

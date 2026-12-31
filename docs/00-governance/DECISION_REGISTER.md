@@ -62,7 +62,10 @@ The owner delegated these choices and has not reviewed them one by one. Each is 
 | CF-19 | Nothing that needs consent is processed for a visitor until a visitor consent record is approved. Still open | Counsel |
 | CF-20 | An unused account is closed after the VAL-007 period with notices. Still open | Counsel |
 | CF-34, 39 | Operations and screens added for guardian export and deletion, and for a reporter's answer | Counsel for guardian export and deletion (CF-34 stays open) |
-| Feature gaps | Rules that had no operation, data or screen were given them in identity and profile, trust and platform, and organizations and commerce. The other domains and the last conflicts are recorded as their changes land | As marked in each specification |
+| CF-33, 38 | Operations and screens added for review of a rejection and the employer referral setting (off by default) | — |
+| CF-47, 49 | Second-person approval operations for organizations; a booked exam moves or cancels once up to 48 hours before, with full refund | Finance for refunds |
+| CF-59 | Mock interview feedback stays with the recipient, without the author's name | Counsel |
+| Feature gaps | Rules that had no operation, data or screen were given them in identity and profile, trust and platform, organizations and commerce, jobs, skills and learning. The other domains and the last conflicts are recorded as their changes land | As marked in each specification |
 
 ## How OD-A22 was applied
 

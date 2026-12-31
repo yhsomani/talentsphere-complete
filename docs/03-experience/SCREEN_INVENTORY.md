@@ -11,8 +11,8 @@
 | --- | --- |
 | Product domains | 22 |
 | Catalogued features | 214 |
-| Screen specifications | 407 |
-| Unique screen IDs | 407 |
+| Screen specifications | 408 |
+| Unique screen IDs | 408 |
 | Release distribution | R0 14; R1 49; R2 52; R3 50; R4 34; R5 15 |
 
 <!-- /generated:census -->
@@ -44,7 +44,7 @@ User journeys: 27 ([user journeys](../01-product/USER_JOURNEYS.md)). Business pr
 | PLT | 14 | 29 | [PLT screens](../features/trust-platform/SCREENS.md) |
 | PRJ | 7 | 12 | [PRJ screens](../features/portfolio-career-mentorship/SCREENS.md) |
 | PRO | 10 | 16 | [PRO screens](../features/identity-profile/SCREENS.md) |
-| REC | 14 | 21 | [REC screens](../features/jobs-recruitment/SCREENS.md) |
+| REC | 14 | 22 | [REC screens](../features/jobs-recruitment/SCREENS.md) |
 | SKL | 7 | 9 | [SKL screens](../features/skills-assessment-credentials/SCREENS.md) |
 | SOC | 11 | 15 | [SOC screens](../features/social-community-events/SCREENS.md) |
 | TRS | 10 | 25 | [TRS screens](../features/trust-platform/SCREENS.md) |
@@ -139,7 +139,7 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | CRD-S04 | Templates | CRD | R2 | CRD-F02 | credentials.template.read, credentials.template.manage | /o/{orgHandle}/credentials/templates, /{templateId} | [rail] Learning, Certificates / CRD-S05 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s04-templates) |
 | CRD-S05 | Issue | CRD | R2 | CRD-F02 | credentials.credential.issue with step-up | /o/{orgHandle}/credentials/issue | CRD-S04 / CRD-S06 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s05-issue) |
 | CRD-S06 | Issued register | CRD | R2 | CRD-F02, CRD-F06 | credentials.credential.read; change credentials.credential.revoke | /o/{orgHandle}/credentials, /{credentialId} | [rail] Learning, Certificates / CRD-S13 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s06-issued-register) |
-| CRD-S07 | Public check | CRD | R2 | CRD-F03 | Public, not indexed | /verify, /verify/{code} | [link] QR code or link, [footer] / CRD-S02 for the holder, ORG-S10 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s07-public-check) |
+| CRD-S07 | Public check | CRD | R2 | CRD-F03 | Public, not indexed | /verify, /verify/{code}, /verify/not-me/{token} | [link] QR code or link, [footer] / CRD-S02 for the holder, ORG-S10 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s07-public-check) |
 | CRD-S08 | Ask for verification | CRD | R1 | CRD-F04 | Signed-in person | /credentials/verify, /credentials/verify/{requestId} | Claim on the profile, CRD-S01 / CRD-S01, CRD-S12 | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s08-ask-for-verification) |
 | CRD-S09 | Verification inbox | CRD | R1 | CRD-F04 | credentials.verification.respond | /o/{orgHandle}/verifications | PLT-S01, PLT-S03 / [next] next request, or the empty inbox when none waits | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s09-verification-inbox) |
 | CRD-S10 | Answer by link | CRD | R1 | CRD-F04 | Holder of a single-use link | /verify/answer/{token} | [email] single-use link / [stay] thank-you state; ORG-S01 for organization sign-up | [Spec](../features/skills-assessment-credentials/SCREENS.md#crd-s10-answer-by-link) |
@@ -267,11 +267,12 @@ Release is derived from linked feature IDs. A screen linked to multiple features
 | REC-S14 | Find people | REC | R2 | REC-F09 | recruitment.search.use, plan with search | /o/{orgHandle}/talent | Navigation, REC-S03 / REC-S15 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s14-find-people) |
 | REC-S15 | Pools and outreach | REC | R2 | REC-F10 | recruitment.pool.manage, recruitment.outreach.send | /o/{orgHandle}/talent/pools, /o/{orgHandle}/talent/pools/{poolId}, tab Messages | REC-S14 / messages, REC-S04 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s15-pools-and-outreach) |
 | REC-S16 | Employer contact | REC | R2 | REC-F09, REC-F10 | Signed-in adults, own data | /settings/employer-contact | PLT-S01, [person menu] settings / MSG-S01, JOB-S02, REC-S20 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s16-employer-contact) |
-| REC-S17 | Hiring settings | REC | R1, R4 | REC-F11, REC-F08 | recruitment.workflow.manage; messages with recruitment.template.manage | /o/{orgHandle}/settings/hiring (Process, Scorecards, Messages, Approval) | ORG-S07 / REC-S03 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s17-hiring-settings) |
+| REC-S17 | Hiring settings | REC | R1, R4 | REC-F11, REC-F08, JOB-F11 | recruitment.workflow.manage; messages with recruitment.template.manage; referrals with jobs.referral.manage | /o/{orgHandle}/settings/hiring (Process, Scorecards, Messages, Approval, Referrals) | ORG-S07 / REC-S03 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s17-hiring-settings) |
 | REC-S18 | Hiring reports | REC | R2 | REC-F12 | recruitment.analytics.read | /o/{orgHandle}/reports/hiring | [rail] Reports / REC-S13, JOB-S12 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s18-hiring-reports) |
 | REC-S19 | Clients and submissions | REC | R4 | REC-F13 | recruitment.client.manage, recruitment.submission.create; UJ-16 | /o/{orgHandle}/clients, /o/{orgHandle}/clients/{engagementId} | [rail] Hiring, Clients / REC-S03, JOB-S13 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s19-clients-and-submissions) |
 | REC-S20 | Confirm submission | REC | R1, R4 | REC-F13, REC-F02 | The named person, 18 or over | /submissions/{submissionId} | Notification, email invitation, REC-S16 / JOB-S04 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s20-confirm-submission) |
 | REC-S21 | Hire handover | REC | R4 | REC-F14 | recruitment.handover.send | /o/{orgHandle}/candidates/{candidateId}/handover | REC-S11 / [stay] sent state on this screen; [external] the receiving HR system through INT-51; REC-S04 | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s21-hire-handover) |
+| REC-S22 | Client reviewer page | REC | R4 | REC-F13 | The holder of the link who can read the code sent to the named address | /review/{token} | Invitation email / none | [Spec](../features/jobs-recruitment/SCREENS.md#rec-s22-client-reviewer-page) |
 | CAM-S01 | Internships | CAM | R2 | CAM-F01 | public; save needs sign-in | /internships | From JOB-S01 with the internship filter, PLT-S04, CAM-S15 → CAM-S02 | [Spec](../features/campus-freelance-ventures/SCREENS.md#cam-s01-internships) |
 | CAM-S02 | Internship page | CAM | R2, R3 | CAM-F01, CAM-F03 | public | /jobs/{jobId}/{slug} with a terms block | From CAM-S01, [link] a shared or direct link → JOB-S04 to apply; [return] CAM-S01 | [Spec](../features/campus-freelance-ventures/SCREENS.md#cam-s02-internship-page) |
 | CAM-S03 | Internship terms | CAM | R2 | CAM-F01 | campus.internship.manage; staff decision block for campus.internship.review on the staff host at /cases/internships/{termsId} | Step "Internship terms" in /o/{org}/jobs/{jobId} | From JOB-S13 job editing → the preview step of JOB-S13; unpaid → [stay] waiting state until the staff decision on the staff block of this screen, then JOB-S14 | [Spec](../features/campus-freelance-ventures/SCREENS.md#cam-s03-internship-terms) |
@@ -586,7 +587,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | JOB-F08 | Employer reviews | R4 | JOB-S08, JOB-S09 |
 | JOB-F09 | Pay insight | R4 | JOB-S10 |
 | JOB-F10 | Job promotion | R2 | JOB-S01, JOB-S15 |
-| JOB-F11 | Referrals | R4 | JOB-S02, JOB-S11 |
+| JOB-F11 | Referrals | R4 | JOB-S02, JOB-S11, REC-S17 |
 | JOB-F12 | External job distribution and import | R4 | JOB-S14, JOB-S16 |
 | REC-F01 | Requisitions and approval | R4 | REC-S02 |
 | REC-F02 | Hiring pipeline | R1 | REC-S01, REC-S03, REC-S04, REC-S20 |
@@ -600,7 +601,7 @@ A feature without a dedicated screen may be represented by an action, shared ser
 | REC-F10 | Talent pools and outreach | R2 | REC-S15, REC-S16 |
 | REC-F11 | Workflow configuration | R4 | REC-S17 |
 | REC-F12 | Recruitment analytics | R2 | JOB-S06, REC-S18 |
-| REC-F13 | Agency recruiting | R4 | REC-S19, REC-S20 |
+| REC-F13 | Agency recruiting | R4 | REC-S19, REC-S20, REC-S22 |
 | REC-F14 | Hire handover | R4 | REC-S21 |
 | CAM-F01 | Internship marketplace | R2 | CAM-S01, CAM-S02, CAM-S03 |
 | CAM-F02 | Internship agreement and tracking | R3 | CAM-S04, CAM-S05, CAM-S06, CAM-S07, CAM-S08, CAM-S15 |

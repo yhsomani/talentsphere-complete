@@ -58,3 +58,4 @@ Review checklist. Items marked "auto" are checked by the system before a person 
 | LRN-F12.A5 | Given an instructor, when they call the decision operation, then it is refused | LRN-F12.T5 | security |
 | LRN-F12.A6 | Given a claimed review, when the author takes the version back, then the version is `draft`, the review is `cancelled` and the reviewer is told | LRN-F12.T6 | integration |
 | LRN-F12.A7 | Given a sold course, when the owner withdraws it, then learners are told and keep access or get a refund under LRN-B45 | LRN-F12.T7 | E2E |
+| LRN-F12.A8 | Given a rejected version, when the author appeals, then a reviewer other than the first decides and the statement, outcome and answer are kept with the review | LRN-F12.T8 | integration |

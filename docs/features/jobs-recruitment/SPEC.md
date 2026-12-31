@@ -133,7 +133,11 @@ Promotion campaign:
 stateDiagram-v2
   [*] --> draft
   draft --> awaiting_payment: ordered
-  awaiting_payment --> active: order paid
+  awaiting_payment --> active: order paid, start date reached
+  awaiting_payment --> scheduled: order paid, later start date
+  scheduled --> active: start job on the start date
+  scheduled --> paused: post not open on the start date
+  scheduled --> cancelled: before start, full refund
   awaiting_payment --> cancelled: 24 hours unpaid
   active --> paused: post not open
   paused --> active: post open again
@@ -329,7 +333,7 @@ stateDiagram-v2
   sent --> expired: date passed
   sent --> withdrawn: employer
   sent --> superseded: new version sent
-  accepted --> ended: either side before start
+  accepted --> ended: either side before start, or did not start
 ```
 
 Pool member: `invited` → `active`, `declined` or `expired` (30 days without an answer); `active` → `left` (person or organization) or `expired` (consent ended); `expired` → `invited` when asked again under REC-B23. Outreach message: `queued` → `sent` or `stopped`; `sent` → `interested`, `declined` or `no_answer` (21 days).

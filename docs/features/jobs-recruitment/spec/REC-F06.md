@@ -21,7 +21,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | Edge cases | Interviewer who only observed: marked as observer, no card.<br>Last interviewer decides alone in a small company: allowed, recorded as "One assessor".<br>Interviewer with a declared tie: the card is marked and they cannot decide |
 | Depends on | REC-F05 |
 | Integrations | INT-20, INT-23; publishes REC-V01, REC-V05 |
-| Screens / Data / API | REC-S09, REC-S10 / REC-E07, REC-E08 / REC-P26, REC-P27, REC-P28, REC-P29, REC-P30 |
+| Screens / Data / API | REC-S09, REC-S10, JOB-S06 / REC-E07, REC-E08 / REC-P26, REC-P27, REC-P28, REC-P29, REC-P30, REC-P73 |
 
 | ID | The system must |
 | --- | --- |
@@ -31,7 +31,7 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | REC-F06.R4 | store the decider as a person and refuse a decision from a service account, an AI feature or a person with a declared tie |
 | REC-F06.R5 | wait for the undo period before REC-V05 and any candidate message |
 | REC-F06.R6 | warn about protected topics in notes and store that the warning was shown |
-| REC-F06.R7 | send the candidate the reason text, shared feedback if chosen, and how to ask for a review |
+| REC-F06.R7 | send the candidate the reason text, shared feedback if chosen, and how to ask for a review, and let the candidate send one request for each sent rejection from the application (REC-P73) |
 | REC-F06.R8 | send a contest to platform staff when the organization has only one active member: a staff task with the normal due date, holding the decision, reasons, supporting topics and history; staff check process and reasons, never the choice of candidate, and cannot change the decision |
 | REC-F06.R9 | Cancel open interviews and test invitations when a rejection is sent or the job is filled, free the slots and tell the interviewers (GAP-462) |
 
@@ -44,3 +44,4 @@ Feature of [this module](../SPEC.md), which holds the domain rules and life cycl
 | REC-F06.A5 | Given a sent rejection with feedback / When the candidate opens the application / Then they see reason, feedback and the way to contest it | REC-F06.T5 | E2E |
 | REC-F06.A6 | Given an organization with one member / When a candidate contests a rejection / Then a staff task exists with the normal due date and the first decider cannot answer it | REC-F06.T6 | integration |
 | REC-F06.A7 | Given a candidate with an open interview, when the rejection is sent, then the interview is cancelled and the interviewers are told | REC-F06.T7 | integration |
+| REC-F06.A8 | Given a sent rejection, when the candidate asks for a review on the application, then another person than the decider receives it and a second request is refused | REC-F06.T8 | E2E |

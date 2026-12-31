@@ -267,7 +267,7 @@ flowchart TD
  F -->|No| G["Loading/timeout/error state; retain safe form state and retry"]
  G -->|Retry| E
  F -->|Yes| H["JOB-S06 — Application detail"]
- H --> I["User interaction: JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request in the thread answered by REC-P30, JOB-P29 (own copy of a finished application)"]
+ H --> I["User interaction: JOB-P24, JOB-P28, JOB-P52, JOB-P53, REC-P17, REC-P57, apply again JOB-P22, review request REC-P73, answered by REC-P30, JOB-P29 (own copy of a finished application)"]
  I --> J{Inputs and business rules valid?}
  J -->|No| K["Inline validation; preserve safe answers; link to exact field rule"]
  K --> H
